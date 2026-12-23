@@ -279,10 +279,10 @@ describe('telling that an animal was seen', () => {
     await press(/No, lo he visto suelto/);
     await press('Aquí: usar mi ubicación');
     await press('Seguir');
-    // Colour and size are what let it reach the family, so they are in sight.
+    // Nothing more is asked than of anybody else.
     expect(
       screen.getByRole('button', { name: /color, tamaño/ }).getAttribute('aria-expanded'),
-    ).toBe('true');
+    ).toBe('false');
     await press('Seguir');
     await press('Enviar el aviso');
 
