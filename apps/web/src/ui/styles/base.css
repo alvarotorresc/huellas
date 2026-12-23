@@ -97,6 +97,14 @@ img {
   outline-offset: 3px;
 }
 
+/*
+ * A title takes the focus on a new screen so that it is read from there. It is not
+ * a control, so no ring is drawn around it.
+ */
+:is(h1, h2)[tabindex='-1']:focus {
+  outline: 0;
+}
+
 /* What a page says when it needs scripts to do its job. */
 .noscript {
   padding: var(--space-4) var(--space-5);
