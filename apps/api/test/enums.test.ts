@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import * as database from '../src/generated/prisma/enums.js';
 
 // The web application cannot import the database client, so the shared package
-// repeats its enums. This keeps both equal. `null`: only the API knows about it.
-const mirrors: Record<keyof typeof database, readonly string[] | null> = {
+// repeats its enums. This keeps both equal.
+const mirrors: Record<keyof typeof database, readonly string[]> = {
   ActorKind: shared.ACTOR_KINDS,
   AlertZoneStatus: shared.ALERT_ZONE_STATUSES,
   AnimalStatus: shared.ANIMAL_STATUSES,
-  AuthChallengeKind: null,
+  AuthChallengeKind: shared.AUTH_CHALLENGE_KINDS,
   CloseReason: shared.CLOSE_REASONS,
   CoatLength: shared.COAT_LENGTHS,
   CollarColor: shared.COLLAR_COLORS,
@@ -52,11 +52,7 @@ describe('enums', () => {
   it.each(Object.entries(database))(
     'should list the same values of %s in the shared package',
     (name, values) => {
-      const mirror = mirrors[name as keyof typeof database];
-
-      if (mirror) {
-        expect([...mirror]).toEqual(Object.values(values));
-      }
+      expect([...mirrors[name as keyof typeof database]]).toEqual(Object.values(values));
     },
   );
 
