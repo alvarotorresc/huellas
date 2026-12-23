@@ -43,6 +43,19 @@ afterEach(() => {
 });
 
 describe('the account', () => {
+  it('should lead to what is not on the bar of a phone', async () => {
+    fakeApi(routes());
+    renderWithTexts(<AccountScreen />);
+
+    const places = await screen.findByRole('navigation', { name: 'Tus cosas' });
+    expect([...places.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
+      '/es/zones',
+      '/es/saved',
+      '/es/shelters',
+      '/es/panel',
+    ]);
+  });
+
   it('should close another session, or all the others', async () => {
     const api = fakeApi(
       routes({

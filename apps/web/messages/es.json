@@ -554,7 +554,14 @@
     "deleteConfirm": "Sí, borrar mi cuenta",
     "deleteCancel": "No borrar nada",
     "deletedTitle": "Cuenta borrada",
-    "deleted": "Ya no tenemos tus datos. Si quieres volver, entra con un correo como la primera vez."
+    "deleted": "Ya no tenemos tus datos. Si quieres volver, entra con un correo como la primera vez.",
+    "places": "Tus cosas",
+    "place": {
+      "zones": "Mis zonas",
+      "saved": "Guardados",
+      "shelters": "Protectoras",
+      "panel": "Panel de protectora"
+    }
   },
   "animals": {
     "title": "Mis animales",

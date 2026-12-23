@@ -1,8 +1,16 @@
 'use client';
 
 // The account: where the session is open, changing the email and deleting it all.
-import { SignOut } from '@phosphor-icons/react/dist/ssr';
+import {
+  Bell,
+  BookmarkSimple,
+  CaretRight,
+  HouseLine,
+  IdentificationCard,
+  SignOut,
+} from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useState } from 'react';
 import { Block, Question } from '../../ui/Block';
 import { Button } from '../../ui/Button';
@@ -33,6 +41,7 @@ export function AccountScreen() {
   } else if (session) {
     body = (
       <>
+        <Places />
         <PushPrompt reason="account" />
         <ChangeEmail email={session.email} />
         <Sessions />
@@ -61,5 +70,33 @@ export function AccountScreen() {
       </Block>
       <div className={styles.body}>{body}</div>
     </Shell>
+  );
+}
+
+/** What is not on the bar at the bottom of a phone. */
+function Places() {
+  const t = useTranslations('account');
+  const routes = useRoutes();
+  const places = [
+    { key: 'zones', href: routes.zones, icon: Bell },
+    { key: 'saved', href: routes.saved, icon: BookmarkSimple },
+    { key: 'shelters', href: routes.shelters, icon: HouseLine },
+    { key: 'panel', href: routes.panel, icon: IdentificationCard },
+  ] as const;
+
+  return (
+    <nav aria-label={t('places')}>
+      <ul className={styles.places}>
+        {places.map(({ key, href, icon: Icon }) => (
+          <li key={key}>
+            <Link href={href}>
+              <Icon weight="bold" aria-hidden="true" />
+              <span>{t(`place.${key}`)}</span>
+              <CaretRight weight="bold" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

@@ -78,3 +78,27 @@
 .header {
   padding-inline: max(0px, calc((100% - 560px) / 2));
 }
+
+.places li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.places a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  color: inherit;
+  font: var(--type-section);
+  text-decoration: none;
+}
+
+.places span {
+  flex: 1;
+}
+
+.places svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
