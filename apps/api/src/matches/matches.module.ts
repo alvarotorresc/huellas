@@ -12,6 +12,7 @@ import { MatchRecords } from './match-records.service.js';
 import { MatchesErasureStep } from './matches-erasure.step.js';
 import { MatchesController } from './matches.controller.js';
 import { OwnerMatches } from './owner-matches.service.js';
+import { OwnerProposals } from './owner-proposals.service.js';
 import { RevealService } from './reveal.service.js';
 
 // Global: whoever needs MatchPort and RevealPort injects the port without importing this module.
@@ -24,6 +25,7 @@ import { RevealService } from './reveal.service.js';
     RevealService,
     { provide: REVEAL_PORT, useExisting: RevealService },
     OwnerMatches,
+    OwnerProposals,
     DecisionsService,
     ApplyFieldsService,
     ContactLinks,

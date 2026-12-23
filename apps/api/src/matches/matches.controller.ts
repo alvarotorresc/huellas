@@ -4,6 +4,7 @@ import {
   matchDecisionSchema,
   ownerLostReportSchema,
   ownerMatchSchema,
+  proposeMatchSchema,
   revealedContactSchema,
 } from '@huellas/shared';
 import type {
@@ -21,6 +22,7 @@ import { Respond, ZodPipe } from '../common/validation.js';
 import { ApplyFieldsService } from './apply-fields.service.js';
 import { DecisionsService } from './decisions.service.js';
 import { OwnerMatches } from './owner-matches.service.js';
+import { OwnerProposals } from './owner-proposals.service.js';
 
 const id = new ZodPipe(z.uuid());
 
@@ -32,6 +34,7 @@ export class MatchesController {
     private readonly matches: OwnerMatches,
     private readonly decisions: DecisionsService,
     private readonly fields: ApplyFieldsService,
+    private readonly proposals: OwnerProposals,
   ) {}
 
   @Get('lost-reports/:id/matches')
@@ -42,6 +45,18 @@ export class MatchesController {
     @Param('id', id) reportId: string,
   ): Promise<OwnerMatch[]> {
     return this.matches.ofReport(user.userId, reportId);
+  }
+
+  @Post('lost-reports/:id/matches')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @Respond(ownerMatchSchema)
+  propose(
+    @CurrentUser() user: SessionUser,
+    @Param('id', id) reportId: string,
+    @Body(new ZodPipe(proposeMatchSchema)) body: z.output<typeof proposeMatchSchema>,
+  ): Promise<OwnerMatch> {
+    return this.proposals.propose(user.userId, reportId, body);
   }
 
   @Get('matches/:id')
