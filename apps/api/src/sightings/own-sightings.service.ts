@@ -134,6 +134,13 @@ export class OwnSightingsService {
       }
       // The published zone only moves with the place itself.
       const zone = moved ? publicPoint(after.location) : null;
+      // A suspension covers where an anonymous sighting is moved to, as it covers
+      // where one is published.
+      if (zone && !sighting.authorUserId) {
+        if (await this.geo.suspensionCovering(tx, zone, new Date())) {
+          throw new AppError('ANONYMOUS_POSTING_SUSPENDED', 403);
+        }
+      }
 
       await tx.sighting.update({
         where: { id: sightingId },

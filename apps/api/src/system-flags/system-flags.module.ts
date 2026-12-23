@@ -7,6 +7,7 @@ import { parsePhotosConfig } from '../photos/photos.config.js';
 import { SignupReopeningClock } from './signup-reopening.clock.js';
 import { SignupsService } from './signups.service.js';
 import { DISK_PROBE, diskProbe, parseMailDailyCap } from './spend.config.js';
+import type { DiskProbe } from './spend.config.js';
 import { MAIL_DAILY_CAP, SpendService } from './spend.service.js';
 import { AdminSwitchesController, StatusController } from './switches.controller.js';
 
@@ -16,11 +17,19 @@ import { AdminSwitchesController, StatusController } from './switches.controller
   imports: [MailModule],
   controllers: [StatusController, AdminSwitchesController],
   providers: [
-    { provide: MAIL_DAILY_CAP, useFactory: () => parseMailDailyCap(process.env) },
+    {
+      provide: MAIL_DAILY_CAP,
+      inject: [ENV],
+      useFactory: (env: Env) => parseMailDailyCap(process.env, env.NODE_ENV),
+    },
     {
       provide: DISK_PROBE,
       inject: [ENV],
-      useFactory: (env: Env) => diskProbe(parsePhotosConfig(process.env, env.NODE_ENV).directory),
+      useFactory: (env: Env): DiskProbe =>
+        // How full this machine happens to be is no business of the tests: they say.
+        env.NODE_ENV === 'test'
+          ? () => Promise.resolve({ used: 0, capacity: 1 })
+          : diskProbe(parsePhotosConfig(process.env, env.NODE_ENV).directory),
     },
     SpendService,
     { provide: SPEND, useExisting: SpendService },

@@ -2,13 +2,19 @@ import { statfs } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { z } from 'zod';
 
-/** The daily ceiling of the email provider, which is a hard one. */
-export function parseMailDailyCap(source: Record<string, string | undefined>): number {
+/**
+ * The daily ceiling of the email provider, which is a hard one. The tests share a
+ * database and send more than that, so they have none unless they say.
+ */
+export function parseMailDailyCap(
+  source: Record<string, string | undefined>,
+  nodeEnv: string,
+): number {
   return z.coerce
     .number()
     .int()
     .min(1)
-    .default(300)
+    .default(nodeEnv === 'test' ? 1_000_000 : 300)
     .parse(source.MAIL_DAILY_CAP || undefined);
 }
 

@@ -60,6 +60,22 @@ describe('suspending anonymous publication', () => {
     expect(outside.status).toBe(201);
   });
 
+  it('should not let an anonymous sighting be moved into the area', async () => {
+    const person = world.person('mover');
+    const published = await publishSeen(person, elsewhere);
+    const move = (location: object) =>
+      person
+        .patch(`/sightings/${published.sighting.id}`)
+        .set('x-sighting-token', published.sightingToken)
+        .send({ location });
+
+    const refused = await move({ ...NEARBY, source: 'DEVICE' });
+
+    expect([refused.status, errorOf(refused).code]).toEqual([403, 'ANONYMOUS_POSTING_SUSPENDED']);
+    // Elsewhere, and everything but the place, can still be corrected.
+    expect((await move({ lat: 40.42, lng: -3.7, source: 'DEVICE' })).status).toBe(200);
+  });
+
   it('should leave accounts, reports and messages as they were', async () => {
     const report = await lose(owner, { ...ALL_DOG, name: 'Toby' });
     await owner.report(seen(owner)).then((response) => expect(response.status).toBe(201));
@@ -205,6 +221,26 @@ describe('the ladder of what is given up', () => {
       expect([key, await held(key, 120_000)]).toEqual([key, false]);
     }
     await world.prisma.notification.deleteMany({ where: { channel: 'EMAIL' } });
+  });
+
+  it('should allow one photo fewer per report from sixty per cent of the disk', async () => {
+    const draft = await owner
+      .post('/lost-reports')
+      .set('Idempotency-Key', randomUUID())
+      .send({ animal: { species: 'CAT' } })
+      .expect(201);
+    const add = async () =>
+      (
+        await owner
+          .post(`/lost-reports/${draft.body.data.id}/photos`)
+          .set('Idempotency-Key', randomUUID())
+          .attach('file', await picture(), 'cat.jpg')
+      ).status;
+
+    disk.percent = 60;
+    expect([await add(), await add(), await add()]).toEqual([201, 201, 409]);
+    disk.percent = 20;
+    expect(await add()).toBe(201);
   });
 
   it('should make photos smaller from sixty per cent of the disk', async () => {
