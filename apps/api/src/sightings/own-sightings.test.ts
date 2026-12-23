@@ -239,6 +239,20 @@ describe('editing', () => {
     expect((await rowOf(id)).comment).toBe('Sigue allí');
   });
 
+  it('should let the author correct where and when it was', async () => {
+    const { id, at, act } = await published({ areaLabel: 'Triana' });
+    const occurredAt = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString();
+
+    const named = await act('patch').send({ occurredAt, location: { ...at, source: 'DEVICE' } });
+    const moved = await act('patch').send({
+      location: { ...north(3000, at), source: 'DEVICE' },
+    });
+
+    expect(named.body).toMatchObject({ data: { occurredAt, areaLabel: 'Triana' } });
+    expect(moved.body).toMatchObject({ data: { areaLabel: null } });
+    expect((await rowOf(id)).occurredAt.toISOString()).toBe(occurredAt);
+  });
+
   it('should answer a place outside the country as publishing does', async () => {
     const { act } = await published();
 
@@ -361,6 +375,10 @@ describe('editing', () => {
       sensitive: true,
     });
     const locked = await act('patch').send({ colors: ['BLACK'], comment: 'x' });
+    const moved = await act('patch').send({
+      occurredAt: new Date().toISOString(),
+      location: { ...somewhere(), source: 'DEVICE' },
+    });
 
     expect(allowed.status).toBe(200);
     expect(allowed.body).toMatchObject({
@@ -372,6 +390,7 @@ describe('editing', () => {
     });
     expect([locked.status, errorOf(locked).code]).toEqual([409, 'FIELD_LOCKED_WHILE_CONFIRMED']);
     expect(errorOf(locked).details).toEqual([{ field: 'colors', code: 'locked' }]);
+    expect(errorOf(moved).code).toBe('FIELD_LOCKED_WHILE_CONFIRMED');
   });
 
   it.each([

@@ -53,6 +53,11 @@ function edited(before: CreateSighting, changes: UpdateSighting): CreateSighting
     Object.entries(changes).filter(([name, value]) => name !== 'sensitive' && value !== undefined),
   );
   const result: CreateSighting = { ...before, ...given };
+  // The neighbourhood shown to everybody is that of the place, not of the one left behind.
+  const { location } = changes;
+  const moved =
+    location && (location.lat !== before.location.lat || location.lng !== before.location.lng);
+  if (moved && changes.areaLabel === undefined) result.areaLabel = null;
   if (result.species !== before.species && changes.breedKey === undefined) result.breedKey = null;
   if (result.collar !== 'YES' && changes.collarColor === undefined) result.collarColor = null;
   if (!result.inCustody && changes.currentLocation === undefined) result.currentLocation = null;
