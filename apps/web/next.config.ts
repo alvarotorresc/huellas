@@ -1,4 +1,9 @@
 import createNextIntlPlugin from 'next-intl/plugin';
 import { nextConfig } from './src/config/next-config';
 
-export default createNextIntlPlugin('./src/i18n/request.ts')(nextConfig(process.env.BUILD_TARGET));
+// `next dev` shows the sample page; a build only when asked with SHOWCASE=1.
+const showcase = process.env.NODE_ENV === 'development' || process.env.SHOWCASE === '1';
+
+export default createNextIntlPlugin('./src/i18n/request.ts')(
+  nextConfig(process.env.BUILD_TARGET, showcase),
+);

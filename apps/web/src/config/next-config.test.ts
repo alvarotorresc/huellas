@@ -44,6 +44,14 @@ describe('nextConfig', () => {
     });
   });
 
+  it.each(['server', 'static'])(
+    'should only make the sample page a page of %s when asked',
+    (target) => {
+      expect(nextConfig(target).pageExtensions).toEqual(['tsx', 'ts']);
+      expect(nextConfig(target, true).pageExtensions).toEqual(['showcase.tsx', 'tsx', 'ts']);
+    },
+  );
+
   it('should reject an unknown target', () => {
     expect(() => nextConfig('mobile')).toThrow(/BUILD_TARGET/);
   });

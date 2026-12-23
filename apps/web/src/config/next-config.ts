@@ -4,8 +4,12 @@ import type { NextConfig } from 'next';
 /**
  * The same code is built twice: a served application, and a static export that
  * the Android app packages.
+ *
+ * With `showcase`, both also carry the internal page that shows the design
+ * system. Its files are named `page.showcase.tsx`, which is only a page when
+ * that extension is listed, so a production build cannot include it by mistake.
  */
-export function nextConfig(target = 'server'): NextConfig {
+export function nextConfig(target = 'server', showcase = false): NextConfig {
   if (target !== 'server' && target !== 'static') {
     throw new Error(`BUILD_TARGET must be "server" or "static", not "${target}"`);
   }
@@ -13,6 +17,7 @@ export function nextConfig(target = 'server'): NextConfig {
   const shared: NextConfig = {
     env: { BUILD_TARGET: target },
     poweredByHeader: false,
+    pageExtensions: showcase ? ['showcase.tsx', 'tsx', 'ts'] : ['tsx', 'ts'],
     // Otherwise `next dev` creates files in the project on its first run.
     agentRules: false,
     // There is one root layout per language, so no layout can render the 404.
