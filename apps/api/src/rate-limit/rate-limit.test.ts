@@ -183,7 +183,8 @@ describe('rate limits', { timeout: 30_000 }, () => {
       const request = from('10.0.0.1', { 'x-forwarded-for': '6.6.6.6, 198.51.100.1' });
 
       expect(clientAddress(request, 1)).toBe('198.51.100.1');
-      expect(clientAddress(request, 5)).toBe('6.6.6.6');
+      // Fewer entries than proxies: the client wrote them all.
+      expect(clientAddress(request, 5)).toBe('10.0.0.1');
     });
 
     it.each([

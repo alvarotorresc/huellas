@@ -25,9 +25,10 @@ function network(address: string): string {
 export function clientAddress(request: Request, trustedHops: number): string {
   const forwarded = request.headers['x-forwarded-for'];
   if (trustedHops > 0 && typeof forwarded === 'string') {
-    // Only the entries our own proxies wrote are believed: the last ones.
+    // Only the entries our own proxies wrote are believed: the last ones. With fewer
+    // entries than proxies the client wrote them, so none is.
     const addresses = forwarded.split(',').map((item) => item.trim());
-    const address = addresses[Math.max(0, addresses.length - trustedHops)];
+    const address = addresses[addresses.length - trustedHops];
     if (address) return network(address);
   }
   return network(request.socket.remoteAddress ?? 'unknown');
