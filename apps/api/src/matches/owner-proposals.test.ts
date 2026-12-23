@@ -142,7 +142,10 @@ describe('the record of the scores', () => {
 
     expect(logged.score).toBeLessThan(40);
     expect(logged.pointsInPlay).toBeGreaterThan(0);
-    expect(logged.details).toMatchObject({ suggested: false, mismatched: expect.any(Array) });
+    expect(logged.details).toMatchObject({
+      suggested: false,
+      mismatched: expect.any(Array) as unknown[],
+    });
     expect(await world.prisma.match.count({ where: { sightingId: seen.id } })).toBe(0);
   });
 });
