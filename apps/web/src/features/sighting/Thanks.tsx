@@ -37,6 +37,11 @@ export function Thanks({ created, linked, onAnother }: Props) {
         )}
         {sighting.contact?.email && <p>{t('mail')}</p>}
         {sighting.inCustody && (
+          <p>
+            <Link href={routes.manage}>{t('takenLink')}</Link>
+          </p>
+        )}
+        {sighting.inCustody && (
           <section className={styles.chipNote}>
             <h2>{t('chipTitle')}</h2>
             <p>{t('chipBody')}</p>

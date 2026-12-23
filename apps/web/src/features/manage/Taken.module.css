@@ -1,0 +1,66 @@
+.box {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-soft);
+  font: var(--type-data);
+}
+
+.told {
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-home-soft);
+  font: var(--type-data);
+}
+
+.choices {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.choices input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--color-action);
+}
+
+.choices strong {
+  display: block;
+  font: var(--type-section);
+}
+
+.choices span span {
+  display: flex;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.choices svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.error:empty {
+  display: none;
+}
+
+.error {
+  color: var(--color-lost);
+  font-weight: 700;
+}

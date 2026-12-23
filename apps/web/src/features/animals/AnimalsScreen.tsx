@@ -21,6 +21,7 @@ import { Shell } from '../shell/Shell';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
+import { AdoptionCode } from './AdoptionCode';
 import { AnimalEditor } from './AnimalEditor';
 import styles from './Animals.module.css';
 
@@ -85,7 +86,17 @@ export function AnimalsScreen() {
       />
     );
   } else {
-    body = <AnimalList animals={list.data} />;
+    body = (
+      <>
+        <AnimalList animals={list.data} />
+        <AdoptionCode
+          onAdopted={(animal) => {
+            list.set([...list.data!.filter((each) => each.id !== animal.id), animal]);
+            router.push(`${routes.animals}?id=${animal.id}`);
+          }}
+        />
+      </>
+    );
   }
 
   return (

@@ -27,6 +27,7 @@ import { ContactFields } from '../sighting/ContactFields';
 import { PhotoInput } from '../sighting/PhotoInput';
 import { Traits } from '../sighting/Traits';
 import { changesOf, editOf } from './changes';
+import { TakenToShelter } from './TakenToShelter';
 import styles from './Manage.module.css';
 
 interface Props {
@@ -205,6 +206,8 @@ export function EditSighting({ sighting, token, onChange, onExpired }: Props) {
       <p role="alert" className={styles.problem}>
         {problem}
       </p>
+
+      {live && <TakenToShelter sighting={sighting} token={token} />}
 
       {live && (
         <div className={styles.close}>

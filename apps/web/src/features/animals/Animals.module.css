@@ -156,3 +156,8 @@
 .header {
   padding-inline: max(0px, calc((100% - 560px) / 2));
 }
+
+.adoption {
+  display: grid;
+  gap: var(--space-3);
+}
