@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { createIsolatedDatabase } from '../crypto/testing/isolated-database.js';
 import type { IsolatedDatabase } from '../crypto/testing/isolated-database.js';
 import { MailError } from '../mail/mailer.js';
-import { DISPATCH_INTERVAL_MS } from './dispatcher.js';
+import { AT_ONCE, DISPATCH_INTERVAL_MS } from './dispatcher.js';
 import type { QueuedRequest } from './outbox.js';
 import { FakePush, createNotifications } from './testing/harness.js';
 import { createChallenge, createWorld, subscribe } from './testing/world.js';
@@ -474,17 +474,20 @@ describe('the timer', () => {
     }
   });
 
-  it('should not overlap rounds, and wait for the last one when stopping', async () => {
-    let release = () => {};
+  it('should not overlap rounds, and wait for those in progress when stopping', async () => {
+    const held: (() => void)[] = [];
+    let release = false;
     const started = new Promise<void>((resolve) => {
       notifications.mailer.before = () =>
         new Promise<void>((finish) => {
-          release = finish;
-          resolve();
+          if (release) return finish();
+          held.push(finish);
+          if (held.length === AT_ONCE) resolve();
         });
     });
-    await queue({ ...reminder('a'), notBefore: new Date(Date.now() - 1000) });
-    await queue({ ...reminder('b'), notBefore: new Date(Date.now() - 1000) });
+    for (const occurrence of ['a', 'b', 'c', 'd', 'e']) {
+      await queue({ ...reminder(occurrence), notBefore: new Date(Date.now() - 1000) });
+    }
 
     const first = notifications.dispatcher.tick();
     await started;
@@ -492,11 +495,18 @@ describe('the timer', () => {
     let stopped = false;
     const stopping = notifications.dispatcher.onModuleDestroy().then(() => (stopped = true));
     expect(stopped).toBe(false);
-    release();
+    release = true;
+    held.forEach((finish) => finish());
     await Promise.all([first, stopping]);
 
-    // Only the one in progress: the other waits for the next start.
-    expect(notifications.mailer.sent).toHaveLength(1);
-    expect((await rows()).map((each) => each.status).sort()).toEqual(['PENDING', 'SENT']);
+    // Only those in progress: the others wait for the next start.
+    expect(notifications.mailer.sent).toHaveLength(AT_ONCE);
+    expect((await rows()).map((each) => each.status).sort()).toEqual([
+      'PENDING',
+      'PENDING',
+      'SENT',
+      'SENT',
+      'SENT',
+    ]);
   });
 });

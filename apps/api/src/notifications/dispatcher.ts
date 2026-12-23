@@ -33,7 +33,12 @@ const GIVE_UP_MS = 24 * 60 * MINUTE_MS;
 const SHORT_LIVED_MS = 10 * MINUTE_MS;
 /** Longer than any send, so that a slow provider cannot undo the row lock. */
 const TRANSACTION_TIMEOUT_MS = 30_000;
-const MAX_PER_RUN = 200;
+const MAX_PER_RUN = 1000;
+/**
+ * Messages sent at the same time. Each holds a connection while it waits for the
+ * far end, and requests need the rest.
+ */
+export const AT_ONCE = 3;
 
 type StoredParams = Record<string, string | number>;
 
@@ -91,10 +96,16 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
   /** Sends everything that is due at `now`. Returns how many messages it handled. */
   async dispatchDue(now = new Date()): Promise<number> {
     while (await this.fallBack(now));
+    let claimed = 0;
     let handled = 0;
-    while (handled < MAX_PER_RUN && !this.stopping && (await this.dispatchNext(now))) {
-      handled += 1;
-    }
+    const work = async () => {
+      while (claimed < MAX_PER_RUN && !this.stopping) {
+        claimed += 1;
+        if (!(await this.dispatchNext(now))) return;
+        handled += 1;
+      }
+    };
+    await Promise.all(Array.from({ length: AT_ONCE }, work));
     return handled;
   }
 

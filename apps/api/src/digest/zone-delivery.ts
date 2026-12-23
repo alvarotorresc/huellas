@@ -20,6 +20,8 @@ import {
   type QuietWindow,
 } from '../notifications/quiet-hours.js';
 
+/** People decided for at the same time, which leaves connections for the requests. */
+const AT_ONCE = 3;
 const WINDOW_MS = NOTIFICATION_TIMING.groupingWindowMinutes * 60_000;
 /** Longer than a day, whatever the clocks do. */
 const LOOKBACK_MS = 26 * 60 * 60_000;
@@ -67,13 +69,18 @@ export class ZoneDelivery {
       SELECT DISTINCT user_id AS "userId" FROM zone_alerts
       WHERE handled_at IS NULL AND (due_at IS NULL OR due_at <= ${now.toISOString()}::timestamptz)`;
 
-    for (const { userId } of due) {
-      try {
-        await this.prisma.$transaction((tx) => this.deliver(tx, userId, now));
-      } catch (error) {
-        this.logger.error({ err: error, userId }, 'Zone alerts left for the next round');
+    const waiting = due.values();
+    const work = async () => {
+      // Each takes the next person from the same list until there is none.
+      for (const { userId } of waiting) {
+        try {
+          await this.prisma.$transaction((tx) => this.deliver(tx, userId, now));
+        } catch (error) {
+          this.logger.error({ err: error, userId }, 'Zone alerts left for the next round');
+        }
       }
-    }
+    };
+    await Promise.all(Array.from({ length: AT_ONCE }, work));
   }
 
   private async deliver(tx: Tx, userId: string, now: Date): Promise<void> {
