@@ -49,8 +49,9 @@ async function mailed(at: Date) {
   return mails;
 }
 
-const urgent = (mails: { subject: string }[]) =>
-  mails.filter((mail) => mail.subject.startsWith('Algo grave'));
+type Sent = Awaited<ReturnType<typeof mailed>>;
+
+const urgent = (mails: Sent) => mails.filter((mail) => mail.subject.startsWith('Algo grave'));
 
 const report = async (sightingId: string) => {
   const answer = await complain(world.person('reporter'), { sightingId });
@@ -98,15 +99,14 @@ describe('the daily summary', () => {
     at.setUTCHours(hour, 0, 0, 0);
     return at;
   };
-  const digests = (mails: { subject: string }[]) =>
-    mails.filter((mail) => mail.subject.startsWith('El resumen'));
+  const digests = (mails: Sent) => mails.filter((mail) => mail.subject.startsWith('El resumen'));
 
   it('should be sent once a day, from eight in the morning, with figures only', async () => {
     // Nine or ten in the morning in Madrid, whatever the season.
     const mails = digests(await mailed(morning(2, 8)));
     expect(mails).toHaveLength(1);
     expect(mails[0]).toMatchObject({ to: admin.name });
-    const { text } = mails[0] as { text: string };
+    const { text } = mails[0]!;
     expect(text).toContain('9 avisos denunciados');
     expect(text).not.toContain('@');
 

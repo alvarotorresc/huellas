@@ -1,7 +1,7 @@
 // What can be switched off, by hand or by the service when room runs short, and
 // that none of it reaches what an owner depends on.
 import { randomUUID } from 'node:crypto';
-import type { Suspension, Switches } from '@huellas/shared';
+import type { CreatedSighting, Suspension, Switches } from '@huellas/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SPEND } from '../../src/common/ports/spend.port.js';
 import type { Spend } from '../../src/common/ports/spend.port.js';
@@ -83,7 +83,7 @@ describe('suspending anonymous publication', () => {
     const sighting = await neighbour.report(seen(neighbour));
     expect(sighting.status).toBe(201);
     await neighbour
-      .post(`/sightings/${sighting.body.data.sighting.id}/links`)
+      .post(`/sightings/${dataOf<CreatedSighting>(sighting).sighting.id}/links`)
       .send({ reportCodes: [report.code] })
       .expect(200);
 
@@ -123,7 +123,7 @@ describe('suspending anonymous publication', () => {
 describe('stopping new accounts', () => {
   const newcomer = () => world.person('newcomer');
   const status = async () =>
-    (await newcomer().get('/status').expect(200)).body.data as { signupsPaused: boolean };
+    dataOf<{ signupsPaused: boolean }>(await newcomer().get('/status').expect(200));
 
   const signUp = async (person: Person) => {
     const asked = await person.post('/auth/code').send({ email: person.email }).expect(202);
@@ -132,7 +132,7 @@ describe('stopping new accounts', () => {
     return person.post('/auth/code/verify').send({
       email: person.email,
       code,
-      requestId: asked.body.data.requestId,
+      requestId: dataOf<{ requestId: string }>(asked).requestId,
       platform: 'ANDROID',
       timeZone: 'Europe/Madrid',
     });
@@ -232,7 +232,7 @@ describe('the ladder of what is given up', () => {
     const add = async () =>
       (
         await owner
-          .post(`/lost-reports/${draft.body.data.id}/photos`)
+          .post(`/lost-reports/${dataOf<{ id: string }>(draft).id}/photos`)
           .set('Idempotency-Key', randomUUID())
           .attach('file', await picture(), 'cat.jpg')
       ).status;

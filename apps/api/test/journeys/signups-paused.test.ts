@@ -37,7 +37,7 @@ const tryToSignUp = async (person: Person) => {
   return person.post('/auth/code/verify').send({
     email: person.email,
     code,
-    requestId: asked.body.data.requestId,
+    requestId: dataOf<{ requestId: string }>(asked).requestId,
     platform: 'ANDROID',
     timeZone: 'Europe/Madrid',
   });
@@ -53,7 +53,8 @@ describe('arriving with sign-ups stopped', () => {
       signups: { paused: true, pausedBy: 'SPEND' },
       disk: { percent: 93, level: 3 },
     });
-    expect((await sara.get('/status').expect(200)).body.data).toEqual({ signupsPaused: true });
+    const status = await sara.get('/status').expect(200);
+    expect(dataOf<object>(status)).toEqual({ signupsPaused: true });
     await world.deliver();
   });
 

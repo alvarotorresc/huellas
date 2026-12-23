@@ -29,6 +29,9 @@ afterAll(async () => {
 
 const toby = () => ({ ...ALL_DOG, name: 'Toby' });
 
+const cursorOf = (page: { body: unknown }) =>
+  (page.body as { meta: { nextCursor: string } }).meta.nextCursor;
+
 /** Every route of the administration, with something that would be valid. */
 function adminRoutes() {
   const id = randomUUID();
@@ -120,9 +123,8 @@ describe('a crowd reporting the report of a real owner', () => {
       await finder.get(`/public/lost-reports/${report.code}`).expect(200),
     );
     expect(page.state).toBe('OPEN');
-    expect((await marta.get(`/lost-reports/${report.id}`).expect(200)).body.data.status).toBe(
-      'OPEN',
-    );
+    const own = await marta.get(`/lost-reports/${report.id}`).expect(200);
+    expect(dataOf<{ status: string }>(own).status).toBe('OPEN');
     expect(await world.deliver()).toEqual([]);
   });
 
@@ -157,12 +159,9 @@ describe('a crowd reporting the report of a real owner', () => {
     expect(queue.map((item) => item.since)).toEqual(queue.map((item) => item.since).toSorted());
 
     const first = await admin.get('/admin/cases?limit=2').expect(200);
-    const second = await admin
-      .get(`/admin/cases?limit=2&cursor=${first.body.meta.nextCursor}`)
-      .expect(200);
-    expect([...first.body.data, ...second.body.data].map((item) => item.id)).toEqual(
-      queue.slice(0, 4).map((item) => item.id),
-    );
+    const second = await admin.get(`/admin/cases?limit=2&cursor=${cursorOf(first)}`).expect(200);
+    const paged = [first, second].flatMap((page) => dataOf<{ id: string }[]>(page));
+    expect(paged.map((item) => item.id)).toEqual(queue.slice(0, 4).map((item) => item.id));
     await admin.get('/admin/cases?cursor=nonsense').expect(400);
   });
 
@@ -363,7 +362,7 @@ describe('the personal data behind a case', () => {
       .send({ reason: 'Reported as a scam' })
       .expect(200);
 
-    expect(read.body.data).toEqual({ phone: null, email: finderOfIt.email });
+    expect(dataOf<object>(read)).toEqual({ phone: null, email: finderOfIt.email });
     expect(read.headers['cache-control']).toBe('no-store');
     const entry = await world.prisma.adminAuditLog.findFirstOrThrow({
       where: { action: 'CONTACT_READ', targetId: sightingId },

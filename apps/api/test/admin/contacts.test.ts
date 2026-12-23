@@ -4,7 +4,7 @@ import type {
   MatchDecisionResult,
   OwnerMatch,
   PublicSighting,
-  RevealedContact,
+  RevealedContactDto,
 } from '@huellas/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, summary } from '../journeys/world.js';
@@ -95,7 +95,7 @@ describe('a finder who left only a phone, once two such contacts were read', () 
 
     await accept(owner, yes.matchId).expect(200);
     const contact = await owner.get(`/matches/${yes.matchId}/contact`).expect(200);
-    expect(dataOf<RevealedContact>(contact)).toMatchObject({ phone: '+34600000002' });
+    expect(dataOf<RevealedContactDto>(contact)).toMatchObject({ phone: '+34600000002' });
     await accept(owner, no.matchId).expect(200);
     await owner.get(`/matches/${no.matchId}/contact`).expect(409);
     await world.deliver();
