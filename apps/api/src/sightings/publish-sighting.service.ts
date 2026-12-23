@@ -23,6 +23,9 @@ import type { MatchPort } from '../common/ports/match.port.js';
 import { MATCHING_PORT } from '../common/ports/matching.port.js';
 import type { MatchingPort } from '../common/ports/matching.port.js';
 import type { Tx } from '../common/ports/tx.js';
+import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
+import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
+import { openPublicReport, PUBLIC_REPORT } from '../common/views/public-report.js';
 import { publicPoint } from '../common/public-point.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Sighting } from '../generated/prisma/client.js';
@@ -38,7 +41,6 @@ import { SightingPhotos } from './sighting-photos.js';
 import type { PhotoUpload, StoredPhoto } from './sighting-photos.js';
 import { assertNotInTheFuture } from './sighting-rules.js';
 import { SightingTokens } from './sighting-tokens.js';
-import { candidateReportView, CANDIDATE_REPORT } from './sighting-views.js';
 
 /** What a match stores of its score besides the number. */
 type StoredExplanation = ScoreResult['explanation'] & { chip: ScoreResult['chip'] };
@@ -70,6 +72,7 @@ export class PublishSightingService {
     @Inject(GEO_QUERIES) private readonly geo: GeoQueries,
     @Inject(MATCHING_PORT) private readonly matching: MatchingPort,
     @Inject(MATCH_PORT) private readonly matches: MatchPort,
+    @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
 
   async publish(publication: Publication): Promise<CreatedSighting> {
@@ -245,7 +248,7 @@ export class PublishSightingService {
         score: { gte: THRESHOLDS.suggest },
         lostReport: { status: 'OPEN', anonymizedAt: null },
       },
-      include: { lostReport: { include: CANDIDATE_REPORT } },
+      include: { lostReport: { include: PUBLIC_REPORT } },
     });
     const seenAt = { lat: sighting.exactLat!, lng: sighting.exactLng! };
 
@@ -271,7 +274,7 @@ export class PublishSightingService {
       .sort((a, b) => compareCandidates(a.order, b.order))
       .slice(0, THRESHOLDS.finderList)
       .map(({ report, score, explanation }) => ({
-        report: candidateReportView(report, this.photos),
+        report: openPublicReport(report, this.storage),
         score,
         explanation,
       }));

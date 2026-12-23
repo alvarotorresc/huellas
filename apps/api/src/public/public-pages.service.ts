@@ -13,15 +13,13 @@ import { AppError } from '../common/app-error.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { PUBLIC_REPORT } from '../common/views/public-report.js';
 import {
-  ADOPTABLE_ANIMAL,
-  PUBLIC_REPORT,
   PUBLIC_SIGHTING,
   shelterInput,
-  toAdoptableAnimal,
-  toPublicLostReport,
   toPublicSighting,
-} from './public-views.js';
+} from '../common/views/public-sighting.js';
+import { ADOPTABLE_ANIMAL, toAdoptableAnimal, toPublicLostReport } from './public-views.js';
 
 export const notAvailable = () => new AppError('NOT_AVAILABLE', 404);
 

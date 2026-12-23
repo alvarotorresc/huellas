@@ -10,8 +10,8 @@ import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
 import type { GeoQueries, PublicKind, PublicPoint } from '../common/ports/geo-queries.port.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
+import { codeOf, publicPhoto, zoneOf } from '../common/views/public-fields.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { codeOf, publicPhoto, zoneOf } from './public-views.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 type LostRow = Prisma.LostReportGetPayload<{ include: { shortCode: true; photos: true } }>;

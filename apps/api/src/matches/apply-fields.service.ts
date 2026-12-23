@@ -6,12 +6,12 @@ import type { MatchingPort } from '../common/ports/matching.port.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
+import { OWNER_REPORT, toOwnerLostReport } from '../common/views/owner-lost-report.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Animal, LostReport, Sighting } from '../generated/prisma/client.js';
 import { MatchingOutOfTime } from '../matching/suggestions.service.js';
 import { lockOwnMatch } from './match-access.js';
 import { offeredFields } from './offered-fields.js';
-import { REPORT_WITH_HISTORY, toOwnerLostReport } from './owner-report.dto.js';
 
 /** The values of the sighting for the chosen fields that `target` still lacks. */
 function missingIn(target: LostReport | Animal, sighting: Sighting, fields: SuggestableField[]) {
@@ -54,7 +54,7 @@ export class ApplyFieldsService {
 
         const report = await tx.lostReport.findUniqueOrThrow({
           where: { id: match.lostReportId },
-          include: REPORT_WITH_HISTORY,
+          include: OWNER_REPORT,
         });
         return toOwnerLostReport(report, this.storage);
       },

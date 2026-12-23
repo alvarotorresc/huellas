@@ -5,9 +5,9 @@ import { AppError } from '../common/app-error.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
+import { OWNER_REPORT, toOwnerLostReport } from '../common/views/owner-lost-report.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { LostReport } from '../generated/prisma/client.js';
-import { OWNER_REPORT, toOwnerLostReport } from './report-view.js';
 
 @Injectable()
 export class OwnedReports {

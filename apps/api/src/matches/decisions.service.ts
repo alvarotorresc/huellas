@@ -16,12 +16,12 @@ import type { NotificationPort } from '../common/ports/notification.port.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
+import { PUBLIC_SIGHTING, toPublicSighting } from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { alertOwner, silenceAlert } from '../matching/match-alerts.js';
-import { isVisibleSighting, lockOwnMatch, SIGHTING_AS_SEEN } from './match-access.js';
+import { isVisibleSighting, lockOwnMatch } from './match-access.js';
 import type { MatchInContext } from './match-access.js';
 import { logDecision, MatchRecords } from './match-records.service.js';
-import { toPublicSighting } from './owner-match.dto.js';
 import { OwnerMatches } from './owner-matches.service.js';
 import { offeredFields } from './offered-fields.js';
 import { RevealService } from './reveal.service.js';
@@ -198,7 +198,7 @@ export class DecisionsService {
     const ids = near.map((found) => found.id);
     const found = await tx.sighting.findMany({
       where: { id: { in: ids }, OR: [{ authorUserId: null }, { authorUserId: { not: userId } }] },
-      include: SIGHTING_AS_SEEN,
+      include: PUBLIC_SIGHTING,
     });
     return found
       .filter(isVisibleSighting)

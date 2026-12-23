@@ -5,10 +5,10 @@ import {
   EDITABLE_WHEN_CONFIRMED,
   formatCode,
   keepsSightingAlive,
-  PUBLIC_RADIUS_METERS,
 } from '@huellas/shared';
-import type { AuthorSighting, OpenPublicLostReport, PublicZone } from '@huellas/shared';
+import type { AuthorSighting } from '@huellas/shared';
 import { madridDay } from '../common/days.js';
+import { sightingFacts } from '../common/views/public-sighting.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { Contact } from './sighting-contact.js';
 import { EDITABLE_FIELDS, EXPIRY_DAYS } from './sighting-rules.js';
@@ -26,51 +26,6 @@ export const AUTHOR_SIGHTING = {
 } as const satisfies Prisma.SightingInclude;
 
 export type SightingWithAll = Prisma.SightingGetPayload<{ include: typeof AUTHOR_SIGHTING }>;
-
-export const CANDIDATE_REPORT = {
-  shortCode: true,
-  photos: { orderBy: { position: 'asc' } },
-} as const satisfies Prisma.LostReportInclude;
-
-export type CandidateReport = Prisma.LostReportGetPayload<{ include: typeof CANDIDATE_REPORT }>;
-
-const zone = (lat: number, lng: number): PublicZone => ({
-  lat,
-  lng,
-  radiusMeters: PUBLIC_RADIUS_METERS,
-});
-
-const lastFour = (chip: string | null) => chip?.slice(-4) ?? null;
-
-/** The public view of an open report: what a finder is shown to choose from. */
-export function candidateReportView(
-  report: CandidateReport,
-  photos: SightingPhotos,
-): OpenPublicLostReport {
-  return {
-    // Open reports have a code, a place and both dates.
-    code: formatCode(report.shortCode!.code, appConfig.codePrefix),
-    state: 'OPEN',
-    name: report.name,
-    species: report.species,
-    colors: report.colors,
-    breedKey: report.breedKey,
-    size: report.size,
-    sex: report.sex,
-    coatLength: report.coatLength,
-    collar: report.collar,
-    collarColor: report.collarColor,
-    marks: report.marks,
-    marksNote: report.marksNote,
-    chipLast4: lastFour(report.chipNumber),
-    photos: report.photos.map((photo) => photos.view(photo, { signed: false })),
-    location: zone(report.publicLat!, report.publicLng!),
-    areaLabel: report.areaLabel,
-    lostAt: report.lostAt!.toISOString(),
-    publishedOn: madridDay(report.publishedAt!),
-    hasPhone: report.ownerPhoneCiphertext !== null,
-  };
-}
 
 /** The reports its author said it is, without what their owners decided. */
 function linksOf(sighting: SightingWithAll) {
@@ -114,31 +69,12 @@ export function authorView(
   photos: SightingPhotos,
 ): AuthorSighting {
   const [photo] = sighting.photos;
-  const { exactLat, exactLng, publicLat, publicLng } = sighting;
+  const { exactLat, exactLng } = sighting;
 
   return {
-    id: sighting.id,
-    status: sighting.status,
-    inCustody: sighting.inCustody,
-    species: sighting.species,
-    colors: sighting.colors,
-    breedKey: sighting.breedKey,
-    size: sighting.size,
-    sex: sighting.sex,
-    coatLength: sighting.coatLength,
-    collar: sighting.collar,
-    collarColor: sighting.collarColor,
-    marks: sighting.marks,
-    marksNote: sighting.marksNote,
-    noMarksSeen: sighting.noMarksSeen,
-    comment: sighting.comment,
-    chipLast4: lastFour(sighting.chipNumber),
-    occurredAt: sighting.occurredAt.toISOString(),
-    publishedOn: madridDay(sighting.publishedAt),
+    ...sightingFacts(sighting),
     // Only a withdrawn sighting hides its photo, which its author may still see.
     photo: photo ? photos.view(photo, { signed: sighting.status === 'WITHDRAWN' }) : null,
-    location: publicLat === null || publicLng === null ? null : zone(publicLat, publicLng),
-    areaLabel: sighting.areaLabel,
     // Sightings of a shelter are not managed by whoever reported them.
     shelter: null,
     adoptedVia: null,

@@ -1,59 +1,12 @@
 // What the owner of a report reads about a match. Every field is listed: a
 // contact, an exact point or a distance in meters has nowhere to travel in.
-import {
-  compareCandidates,
-  hardFilters,
-  matchDistance,
-  PUBLIC_RADIUS_METERS,
-} from '@huellas/shared';
-import type { OwnerMatch, PublicSighting, ScoreResult } from '@huellas/shared';
-import { toPhotoDto } from '../common/photos/photo-dto.js';
+import { compareCandidates, hardFilters, matchDistance } from '@huellas/shared';
+import type { OwnerMatch, ScoreResult } from '@huellas/shared';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
+import { toPublicSighting } from '../common/views/public-sighting.js';
 import { explanationOf } from '../matching/match-alerts.js';
 import { reportSubject, sightingSubject } from '../matching/subjects.js';
-import type { MatchInContext, SeenSighting } from './match-access.js';
-import { madridDay } from '../common/days.js';
-
-export function toPublicSighting(sighting: SeenSighting, storage: PhotoStorage): PublicSighting {
-  const { shelter, publicLat, publicLng } = sighting;
-  const [photo] = sighting.photos;
-
-  return {
-    id: sighting.id,
-    status: sighting.status,
-    inCustody: sighting.inCustody,
-    species: sighting.species,
-    colors: sighting.colors,
-    breedKey: sighting.breedKey,
-    size: sighting.size,
-    sex: sighting.sex,
-    coatLength: sighting.coatLength,
-    collar: sighting.collar,
-    collarColor: sighting.collarColor,
-    marks: sighting.marks,
-    marksNote: sighting.marksNote,
-    noMarksSeen: sighting.noMarksSeen,
-    comment: sighting.comment,
-    chipLast4: sighting.chipNumber?.slice(-4) ?? null,
-    occurredAt: sighting.occurredAt.toISOString(),
-    publishedOn: madridDay(sighting.publishedAt),
-    photo: photo ? toPhotoDto(photo, storage, { signed: false }) : null,
-    location:
-      publicLat === null || publicLng === null
-        ? null
-        : { lat: publicLat, lng: publicLng, radiusMeters: PUBLIC_RADIUS_METERS },
-    areaLabel: sighting.areaLabel,
-    shelter: shelter ? { id: shelter.id, name: shelter.name } : null,
-    adoptedVia:
-      shelter && sighting.closeCause === 'ADOPTED'
-        ? {
-            shelterName: shelter.name,
-            publicPhone: shelter.publicPhone,
-            publicEmail: shelter.publicEmail,
-          }
-        : null,
-  };
-}
+import type { MatchInContext } from './match-access.js';
 
 /** Which of the two rules that an owner may overrule the pair does not pass. */
 function fitOf({ lostReport, sighting }: MatchInContext): OwnerMatch['fit'] {

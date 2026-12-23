@@ -1,10 +1,11 @@
-// How a report is read by its owner. Every field is listed one by one.
+// How a report is read by its owner, whether it was asked for or changed by taking
+// something from a sighting. Every field is listed one by one.
 import { appConfig, formatCode, PUBLIC_RADIUS_METERS } from '@huellas/shared';
 import type { OwnerLostReport } from '@huellas/shared';
-import { madridDay } from '../common/days.js';
-import { toPhotoDto } from '../common/photos/photo-dto.js';
-import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import { madridDay } from '../days.js';
+import { toPhotoDto } from '../photos/photo-dto.js';
+import type { PhotoStorage } from '../ports/photo-storage.port.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 
 export const OWNER_REPORT = {
   shortCode: { select: { code: true } },

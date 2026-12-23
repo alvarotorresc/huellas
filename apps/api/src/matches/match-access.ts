@@ -3,28 +3,20 @@
 import { isSightingPublic } from '@huellas/shared';
 import { AppError } from '../common/app-error.js';
 import type { Tx } from '../common/ports/tx.js';
+import { PUBLIC_SIGHTING, shelterInput } from '../common/views/public-sighting.js';
+import type { SightingRow } from '../common/views/public-sighting.js';
 import type { Prisma } from '../generated/prisma/client.js';
-
-export const SIGHTING_AS_SEEN = {
-  photos: { orderBy: { position: 'asc' } },
-  shelter: { include: { verification: { select: { status: true } } } },
-} as const satisfies Prisma.SightingInclude;
-
-export type SeenSighting = Prisma.SightingGetPayload<{ include: typeof SIGHTING_AS_SEEN }>;
 
 export const MATCH_WITH_CONTEXT = {
   lostReport: true,
-  sighting: { include: SIGHTING_AS_SEEN },
+  sighting: { include: PUBLIC_SIGHTING },
 } as const satisfies Prisma.MatchInclude;
 
 export type MatchInContext = Prisma.MatchGetPayload<{ include: typeof MATCH_WITH_CONTEXT }>;
 
 /** Withdrawn content, and that of a shelter that is not public, is gone for everybody. */
-export function isVisibleSighting({ status, shelter }: SeenSighting): boolean {
-  const holder = shelter
-    ? { status: shelter.status, verification: shelter.verification?.status ?? null }
-    : undefined;
-  return isSightingPublic({ status }, holder) !== false;
+export function isVisibleSighting({ status, shelter }: SightingRow): boolean {
+  return isSightingPublic({ status }, shelter ? shelterInput(shelter) : undefined) !== false;
 }
 
 /**
