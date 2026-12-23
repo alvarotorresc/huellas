@@ -1,6 +1,9 @@
 // What the administrator is told by email: one summary a day, and at once only
 // what cannot wait, which no flood can turn into an inbox full of messages.
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { NOTIFICATION_PORT } from '../../src/common/ports/notification.port.js';
+import type { NotificationPort } from '../../src/common/ports/notification.port.js';
 import { createWorld } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
 import { administrator } from '../shelters/kit.js';
@@ -111,5 +114,26 @@ describe('the daily summary', () => {
     expect(digests(await mailed(morning(2, 20)))).toEqual([]);
     expect(digests(await mailed(morning(3, 2)))).toEqual([]);
     expect(digests(await mailed(morning(3, 8)))).toHaveLength(1);
+  });
+});
+
+describe('accounts that reach their limit', () => {
+  it('should be told about once a day, however many there are', async () => {
+    const administratorRow = await world.prisma.user.findFirstOrThrow({ where: { isAdmin: true } });
+    const port = world.app.get<NotificationPort>(NOTIFICATION_PORT);
+    for (let i = 0; i < 6; i++) {
+      await world.prisma.$transaction((tx) =>
+        port.notify(tx, {
+          key: 'ADMIN_ACCOUNT_FLAGGED',
+          recipient: { userId: administratorRow.id },
+          entity: { type: 'COMPLAINT', id: randomUUID() },
+        }),
+      );
+    }
+
+    const mails = await world.deliver();
+
+    expect(mails.map((mail) => mail.key)).toEqual(['ADMIN_ACCOUNT_FLAGGED']);
+    expect(await world.deliver()).toEqual([]);
   });
 });
