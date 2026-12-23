@@ -34,6 +34,9 @@ interface Props {
   celebrate?: boolean;
 }
 
+/** Without a photo, this one sits in the doorway instead of standing behind it. */
+const INSIDE = 'alleycat';
+
 /**
  * The animal is home: the one celebration of the product. It is only for a
  * report closed because the animal came back.
@@ -66,20 +69,26 @@ export function Homecoming({
       <h1 className={styles.title}>{t('title', { name })}</h1>
       <div className={styles.stage}>
         <div className={[styles.door, !photo && styles.closed].filter(Boolean).join(' ')}>
-          {FRIENDS.map(({ character, className, look }, index) => (
-            <div key={character} className={className}>
-              <PackCharacter
-                character={character}
-                mood="happy"
-                look={look}
-                peek
-                peekDelay={520 + index * 110}
-              />
-            </div>
-          ))}
+          {FRIENDS.filter((friend) => photo || friend.character !== INSIDE).map(
+            ({ character, className, look }, index) => (
+              <div key={character} className={className}>
+                <PackCharacter
+                  character={character}
+                  mood="happy"
+                  look={look}
+                  peek
+                  peekDelay={520 + index * 110}
+                />
+              </div>
+            ),
+          )}
           <div ref={frameRef} className={styles.arch}>
-            {photo && (
+            {photo ? (
               <Photo {...photo} alt={t('photo', { name })} className={styles.photo} priority />
+            ) : (
+              <div className={styles.resident}>
+                <PackCharacter character={INSIDE} mood="happy" look={[0, 0.2]} peek />
+              </div>
             )}
           </div>
         </div>

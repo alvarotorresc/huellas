@@ -91,6 +91,15 @@ describe('coming home', () => {
     expect(feedback.play).not.toHaveBeenCalled();
     expect(document.querySelectorAll('[data-pack][data-mood="happy"]')).toHaveLength(4);
   });
+
+  it('should seat one of them in the doorway when there is no photo', () => {
+    renderWithTexts(<Homecoming name="Misi">Gracias.</Homecoming>);
+
+    const animals = document.querySelectorAll('[data-pack]');
+    expect(animals).toHaveLength(4);
+    expect(new Set([...animals].map((animal) => animal.getAttribute('data-pack'))).size).toBe(4);
+    expect(document.querySelector('img')).toBeNull();
+  });
 });
 
 // The rule of README.md: no mascot while deciding or when something fails.
