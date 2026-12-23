@@ -25,6 +25,8 @@ interface Props {
   /** Starts on the second tap. */
   initiallyArmed?: boolean;
   busy?: boolean;
+  /** Off for a report that is not published yet: nothing can be confirmed. */
+  canAccept?: boolean;
 }
 
 /**
@@ -41,6 +43,7 @@ export function DecisionButtons({
   onChange,
   initiallyArmed = false,
   busy = false,
+  canAccept = true,
 }: Props) {
   const t = useTranslations('decision');
   const { vibrate } = useFeedback();
@@ -110,16 +113,18 @@ export function DecisionButtons({
       aria-label={t('group', { name })}
       onKeyDown={escape}
     >
-      <Button
-        ref={primaryRef}
-        className={styles.wide}
-        loading={busy}
-        icon={armed ? <ConfirmIcon weight="bold" aria-hidden="true" /> : undefined}
-        data-armed={armed || undefined}
-        onClick={(event) => accept(event.timeStamp)}
-      >
-        {armed ? t(revealsContact ? 'confirmContact' : 'confirm', { name }) : t('accept')}
-      </Button>
+      {canAccept && (
+        <Button
+          ref={primaryRef}
+          className={styles.wide}
+          loading={busy}
+          icon={armed ? <ConfirmIcon weight="bold" aria-hidden="true" /> : undefined}
+          data-armed={armed || undefined}
+          onClick={(event) => accept(event.timeStamp)}
+        >
+          {armed ? t(revealsContact ? 'confirmContact' : 'confirm', { name }) : t('accept')}
+        </Button>
+      )}
       {armed ? (
         <Button
           variant="text"

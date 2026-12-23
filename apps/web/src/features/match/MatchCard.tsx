@@ -1,0 +1,157 @@
+'use client';
+
+// One sighting beside the animal that was lost: the two photos, why it was put
+// here, what was said, and the three answers. Nothing here celebrates.
+import { MATCHING_TEXTS } from '@huellas/shared';
+import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
+import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import { DecisionButtons } from '../../ui/DecisionButtons';
+import type { Decision } from '../../ui/DecisionButtons';
+import { MatchExplanation } from '../../ui/MatchExplanation';
+import { Photo } from '../../ui/Photo';
+import { PhotoCompare } from '../../ui/PhotoCompare';
+import { useAnimalText, useWhen } from '../animal/describe';
+import { photoSource } from '../animal/photo';
+import { reasonsOf } from './explain';
+import styles from './Match.module.css';
+
+export const DECISIONS = {
+  PENDING: null,
+  ACCEPTED: 'accepted',
+  REJECTED: 'rejected',
+  UNSURE: 'unsure',
+  BLOCKED: null,
+  CLOSED: null,
+} as const;
+
+interface Props {
+  report: OwnerLostReport;
+  match: OwnerMatch;
+  onDecide: (decision: Decision) => void;
+  onChange: () => void;
+  /** A draft can only say "no" and "not sure". */
+  canAccept?: boolean;
+  busy?: boolean;
+  /** Heading level: the first thing on its own screen, or one of a list. */
+  level?: 'h1' | 'h2';
+  /** Below the answers: the contact, once shown. */
+  children?: ReactNode;
+}
+
+export function useSightingTitle() {
+  const t = useTranslations('match');
+  const text = useAnimalText();
+
+  return (match: OwnerMatch, name: string) => {
+    const { sighting } = match;
+    const noun = text.noun(sighting).toLowerCase();
+    const place = sighting.areaLabel;
+    if (sighting.inCustody) return t('heldTitle', { noun, name, sex: text.sexOf(sighting.sex) });
+    return place
+      ? t('seenTitle', { noun, place, sex: text.sexOf(sighting.sex) })
+      : t('seenTitleNowhere', { noun, sex: text.sexOf(sighting.sex) });
+  };
+}
+
+export function MatchCard({
+  report,
+  match,
+  onDecide,
+  onChange,
+  canAccept = true,
+  busy = false,
+  level: Heading = 'h2',
+  children,
+}: Props) {
+  const t = useTranslations('match');
+  const locale = useLocale();
+  const text = useAnimalText();
+  const when = useWhen();
+  const titleOf = useSightingTitle();
+  const { sighting } = match;
+  const name = report.name ?? t('yourAnimal');
+  const [mine] = report.photos;
+  const moment = when.short(sighting.occurredAt, sighting.location);
+  const reasons = reasonsOf(match, { locale, name });
+
+  return (
+    <article className={styles.card}>
+      <Heading className={styles.title}>{titleOf(match, name)}</Heading>
+      <p className={styles.meta}>
+        {[moment, sighting.areaLabel, t(sighting.inCustody ? 'held' : 'seen')]
+          .filter(Boolean)
+          .join(' · ')}
+      </p>
+
+      {mine && sighting.photo ? (
+        <PhotoCompare
+          photos={[
+            {
+              ...photoSource(mine),
+              alt: t('photoMine', { name }),
+              title: name,
+              detail: t('fromProfile'),
+            },
+            {
+              ...photoSource(sighting.photo),
+              alt: t('photoTheirs'),
+              title: t('theSighting'),
+              detail: moment,
+            },
+          ]}
+        />
+      ) : (
+        <div className={styles.lonely}>
+          {sighting.photo ? (
+            <Photo {...photoSource(sighting.photo)} alt={t('photoTheirs')} priority />
+          ) : (
+            <p>{t('noPhoto')}</p>
+          )}
+        </div>
+      )}
+
+      {match.score === null ? (
+        <p>{MATCHING_TEXTS[locale].reasons.NOT_COMPARABLE}</p>
+      ) : (
+        <MatchExplanation
+          score={match.score}
+          sameChip={match.chip === 'SAME'}
+          agrees={reasons.agrees}
+          doubts={reasons.doubts}
+        />
+      )}
+
+      <p>{[`${text.summary(sighting)}.`, ...text.details(sighting)].join(' ')}</p>
+      {(sighting.comment || sighting.marksNote) && (
+        <blockquote className={styles.quote}>
+          {[sighting.marksNote, sighting.comment].filter(Boolean).map((words) => (
+            <p key={words}>«{words}»</p>
+          ))}
+        </blockquote>
+      )}
+
+      {match.status === 'BLOCKED' || match.status === 'CLOSED' ? (
+        <p className={styles.blocked}>
+          {match.status === 'BLOCKED'
+            ? MATCHING_TEXTS[locale].reasons.CONFIRMED_ELSEWHERE
+            : t('closed')}
+        </p>
+      ) : (
+        <div className={styles.answers}>
+          <DecisionButtons
+            key={match.id}
+            name={name}
+            canAccept={canAccept}
+            revealsContact={sighting.inCustody}
+            decision={DECISIONS[match.status]}
+            busy={busy}
+            onDecide={onDecide}
+            onChange={onChange}
+          />
+        </div>
+      )}
+      {children}
+    </article>
+  );
+}

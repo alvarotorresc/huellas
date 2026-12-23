@@ -47,7 +47,7 @@ describe('DecisionButtons', () => {
     await userEvent.click(button('Aplica'));
 
     expect(onDecide).not.toHaveBeenCalled();
-    expect(button('Sí, es Toby: ver su teléfono')).toBeDefined();
+    expect(button('Sí, es Toby: ver su contacto')).toBeDefined();
     expect(screen.getByRole('status').textContent).toContain('Toca otra vez');
   });
 
@@ -118,5 +118,23 @@ describe('DecisionButtons', () => {
 
     expect(onDecide).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Sí, es Toby' })).toBeNull();
+  });
+});
+
+describe('DecisionButtons before publishing', () => {
+  it('should offer only the two answers that change nothing for others', () => {
+    renderWithTexts(
+      <DecisionButtons
+        name="Toby"
+        canAccept={false}
+        decision={null}
+        onDecide={vi.fn()}
+        onChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Aplica' })).toBeNull();
+    expect(button('No aplica')).toBeDefined();
+    expect(button('No estoy seguro')).toBeDefined();
   });
 });

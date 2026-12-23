@@ -1,0 +1,48 @@
+.card {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.title {
+  font: var(--type-title);
+}
+
+h2.title {
+  font: var(--type-section);
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font: var(--type-data);
+}
+
+.lonely {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  border-radius: var(--radius-photo);
+  background: var(--color-soft);
+  color: var(--color-text-muted);
+}
+
+.lonely > span {
+  width: 100%;
+  height: 300px;
+}
+
+.quote {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.blocked {
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-soft);
+  font: var(--type-data);
+}
+
+.answers {
+  padding-top: var(--space-2);
+}

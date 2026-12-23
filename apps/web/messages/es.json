@@ -81,7 +81,19 @@
     "hint": "Es una pista. Decides tú.",
     "chipHint": "Aun así, compruébalo tú.",
     "agrees": "Coincide",
-    "doubts": "No cuadra o no se sabe"
+    "doubts": "No cuadra o no se sabe",
+    "yourAnimal": "tu animal",
+    "heldTitle": "Alguien tiene {sex, select, female {una} other {un}} {noun} que se parece a {name}",
+    "seenTitle": "Han visto {sex, select, female {una} other {un}} {noun} en {place}",
+    "seenTitleNowhere": "Han visto {sex, select, female {una} other {un}} {noun}",
+    "held": "Lo tiene alguien",
+    "seen": "Visto suelto",
+    "photoMine": "Foto de {name}",
+    "photoTheirs": "Foto del aviso",
+    "fromProfile": "Tu foto",
+    "theSighting": "El aviso",
+    "noPhoto": "El aviso no tiene foto.",
+    "closed": "Este aviso ya está cerrado."
   },
   "decision": {
     "group": "¿Es {name}?",
@@ -89,7 +101,7 @@
     "reject": "No aplica",
     "unsure": "No estoy seguro",
     "confirm": "Sí, es {name}",
-    "confirmContact": "Sí, es {name}: ver su teléfono",
+    "confirmContact": "Sí, es {name}: ver su contacto",
     "cancel": "Todavía no",
     "change": "Cambiar",
     "armed": "Toca otra vez para confirmar que es {name}."
