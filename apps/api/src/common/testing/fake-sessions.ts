@@ -1,8 +1,8 @@
 // A double of the session port for the tests of signed-in routes:
 //
-//   createTestApp({ imports: [fakeSessions] });
-//   request(server).get('/api/v1/animals').set(TEST_USER_HEADER, userId);
-import type { DynamicModule } from '@nestjs/common';
+//   createTestApp({ ...fakeSessions });
+//   request(server).get('/api/animals').set(TEST_USER_HEADER, userId);
+import type { TestAppOptions } from '../../../test/app.js';
 import { SESSION_PORT } from '../ports/session.port.js';
 import type { SessionPort } from '../ports/session.port.js';
 
@@ -17,11 +17,7 @@ const sessions: SessionPort = {
   },
 };
 
-class FakeSessionsModule {}
-
-export const fakeSessions: DynamicModule = {
-  module: FakeSessionsModule,
-  global: true,
-  providers: [{ provide: SESSION_PORT, useValue: sessions }],
-  exports: [SESSION_PORT],
-};
+/** Options of `createTestApp` that replace the real session check. */
+export const fakeSessions = {
+  overrides: [[SESSION_PORT, sessions]],
+} satisfies TestAppOptions;

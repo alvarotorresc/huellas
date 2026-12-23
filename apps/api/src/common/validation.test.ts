@@ -40,7 +40,7 @@ describe('shared schemas and sessions', () => {
 
   beforeAll(async () => {
     test = await createTestApp({ controllers: [NotesController] });
-    signedIn = await createTestApp({ controllers: [NotesController], imports: [fakeSessions] });
+    signedIn = await createTestApp({ ...fakeSessions, controllers: [NotesController] });
   });
   afterAll(async () => {
     await test.app.close();
@@ -100,7 +100,7 @@ describe('shared schemas and sessions', () => {
   });
 
   describe('sessions', () => {
-    it('should refuse everybody while nothing checks sessions', async () => {
+    it('should not take the word of a request for who it is', async () => {
       await server().get('/api/notes/mine').set(TEST_USER_HEADER, 'ana').expect(401);
     });
 
