@@ -1,0 +1,282 @@
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import type { OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
+import { NOTIFICATIONS, NOTIFICATION_TIMING } from '@huellas/shared';
+import { PinoLogger } from 'nestjs-pino';
+import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
+import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
+import type { Tx } from '../common/ports/tx.js';
+import { ENV } from '../config/env.js';
+import type { Env } from '../config/env.js';
+import { PrismaService } from '../database/prisma.service.js';
+import { Prisma } from '../generated/prisma/client.js';
+import type { Notification, NotificationKey } from '../generated/prisma/client.js';
+import { MAILER, MailError } from '../mail/mailer.js';
+import type { Mailer } from '../mail/mailer.js';
+import { renderEmail } from '../mail/template.js';
+import { Composer } from './composer.js';
+import type { Composed } from './composer.js';
+import { PUSH_SENDER } from './push-sender.js';
+import type { PushSender } from './push-sender.js';
+import { Recipients } from './recipients.js';
+import { openParams, withoutSealed } from './sealed-params.js';
+import { EMAIL_TEXTS } from './texts.es.js';
+
+export const DISPATCH_INTERVAL_MS = 10_000;
+
+const MINUTE_MS = 60_000;
+const MIN_RETRY_MS = 30_000;
+const MAX_RETRY_MS = 60 * MINUTE_MS;
+/** A message that still fails after this is given up. */
+const GIVE_UP_MS = 24 * 60 * MINUTE_MS;
+/** A code or a link is worth nothing by then. */
+const SHORT_LIVED_MS = 10 * MINUTE_MS;
+/** Longer than any send, so that a slow provider cannot undo the row lock. */
+const TRANSACTION_TIMEOUT_MS = 30_000;
+const MAX_PER_RUN = 200;
+
+type StoredParams = Record<string, string | number>;
+
+const paramsOf = (row: Notification) => (row.params ?? {}) as StoredParams;
+
+/**
+ * Sends what waits in the outbox. Each message is locked while it is sent, and
+ * another process skips it, so two processes never send the same one. A process
+ * that dies half way leaves it pending; the mail provider drops the repetition.
+ */
+@Injectable()
+export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleDestroy {
+  private timer: NodeJS.Timeout | undefined;
+  private running: Promise<unknown> | undefined;
+  private stopping = false;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly composer: Composer,
+    private readonly recipients: Recipients,
+    private readonly logger: PinoLogger,
+    @Inject(MAILER) private readonly mailer: Mailer,
+    @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
+    @Inject(ENV) private readonly env: Env,
+    @Optional() @Inject(PUSH_SENDER) private readonly push?: PushSender,
+  ) {}
+
+  onApplicationBootstrap(): void {
+    // Tests say when to dispatch.
+    if (this.env.NODE_ENV === 'test') return;
+    this.timer = setInterval(() => void this.tick(), DISPATCH_INTERVAL_MS);
+    this.timer.unref();
+  }
+
+  /** Finishes the message being sent; the rest wait for the next start. */
+  async onModuleDestroy(): Promise<void> {
+    this.stopping = true;
+    clearInterval(this.timer);
+    await this.running;
+  }
+
+  /** One round of the timer. A round still running is not started twice. */
+  async tick(): Promise<void> {
+    if (this.running) return;
+    this.running = this.dispatchDue().catch((error: unknown) => {
+      this.logger.error({ err: error }, 'Notifications could not be dispatched');
+    });
+    try {
+      await this.running;
+    } finally {
+      this.running = undefined;
+    }
+  }
+
+  /** Sends everything that is due at `now`. Returns how many messages it handled. */
+  async dispatchDue(now = new Date()): Promise<number> {
+    while (await this.fallBack(now));
+    let handled = 0;
+    while (handled < MAX_PER_RUN && !this.stopping && (await this.dispatchNext(now))) {
+      handled += 1;
+    }
+    return handled;
+  }
+
+  private async dispatchNext(now: Date): Promise<boolean> {
+    // Without a push sender there are no push rows to create, and any left over wait.
+    const channels = this.push ? ['EMAIL', 'PUSH'] : ['EMAIL'];
+    let claimed: string | undefined;
+    try {
+      return await this.prisma.$transaction(
+        async (tx) => {
+          // Critical messages first, then the codes somebody is waiting for.
+          const [next] = await tx.$queryRaw<{ id: string }[]>`
+            SELECT id FROM notifications
+            WHERE status = 'PENDING' AND not_before <= ${now.toISOString()}::timestamptz
+              AND channel::text IN (${Prisma.join(channels)})
+            ORDER BY critical DESC, (key IN ('LOGIN_CODE', 'LOGIN_LINK')) DESC, not_before, id
+            LIMIT 1 FOR UPDATE SKIP LOCKED`;
+          if (!next) return false;
+          claimed = next.id;
+          const row = await tx.notification.findUniqueOrThrow({ where: { id: next.id } });
+          await this.deliver(tx, row, now);
+          return true;
+        },
+        { timeout: TRANSACTION_TIMEOUT_MS },
+      );
+    } catch (error) {
+      if (!claimed) throw error;
+      // Something other than the send failed. It is retried later, so that one
+      // broken row cannot hold back the rest.
+      this.logger.error({ err: error, notificationId: claimed }, 'Notification failed');
+      const row = await this.prisma.notification.findUniqueOrThrow({ where: { id: claimed } });
+      if (row.status === 'PENDING') await this.postpone(this.prisma, row, true, now);
+      return true;
+    }
+  }
+
+  private async deliver(tx: Tx, row: Notification, now: Date): Promise<void> {
+    const params = openParams(this.crypto, row.dedupeKey, paramsOf(row));
+    const composed = await this.composer.compose(tx, row, params);
+    if (!composed) return this.drop(tx, row);
+
+    let send: () => Promise<boolean>;
+    if (row.channel === 'EMAIL') {
+      const to = params.email ? [params.email] : await this.recipients.emailsFor(tx, row);
+      if (to.length === 0) return this.drop(tx, row);
+      send = () => this.sendEmail(row, to, composed);
+    } else {
+      const userId = await this.recipients.pushUserFor(tx, row);
+      send = () => this.sendPush(row, userId, composed);
+    }
+
+    let accepted: boolean;
+    try {
+      accepted = await send();
+    } catch (error) {
+      const retryable = !(error instanceof MailError) || error.retryable;
+      this.logger.warn(
+        {
+          notificationId: row.id,
+          key: row.key,
+          channel: row.channel,
+          // A mail error is safe to write down; others go through the scrubber.
+          ...(error instanceof MailError ? { reason: error.message } : { err: error }),
+        },
+        'Notification not sent',
+      );
+      return this.postpone(tx, row, retryable, now);
+    }
+    if (!accepted) return this.fail(tx, row, now);
+
+    await tx.notification.update({
+      where: { id: row.id },
+      data: {
+        status: 'SENT',
+        sentAt: now,
+        failedAt: null,
+        params: withoutSealed(paramsOf(row)),
+        fallbackDueAt:
+          row.channel === 'PUSH' && row.critical
+            ? new Date(now.getTime() + NOTIFICATION_TIMING.criticalEmailAfterMinutes * MINUTE_MS)
+            : null,
+      },
+    });
+  }
+
+  private async sendEmail(row: Notification, to: string[], composed: Composed): Promise<boolean> {
+    const { title, body, values, link, replyTo } = composed;
+    const content = renderEmail({
+      title,
+      body,
+      values,
+      link: link ? { url: link, label: EMAIL_TEXTS.openLink } : undefined,
+      footer: EMAIL_TEXTS.footer,
+    });
+    await this.mailer.send({ id: row.id, to, replyTo, ...content });
+    return true;
+  }
+
+  private async sendPush(
+    row: Notification,
+    userId: string | null,
+    composed: Composed,
+  ): Promise<boolean> {
+    if (!userId) return false;
+    const { title, body, values, link } = composed;
+    const rendered = renderEmail({ title, body, values, footer: '' });
+    return this.push!.send(userId, {
+      notificationId: row.id,
+      title: rendered.subject,
+      body: rendered.text,
+      url: link,
+    });
+  }
+
+  /** There is nobody to tell or nothing to say any more. */
+  private async drop(tx: Tx, row: Notification): Promise<void> {
+    await tx.notification.update({
+      where: { id: row.id },
+      data: { status: 'CANCELLED', params: withoutSealed(paramsOf(row)) },
+    });
+  }
+
+  /** Later, waiting longer each time; after a while, never. */
+  private async postpone(db: Tx, row: Notification, retryable: boolean, now: Date): Promise<void> {
+    const since = row.failedAt ?? now;
+    const elapsed = now.getTime() - since.getTime();
+    const limit = shortLived(row.key) ? SHORT_LIVED_MS : GIVE_UP_MS;
+    if (!retryable || elapsed >= limit) return this.fail(db, row, now);
+
+    const wait = Math.min(Math.max(elapsed, MIN_RETRY_MS), MAX_RETRY_MS);
+    await db.notification.update({
+      where: { id: row.id },
+      // While pending, `failedAt` is when it first failed.
+      data: { failedAt: since, notBefore: new Date(now.getTime() + wait) },
+    });
+  }
+
+  private async fail(db: Tx, row: Notification, now: Date): Promise<void> {
+    await db.notification.update({
+      where: { id: row.id },
+      data: { status: 'FAILED', failedAt: now, params: withoutSealed(paramsOf(row)) },
+    });
+    const { channels, critical } = NOTIFICATIONS[row.key];
+    if (row.channel === 'PUSH' && (critical || channels === 'BY_AVAILABILITY')) {
+      await this.emailInstead(db, row.id, now);
+    }
+  }
+
+  /** A critical push that nobody acknowledged in time is also sent by email, once. */
+  private async fallBack(now: Date): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const [due] = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM notifications
+        WHERE channel = 'PUSH' AND fallback_due_at <= ${now.toISOString()}::timestamptz
+          AND fallback_sent_at IS NULL AND delivered_at IS NULL
+          AND status IN ('PENDING', 'SENT', 'FAILED')
+        ORDER BY fallback_due_at
+        LIMIT 1 FOR UPDATE SKIP LOCKED`;
+      if (!due) return false;
+      await this.emailInstead(tx, due.id, now);
+      // A push that has not left yet must not arrive after the email.
+      await tx.notification.updateMany({
+        where: { id: due.id, status: 'PENDING' },
+        data: { status: 'FAILED', failedAt: now },
+      });
+      return true;
+    });
+  }
+
+  private async emailInstead(db: Tx, pushId: string, now: Date): Promise<void> {
+    await db.$executeRaw`
+      INSERT INTO notifications (
+        id, key, critical, channel, recipient_user_id, recipient_shelter_id,
+        recipient_sighting_id, entity_type, entity_id, params, dedupe_key, not_before)
+      SELECT uuidv7(), key, critical, 'EMAIL', recipient_user_id, recipient_shelter_id,
+             recipient_sighting_id, entity_type, entity_id, params, dedupe_key,
+             ${now.toISOString()}::timestamptz
+      FROM notifications WHERE id = ${pushId}::uuid
+      ON CONFLICT (dedupe_key, channel) DO NOTHING`;
+    await db.notification.update({ where: { id: pushId }, data: { fallbackSentAt: now } });
+  }
+}
+
+function shortLived(key: NotificationKey): boolean {
+  return key === 'LOGIN_CODE' || key === 'LOGIN_LINK';
+}
