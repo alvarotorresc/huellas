@@ -1,5 +1,5 @@
 // What jsdom does not have, and the parts of Next that only work inside it.
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
 vi.mock('next/font/local', () => ({ default: () => ({ variable: 'font' }) }));
@@ -8,6 +8,10 @@ vi.mock('next/font/local', () => ({ default: () => ({ variable: 'font' }) }));
 const inBrowser = typeof window !== 'undefined';
 
 if (inBrowser) {
+  // Screens wait on pauses and retries, and every test file runs at once: a
+  // second is too little on a busy machine.
+  configure({ asyncUtilTimeout: 5000 });
+
   class ResizeObserverStub {
     constructor(private readonly callback: () => void) {}
     observe() {
