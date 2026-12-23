@@ -365,6 +365,11 @@ model DeviceSession {
   userId            String         @map("user_id") @db.Uuid
   user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   tokenHash         String         @unique @map("token_hash")
+  /// Common to every token of the session, so an old one is still recognised.
+  tokenFamilyHash   String?        @unique @map("token_family_hash")
+  /// The token the last rotation replaced, good for a minute more.
+  previousTokenHash String?        @map("previous_token_hash")
+  rotatedAt         DateTime?      @map("rotated_at") @db.Timestamptz(3)
   platform          DevicePlatform
   status            DeviceStatus   @default(ACTIVE)
   deviceLabel       String?        @map("device_label")
@@ -390,6 +395,8 @@ model AuthChallenge {
   email      String
   kind       AuthChallengeKind
   secretHash String            @map("secret_hash")
+  /// Live requests for one inbox share this, and with it the code.
+  codeSeed   String?           @map("code_seed") @db.Uuid
   userId     String?           @map("user_id") @db.Uuid
   newEmail   String?           @map("new_email")
   attempts   Int               @default(0) @db.SmallInt
@@ -400,6 +407,20 @@ model AuthChallenge {
   @@index([email, kind, createdAt])
   @@index([expiresAt])
   @@map("auth_challenges")
+}
+
+/// A browser or phone that has signed in to an inbox before.
+model KnownDevice {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  emailHash  String   @map("email_hash")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt DateTime @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([emailHash])
+  @@index([expiresAt])
+  @@map("known_devices")
 }
 
 model AdminSecondFactor {
