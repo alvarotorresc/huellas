@@ -1,4 +1,6 @@
-// A stored report or sighting, as the matching rules of the shared package read it.
+// A stored report or sighting, as the matching rules of the shared package read it:
+// at its published point. Whatever is worked out from a subject is read by somebody
+// other than whoever gave the place, so the real one never goes in.
 import type { Subject, Traits } from '@huellas/shared';
 import type { LostReport, Sighting } from '../generated/prisma/client.js';
 
@@ -16,7 +18,7 @@ type Described = Pick<
   | 'chipNumber'
 > & { noMarksSeen?: boolean };
 
-type Located = Pick<LostReport, 'exactLat' | 'exactLng' | 'locationSource'>;
+type Located = Pick<LostReport, 'publicLat' | 'publicLng' | 'locationSource'>;
 
 function traitsOf(row: Described): Traits {
   return {
@@ -35,11 +37,11 @@ function traitsOf(row: Described): Traits {
 }
 
 function subject(row: Described & Located, at: Date | null): Subject | null {
-  if (!at || row.exactLat === null || row.exactLng === null) return null;
+  if (!at || row.publicLat === null || row.publicLng === null) return null;
   return {
     ...traitsOf(row),
     at,
-    point: { lat: row.exactLat, lng: row.exactLng },
+    point: { lat: row.publicLat, lng: row.publicLng },
     fromAddress: row.locationSource === 'ADDRESS',
   };
 }
@@ -49,7 +51,7 @@ export function reportSubject(report: LostReport): Subject | null {
   return subject(report, report.lostAt);
 }
 
-/** `null` once the exact point has been erased with the account of its author. */
+/** `null` for a sighting without a place. */
 export function sightingSubject(sighting: Sighting): Subject | null {
   return subject(sighting, sighting.occurredAt);
 }

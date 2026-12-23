@@ -105,17 +105,17 @@ const CASES: [string, string[], Run][] = [
   ['countryAt', [], (tx) => queries.countryAt(tx, CITY)],
   [
     'reportsNear',
-    ['lost_reports_exact_geo_idx', 'lost_reports_chip_number_idx'],
+    ['lost_reports_public_geo_idx', 'lost_reports_chip_number_idx'],
     (tx) => queries.reportsNear(tx, rowId('sighting', 1)),
   ],
   [
     'sightingsNear',
-    ['sightings_exact_geo_idx', 'sightings_chip_number_idx'],
+    ['sightings_public_geo_idx', 'sightings_chip_number_idx'],
     (tx) => queries.sightingsNear(tx, rowId('report', 1)),
   ],
   [
     'similarSightings',
-    ['sightings_exact_geo_idx'],
+    ['sightings_public_geo_idx'],
     (tx) => queries.similarSightings(tx, rowId('sighting', 1)),
   ],
   [

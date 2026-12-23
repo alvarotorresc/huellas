@@ -34,8 +34,11 @@ export const CREDITS = {
   noMarksSeen: 0.25,
 } as const;
 
+// Every distance is measured between published points, which are the middles of the
+// cells that hold the real places: up to 500 m away from each. The limits leave room
+// for that.
 export const FILTERS = {
-  maxDistanceMeters: 25_000,
+  maxDistanceMeters: 26_000,
   /** Added once when either point was typed as an address. */
   addressToleranceMeters: 300,
   /** How long before the declared time of the loss a sighting still counts. */
@@ -69,6 +72,7 @@ export const COVERAGE_CAPS = [
 
 /** A sighting with nothing to compare is only suggested when near and recent. */
 export const MINIMAL_SCORE = 45;
+export const MINIMAL_MAX_DISTANCE_METERS = 2_000;
 
 export const DIFFERENT_CHIP_FACTOR = 0.25;
 
@@ -82,4 +86,4 @@ export const THRESHOLDS = {
 } as const;
 
 /** Two sightings this close in space and time may show the same animal. */
-export const SIMILAR_SIGHTING = { maxDistanceMeters: 1_000, maxHoursApart: 72 } as const;
+export const SIMILAR_SIGHTING = { maxDistanceMeters: 1_800, maxHoursApart: 72 } as const;

@@ -2,7 +2,9 @@
 // fragments composed here hold only SQL written in this file.
 //
 // Distances are measured on the sphere, as `distanceMeters` of the shared package
-// does, so that a query never leaves out a pair that the matching rules accept.
+// does, so that a query never leaves out a pair that the matching rules accept. And
+// they are measured between published points only: nothing a query keeps, leaves
+// out or orders depends on a real place, which only `countryAt` ever reads.
 import { distanceMeters, FILTERS, limits, SIMILAR_SIGHTING } from '@huellas/shared';
 import type { LatLng } from '@huellas/shared';
 import { Injectable } from '@nestjs/common';
@@ -146,15 +148,15 @@ export class PostgisGeoQueries implements GeoQueries {
 
     return tx.$queryRaw<Nearby[]>`
       SELECT id, "distanceMeters" FROM (
-        SELECT r.id, ST_Distance(r.exact_geo, s.exact_geo, false) AS "distanceMeters"
+        SELECT r.id, ST_Distance(r.public_geo, s.public_geo, false) AS "distanceMeters"
         FROM ${sighting}
-          AND ST_DWithin(r.exact_geo, s.exact_geo, ${CANDIDATE_METERS}::float8, false)
+          AND ST_DWithin(r.public_geo, s.public_geo, ${CANDIDATE_METERS}::float8, false)
           AND s.occurred_at >= r.lost_at - make_interval(hours => ${FILTERS.beforeLossHours}::int)
         UNION
-        SELECT r.id, ST_Distance(r.exact_geo, s.exact_geo, false)
+        SELECT r.id, ST_Distance(r.public_geo, s.public_geo, false)
         FROM ${sighting}
           AND r.chip_number = s.chip_number
-        WHERE r.exact_geo IS NOT NULL AND s.exact_geo IS NOT NULL
+        WHERE r.public_geo IS NOT NULL AND s.public_geo IS NOT NULL
       ) AS candidates
       ORDER BY "distanceMeters", id`;
   }
@@ -171,15 +173,15 @@ export class PostgisGeoQueries implements GeoQueries {
 
     return tx.$queryRaw<Nearby[]>`
       SELECT id, "distanceMeters" FROM (
-        SELECT s.id, ST_Distance(s.exact_geo, r.exact_geo, false) AS "distanceMeters"
+        SELECT s.id, ST_Distance(s.public_geo, r.public_geo, false) AS "distanceMeters"
         FROM ${report}
-          AND ST_DWithin(s.exact_geo, r.exact_geo, ${CANDIDATE_METERS}::float8, false)
+          AND ST_DWithin(s.public_geo, r.public_geo, ${CANDIDATE_METERS}::float8, false)
           AND s.occurred_at >= r.lost_at - make_interval(hours => ${FILTERS.beforeLossHours}::int)
         UNION
-        SELECT s.id, ST_Distance(s.exact_geo, r.exact_geo, false)
+        SELECT s.id, ST_Distance(s.public_geo, r.public_geo, false)
         FROM ${report}
           AND s.chip_number = r.chip_number
-        WHERE r.exact_geo IS NOT NULL AND r.lost_at IS NOT NULL AND s.exact_geo IS NOT NULL
+        WHERE r.public_geo IS NOT NULL AND r.lost_at IS NOT NULL AND s.public_geo IS NOT NULL
       ) AS candidates
       ORDER BY "distanceMeters", id`;
   }
@@ -187,10 +189,10 @@ export class PostgisGeoQueries implements GeoQueries {
   /** Other sightings that may show the animal of this one. */
   similarSightings(tx: Tx, sightingId: string): Promise<Nearby[]> {
     return tx.$queryRaw<Nearby[]>`
-      SELECT s.id, ST_Distance(s.exact_geo, seen.exact_geo, false) AS "distanceMeters"
+      SELECT s.id, ST_Distance(s.public_geo, seen.public_geo, false) AS "distanceMeters"
       FROM sightings seen JOIN sightings s
         ON s.status = 'ACTIVE' AND s.species = seen.species AND s.id <> seen.id
-        AND ST_DWithin(s.exact_geo, seen.exact_geo,
+        AND ST_DWithin(s.public_geo, seen.public_geo,
                        ${SIMILAR_SIGHTING.maxDistanceMeters}::float8, false)
         AND s.occurred_at BETWEEN
           seen.occurred_at - make_interval(hours => ${SIMILAR_SIGHTING.maxHoursApart}::int)

@@ -12,9 +12,9 @@ describe('hardFilters', () => {
     ['six hours before the loss', { at: hoursAfter(-6) }, []],
     ['more than six hours before', { at: hoursAfter(-6.01) }, ['BEFORE_LOSS']],
     ['months later', { at: hoursAfter(5_000) }, []],
-    ['just within 25 km', { point: north(24_999) }, []],
-    ['beyond 25 km', { point: north(25_001) }, ['TOO_FAR']],
-    ['beyond 25 km once tolerated', { point: north(24_800), fromAddress: true }, ['TOO_FAR']],
+    ['just within 26 km', { point: north(25_999) }, []],
+    ['beyond 26 km', { point: north(26_001) }, ['TOO_FAR']],
+    ['beyond 26 km once tolerated', { point: north(25_800), fromAddress: true }, ['TOO_FAR']],
     [
       'everything wrong',
       { species: 'CAT', at: hoursAfter(-24), point: north(30_000) },

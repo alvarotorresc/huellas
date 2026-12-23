@@ -369,8 +369,8 @@ describe('a dog that is lost and comes home', () => {
     expect(dataOf<AnimalDto>(await marta.get(`/animals/${animal.id}`)).breedKey).toBe('mixed');
   });
 
-  it('should not list as similar a sighting more than a kilometre away', () => {
-    expect(result.similar!.map(({ id }) => id)).not.toContain(javiSighting.sighting.id);
+  it('should list as similar what was published close by, the bridge included', () => {
+    expect(result.similar!.map(({ id }) => id)).toContain(javiSighting.sighting.id);
   });
 
   it('should close the report and thank whoever helped', async () => {

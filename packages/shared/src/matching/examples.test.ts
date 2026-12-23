@@ -160,7 +160,7 @@ describe('worked explanations', () => {
   it.each([
     ['SPECIES', 'Este aviso es de un gato y tu anuncio es de un perro.'],
     ['BEFORE_LOSS', 'Este aviso es anterior a la hora en que lo perdiste.'],
-    ['TOO_FAR', 'Este aviso está a más de 25 km de donde lo perdiste.'],
+    ['TOO_FAR', 'Este aviso está a más de 26 km de donde lo perdiste.'],
   ] as const)('should explain why a pair is ruled out: %s', (failure, sentence) => {
     expect(describeFilterFailure(failure, toby, subject({ species: 'CAT' }))).toBe(sentence);
   });

@@ -560,7 +560,6 @@ model LostReport {
   @@index([status, species, lostAt])
   @@index([chipNumber])
   @@index([status, publishedAt])
-  @@index([exactGeo], type: Gist)
   @@index([publicGeo], type: Gist)
   @@map("lost_reports")
 }
@@ -634,7 +633,6 @@ model Sighting {
   @@index([status, inCustody, expiryAnchorAt])
   @@index([authorUserId])
   @@index([shelterId, status])
-  @@index([exactGeo], type: Gist)
   @@index([publicGeo], type: Gist)
   @@map("sightings")
 }

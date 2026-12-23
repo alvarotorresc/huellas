@@ -60,10 +60,10 @@ describe('isSimilarSighting', () => {
   const confirmed = subject();
 
   it.each<[string, Partial<Subject>, boolean]>([
-    ['close and soon after', { point: north(999), at: hoursAfter(71) }, true],
+    ['close and soon after', { point: north(1_799), at: hoursAfter(71) }, true],
     ['three days earlier', { at: hoursAfter(-72) }, true],
     ['another species', { species: 'CAT' }, false],
-    ['further than 1 km', { point: north(1_001) }, false],
+    ['further than 1.8 km', { point: north(1_801) }, false],
     ['more than three days later', { at: hoursAfter(73) }, false],
     ['more than three days earlier', { at: hoursAfter(-73) }, false],
   ])('should judge a sighting %s', (_case, overrides, similar) => {

@@ -28,7 +28,7 @@ describe('reportsNear', () => {
     inDatabase(async (tx) => {
       const far = await report(tx, { at: north(25_200) });
       const near = await report(tx, { at: north(100) });
-      await report(tx, { at: north(26_000) });
+      await report(tx, { at: north(27_000) });
       await report(tx, { species: 'CAT' });
       await report(tx, { status: 'DRAFT' });
       await report(tx, { status: 'CLOSED', closedAt: new Date(), closeReason: 'FOUND' });
@@ -108,7 +108,7 @@ describe('sightingsNear', () => {
         currentLocation: 'SHELTER',
         shelterId: await shelter(tx),
       });
-      await sighting(tx, { at: north(26_000) });
+      await sighting(tx, { at: north(27_000) });
       await sighting(tx, { species: 'CAT' });
       await sighting(tx, { occurredAt: ago(19) });
       await sighting(tx, { status: 'CONFIRMED' });
@@ -148,16 +148,33 @@ describe('sightingsNear', () => {
 
 describe('similarSightings', () => {
   it(
-    'should return free sightings within a kilometre and three days',
+    'should return free sightings close by and within three days',
     inDatabase(async (tx) => {
       const seen = await sighting(tx, { status: 'CONFIRMED' });
-      const close = await sighting(tx, { at: north(900), occurredAt: ago(70) });
-      await sighting(tx, { at: north(1_100) });
+      const close = await sighting(tx, { at: north(1_700), occurredAt: ago(70) });
+      await sighting(tx, { at: north(1_900) });
       await sighting(tx, { at: north(10), occurredAt: ago(80) });
       await sighting(tx, { species: 'CAT' });
       await sighting(tx, { status: 'CONFIRMED' });
 
       expect(ids(await queries.similarSightings(tx, seen))).toEqual([close]);
+    }),
+  );
+});
+
+describe('the real places', () => {
+  it(
+    'should play no part in what is near, only the published points',
+    inDatabase(async (tx) => {
+      // Published at one same point, with real places hundreds of meters apart.
+      const published = { publicLat: HERE.lat, publicLng: HERE.lng };
+      const lost = await report(tx, { ...published, at: north(-400) });
+      const seen = await sighting(tx, { ...published, at: north(450) });
+      const other = await sighting(tx, { ...published, at: north(100) });
+
+      expect(await queries.reportsNear(tx, seen)).toEqual([{ id: lost, distanceMeters: 0 }]);
+      expect(ids(await queries.sightingsNear(tx, lost)).sort()).toEqual([seen, other].sort());
+      expect(await queries.similarSightings(tx, seen)).toEqual([{ id: other, distanceMeters: 0 }]);
     }),
   );
 });
