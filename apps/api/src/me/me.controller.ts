@@ -32,8 +32,9 @@ export class MeController {
     @Body(new ZodPipe(updateMe)) body: UpdateMe,
   ): Promise<Me> {
     const { quietHours, preferences, ...fields } = body;
-    await this.prisma.user.update({
-      where: { id: userId },
+    // The row is written only while the account is still there.
+    const { count } = await this.prisma.user.updateMany({
+      where: { id: userId, status: 'ACTIVE' },
       data: {
         ...fields,
         ...(quietHours !== undefined && {
@@ -45,6 +46,7 @@ export class MeController {
         quietDigestEnabled: preferences?.quietDigest,
       },
     });
+    if (count === 0) throw new AppError('UNAUTHORIZED', 401);
     return this.view.of(userId);
   }
 

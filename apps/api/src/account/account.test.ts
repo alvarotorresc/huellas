@@ -1,14 +1,30 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, Module } from '@nestjs/common';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHarness, uniqueEmail } from '../auth/testing/app.js';
 import type { Harness, Session } from '../auth/testing/app.js';
+import type { AppError } from '../common/app-error.js';
+import { holdActiveAccount } from '../common/held-account.js';
 import { ErasureStepProvider } from '../common/ports/erasure-step.port.js';
 import type { ErasureStep } from '../common/ports/erasure-step.port.js';
 import type { Tx } from '../common/ports/tx.js';
 
 const ran: string[] = [];
 let failing = false;
+/** Set by a test to stop a deletion half way. */
+let pause: ((tx: Tx) => Promise<void>) | undefined;
+
+@ErasureStepProvider()
+@Injectable()
+class PausingStep implements ErasureStep {
+  readonly order = 110;
+
+  async erase(tx: Tx): Promise<void> {
+    const waiting = pause;
+    pause = undefined;
+    await waiting?.(tx);
+  }
+}
 
 /** Stands for the step of another module, to see when and how it runs. */
 function step(order: number, name: string) {
@@ -27,7 +43,7 @@ function step(order: number, name: string) {
   return Step;
 }
 
-@Module({ providers: [step(50, 'later'), step(20, 'earlier')] })
+@Module({ providers: [step(50, 'later'), step(20, 'earlier'), PausingStep] })
 class OtherModules {}
 
 const bearer = { type: 'bearer' } as const;
@@ -189,6 +205,71 @@ describe('deleting the account', { timeout: 30_000 }, () => {
     });
     expect(ran).toEqual([]);
     await remove(session, { confirmFreeze: true }).expect(204);
+  });
+
+  describe('writing while the account is being deleted', () => {
+    /** Starts both and lets the deletion finish only once the write is waiting for it. */
+    const during = async (session: Session, write: () => Promise<number>) => {
+      let finish = () => {};
+      const paused = new Promise<number>((reached) => {
+        pause = async (tx) => {
+          const [row] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+          reached(row!.pid);
+          await new Promise<void>((resolve) => (finish = resolve));
+        };
+      });
+      const removal = remove(session).then((response) => response.status);
+      const deletion = await paused;
+      const written = write();
+      await vi.waitFor(
+        async () => {
+          const waiting = await harness.prisma.$queryRaw<unknown[]>`
+            SELECT 1 FROM pg_stat_activity WHERE ${deletion}::int = ANY(pg_blocking_pids(pid))`;
+          expect(waiting.length).toBeGreaterThan(0);
+        },
+        { timeout: 15_000 },
+      );
+      finish();
+      return [await removal, await written];
+    };
+
+    it('should refuse to change the profile', async () => {
+      const session = await signedIn();
+
+      const statuses = await during(session, () =>
+        harness
+          .client()
+          .patch('/api/v1/me')
+          .auth(session.token, bearer)
+          .send({ emailOptIn: false })
+          .then((response) => response.status),
+      );
+
+      expect(statuses).toEqual([204, 401]);
+      expect((await userOf(session)).emailOptIn).toBe(true);
+    });
+
+    it('should refuse what a module writes holding the account', async () => {
+      const session = await signedIn();
+
+      const statuses = await during(session, () =>
+        harness.prisma
+          .$transaction(async (tx) => {
+            await holdActiveAccount(tx, session.userId);
+            await tx.animalOwner.create({
+              data: {
+                user: { connect: { id: session.userId } },
+                animal: { create: { species: 'CAT', name: 'Survivor' } },
+              },
+            });
+            return 201;
+          })
+          .catch((error: AppError) => error.status),
+      );
+
+      expect(statuses).toEqual([204, 401]);
+      expect(await harness.prisma.animalOwner.count({ where: { userId: session.userId } })).toBe(0);
+    });
   });
 
   it('should refuse fields it does not know', async () => {
