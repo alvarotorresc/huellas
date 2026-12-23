@@ -1,0 +1,81 @@
+.head {
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-radius: 0 0 var(--radius-block) var(--radius-block);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.body > span {
+  justify-self: start;
+}
+
+.summary {
+  font: var(--type-section);
+}
+
+.notice {
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+  font: var(--type-data);
+}
+
+.photo {
+  width: 100%;
+  height: 300px;
+}
+
+.photoActions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.done:empty,
+.problem:empty {
+  display: none;
+}
+
+.done {
+  font: var(--type-data);
+  font-weight: 700;
+}
+
+.problem {
+  color: var(--color-lost);
+  font: var(--type-data);
+  font-weight: 700;
+}
+
+.close {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+
+.ask {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  margin-top: auto;
+  color: inherit;
+  font: var(--type-data);
+  text-underline-offset: 4px;
+}

@@ -1,0 +1,266 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withPictures } from '../../testing/browser';
+import { fakeApi } from '../../testing/fake-api';
+import { ownSighting, sightingId } from '../../testing/fixtures';
+import { renderWithTexts } from '../../testing/render';
+import { keepSession, keptSession } from '../sighting/session';
+import { changesOf, editOf } from './changes';
+import { ManageSighting } from './ManageSighting';
+
+const captcha = vi.hoisted(() => ({ prepare: vi.fn(), take: vi.fn() }));
+vi.mock('../../api/captcha', () => ({ captchaSource: () => captcha }));
+
+const EXCHANGE = 'POST /api/v1/auth/sighting-link/exchange';
+const OWN = `GET /api/v1/sightings/${sightingId}`;
+const PATCH = `PATCH /api/v1/sightings/${sightingId}`;
+const session = { data: { sightingId, sightingToken: 'from-link' } };
+
+const press = (name: RegExp | string) => userEvent.click(screen.getByRole('button', { name }));
+const at = (hash: string) => window.history.replaceState(null, '', `/e${hash}`);
+const form = () => screen.findByRole('button', { name: 'Guardar los cambios' });
+
+beforeEach(() => {
+  captcha.take.mockResolvedValue('solved');
+  at('');
+});
+
+afterEach(() => {
+  sessionStorage.clear();
+  localStorage.clear();
+  vi.clearAllMocks();
+});
+
+describe('changesOf', () => {
+  it('should send nothing when nothing changed', () => {
+    expect(changesOf(ownSighting, editOf(ownSighting))).toEqual({});
+  });
+
+  it('should send what changed', () => {
+    const edit = {
+      ...editOf(ownSighting),
+      comment: ' ',
+      marksNote: 'Cojea mucho',
+      inCustody: true,
+      currentLocation: 'HOME' as const,
+      phone: '600000000',
+      colors: ['BLACK' as const],
+      size: undefined,
+      marks: [],
+      noMarksSeen: true,
+    };
+
+    expect(changesOf(ownSighting, edit)).toEqual({
+      comment: null,
+      marksNote: 'Cojea mucho',
+      inCustody: true,
+      currentLocation: 'HOME',
+      contact: { phone: '+34600000000', email: 'finder@example.test' },
+      colors: ['BLACK'],
+      size: null,
+      marks: [],
+      noMarksSeen: true,
+    });
+  });
+
+  it('should leave alone what may no longer change', () => {
+    const locked = { ...ownSighting, editableFields: ['comment'] };
+    const edit = { ...editOf(locked), comment: 'x', colors: [], email: '' };
+
+    expect(changesOf(locked, edit)).toEqual({ comment: 'x' });
+  });
+});
+
+describe('one’s own sighting', () => {
+  it('should open from the link of the email and clean the address', async () => {
+    at('#s.link.signature');
+    const api = fakeApi({ [EXCHANGE]: session, [OWN]: { data: ownSighting } });
+    renderWithTexts(<ManageSighting />);
+
+    await form();
+    expect(api.of(EXCHANGE)[0]!.body).toEqual({ token: 's.link.signature' });
+    expect(api.of(OWN)[0]!.headers.get('x-sighting-token')).toBe('from-link');
+    expect(window.location.hash).toBe('');
+    expect(keptSession()?.sightingToken).toBe('from-link');
+  });
+
+  it('should save what was corrected', async () => {
+    keepSession({ sightingId, sightingToken: 'kept' });
+    const corrected = { ...ownSighting, comment: 'En la clínica.' };
+    const api = fakeApi({ [OWN]: { data: ownSighting }, [PATCH]: { data: corrected } });
+    renderWithTexts(<ManageSighting />);
+    await form();
+
+    await press('Guardar los cambios');
+    expect(api.of(PATCH)).toHaveLength(0);
+    const comment = screen.getByLabelText(/que ayude/);
+    await userEvent.clear(comment);
+    await userEvent.type(comment, 'En la clínica.');
+    await press('Guardar los cambios');
+
+    expect(await screen.findByText('Cambios guardados.')).toBeTruthy();
+    expect(api.of(PATCH)[0]!.body).toEqual({ comment: 'En la clínica.' });
+  });
+
+  it('should ask for a contact and a place before saying it is held', async () => {
+    keepSession({ sightingId, sightingToken: 'kept' });
+    const anonymous = { ...ownSighting, contact: null };
+    const api = fakeApi({ [OWN]: { data: anonymous }, [PATCH]: { error: 'BAD_REQUEST' } });
+    renderWithTexts(<ManageSighting />);
+    await form();
+
+    await userEvent.click(screen.getByRole('switch', { name: /Ahora lo tengo conmigo/ }));
+    await press('Guardar los cambios');
+    expect(screen.getByText('Di dónde está ahora.')).toBeTruthy();
+    await userEvent.click(screen.getByRole('radio', { name: 'En mi casa' }));
+    await userEvent.type(screen.getByLabelText('Teléfono'), '600000000');
+    await press('Guardar los cambios');
+
+    expect(await screen.findByText(/La petición no es correcta/)).toBeTruthy();
+    expect(api.of(PATCH)[0]!.body).toMatchObject({ inCustody: true, currentLocation: 'HOME' });
+  });
+
+  it('should only offer what a confirmed sighting may still change', async () => {
+    keepSession({ sightingId, sightingToken: 'kept' });
+    fakeApi({
+      [OWN]: {
+        data: {
+          ...ownSighting,
+          status: 'CONFIRMED',
+          inCustody: true,
+          currentLocation: 'VET',
+          editableFields: ['comment', 'currentLocation', 'photo', 'marksNote'],
+          links: [{ reportCode: 'H-7K2QX', reportName: 'Toby' }],
+        },
+      },
+    });
+    renderWithTexts(<ManageSighting />);
+    await form();
+
+    expect(screen.getByText(/La familia ha confirmado/)).toBeTruthy();
+    expect(screen.getByText('Has dicho que puede ser Toby.')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'En un veterinario' })).toBeTruthy();
+    expect(screen.queryByLabelText('Teléfono')).toBeNull();
+    expect(screen.queryByRole('button', { name: /color, tamaño/ })).toBeNull();
+  });
+
+  it('should change and remove the photo', async () => {
+    keepSession({ sightingId, sightingToken: 'kept' });
+    withPictures();
+    const api = fakeApi({
+      [OWN]: [{ data: ownSighting }, { data: { ...ownSighting, photo: null } }],
+      [`PUT /api/v1/sightings/${sightingId}/photo`]: { data: ownSighting },
+      [`DELETE /api/v1/sightings/${sightingId}/photo`]: { status: 204 },
+    });
+    renderWithTexts(<ManageSighting />);
+    await form();
+
+    await userEvent.upload(
+      screen.getByLabelText(/Cambiar la foto/),
+      new File(['x'], 'a.jpg', { type: 'image/jpeg' }),
+    );
+    expect(await screen.findByText('Foto guardada.')).toBeTruthy();
+    await press('Quitar la foto');
+
+    expect(await screen.findByText('Foto quitada.')).toBeTruthy();
+    expect(screen.getByLabelText(/Añadir una foto/)).toBeTruthy();
+    expect(api.calls.map((call) => call.method)).toEqual(['GET', 'PUT', 'DELETE', 'GET']);
+  });
+
+  it('should close only after a second answer', async () => {
+    keepSession({ sightingId, sightingToken: 'kept' });
+    const close = `POST /api/v1/sightings/${sightingId}/close`;
+    const api = fakeApi({
+      [OWN]: { data: ownSighting },
+      [close]: { data: { ...ownSighting, status: 'CLOSED', editableFields: [] } },
+    });
+    const { container } = renderWithTexts(<ManageSighting />);
+    await form();
+
+    await press('Cerrar este aviso');
+    await press('Dejarlo abierto');
+    expect(api.of(close)).toHaveLength(0);
+    await press('Cerrar este aviso');
+    await press('Sí, cerrar el aviso');
+
+    expect(await screen.findByRole('heading', { name: 'Aviso cerrado' })).toBeTruthy();
+    expect(container.querySelector('[data-pack]')).toBeNull();
+  });
+
+  it('should say when an archived one is only for reading', async () => {
+    keepSession({ sightingId, sightingToken: 'kept' });
+    fakeApi({ [OWN]: { data: { ...ownSighting, status: 'ARCHIVED', editableFields: [] } } });
+    renderWithTexts(<ManageSighting />);
+
+    expect(await screen.findByText('Este aviso está cerrado.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Guardar los cambios' })).toBeNull();
+  });
+
+  it('should ask for a new link when the session runs out', async () => {
+    keepSession({ sightingId, sightingToken: 'old' });
+    fakeApi({ [OWN]: { data: ownSighting }, [PATCH]: { error: 'UNAUTHORIZED', status: 401 } });
+    renderWithTexts(<ManageSighting />);
+    await form();
+
+    await userEvent.type(screen.getByLabelText(/que ayude/), '!');
+    await press('Guardar los cambios');
+
+    expect(await screen.findByRole('heading', { name: 'Este enlace ya no sirve' })).toBeTruthy();
+  });
+
+  it('should send a new link to the address that was left', async () => {
+    at('#s.old.signature');
+    const resend = 'POST /api/v1/sightings/magic-link';
+    const api = fakeApi({
+      [EXCHANGE]: { error: 'LINK_EXPIRED' },
+      [resend]: [{ error: 'BAD_REQUEST' }, { status: 202, data: {} }],
+    });
+    renderWithTexts(<ManageSighting />);
+    const field = await screen.findByLabelText('El correo que dejaste en el aviso');
+
+    await press('Enviarme el enlace');
+    expect(screen.getByText('Revisa el correo.')).toBeTruthy();
+    await userEvent.type(field, 'finder@example.test');
+    await press('Enviarme el enlace');
+    expect(await screen.findByText(/La petición no es correcta/)).toBeTruthy();
+    await press('Enviarme el enlace');
+
+    expect(await screen.findByText(/Si ese correo tiene avisos/)).toBeTruthy();
+    expect(api.of(resend).at(-1)!.body).toEqual({
+      email: 'finder@example.test',
+      captcha: 'solved',
+    });
+  });
+
+  it.each([
+    ['', /Aquí no hay ningún aviso|Abre el enlace del correo/],
+    ['#sign-in-token', /para entrar en tu cuenta/],
+  ])('should explain an address without a sighting: "%s"', async (hash, text) => {
+    at(hash);
+    const api = fakeApi({});
+    renderWithTexts(<ManageSighting />);
+
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect(api.calls).toHaveLength(0);
+  });
+
+  it('should treat a sighting that is gone as none', async () => {
+    keepSession({ sightingId, sightingToken: 'kept' });
+    fakeApi({ [OWN]: { error: 'NOT_FOUND', status: 404 } });
+    renderWithTexts(<ManageSighting />);
+
+    expect(await screen.findByText(/Abre el enlace del correo/)).toBeTruthy();
+  });
+
+  it('should try again after a failure', async () => {
+    keepSession({ sightingId, sightingToken: 'kept' });
+    fakeApi({ [OWN]: [{ error: 'BAD_REQUEST' }, { data: ownSighting }] });
+    renderWithTexts(<ManageSighting />);
+
+    await screen.findByText('No hemos podido abrir tu aviso');
+    await press('Volver a intentarlo');
+
+    await waitFor(async () => expect(await form()).toBeTruthy());
+  });
+});

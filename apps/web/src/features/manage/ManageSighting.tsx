@@ -1,0 +1,124 @@
+'use client';
+
+// One's own sighting, opened from the link of the email or right after sending it.
+import type { AuthorSighting } from '@huellas/shared';
+import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
+import { ApiError } from '../../api/client';
+import { exchangeSightingLink, ownSighting } from '../../api/sightings';
+import { ErrorState, LoadingList } from '../../ui/States';
+import { FlowFrame } from '../shell/FlowFrame';
+import { useRoutes } from '../shell/routes';
+import { useErrorText } from '../shell/useErrorText';
+import { keepSession, keptSession } from '../sighting/session';
+import { AskLink } from './AskLink';
+import { EditSighting } from './EditSighting';
+import styles from './Manage.module.css';
+
+type State =
+  | { phase: 'opening' }
+  | { phase: 'ready'; sighting: AuthorSighting; token: string }
+  | { phase: 'expired' | 'none' | 'other' }
+  | { phase: 'failed'; error: unknown };
+
+/** The token of the email travels after the `#`, which no server ever sees. */
+export function readFragment(): string {
+  return window.location.hash.slice(1);
+}
+
+async function open(fragment: string): Promise<State> {
+  // Sign-in links use the same address; sighting links say what they are.
+  if (fragment && !fragment.startsWith('s.')) return { phase: 'other' };
+  try {
+    if (fragment) keepSession(await exchangeSightingLink(fragment));
+    const session = keptSession();
+    if (!session) return { phase: 'none' };
+    const sighting = await ownSighting(session.sightingId, session.sightingToken);
+    return { phase: 'ready', sighting, token: session.sightingToken };
+  } catch (error) {
+    const code = error instanceof ApiError ? error.code : undefined;
+    if (code === 'LINK_EXPIRED' || code === 'UNAUTHORIZED') return { phase: 'expired' };
+    if (code === 'NOT_FOUND') return { phase: 'none' };
+    return { phase: 'failed', error };
+  }
+}
+
+export function ManageSighting() {
+  const t = useTranslations('manage');
+  const shell = useTranslations('shell');
+  const routes = useRoutes();
+  const errorText = useErrorText();
+  const [fragment] = useState(readFragment);
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<State>({ phase: 'opening' });
+
+  useEffect(() => {
+    let current = true;
+    void open(fragment).then((next) => {
+      if (!current) return;
+      // The token leaves the address bar as soon as it has been used.
+      if (next.phase === 'ready') window.history.replaceState(null, '', window.location.pathname);
+      setState(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [fragment, attempt]);
+
+  const update = useCallback(
+    (sighting: AuthorSighting) =>
+      setState((old) => (old.phase === 'ready' ? { ...old, sighting } : old)),
+    [],
+  );
+
+  const closed = state.phase === 'ready' && state.sighting.status === 'CLOSED';
+
+  return (
+    <FlowFrame>
+      <div className={styles.head} data-surface="block">
+        <h1>{t(closed ? 'closedTitle' : state.phase === 'expired' ? 'expiredTitle' : 'title')}</h1>
+      </div>
+      {state.phase === 'opening' && <LoadingList message={t('opening')} count={1} />}
+      {state.phase === 'ready' &&
+        (closed ? (
+          <div className={styles.body}>
+            <p>{t('closedBody')}</p>
+          </div>
+        ) : (
+          <EditSighting
+            key={state.sighting.id}
+            sighting={state.sighting}
+            token={state.token}
+            onChange={update}
+            onExpired={() => setState({ phase: 'expired' })}
+          />
+        ))}
+      {(state.phase === 'expired' || state.phase === 'none') && (
+        <div className={styles.body}>
+          <p>{t(state.phase === 'expired' ? 'expiredBody' : 'noneBody')}</p>
+          <AskLink />
+        </div>
+      )}
+      {state.phase === 'other' && (
+        <div className={styles.body}>
+          <p>{t('other')}</p>
+        </div>
+      )}
+      {state.phase === 'failed' && (
+        <ErrorState
+          title={t('failed')}
+          body={errorText(state.error)}
+          retryLabel={t('retry')}
+          onRetry={() => {
+            setState({ phase: 'opening' });
+            setAttempt((n) => n + 1);
+          }}
+        />
+      )}
+      <Link href={routes.home} className={styles.home}>
+        {shell('home')}
+      </Link>
+    </FlowFrame>
+  );
+}

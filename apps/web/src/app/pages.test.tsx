@@ -3,12 +3,24 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import messages from '../../messages/es.json';
+import { openReport } from '../testing/fixtures';
 import DefaultLayout from './(default)/layout';
 import DefaultPage, { generateMetadata as defaultMetadata } from './(default)/page';
+import ManagePage, { generateMetadata as manageMetadata } from './(default)/e/page';
 import LocaleLayout, { generateStaticParams } from './[locale]/layout';
 import LocalePage, { generateMetadata } from './[locale]/page';
 import ExplorePage, { generateMetadata as exploreMetadata } from './[locale]/explore/page';
 import LostPage, { generateMetadata as lostMetadata } from './[locale]/lost/page';
+import SightingPage, { generateMetadata as sightingMetadata } from './[locale]/sighting/page';
+import ReportPage, { generateMetadata as reportMetadata } from './[locale]/[code]/page.server';
+import PosterPage, {
+  generateMetadata as posterMetadata,
+} from './[locale]/[code]/poster/page.server';
+import ReportError from './[locale]/[code]/error';
+import ReportNotFound from './[locale]/[code]/not-found';
+import { GET } from './[locale]/[code]/image/route.server';
+import PackagedReportPage from './[locale]/report/page.static';
+import PackagedPosterPage from './[locale]/report/poster/page.static';
 import GlobalNotFound from './global-not-found';
 
 // Outside the React Server Components runtime these only work as stand-ins.
@@ -28,6 +40,13 @@ vi.mock('next/navigation', async () => ({
     throw new Error('NEXT_HTTP_ERROR_FALLBACK;404');
   },
 }));
+vi.mock('next/headers', () => ({ headers: () => Promise.resolve(new Headers()) }));
+const loaded = vi.hoisted(() => ({ report: vi.fn() }));
+vi.mock('../features/report/load', () => ({
+  loadReport: loaded.report,
+  requireReport: loaded.report,
+}));
+
 const render = (node: ReactNode) =>
   renderToStaticMarkup(
     <NextIntlClientProvider locale="es" messages={messages} timeZone="Europe/Madrid">
@@ -36,6 +55,7 @@ const render = (node: ReactNode) =>
   );
 
 const params = (locale: string) => Promise.resolve({ locale });
+const coded = () => Promise.resolve({ locale: 'es', code: 'H-7K2QX' });
 
 describe('pages', () => {
   it('should render the home page in its language', async () => {
@@ -82,14 +102,25 @@ describe('pages', () => {
     await expect(defaultMetadata()).resolves.toMatchObject(expected);
   });
 
-  it('should list the map and leave the placeholder out of search engines', async () => {
+  it('should list the map and leave the forms out of search engines', async () => {
     await expect(exploreMetadata({ params: params('es') })).resolves.toMatchObject({
       robots: undefined,
     });
-    await expect(lostMetadata({ params: params('es') })).resolves.toMatchObject({
-      robots: { index: false },
-    });
+    for (const metadata of [
+      sightingMetadata({ params: params('es') }),
+      lostMetadata({ params: params('es') }),
+      manageMetadata(),
+    ]) {
+      await expect(metadata).resolves.toMatchObject({ robots: { index: false } });
+    }
+  });
+
+  it('should render the screens that fill themselves in the browser', async () => {
     expect(render(await ExplorePage({ params: params('es') }))).toBeDefined();
+    expect(render(await SightingPage({ params: params('es') }))).toContain('activar JavaScript');
+    expect(render(ManagePage())).toBeDefined();
+    expect(render(await PackagedReportPage({ params: params('es') }))).toBeDefined();
+    expect(render(await PackagedPosterPage({ params: params('es') }))).toBeDefined();
   });
 
   it('should say honestly that a loss cannot be published yet', async () => {
@@ -97,6 +128,42 @@ describe('pages', () => {
 
     expect(html).toContain('Todavía no se puede publicar');
     expect(html).toContain('/es/explore?type=seen');
+  });
+
+  it('should render the page of a report and its poster on the server', async () => {
+    loaded.report.mockResolvedValue(openReport);
+
+    expect(render(await ReportPage({ params: coded() }))).toContain('¿Has visto a Toby?');
+    const poster = render(
+      await PosterPage({ params: coded(), searchParams: Promise.resolve({ bn: '1' }) }),
+    );
+    expect(poster).toContain('PERDIDO');
+    await expect(reportMetadata({ params: coded() })).resolves.toMatchObject({
+      title: '¿Has visto a Toby? Se perdió por Triana',
+    });
+    await expect(
+      posterMetadata({ params: coded(), searchParams: Promise.resolve({}) }),
+    ).resolves.toMatchObject({ title: 'Cartel de Toby', robots: { index: false } });
+  });
+
+  it.each([
+    [{ code: 'H-7K2QX', state: 'CLOSED_OTHER', name: 'Toby' }, 'Cartel de H-7K2QX'],
+    [{ code: 'H-7K2QX', state: 'CLOSED_FOUND', name: null }, 'Cartel de H-7K2QX'],
+  ])('should name the poster of a closed report by its code: %o', async (report, title) => {
+    loaded.report.mockResolvedValue(report);
+
+    await expect(
+      posterMetadata({ params: coded(), searchParams: Promise.resolve({}) }),
+    ).resolves.toMatchObject({ title });
+  });
+
+  it('should answer the pages of a report that fails or does not exist', async () => {
+    expect(render(<ReportNotFound />)).toContain('Este anuncio no está disponible');
+    expect(render(<ReportError reset={vi.fn()} />)).toContain('No podemos cargar el anuncio');
+    loaded.report.mockResolvedValue(null);
+    await expect(GET(new Request('http://x'), { params: coded() })).resolves.toMatchObject({
+      status: 404,
+    });
   });
 
   it('should explain in the default language that a page does not exist', () => {

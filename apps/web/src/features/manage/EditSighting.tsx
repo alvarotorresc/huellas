@@ -1,0 +1,234 @@
+'use client';
+
+import type { AuthorSighting } from '@huellas/shared';
+import { Trash } from '@phosphor-icons/react/dist/ssr';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { ApiError } from '../../api/client';
+import {
+  closeSighting,
+  deleteSightingPhoto,
+  ownSighting,
+  setSightingPhoto,
+  updateSighting,
+} from '../../api/sightings';
+import { commentProblem, contactProblem } from '../../drafts/payload';
+import { emptyDraft } from '../../drafts/sighting-draft';
+import { Button } from '../../ui/Button';
+import { Photo } from '../../ui/Photo';
+import { StatusTag } from '../../ui/StatusTag';
+import { Switch } from '../../ui/Switch';
+import { TextField } from '../../ui/TextField';
+import { useAnimalText, useWhen } from '../animal/describe';
+import { photoSource } from '../animal/photo';
+import { useErrorText } from '../shell/useErrorText';
+import { ContactFields } from '../sighting/ContactFields';
+import { PhotoInput } from '../sighting/PhotoInput';
+import { Traits } from '../sighting/Traits';
+import { changesOf, editOf } from './changes';
+import styles from './Manage.module.css';
+
+interface Props {
+  sighting: AuthorSighting;
+  token: string;
+  onChange: (sighting: AuthorSighting) => void;
+  /** The session ran out: a new link is needed. */
+  onExpired: () => void;
+}
+
+type Busy = 'save' | 'photo' | 'close';
+
+export function EditSighting({ sighting, token, onChange, onExpired }: Props) {
+  const t = useTranslations('manage');
+  const form = useTranslations('sighting');
+  const errorText = useErrorText();
+  const animal = useAnimalText();
+  const when = useWhen();
+  const [edit, setEdit] = useState(() => editOf(sighting));
+  const [busy, setBusy] = useState<Busy>();
+  const [message, setMessage] = useState('');
+  const [problem, setProblem] = useState('');
+  const [closing, setClosing] = useState(false);
+  const [tried, setTried] = useState(false);
+
+  const can = (field: string) => sighting.editableFields.includes(field);
+  const confirmed = sighting.status === 'CONFIRMED';
+  const live = confirmed || sighting.status === 'ACTIVE';
+  const change = (changes: Partial<typeof edit>) => {
+    setMessage('');
+    setEdit((old) => ({ ...old, ...changes }));
+  };
+
+  /** Runs one change and says how it went. */
+  const run = async (what: Busy, work: () => Promise<AuthorSighting>, done: string) => {
+    setBusy(what);
+    setProblem('');
+    setMessage('');
+    try {
+      const next = await work();
+      onChange(next);
+      setEdit(editOf(next));
+      setMessage(done);
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'UNAUTHORIZED') onExpired();
+      else setProblem(errorText(error));
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
+  const contact = contactProblem({
+    ...emptyDraft(),
+    phone: edit.phone,
+    email: edit.email,
+    inCustody: edit.inCustody,
+  });
+  const missingLocation = edit.inCustody && !edit.currentLocation && can('currentLocation');
+
+  const save = (event: FormEvent) => {
+    event.preventDefault();
+    setTried(true);
+    const badContact = can('contact') && contact !== null;
+    if (badContact || missingLocation || commentProblem(edit.comment)) return;
+    const changes = changesOf(sighting, edit);
+    if (Object.keys(changes).length === 0) return;
+    void run('save', () => updateSighting(sighting.id, changes, token), t('saved'));
+  };
+
+  const addPhoto = (_dataUrl: string, blob: Blob) =>
+    void run(
+      'photo',
+      () => setSightingPhoto(sighting.id, blob, { x: 0.5, y: 0.5 }, token),
+      t('photoSaved'),
+    );
+
+  const removePhoto = () =>
+    void run(
+      'photo',
+      async () => {
+        await deleteSightingPhoto(sighting.id, token);
+        return ownSighting(sighting.id, token);
+      },
+      t('photoDeleted'),
+    );
+
+  const moment = when.full(sighting.occurredAt, sighting.location);
+
+  return (
+    <div className={styles.body}>
+      <StatusTag status={sighting.inCustody ? 'inCustody' : 'seen'} sex={sighting.sex} />
+      <p className={styles.summary}>{animal.summary(sighting)}</p>
+      <p>{t(sighting.inCustody ? 'held' : 'seen', { ...moment })}</p>
+      {sighting.links.length > 0 && (
+        <p>
+          {t('links', {
+            names: new Intl.ListFormat('es').format(
+              sighting.links.map((link) => link.reportName ?? link.reportCode),
+            ),
+          })}
+        </p>
+      )}
+      {confirmed && <p className={styles.notice}>{t('confirmed')}</p>}
+      {!live && <p className={styles.notice}>{t('closedStatus')}</p>}
+
+      {sighting.photo && (
+        <Photo {...photoSource(sighting.photo)} sensitive={false} alt="" className={styles.photo} />
+      )}
+      {live && can('photo') && (
+        <div className={styles.photoActions}>
+          <PhotoInput title={t(sighting.photo ? 'changePhoto' : 'addPhoto')} onPhoto={addPhoto} />
+          {sighting.photo && (
+            <Button
+              variant="text"
+              loading={busy === 'photo'}
+              icon={<Trash weight="bold" aria-hidden="true" />}
+              onClick={removePhoto}
+            >
+              {t('deletePhoto')}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {live && (
+        <form className={styles.form} onSubmit={save} noValidate>
+          {can('inCustody') && !sighting.inCustody && (
+            <Switch
+              label={t('custody')}
+              detail={t('custodyDetail')}
+              checked={edit.inCustody}
+              onChange={(inCustody) => change({ inCustody })}
+            />
+          )}
+          {(can('contact') || (edit.inCustody && can('currentLocation'))) && (
+            <ContactFields
+              inCustody={edit.inCustody}
+              phone={edit.phone}
+              email={edit.email}
+              currentLocation={edit.currentLocation}
+              onChange={change}
+              problem={tried && can('contact') ? contact : null}
+              missingLocation={tried && missingLocation}
+              contact={can('contact')}
+            />
+          )}
+          {can('comment') && (
+            <TextField
+              multiline
+              label={form('comment')}
+              value={edit.comment}
+              maxLength={500}
+              error={commentProblem(edit.comment) ? form('commentContact') : undefined}
+              onChange={(event) => change({ comment: event.target.value })}
+            />
+          )}
+          {can('marksNote') && (
+            <TextField
+              multiline
+              label={t('note')}
+              value={edit.marksNote}
+              maxLength={500}
+              onChange={(event) => change({ marksNote: event.target.value })}
+            />
+          )}
+          {can('colors') && <Traits value={edit} onChange={change} />}
+          <Button type="submit" loading={busy === 'save'} loadingLabel={t('saving')}>
+            {t('save')}
+          </Button>
+        </form>
+      )}
+
+      <p role="status" className={styles.done}>
+        {message}
+      </p>
+      <p role="alert" className={styles.problem}>
+        {problem}
+      </p>
+
+      {live && (
+        <div className={styles.close}>
+          {closing ? (
+            <>
+              <p>{t('closeExplain')}</p>
+              <Button
+                loading={busy === 'close'}
+                loadingLabel={t('closing')}
+                onClick={() => void run('close', () => closeSighting(sighting.id, token), '')}
+              >
+                {t('closeConfirm')}
+              </Button>
+              <Button variant="secondary" onClick={() => setClosing(false)}>
+                {t('closeCancel')}
+              </Button>
+            </>
+          ) : (
+            <Button variant="secondary" onClick={() => setClosing(true)}>
+              {t('close')}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

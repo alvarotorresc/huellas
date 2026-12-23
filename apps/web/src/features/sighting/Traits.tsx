@@ -1,0 +1,147 @@
+'use client';
+
+// What helps to recognise it. All of it can be skipped.
+import { CaretDown, CaretUp } from '@phosphor-icons/react/dist/ssr';
+import {
+  CATALOG_TEXTS,
+  COAT_LENGTHS,
+  COLLAR_COLORS,
+  COLLAR_STATUSES,
+  SEXES,
+  SIZES,
+} from '@huellas/shared';
+import type {
+  CoatLength,
+  CollarColor,
+  CollarStatus,
+  Color,
+  Locale,
+  Mark,
+  Sex,
+  Size,
+} from '@huellas/shared';
+import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { ChipGroup } from '../../ui/ChipGroup';
+import { ColorPicker } from '../../ui/ColorPicker';
+import { MarksPicker } from '../../ui/MarksPicker';
+import styles from './Sighting.module.css';
+
+export interface TraitValues {
+  colors: Color[];
+  size?: Size;
+  sex?: Sex;
+  coatLength?: CoatLength;
+  collar?: CollarStatus;
+  collarColor?: CollarColor;
+  marks: Mark[];
+  noMarksSeen: boolean;
+}
+
+interface Props {
+  value: TraitValues;
+  onChange: (changes: Partial<TraitValues>) => void;
+  startOpen?: boolean;
+}
+
+/** A question with its answers and the one for "I do not know". */
+function Choice<Key extends string>({
+  label,
+  values,
+  texts,
+  absent,
+  value,
+  onChange,
+}: {
+  label: string;
+  values: readonly Key[];
+  texts: Record<Key, string>;
+  absent: string;
+  value: Key | undefined;
+  onChange: (value: Key | undefined) => void;
+}) {
+  return (
+    <ChipGroup
+      label={label}
+      showLabel
+      value={value ?? ''}
+      onChange={(next) => onChange(next === '' ? undefined : next)}
+      options={[
+        ...values.map((key) => ({ value: key, label: texts[key] })),
+        { value: '' as const, label: absent },
+      ]}
+    />
+  );
+}
+
+export function Traits({ value, onChange, startOpen = false }: Props) {
+  const t = useTranslations('sighting');
+  const texts = CATALOG_TEXTS[useLocale() as Locale];
+  const [open, setOpen] = useState(startOpen);
+  const Caret = open ? CaretUp : CaretDown;
+
+  return (
+    <div className={styles.traits}>
+      <button
+        type="button"
+        className={styles.more}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {t('more')}
+        <Caret weight="bold" aria-hidden="true" />
+      </button>
+      {open && (
+        <div className={styles.traitList}>
+          <ColorPicker value={value.colors} onChange={(colors) => onChange({ colors })} />
+          <Choice
+            label={t('size')}
+            values={SIZES}
+            texts={texts.sizes.values}
+            absent={texts.sizes.absent}
+            value={value.size}
+            onChange={(size) => onChange({ size })}
+          />
+          <Choice
+            label={t('coat')}
+            values={COAT_LENGTHS}
+            texts={texts.coatLengths.values}
+            absent={texts.coatLengths.absent}
+            value={value.coatLength}
+            onChange={(coatLength) => onChange({ coatLength })}
+          />
+          <Choice
+            label={t('sex')}
+            values={SEXES}
+            texts={texts.sexes.values}
+            absent={texts.sexes.absent}
+            value={value.sex}
+            onChange={(sex) => onChange({ sex })}
+          />
+          <Choice
+            label={t('collar')}
+            values={COLLAR_STATUSES}
+            texts={texts.collar.values}
+            absent={texts.collar.absent}
+            value={value.collar}
+            onChange={(collar) => onChange({ collar, collarColor: undefined })}
+          />
+          {value.collar === 'YES' && (
+            <Choice
+              label={t('collarColor')}
+              values={COLLAR_COLORS}
+              texts={texts.collarColors.values}
+              absent={texts.collarColors.absent}
+              value={value.collarColor}
+              onChange={(collarColor) => onChange({ collarColor })}
+            />
+          )}
+          <MarksPicker
+            value={{ marks: value.marks, noMarksSeen: value.noMarksSeen }}
+            onChange={onChange}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
