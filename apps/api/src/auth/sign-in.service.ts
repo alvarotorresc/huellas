@@ -6,6 +6,7 @@ import { AppError } from '../common/app-error.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { DevicePlatform } from '../generated/prisma/client.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
+import { KnownDevices } from './known-device.service.js';
 import { MeView } from './me-view.js';
 import type { Me } from './me-view.js';
 import type { GoogleIdentity } from './google.service.js';
@@ -24,6 +25,8 @@ export interface SignIn {
   me: Me;
   /** Only for Android: the web receives a cookie that its scripts cannot read. */
   token?: string;
+  /** Only for Android too: kept after signing out, and sent as `X-Known-Device`. */
+  deviceKey?: string;
   isNewAccount: boolean;
 }
 
@@ -34,6 +37,7 @@ export class SignInService {
     private readonly prisma: PrismaService,
     private readonly sessions: SessionService,
     private readonly me: MeView,
+    private readonly devices: KnownDevices,
     private readonly limiter: RateLimitService,
     private readonly logger: PinoLogger,
   ) {}
@@ -45,25 +49,30 @@ export class SignInService {
     device: Device,
   ): Promise<SignIn> {
     const { userId, isNewAccount } = await this.findOrCreate(request, email);
+    const known = await this.devices.recognise(request, email);
     // The account may have been deleted or moved to another address since the
     // proof was checked: the row is held while the session is made.
-    const { token } = await this.prisma.$transaction(async (tx) => {
+    const { token, deviceKey } = await this.prisma.$transaction(async (tx) => {
       const held = await tx.$queryRaw<unknown[]>`
         SELECT 1 FROM users
         WHERE id = ${userId}::uuid AND email = ${email} AND status = 'ACTIVE' FOR SHARE`;
       if (held.length === 0) throw new AppError('CONFLICT', 409);
-      return this.sessions.create(tx, {
+      const session = await this.sessions.create(tx, {
         userId,
         ...device,
         userAgent: request.headers['user-agent'],
         locale: DEFAULT_LOCALE,
       });
+      return { ...session, deviceKey: await this.devices.remember(tx, known, email) };
     });
 
     response.setHeader('Cache-Control', 'no-store');
     const web = device.platform === 'WEB';
-    if (web) this.sessions.setCookie(response, token);
-    return { me: await this.me.of(userId), ...(!web && { token }), isNewAccount };
+    if (web) {
+      this.sessions.setCookie(response, token);
+      this.devices.setCookie(response, email, deviceKey);
+    }
+    return { me: await this.me.of(userId), ...(!web && { token, deviceKey }), isNewAccount };
   }
 
   /**

@@ -17,6 +17,8 @@ const schema = z.object({
   SIGN_IN_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(5),
   SIGN_IN_LOCK_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
   SESSION_DAYS: z.coerce.number().int().min(1).max(365).default(180),
+  SIGN_IN_DAILY_EMAILS: z.coerce.number().int().min(1).default(200),
+  SIGN_IN_RESERVED_EMAILS: z.coerce.number().int().min(0).default(50),
 });
 
 export interface AuthConfig {
@@ -36,6 +38,10 @@ export interface AuthConfig {
   attempts: number;
   lockSeconds: number;
   sessionSeconds: number;
+  /** Emails with a code or a link a day, all addresses together. */
+  dailyEmails: number;
+  /** Of those, kept for addresses that have signed in before. */
+  reservedEmails: number;
 }
 
 export const AUTH_CONFIG = Symbol('AuthConfig');
@@ -70,5 +76,7 @@ export function parseAuthConfig(source: Record<string, string | undefined>): Aut
     attempts: env.SIGN_IN_ATTEMPTS,
     lockSeconds: env.SIGN_IN_LOCK_MINUTES * 60,
     sessionSeconds: env.SESSION_DAYS * 24 * 60 * 60,
+    dailyEmails: env.SIGN_IN_DAILY_EMAILS,
+    reservedEmails: env.SIGN_IN_RESERVED_EMAILS,
   };
 }

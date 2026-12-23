@@ -18,7 +18,7 @@
   "SECOND_FACTOR_REQUIRED": "Introduce el segundo factor para continuar.",
   "UNSUPPORTED_MEDIA": "No podemos leer esta imagen. Prueba con una foto en JPEG, PNG o WebP.",
   "INVALID_CODE": "El código no es correcto o ha caducado.",
-  "TOO_MANY_ATTEMPTS": "Has probado demasiadas veces. Espera unos minutos y pide un código nuevo.",
+  "TOO_MANY_ATTEMPTS": "Has probado demasiadas veces. Entra con el enlace del correo, o espera y pide un código nuevo.",
   "SIGNUPS_PAUSED": "Ahora mismo no admitimos cuentas nuevas. Deja tu correo y te avisamos.",
   "LINK_EXPIRED": "Este enlace ha caducado o ya no sirve. Pide uno nuevo.",
   "INVALID_GOOGLE_TOKEN": "No hemos podido entrar con Google. Vuelve a intentarlo.",

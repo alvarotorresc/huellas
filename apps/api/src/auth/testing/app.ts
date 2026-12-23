@@ -6,6 +6,9 @@ import { Global, Module } from '@nestjs/common';
 import type { Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { solveChallenge } from 'altcha-lib';
+import type { Challenge } from 'altcha-lib';
+import { deriveKey } from 'altcha-lib/algorithms/sha';
 import request from 'supertest';
 import { vi } from 'vitest';
 import { AppModule } from '../../app.module.js';
@@ -16,6 +19,8 @@ import { parseEnv } from '../../config/env.js';
 import { configureApp } from '../../create-app.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { AuthChallengeKind } from '../../generated/prisma/client.js';
+import { MAILER } from '../../mail/mailer.js';
+import type { Email } from '../../mail/mailer.js';
 import { NotificationsModule } from '../../notifications/notifications.module.js';
 import { CHALLENGE_SECRETS } from '../challenge-secrets.js';
 import type { ChallengeSecrets } from '../challenge-secrets.js';
@@ -35,10 +40,15 @@ export interface Session {
   token: string;
   userId: string;
   email: string;
+  /** What the device keeps to be recognised as one that has signed in before. */
+  deviceKey: string;
 }
 
 /** A visitor with an address of its own, so that limits do not mix between tests. */
 export class Client {
+  /** The request each address is waiting for a code from, as a screen remembers it. */
+  private readonly requests = new Map<string, string>();
+
   constructor(
     private readonly harness: Harness,
     readonly address = uniqueAddress(),
@@ -57,13 +67,25 @@ export class Client {
   delete = (path: string) => this.send('delete', path);
 
   requestCode(email: string, body: object = {}) {
-    return this.post('/api/v1/auth/code').send({ email, ...body });
+    return this.post('/api/v1/auth/code')
+      .send({ email, ...body })
+      .expect((response) => {
+        const { data } = response.body as { data?: { requestId: string } };
+        if (data) this.requests.set(email.trim().toLowerCase(), data.requestId);
+      });
+  }
+
+  /** The identifier the last request for `email` of this client answered with. */
+  requestId(email: string): string {
+    // A client that never asked has nothing to show: it can only make one up.
+    return this.requests.get(email.trim().toLowerCase()) ?? randomUUID();
   }
 
   verifyCode(email: string, code: string, body: object = {}) {
     return this.post('/api/v1/auth/code/verify').send({
       email,
       code,
+      requestId: this.requestId(email),
       platform: 'ANDROID',
       timeZone: 'Europe/Madrid',
       ...body,
@@ -76,8 +98,18 @@ export class Client {
     await this.requestCode(email).expect(202);
     const code = await this.harness.secretFor(email, 'LOGIN_CODE');
     const response = await this.verifyCode(email, code).expect(200);
-    const { token, me } = (response.body as { data: { token: string; me: { id: string } } }).data;
-    return { token, userId: me.id, email };
+    const { data } = response.body as {
+      data: { token: string; deviceKey: string; me: { id: string } };
+    };
+    return { token: data.token, deviceKey: data.deviceKey, userId: data.me.id, email };
+  }
+
+  /** What the captcha widget would send. */
+  async solveCaptcha(): Promise<string> {
+    const response = await this.get('/api/v1/captcha/challenge').expect(200);
+    const { data: challenge } = response.body as { data: Challenge };
+    const solution = await solveChallenge({ challenge, deriveKey });
+    return Buffer.from(JSON.stringify({ challenge, solution })).toString('base64');
   }
 
   async reauthenticate({ token, userId }: Session): Promise<void> {
@@ -105,9 +137,14 @@ export interface Harness {
   close(): Promise<void>;
 }
 
+export interface AccountHarness extends Harness {
+  /** Emails sent at once, without going through the outbox. */
+  mails: Email[];
+}
+
 export async function createHarness(
   options: { auth?: Partial<AuthConfig>; modules?: Type[]; trustedHops?: number } = {},
-): Promise<Harness> {
+): Promise<AccountHarness> {
   vi.stubEnv('TRUSTED_PROXY_HOPS', String(options.trustedHops ?? 1));
   const env = parseEnv({
     NODE_ENV: 'test',
@@ -117,6 +154,7 @@ export async function createHarness(
   const logs: string[] = [];
   const outbox: NotificationRequest[] = [];
   const notices: string[] = [];
+  const mails: Email[] = [];
 
   @Global()
   @Module({
@@ -147,14 +185,27 @@ export async function createHarness(
 
   const module = await Test.createTestingModule({
     imports: [
-      AppModule.forRoot(env, { write: (line: string) => logs.push(line) }),
+      AppModule.forRoot(env, {
+        write: (line: string) => {
+          if (line.includes('"level":50')) process.stderr.write('DBG ' + line);
+          logs.push(line);
+        },
+      }),
       ...(options.modules ?? []),
     ],
   })
     .overrideModule(NotificationsModule)
     .useModule(Doubles)
     .overrideProvider(AUTH_CONFIG)
-    .useValue({ ...parseAuthConfig({}), ...options.auth })
+    // Every file shares one database, and so one daily ration of email.
+    .useValue({ ...parseAuthConfig({}), dailyEmails: 1_000_000, ...options.auth })
+    .overrideProvider(MAILER)
+    .useValue({
+      send: (email: Email) => {
+        mails.push(email);
+        return Promise.resolve();
+      },
+    })
     // A proof of work that takes no time.
     .overrideProvider(CAPTCHA_CONFIG)
     .useValue({ minCounter: 1, maxCounter: 20, ttlSeconds: 60 })
@@ -168,12 +219,13 @@ export async function createHarness(
 
   const prisma = app.get(PrismaService);
   const secrets = app.get<ChallengeSecrets>(CHALLENGE_SECRETS);
-  const harness: Harness = {
+  const harness: AccountHarness = {
     app,
     prisma,
     logs,
     outbox,
     notices,
+    mails,
     async secretFor(email, kind) {
       const challenge = await prisma.authChallenge.findFirstOrThrow({
         where: { email, kind },

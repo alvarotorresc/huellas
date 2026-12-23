@@ -21,10 +21,9 @@ export class AuthController {
   async code(
     @Req() request: Request,
     @Body(new ZodPipe(requestSignIn)) body: RequestSignIn,
-  ): Promise<object> {
+  ): Promise<{ requestId: string }> {
     const { email, captcha } = body;
-    await this.auth.requestSignIn(request, 'LOGIN_CODE', email, captcha);
-    return {};
+    return { requestId: await this.auth.requestSignIn(request, 'LOGIN_CODE', email, captcha) };
   }
 
   @Post('code/verify')
@@ -34,8 +33,8 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
     @Body(new ZodPipe(verifyCode)) body: VerifyCode,
   ): Promise<SignIn> {
-    const { email, code, ...device } = body;
-    return this.auth.verifyCode(request, response, email, code, device);
+    const { email, code, requestId, ...device } = body;
+    return this.auth.verifyCode(request, response, { email, code, requestId }, device);
   }
 
   @Post('link')

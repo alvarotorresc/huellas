@@ -75,12 +75,13 @@ describe('proving the email again, and changing it', { timeout: 30_000 }, () => 
       const code = await harness.secretFor(mine.email, 'REAUTH_CODE');
 
       await post(theirs, '/api/v1/auth/reauth/verify', { code }).expect(400);
-      // Nor does it open a session.
-      await harness.client().verifyCode(mine.email, code).expect(400);
 
-      await harness.client().requestCode(mine.email).expect(202);
+      const client = harness.client();
+      await client.requestCode(mine.email).expect(202);
       const loginCode = await harness.secretFor(mine.email, 'LOGIN_CODE');
       if (loginCode !== code) {
+        // Nor does it open a session.
+        await client.verifyCode(mine.email, code).expect(400);
         await post(mine, '/api/v1/auth/reauth/verify', { code: loginCode }).expect(400);
       }
       await post(mine, '/api/v1/auth/reauth/verify', { code }).expect(204);
@@ -134,9 +135,12 @@ describe('proving the email again, and changing it', { timeout: 30_000 }, () => 
     it('should ration the codes sent to one address, whoever asks', async () => {
       const target = uniqueEmail();
       for (let i = 0; i < 5; i++) await change(await signedIn(), target).expect(202);
+      const last = await signedIn();
+      const sent = harness.outbox.length;
 
-      await change(await signedIn(), target).expect(429);
-      await harness.client().requestCode(target).expect(429);
+      // Answered alike, and not sent.
+      await change(last, target).expect(202);
+      expect(harness.outbox).toHaveLength(sent);
     });
 
     it('should send the code to the new address and change nothing yet', async () => {
@@ -164,7 +168,8 @@ describe('proving the email again, and changing it', { timeout: 30_000 }, () => 
       });
       await harness.client().post('/api/v1/auth/link').send({ email: other.email }).expect(202);
       const link = await harness.secretFor(other.email, 'LOGIN_LINK');
-      await harness.client().requestCode(other.email).expect(202);
+      const stranger = harness.client();
+      await stranger.requestCode(other.email).expect(202);
       const code = await harness.secretFor(other.email, 'LOGIN_CODE');
       const next = uniqueEmail();
 
@@ -175,7 +180,7 @@ describe('proving the email again, and changing it', { timeout: 30_000 }, () => 
       expect(harness.notices.at(-1)).toBe(other.email);
       await me(session).expect(200);
       await me(other).expect(401);
-      await harness.client().verifyCode(other.email, code).expect(400);
+      await stranger.verifyCode(other.email, code).expect(400);
       await harness
         .client()
         .post('/api/v1/auth/link/exchange')
@@ -192,7 +197,8 @@ describe('proving the email again, and changing it', { timeout: 30_000 }, () => 
     it('should not open a session for an address the account is leaving', async () => {
       const email = uniqueEmail();
       const session = await harness.client().signIn(email);
-      await harness.client().requestCode(email).expect(202);
+      const client = harness.client();
+      await client.requestCode(email).expect(202);
       const code = await harness.secretFor(email, 'LOGIN_CODE');
       const change = new pg.Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
       await change.connect();
@@ -203,19 +209,16 @@ describe('proving the email again, and changing it', { timeout: 30_000 }, () => 
           uniqueEmail(),
           session.userId,
         ]);
-        const attempt = harness
-          .client()
-          .verifyCode(email, code)
-          .then((response) => response.status);
+        const attempt = client.verifyCode(email, code).then((response) => response.status);
         // Committing before the attempt reaches the row would test nothing.
         await vi.waitFor(
           async () => {
             // Within a transaction the view is frozen at the first look.
             await change.query('SELECT pg_stat_clear_snapshot()');
-            const { rows } = await change.query(`
-              SELECT 1 FROM pg_stat_activity
-              WHERE datname = current_database() AND wait_event_type = 'Lock'
-                AND query LIKE '%FOR SHARE%' AND pid <> pg_backend_pid()`);
+            // Only who waits for this connection: another run may share the server.
+            const { rows } = await change.query(
+              'SELECT 1 FROM pg_stat_activity WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid))',
+            );
             expect(rows).toHaveLength(1);
           },
           { timeout: 15_000 },

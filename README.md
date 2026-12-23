@@ -99,7 +99,8 @@ The rest have a local default. Production needs the ones marked, or the API does
 | `SESSION_DAYS`         | Optional      | Life of a session, 180 by default                            |
 | `SIGN_IN_CODE_MINUTES` | Optional      | Life of a sign-in code; also `SIGN_IN_LINK_MINUTES`          |
 | `SIGN_IN_ATTEMPTS`     | Optional      | Wrong codes before a pause of `SIGN_IN_LOCK_MINUTES`         |
-| `TRUSTED_PROXY_HOPS`   | Optional      | Reverse proxies in front, to read the address of the client  |
+| `TRUSTED_PROXY_HOPS`   | Required      | Reverse proxies in front, `0` with none                      |
+| `SIGN_IN_DAILY_EMAILS` | Optional      | Emails with a code or a link a day, 200 by default           |
 
 [crypto]: ./apps/api/src/crypto/README.md
 

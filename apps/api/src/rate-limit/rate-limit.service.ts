@@ -19,7 +19,14 @@ export interface Check {
 }
 
 export type Outcome =
-  | { ok: true; /** Hits left in the tightest rule. */ remaining: number; ids: bigint[] }
+  | {
+      ok: true;
+      /** Hits left in the tightest rule. */
+      remaining: number;
+      /** Hits left in the rule of each check, in the same order. */
+      left: number[];
+      ids: bigint[];
+    }
   | { ok: false; bucket: string; retryAfterSeconds: number };
 
 @Injectable()
@@ -53,7 +60,7 @@ export class RateLimitService {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lock}, 0))`;
       }
 
-      let remaining = Number.POSITIVE_INFINITY;
+      const left: number[] = [];
       for (const { rule, hash, objectId } of hashed) {
         const hits = await tx.rateLimitHit.findMany({
           where: {
@@ -65,7 +72,10 @@ export class RateLimitService {
           orderBy: { createdAt: 'asc' },
         });
         // A repeated object costs nothing in a rule that counts different ones.
-        if (rule.distinct && hits.some((hit) => hit.objectId === objectId)) continue;
+        if (rule.distinct && hits.some((hit) => hit.objectId === objectId)) {
+          left.push(rule.limit - new Set(hits.map((hit) => hit.objectId)).size);
+          continue;
+        }
         const used = rule.distinct ? new Set(hits.map((hit) => hit.objectId)).size : hits.length;
 
         if (used >= rule.limit) {
@@ -76,7 +86,7 @@ export class RateLimitService {
             retryAfterSeconds: Math.max(1, Math.ceil((freedAt - now.getTime()) / 1000)),
           };
         }
-        remaining = Math.min(remaining, rule.limit - used - 1);
+        left.push(rule.limit - used - 1);
       }
 
       const created = await tx.rateLimitHit.createManyAndReturn({
@@ -88,7 +98,8 @@ export class RateLimitService {
         })),
         select: { id: true },
       });
-      return { ok: true as const, remaining, ids: created.map((hit) => hit.id) };
+      const ids = created.map((hit) => hit.id);
+      return { ok: true as const, remaining: Math.min(...left), left, ids };
     });
   }
 
@@ -102,17 +113,21 @@ export class RateLimitService {
     throw new AppError('TOO_MANY_REQUESTS', 429);
   }
 
+  /** Hits of the subject within the window of the rule. */
+  used({ rule, subject }: Check): Promise<number> {
+    return this.prisma.rateLimitHit.count({
+      where: {
+        bucket: rule.bucket,
+        subjectHash: this.hash(subject),
+        createdAt: { gt: new Date(Date.now() - rule.windowSeconds * 1000) },
+      },
+    });
+  }
+
   /** Whether any of the checks has reached its limit, without recording anything. */
   async isExhausted(checks: Check[]): Promise<boolean> {
-    for (const { rule, subject } of checks) {
-      const used = await this.prisma.rateLimitHit.count({
-        where: {
-          bucket: rule.bucket,
-          subjectHash: this.hash(subject),
-          createdAt: { gt: new Date(Date.now() - rule.windowSeconds * 1000) },
-        },
-      });
-      if (used >= rule.limit) return true;
+    for (const check of checks) {
+      if ((await this.used(check)) >= check.rule.limit) return true;
     }
     return false;
   }

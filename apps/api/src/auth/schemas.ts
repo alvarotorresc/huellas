@@ -28,7 +28,7 @@ export const device = {
 const captcha = z.string().max(4096).optional();
 
 export const requestSignIn = z.strictObject({ email, captcha });
-export const verifyCode = z.strictObject({ email, code, ...device });
+export const verifyCode = z.strictObject({ email, code, requestId: z.uuid(), ...device });
 export const exchangeLink = z.strictObject({ token: z.string().max(200), ...device });
 export const verifyReauth = z.strictObject({ code });
 export const googleStart = z.strictObject({

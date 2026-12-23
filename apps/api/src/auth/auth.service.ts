@@ -5,8 +5,10 @@ import { CaptchaService } from '../captcha/index.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { ChallengeService } from './challenge.service.js';
+import { KnownDevices } from './known-device.service.js';
 import { SessionService } from './session.service.js';
 import type { SessionContext } from './session.service.js';
+import { SignInMail } from './sign-in-mail.js';
 import { SignInService } from './sign-in.service.js';
 import type { Device, SignIn } from './sign-in.service.js';
 
@@ -18,32 +20,50 @@ export class AuthService {
     private readonly challenges: ChallengeService,
     private readonly sessions: SessionService,
     private readonly signIns: SignInService,
+    private readonly devices: KnownDevices,
+    private readonly mail: SignInMail,
     private readonly limiter: RateLimitService,
     private readonly captcha: CaptchaService,
   ) {}
 
+  /** Returns the identifier of the request, which typing the code asks for. */
   async requestSignIn(
     request: Request,
     kind: 'LOGIN_CODE' | 'LOGIN_LINK',
     email: string,
     captcha: string | undefined,
-  ): Promise<void> {
-    // Asked by what the origin has done, never by whether the email has an account.
-    const signups = this.limiter.forOrigin(request, { ...LIMITS.signupPerOrigin, limit: 1 });
-    if (await this.limiter.isExhausted(signups)) await this.captcha.assert(captcha);
+  ): Promise<string> {
+    const device = await this.devices.recognise(request, email);
+    if (device) {
+      await this.limiter.enforce(request, [{ rule: LIMITS.codePerDevice, subject: device.id }]);
+      const send = await this.mail.withinDay(true);
+      return this.challenges.issue(kind, email, { send });
+    }
 
-    await this.limitCodes(request, { rule: LIMITS.codePerEmail, subject: email });
-    await this.challenges.issue(kind, email);
+    await this.askCaptcha(request, captcha);
+    const origins = this.limiter.forOrigin(request, LIMITS.codePerOrigin);
+    await this.limiter.enforce(request, [
+      ...origins,
+      ...origins.map(({ subject }) => ({
+        rule: LIMITS.codePerEmailAndOrigin,
+        subject: `${email} ${subject}`,
+      })),
+    ]);
+    const send = await this.mail.toStranger(
+      kind === 'LOGIN_CODE' ? 'code' : 'link',
+      email,
+      await this.devices.hasAny(email),
+    );
+    return this.challenges.issue(kind, email, { send });
   }
 
   async verifyCode(
     request: Request,
     response: Response,
-    email: string,
-    code: string,
+    { email, code, requestId }: { email: string; code: string; requestId: string },
     device: Device,
   ): Promise<SignIn> {
-    await this.challenges.redeemCode(request, 'LOGIN_CODE', { email }, code);
+    await this.challenges.redeemCode(request, 'LOGIN_CODE', { email, requestId }, code);
     await this.cancelSignIns(email);
     return this.signIns.signIn(request, response, email, device);
   }
@@ -62,8 +82,10 @@ export class AuthService {
   async requestReauth(request: Request, { userId }: SessionContext): Promise<void> {
     const { email } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     if (!email) throw new AppError('CONFLICT', 409);
-    await this.limitCodes(request, { rule: LIMITS.codePerAccount, subject: userId });
-    await this.challenges.issue('REAUTH_CODE', email, userId);
+    await this.limitAccount(request, userId, email);
+    // Its own address: it counts against the day, out of the part kept for these.
+    const send = await this.mail.withinDay(true);
+    await this.challenges.issue('REAUTH_CODE', email, { userId, send });
   }
 
   async verifyReauth(request: Request, session: SessionContext, code: string): Promise<void> {
@@ -71,15 +93,28 @@ export class AuthService {
     await this.sessions.markReauthenticated(session.sessionId);
   }
 
-  /** Every code and link costs an email, so each origin and each address has a ration. */
-  async limitCodes(
-    request: Request,
-    target: { rule: typeof LIMITS.codePerEmail; subject: string },
-  ): Promise<void> {
+  /**
+   * What an account may send, and its origin too unless the device is one that
+   * signed in before. All or nothing: a refusal spends nothing.
+   */
+  async limitAccount(request: Request, userId: string, email: string): Promise<void> {
+    const known = await this.devices.recognise(request, email);
     await this.limiter.enforce(request, [
-      target,
-      ...this.limiter.forOrigin(request, LIMITS.codePerOrigin),
+      { rule: LIMITS.codePerAccount, subject: userId },
+      ...(known ? [] : this.limiter.forOrigin(request, LIMITS.codePerOrigin)),
     ]);
+  }
+
+  /**
+   * A captcha for an origin that has made an account today or asked for several
+   * emails this hour. Never by whether the email has an account.
+   */
+  private async askCaptcha(request: Request, solution: string | undefined): Promise<void> {
+    const signups = this.limiter.forOrigin(request, { ...LIMITS.signupPerOrigin, limit: 1 });
+    const emails = this.limiter.forOrigin(request, LIMITS.codeWithoutCaptcha);
+    if ((await this.limiter.isExhausted(signups)) || (await this.limiter.isExhausted(emails))) {
+      await this.captcha.assert(solution);
+    }
   }
 
   /** Signing in one way cancels the codes and links still waiting. */

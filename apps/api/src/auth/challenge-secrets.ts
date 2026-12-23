@@ -5,13 +5,21 @@ import type { AuthChallengeKind } from '../generated/prisma/client.js';
 
 export const CHALLENGE_SECRETS = Symbol('ChallengeSecrets');
 
+/** What a secret is computed from. */
+export interface Seed {
+  id: string;
+  kind: AuthChallengeKind;
+  /** Challenges that share it share their code. */
+  codeSeed?: string | null;
+}
+
 /**
- * The code or link token of a challenge. It is computed from the identifier and a
+ * The code or link token of a challenge. It is computed from identifiers and a
  * server key, so it is never stored: whoever writes the email asks for it when
  * sending, and the database only keeps its hash.
  */
 export interface ChallengeSecrets {
-  secretFor(challenge: { id: string; kind: AuthChallengeKind }): string;
+  secretFor(challenge: Seed): string;
 }
 
 @Injectable()
@@ -20,12 +28,15 @@ export class DerivedSecrets implements ChallengeSecrets {
   private readonly linkKey = appKey('sign-in-link');
   private readonly hashKey = appKey('sign-in-hash');
 
-  secretFor({ id, kind }: { id: string; kind: AuthChallengeKind }): string {
+  secretFor({ id, kind, codeSeed }: Seed): string {
     if (kind === 'LOGIN_LINK') {
       return `${id}.${createHmac('sha256', this.linkKey).update(id).digest('base64url')}`;
     }
     // 48 bits over a million codes: the bias is negligible.
-    const number = createHmac('sha256', this.codeKey).update(id).digest().readUIntBE(0, 6);
+    const number = createHmac('sha256', this.codeKey)
+      .update(codeSeed ?? id)
+      .digest()
+      .readUIntBE(0, 6);
     return String(number % 1_000_000).padStart(6, '0');
   }
 

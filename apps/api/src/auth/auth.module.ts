@@ -12,10 +12,12 @@ import { AUTH_CONFIG, parseAuthConfig } from './config.js';
 import { EmailChangeService } from './email-change.service.js';
 import { GoogleController } from './google.controller.js';
 import { GoogleService } from './google.service.js';
+import { KnownDevices } from './known-device.service.js';
 import { ReauthGuard } from './guards.js';
 import { MeView } from './me-view.js';
 import { OriginGuard } from './origin.guard.js';
 import { SessionService } from './session.service.js';
+import { SignInMail } from './sign-in-mail.js';
 import { SignInService } from './sign-in.service.js';
 
 /** Accounts without passwords. Global: every module needs to know who is asking. */
@@ -28,6 +30,8 @@ import { SignInService } from './sign-in.service.js';
     { provide: APP_GUARD, useExisting: OriginGuard },
     DerivedSecrets,
     { provide: CHALLENGE_SECRETS, useExisting: DerivedSecrets },
+    KnownDevices,
+    SignInMail,
     ChallengeService,
     SessionService,
     { provide: SESSION_PORT, useExisting: SessionService },
@@ -46,6 +50,7 @@ import { SignInService } from './sign-in.service.js';
     ReauthGuard,
     MeView,
     EmailChangeService,
+    KnownDevices,
   ],
 })
 export class AuthModule implements NestModule {

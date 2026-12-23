@@ -2,13 +2,15 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { AppError } from '../common/app-error.js';
+import { holdActiveAccount } from '../common/held-account.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { AuthService } from './auth.service.js';
 import { ChallengeService } from './challenge.service.js';
+import { KnownDevices } from './known-device.service.js';
 import { SessionService } from './session.service.js';
 import type { SessionContext } from './session.service.js';
+import { SignInMail } from './sign-in-mail.js';
 
 export const EMAIL_CHANGE_NOTICE = Symbol('EmailChangeNotice');
 
@@ -25,25 +27,31 @@ export class EmailChangeService {
     private readonly auth: AuthService,
     private readonly challenges: ChallengeService,
     private readonly sessions: SessionService,
-    private readonly limiter: RateLimitService,
+    private readonly devices: KnownDevices,
+    private readonly mail: SignInMail,
     private readonly logger: PinoLogger,
     @Inject(EMAIL_CHANGE_NOTICE) private readonly notice: EmailChangeNotice,
   ) {}
 
   /** Sends a code to the new address, whether or not somebody else uses it. */
   async request(request: Request, { userId }: SessionContext, newEmail: string): Promise<void> {
-    // Also by address: many accounts must not add up to more emails, or more codes
-    // to guess, for one inbox.
-    await this.limiter.enforce(request, [{ rule: LIMITS.codePerEmail, subject: newEmail }]);
-    await this.auth.limitCodes(request, { rule: LIMITS.codePerAccount, subject: userId });
-    await this.challenges.issue('EMAIL_CHANGE_CODE', newEmail, userId);
+    const { email } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    await this.auth.limitAccount(request, userId, email ?? userId);
+    // Many accounts must not add up to more emails for one inbox. It is counted
+    // apart from signing in, which nothing here may use up.
+    const send = await this.mail.toNewAddress(newEmail, await this.devices.hasAny(newEmail));
+    await this.challenges.issue('EMAIL_CHANGE_CODE', newEmail, { userId, send });
   }
 
   /**
    * Moves the account once the new address is proven, and drops every other way
    * in: other sessions, pending codes and links, and the linked Google account.
    */
-  async confirm(request: Request, session: SessionContext, code: string): Promise<void> {
+  async confirm(
+    request: Request,
+    session: SessionContext,
+    code: string,
+  ): Promise<{ email: string; token: string } | null> {
     const { userId, sessionId } = session;
     const { email: newEmail } = await this.challenges.redeemCode(
       request,
@@ -52,7 +60,10 @@ export class EmailChangeService {
       code,
     );
 
+    const current = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const device = await this.devices.recognise(request, current.email ?? userId);
     await this.prisma.$transaction(async (tx) => {
+      await holdActiveAccount(tx, userId);
       const { email: previous } = await tx.user.findUniqueOrThrow({ where: { id: userId } });
       if (previous === newEmail) return;
       // Told only now: whoever typed the code reads that inbox.
@@ -71,9 +82,11 @@ export class EmailChangeService {
         },
         data: { consumedAt: new Date() },
       });
+      await this.devices.move(tx, device, previous, newEmail);
       if (previous) await this.notice.notifyPrevious(tx, previous);
     });
 
     this.logger.info({ userId }, 'Account email changed');
+    return device && { email: newEmail, token: device.token };
   }
 }

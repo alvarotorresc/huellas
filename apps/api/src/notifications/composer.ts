@@ -83,6 +83,7 @@ export class Composer {
   }
 
   private async linkFor(tx: Tx, row: Notification, params: Record<string, string>) {
+    if (row.key === 'LOGIN_CODE') return this.signInLink(tx, row);
     if (NOTIFICATIONS[row.key].destination === 'NONE') return undefined;
     // Secrets go in the fragment, which browsers never send to a server.
     if (row.key === 'LOGIN_LINK') {
@@ -94,6 +95,16 @@ export class Composer {
     if (params.token) return `${this.webUrl}/e#${params.token}`;
     // The web application opens the right screen and records the tap.
     return `${this.webUrl}/n/${row.id}`;
+  }
+
+  /**
+   * The email with a code to sign in carries a link too, which no number of wrong
+   * codes blocks. The codes that prove or change an address carry none.
+   */
+  private async signInLink(tx: Tx, row: Notification): Promise<string | undefined> {
+    const challenge = await tx.authChallenge.findUnique({ where: { id: present(row.entityId) } });
+    if (challenge?.kind !== 'LOGIN_CODE') return undefined;
+    return `${this.webUrl}/e#${this.secretFor({ id: challenge.id, kind: 'LOGIN_LINK' })}`;
   }
 
   private secretFor(challenge: Parameters<ChallengeSecrets['secretFor']>[0]): string {

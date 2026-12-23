@@ -35,7 +35,8 @@ describe('what the logs keep of an account', { timeout: 30_000 }, () => {
       .auth(session.token, bearer)
       .send({ code: change })
       .expect(200);
-    await client.post('/api/v1/auth/link').send({ email: next }).expect(202);
+    secrets.push(session.deviceKey);
+    await harness.client().post('/api/v1/auth/link').send({ email: next }).expect(202);
     const link = await harness.secretFor(next, 'LOGIN_LINK');
     secrets.push(next, change, link, link.split('.')[1]!);
     // The paths that fail write more, so they are walked too.

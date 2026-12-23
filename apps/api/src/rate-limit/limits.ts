@@ -16,10 +16,30 @@ function rule(bucket: string, limit: number, windowSeconds: number, distinct?: b
 
 /** Sliding windows. The subject of each rule is named in the key. */
 export const LIMITS = {
-  codePerEmail: rule('code-email', 5, HOUR),
+  /** Asking for a code or a link. Per email and origin, so nobody spends another's. */
+  codePerEmailAndOrigin: rule('code-email-origin', 5, HOUR),
   codePerOrigin: rule('code-origin', 10, HOUR),
+  /** A device that has signed in before has a ration of its own. */
+  codePerDevice: rule('code-device', 5, HOUR),
   /** A reauthentication or an email change, per account. */
   codePerAccount: rule('code-account', 5, HOUR),
+  /** Emails one inbox gets from unknown devices. Past either, they trickle. */
+  codePerInbox: rule('code-inbox', 10, HOUR),
+  codePerInboxDay: rule('code-inbox-day', 20, DAY),
+  /** What still leaves after that, of codes and of links. */
+  codeTrickle: rule('code-inbox-recent', 1, HOUR),
+  /** The same for the address somebody wants to change to. */
+  codePerNewEmail: rule('code-new-email', 5, HOUR),
+  /** Above this many emails in the hour, an origin solves a captcha. */
+  codeWithoutCaptcha: rule('code-origin', 2, HOUR),
+  /**
+   * Wrong codes of one address a day. Unknown devices stop at twenty; known ones
+   * can go five further, so strangers never use up what is theirs. However many
+   * devices there are, nobody gets past twenty-five.
+   */
+  wrongCodes: rule('code-failed-day', 20, DAY),
+  wrongCodesWithKnownDevice: rule('code-failed-day', 25, DAY),
+  wrongCodesBeforeWarning: rule('code-warning', 1, DAY),
   googlePerOrigin: rule('google-origin', 10, HOUR),
   signupPerOrigin: rule('signup-origin', 3, DAY),
   anonymousSightingPerHour: rule('sighting-anon-hour', 3, HOUR),
@@ -39,6 +59,10 @@ export const LIMITS = {
   /** Apart from `explore`: typing an address must not use up the map. */
   geocoding: rule('geocoding', 60, MINUTE),
   secondFactor: rule('second-factor', 5, 15 * MINUTE),
+  /** Wrong authenticator codes since the last right one. */
+  totpFailures: rule('totp-failed', 10, 30 * DAY),
+  /** Once that many are reached, one more guess a day. */
+  totpWhileFailing: rule('totp-locked', 1, DAY),
 } satisfies Record<string, Rule>;
 
 /** Everything else, per origin and minute. Kept in memory: there is one API process. */

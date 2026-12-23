@@ -12,6 +12,8 @@ describe('the configuration of accounts', () => {
       attempts: 5,
       lockSeconds: 900,
       sessionSeconds: 180 * 24 * 60 * 60,
+      dailyEmails: 200,
+      reservedEmails: 50,
     });
   });
 

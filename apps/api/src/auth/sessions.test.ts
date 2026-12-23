@@ -328,11 +328,11 @@ describe('sessions', { timeout: 30_000 }, () => {
 
     it('should not let another website sign somebody in', async () => {
       const email = uniqueEmail();
-      await harness.client().requestCode(email).expect(202);
+      const client = harness.client();
+      await client.requestCode(email).expect(202);
       const code = await harness.secretFor(email, 'LOGIN_CODE');
 
-      await harness
-        .client()
+      await client
         .verifyCode(email, code, { platform: 'WEB' })
         .set('Origin', 'https://evil.example')
         .expect(403);
@@ -342,7 +342,13 @@ describe('sessions', { timeout: 30_000 }, () => {
         .post('/api/v1/auth/code/verify')
         .set('Origin', 'https://evil.example')
         .type('form')
-        .send({ email, code, platform: 'WEB', timeZone: 'Europe/Madrid' })
+        .send({
+          email,
+          code,
+          requestId: client.requestId(email),
+          platform: 'WEB',
+          timeZone: 'Europe/Madrid',
+        })
         .expect(403);
       expect(await harness.prisma.user.count({ where: { email } })).toBe(0);
     });

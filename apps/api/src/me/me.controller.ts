@@ -1,7 +1,24 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Req } from '@nestjs/common';
-import type { Request } from 'express';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Req,
+  Res,
+} from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { EmailChangeService, MeView, RequireReauth, SessionService } from '../auth/index.js';
+import {
+  EmailChangeService,
+  KnownDevices,
+  MeView,
+  RequireReauth,
+  SessionService,
+} from '../auth/index.js';
 import type { Me, SessionContext } from '../auth/index.js';
 import { AppError } from '../common/app-error.js';
 import { CurrentUser, SignedIn } from '../common/session.js';
@@ -17,6 +34,7 @@ export class MeController {
     private readonly view: MeView,
     private readonly sessions: SessionService,
     private readonly emails: EmailChangeService,
+    private readonly devices: KnownDevices,
   ) {}
 
   @Get()
@@ -67,10 +85,13 @@ export class MeController {
   @RequireReauth()
   async confirmEmail(
     @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
     @CurrentUser() session: SessionContext,
     @Body(new ZodPipe(confirmEmail)) body: ConfirmEmail,
   ): Promise<Me> {
-    await this.emails.confirm(request, session, body.code);
+    const moved = await this.emails.confirm(request, session, body.code);
+    // A browser keeps its key under a name that depends on the address.
+    if (moved && session.viaCookie) this.devices.setCookie(response, moved.email, moved.token);
     return this.view.of(session.userId);
   }
 
@@ -88,12 +109,17 @@ export class MeController {
     }));
   }
 
-  /** Closes every other session. */
+  /** Closes every other session, and forgets every other device. */
   @Delete('sessions')
   @HttpCode(204)
   @SignedIn()
-  async closeOthers(@CurrentUser() { userId, sessionId }: SessionContext): Promise<void> {
+  async closeOthers(
+    @Req() request: Request,
+    @CurrentUser() { userId, sessionId }: SessionContext,
+  ): Promise<void> {
     await this.sessions.revoke(userId, { except: sessionId });
+    const { email } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (email) await this.devices.forget(email, await this.devices.recognise(request, email));
   }
 
   @Delete('sessions/:id')

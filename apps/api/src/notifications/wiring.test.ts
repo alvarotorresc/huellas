@@ -37,7 +37,8 @@ afterAll(async () => {
 describe('a sign-in code', () => {
   it('should travel from the request to an email whose code works', async () => {
     const email = `${randomUUID()}@example.test`;
-    await server().post('/api/v1/auth/code').send({ email }).expect(202);
+    const asked = await server().post('/api/v1/auth/code').send({ email }).expect(202);
+    const { requestId } = (asked.body as { data: { requestId: string } }).data;
 
     await dispatcher.dispatchDue(new Date(Date.now() + 1000));
 
@@ -45,7 +46,7 @@ describe('a sign-in code', () => {
     const code = /\b\d{6}\b/.exec(sent.text)![0];
     await server()
       .post('/api/v1/auth/code/verify')
-      .send({ email, code, platform: 'WEB', timeZone: 'Europe/Madrid' })
+      .send({ email, code, requestId, platform: 'WEB', timeZone: 'Europe/Madrid' })
       .expect(200);
     const stored = await database.prisma.notification.findMany();
     expect(JSON.stringify(stored)).not.toContain(code);
