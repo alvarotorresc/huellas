@@ -4,7 +4,7 @@ import type { Tx } from './tx.js';
 export const REVEAL_PORT = Symbol('RevealPort');
 
 export type RevealedContact = { scamWarningKey: string } & (
-  | { kind: 'PERSON'; phone?: string; email?: string; currentLocation: CurrentLocation }
+  | { kind: 'PERSON'; phone?: string; email?: string; currentLocation: CurrentLocation | null }
   | { kind: 'SHELTER'; name: string; publicPhone?: string; publicEmail: string }
 );
 
