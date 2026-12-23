@@ -20,8 +20,8 @@ Development creates its own file on first use, and tests use throwaway keys.
 
 ## Commands
 
-Run them with `CONTACT_KEYS_FILE` and `DATABASE_URL` set:
-`node dist/crypto/cli.js <command>`.
+Run them with `CONTACT_KEYS_FILE` and `DATABASE_URL` set, in the environment or in
+`.env`, after `pnpm build`: `pnpm contact-keys <command>`.
 
 | Command            | What it does                                         |
 | ------------------ | ---------------------------------------------------- |

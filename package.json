@@ -21,6 +21,7 @@
     "db:migrate": "pnpm --filter @huellas/api db:migrate",
     "db:check-drift": "pnpm --filter @huellas/api db:check-drift",
     "db:seed": "pnpm --filter @huellas/api db:seed",
+    "contact-keys": "pnpm --filter @huellas/api contact-keys",
     "prepare": "lefthook install && pnpm codegen"
   },
   "devDependencies": {

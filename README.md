@@ -86,6 +86,7 @@ The rest have a local default. Production needs the ones marked, or the API does
 | ---------------------- | ------------- | ------------------------------------------------------------ |
 | `APP_SECRET`           | Required      | At least 32 characters; keys for codes, limits and captcha   |
 | `CONTACT_KEYS_FILE`    | Required      | Keys that encrypt contacts, see [`crypto`][crypto]           |
+| `FUZZ_SECRET`          | Required      | At least 32 characters; hides exact points. Never change it  |
 | `WEB_URL`, `API_URL`   | Required      | Origins of the web and of the API, for links and redirects   |
 | `PHOTO_DIR`            | Required      | Folder of the photos                                         |
 | `MEDIA_URL_SECRET`     | Required      | At least 32 characters; signs the addresses of photos        |
@@ -93,6 +94,7 @@ The rest have a local default. Production needs the ones marked, or the API does
 | `BREVO_API_KEY`        | With `brevo`  | Sends the email                                              |
 | `MAIL_FROM`            | With `brevo`  | Address the email comes from                                 |
 | `MAIL_SINK_DIR`        | Optional      | Where `sink` writes                                          |
+| `GEOCODING_URL`        | Optional      | Address search service, CartoCiudad by default               |
 | `GOOGLE_CLIENT_ID`     | Optional      | Turns on signing in with Google, with `GOOGLE_CLIENT_SECRET` |
 | `SESSION_DAYS`         | Optional      | Life of a session, 180 by default                            |
 | `SIGN_IN_CODE_MINUTES` | Optional      | Life of a sign-in code; also `SIGN_IN_LINK_MINUTES`          |
@@ -111,6 +113,7 @@ The rest have a local default. Production needs the ones marked, or the API does
 | `pnpm typecheck`      | TypeScript, without emitting                        |
 | `pnpm test`           | All tests with coverage; needs the database running |
 | `pnpm db:seed`        | Loads invented data for local development           |
+| `pnpm contact-keys`   | Creates and rotates the contact keys, after a build |
 | `pnpm db:check-drift` | Fails if the Prisma schema and the database differ  |
 | `pnpm format`         | Formats everything                                  |
 | `pnpm db:up`          | Starts the database                                 |
