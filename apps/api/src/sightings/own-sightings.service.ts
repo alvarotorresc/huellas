@@ -33,7 +33,12 @@ import { columnsOf, inputOf } from './sighting-columns.js';
 import { openContact, sealContact } from './sighting-contact.js';
 import { SightingPhotos } from './sighting-photos.js';
 import type { PhotoUpload } from './sighting-photos.js';
-import { assertEditable, assertNotInTheFuture, SCORED_FIELDS } from './sighting-rules.js';
+import {
+  assertEditable,
+  assertNotInTheFuture,
+  LIVE_STATUSES,
+  SCORED_FIELDS,
+} from './sighting-rules.js';
 
 /** Edits close together reach the owner as one message. */
 const UPDATE_WINDOW_MS = 15 * 60 * 1000;
@@ -184,6 +189,26 @@ export class OwnSightingsService {
           );
         }
       }
+    });
+    return this.authored.get(sightingId);
+  }
+
+  /**
+   * "Yes, it is still with me": the sixty days start over, as many times as it is
+   * asked.
+   */
+  async renew(sightingId: string): Promise<AuthorSighting> {
+    await this.prisma.$transaction(async (tx) => {
+      const sighting = await this.lock(tx, sightingId);
+      if (!LIVE_STATUSES.includes(sighting.status)) {
+        throw new AppError('SIGHTING_NOT_ACTIVE', 409);
+      }
+      // Only whoever has the animal is ever asked.
+      if (!sighting.inCustody) throw new AppError('INVALID_TRANSITION', 409);
+      await tx.sighting.update({
+        where: { id: sightingId },
+        data: { expiryAnchorAt: new Date(), custodyCheckSentAt: null },
+      });
     });
     return this.authored.get(sightingId);
   }

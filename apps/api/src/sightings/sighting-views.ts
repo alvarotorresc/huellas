@@ -7,14 +7,13 @@ import {
   keepsSightingAlive,
 } from '@huellas/shared';
 import type { AuthorSighting } from '@huellas/shared';
-import { madridDay } from '../common/days.js';
+import { dayAfter } from '../clocks/deadlines.js';
 import { sightingFacts } from '../common/views/public-sighting.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { Contact } from './sighting-contact.js';
+import { ANSWER_DAYS } from './sighting-deadlines.js';
 import { EDITABLE_FIELDS, EXPIRY_DAYS } from './sighting-rules.js';
 import type { SightingPhotos } from './sighting-photos.js';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const AUTHOR_SIGHTING = {
   contact: true,
@@ -49,8 +48,10 @@ function expiresOn(sighting: SightingWithAll): string | null {
     (match) => match.lostReport.status === 'OPEN' && keepsSightingAlive(match),
   );
   if (sighting.status !== 'ACTIVE' || kept) return null;
+  // Once asked, what is left is the time to answer.
+  if (sighting.custodyCheckSentAt) return dayAfter(sighting.custodyCheckSentAt, ANSWER_DAYS);
   const days = EXPIRY_DAYS[sighting.inCustody ? 'inCustody' : 'seen'];
-  return madridDay(new Date(sighting.expiryAnchorAt.getTime() + days * DAY_MS));
+  return dayAfter(sighting.expiryAnchorAt, days);
 }
 
 function editableFields(sighting: SightingWithAll): string[] {

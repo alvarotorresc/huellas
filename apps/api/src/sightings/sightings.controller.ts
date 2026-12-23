@@ -128,6 +128,17 @@ export class SightingsController {
     return this.own.close(sightingId);
   }
 
+  @Post(':id/renew')
+  @HttpCode(200)
+  @Respond(authorSightingSchema)
+  async renew(
+    @Req() request: Request,
+    @Param('id', id) sightingId: string,
+  ): Promise<AuthorSighting> {
+    await this.access.assert(request, sightingId);
+    return this.own.renew(sightingId);
+  }
+
   @Put(':id/photo')
   @UseInterceptors(onePhoto(2))
   @Respond(authorSightingSchema)
