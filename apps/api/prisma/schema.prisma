@@ -531,6 +531,7 @@ model LostReport {
   @@index([animalId, status])
   @@index([ownerUserId, status])
   @@index([status, species, lostAt])
+  @@index([chipNumber])
   @@index([status, publishedAt])
   @@index([exactGeo], type: Gist)
   @@index([publicGeo], type: Gist)
@@ -602,6 +603,7 @@ model Sighting {
   notifications Notification[]
 
   @@index([status, species, occurredAt])
+  @@index([chipNumber])
   @@index([status, inCustody, expiryAnchorAt])
   @@index([authorUserId])
   @@index([shelterId, status])
