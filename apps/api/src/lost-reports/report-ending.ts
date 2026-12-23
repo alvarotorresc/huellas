@@ -5,6 +5,8 @@ import { canTransition, criticalDedupeKey, keepsSightingAlive, machines } from '
 import { Inject, Injectable } from '@nestjs/common';
 import { ANIMAL_PORT } from '../common/ports/animal.port.js';
 import type { AnimalPort } from '../common/ports/animal.port.js';
+import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
+import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import { MATCH_PORT } from '../common/ports/match.port.js';
 import type { MatchPort } from '../common/ports/match.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
@@ -25,6 +27,7 @@ export class ReportEnding {
     @Inject(ANIMAL_PORT) private readonly animals: AnimalPort,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
     @Inject(MATCH_PORT) private readonly matches: MatchPort,
+    @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
   ) {}
 
   /** `report` is locked by the caller and is open. */
@@ -35,6 +38,7 @@ export class ReportEnding {
     actor: 'OWNER' | 'SYSTEM',
   ): Promise<void> {
     const matches = await this.lockedMatches(tx, report.id);
+    const thanked = new Set<string>();
 
     for (const match of matches) {
       const { sighting } = match;
@@ -44,7 +48,9 @@ export class ReportEnding {
       // Whoever only got a suggestion from the system never spoke about this animal,
       // and what moderation withdrew gets no thanks.
       if ((live || ending === 'CLOSE') && sighting.status !== 'WITHDRAWN') {
-        await this.thank(tx, report, sighting, reason);
+        const person = await this.personBehind(tx, sighting);
+        if (!thanked.has(person)) await this.thank(tx, report, sighting, reason);
+        thanked.add(person);
       }
       if (report.ownerUserId) {
         // News about this report that is still waiting has nothing left to say.
@@ -103,13 +109,27 @@ export class ReportEnding {
     await tx.sighting.update({ where: { id: sightingId }, data });
   }
 
+  /**
+   * Whoever would read the thanks, to send each person one however many sightings
+   * helped. Without an account they are known by the address they left.
+   */
+  private async personBehind(tx: Tx, sighting: Sighting): Promise<string> {
+    const { id, shelterId, authorUserId } = sighting;
+    if (shelterId) return shelterId;
+    if (authorUserId) {
+      const user = await tx.user.findUnique({ where: { id: authorUserId } });
+      return user?.email ? this.crypto.digest(user.email) : authorUserId;
+    }
+    const contact = await tx.sightingContact.findUnique({ where: { sightingId: id } });
+    return contact?.emailDigest ?? id;
+  }
+
   private async thank(
     tx: Tx,
     report: LostReport,
     sighting: Sighting,
     reason: CloseReason,
   ): Promise<void> {
-    // One per person and report, whatever the number of sightings.
     await this.notifications.notify(tx, {
       key: 'REPORT_CLOSED_THANKS',
       recipient: recipientOf(sighting),

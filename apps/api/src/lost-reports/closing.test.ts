@@ -12,6 +12,8 @@ import {
   seedMatch,
   seedSighting,
 } from '../common/testing/reports-fixtures.js';
+import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
+import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 let harness: ReportsApp;
@@ -135,6 +137,26 @@ describe('closing a report', () => {
     expect(thanks().map((message) => message.params?.variant)).toEqual(['other']);
     const { title, body } = NOTIFICATION_TEXTS.es.REPORT_CLOSED_THANKS.other;
     expect(`${title} ${body}`).not.toMatch(/casa|encontrad|aparecid|suyos|!/i);
+  });
+
+  it('should thank once whoever helped with and without their account', async () => {
+    const owner = await newPerson(harness);
+    const report = await publishedReport(owner);
+    const author = await newPerson(harness);
+    const without = await linked(report, { origin: 'PROPOSED_BY_SIGHTER' });
+    await harness.prisma.sightingContact.create({
+      data: {
+        sightingId: without,
+        emailCiphertext: Buffer.from('never read here'),
+        emailDigest: harness.app.get<ContactCrypto>(CONTACT_CRYPTO).digest(author.session.email),
+        keyVersion: 1,
+      },
+    });
+    await linked(report, { origin: 'PROPOSED_BY_SIGHTER' }, { authorUserId: author.userId });
+
+    await close(owner, report.id).expect(200);
+
+    expect(thanks()).toHaveLength(1);
   });
 
   it('should close once when asked twice at once', async () => {
