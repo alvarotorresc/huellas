@@ -79,7 +79,11 @@ describe('parseMailConfig', () => {
     });
     expect(parseMailConfig({}, 'test')).toMatchObject({ directory: undefined });
     expect(parseMailConfig({ MAIL_SINK_DIR: '/x' }, 'test')).toMatchObject({ directory: '/x' });
-    expect(parseMailConfig({ MAIL_TRANSPORT: 'sink' }, 'production')).toMatchObject({
+    expect(() => parseMailConfig({ MAIL_TRANSPORT: 'sink' }, 'production')).toThrow(
+      'MAIL_SINK_DIR is required',
+    );
+    const source = { MAIL_TRANSPORT: 'sink', MAIL_SINK_DIR: '/srv/mail' };
+    expect(parseMailConfig(source, 'production')).toMatchObject({
       transport: 'sink',
     });
   });

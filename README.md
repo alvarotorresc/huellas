@@ -94,7 +94,7 @@ The rest have a local default. Production needs the ones marked, or the API does
 | `MAIL_TRANSPORT`          | Required      | `brevo`, or `sink` to write messages to files                |
 | `BREVO_API_KEY`           | With `brevo`  | Sends the email                                              |
 | `MAIL_FROM`               | With `brevo`  | Address the email comes from                                 |
-| `MAIL_SINK_DIR`           | Optional      | Where `sink` writes                                          |
+| `MAIL_SINK_DIR`           | Optional      | Where `sink` writes; required to use it in production        |
 | `GEOCODING_URL`           | Optional      | Address search service, CartoCiudad by default               |
 | `GOOGLE_CLIENT_ID`        | Optional      | Turns on signing in with Google, with `GOOGLE_CLIENT_SECRET` |
 | `SESSION_DAYS`            | Optional      | Life of a session, 180 by default                            |

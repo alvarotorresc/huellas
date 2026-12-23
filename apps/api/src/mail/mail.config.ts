@@ -43,6 +43,10 @@ export function parseMailConfig(
     }
     return { transport: 'brevo', apiKey: BREVO_API_KEY, sender: from };
   }
+  if (nodeEnv === 'production' && !MAIL_SINK_DIR) {
+    // The default is a predictable folder that any local user can read.
+    throw new Error('MAIL_SINK_DIR is required to keep the emails on disk in production');
+  }
   const directory =
     MAIL_SINK_DIR ??
     (nodeEnv === 'test' ? undefined : join(tmpdir(), `${appConfig.applicationId}-mail`));
