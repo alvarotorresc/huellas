@@ -14,5 +14,9 @@ All notable changes to this project are documented here. The format follows
 - Web application built twice from the same code: served and as a static export, with the language
   in the address.
 - PostgreSQL with PostGIS for development and the first migration.
-- Continuous integration: lint, types, tests with a coverage threshold, builds, secret scanning and
-  dependency audit.
+- Data model, with its rules enforced by check constraints, partial indexes and triggers, and a
+  database role for the API that owns nothing.
+- Translation of constraint names into API error codes, interfaces between the API modules, the
+  modules themselves still empty, and invented data for development.
+- Continuous integration: lint, types, tests with a coverage threshold, builds, secret scanning,
+  dependency audit and a check that the schema and the migrations agree.
