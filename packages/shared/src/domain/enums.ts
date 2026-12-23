@@ -13,6 +13,14 @@ export type DeviceStatus = (typeof DEVICE_STATUSES)[number];
 export const PUSH_CHANNELS = ['NONE', 'WEB_PUSH', 'FCM'] as const;
 export type PushChannel = (typeof PUSH_CHANNELS)[number];
 
+export const AUTH_CHALLENGE_KINDS = [
+  'LOGIN_CODE',
+  'LOGIN_LINK',
+  'REAUTH_CODE',
+  'EMAIL_CHANGE_CODE',
+] as const;
+export type AuthChallengeKind = (typeof AUTH_CHALLENGE_KINDS)[number];
+
 export const SPECIES = ['DOG', 'CAT'] as const;
 export type Species = (typeof SPECIES)[number];
 
