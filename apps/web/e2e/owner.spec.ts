@@ -87,12 +87,7 @@ async function sighting(
   await placeAndTime(page);
   await page.locator('input[type=file]').setInputFiles(await photoOf(page));
   await page.getByRole('button', { name: 'Seguir' }).click();
-  if (custody)
-    await page
-      .getByText('En su casa', { exact: true })
-      .or(page.getByText('En mi casa'))
-      .first()
-      .click();
+  if (custody) await page.getByText('En mi casa', { exact: true }).click();
   if (contact) await page.getByRole('textbox', { name: /Correo/ }).fill(contact);
   await page.getByRole('button', { name: 'Enviar el aviso' }).click();
   const pick = page.getByRole('button', { name: 'Creo que es Toby' });
