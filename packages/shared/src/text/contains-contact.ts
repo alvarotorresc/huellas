@@ -14,10 +14,16 @@ const SPOKEN_DOT = /\s+punto\s+(?=(?:com|es|net|org)\b)/g;
 
 const URL_MARKERS = /https?:\/\/\S|\bwww(?:\.|\s+punto\s+)\S|\b(?:wa|t)\.me\/|\s+punto\s+com\b/i;
 
+// Full stops of other scripts that mail and chat programs read as the dot of a domain.
+const OTHER_DOTS = /[。｡]/g;
+
+// Any domain followed by a path, whatever it ends in.
+const DOMAIN_PATH = /\b[a-z0-9-]{2,}\.[a-z]{2,}\/\S/i;
+
 // A domain without "www". The ending has to be written all in one case, so that
 // a missing space after a full stop ("negro.Es") is not read as an address.
 const BARE_DOMAIN =
-  /\b[a-z0-9-]{2,}(?:\.[a-z0-9-]+)*\.(com|net|org|info|es|cat|eu|gal|eus|io|ly|app|link)\b/gi;
+  /\b[a-z0-9-]{2,}(?:\.[a-z0-9-]+)*\.(com|net|org|info|es|cat|eu|gal|eus|io|ly|app|link|xyz|top|tk|ru|online|site|shop|click|biz)\b/gi;
 
 function hasEmail(text: string): boolean {
   const written = text.replace(BRACKETED_AT, '@').replace(SPOKEN_AT, '@');
@@ -25,7 +31,7 @@ function hasEmail(text: string): boolean {
 }
 
 function hasUrl(text: string): boolean {
-  if (URL_MARKERS.test(text)) return true;
+  if (URL_MARKERS.test(text) || DOMAIN_PATH.test(text)) return true;
 
   return [...text.matchAll(BARE_DOMAIN)].some((match) => {
     const [domain, ending = ''] = match;
@@ -46,7 +52,8 @@ export function containsContact(text: string): boolean {
     .replace(/[ºª°]/g, '|')
     .normalize('NFKD')
     // Accents, emoji keycaps and invisible characters.
-    .replace(/[\p{M}\p{Cf}]/gu, '');
+    .replace(/[\p{M}\p{Cf}]/gu, '')
+    .replace(OTHER_DOTS, '.');
   const lower = plain.toLowerCase();
 
   return hasEmail(lower) || hasUrl(plain) || hasPhoneNumber(lower);

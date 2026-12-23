@@ -103,6 +103,14 @@ describe('containsContact', () => {
     'wa.me/34612345678',
     't.me/toby',
     'miweb punto com',
+    // Dots that are not the ASCII one.
+    'evil。com/paga',
+    'evil｡com',
+    'Toby bit．ly/abc',
+    'www․evil․com',
+    // Endings that are not in the list, with a path.
+    'evil.zip/paga',
+    'Toby.xyz',
   ])('should find a link in "%s"', (text) => {
     expect(containsContact(text)).toBe(true);
   });
