@@ -2,11 +2,11 @@
 // say "home" as soon as it is, and never keep showing a report that was withdrawn.
 import { appConfig, formatCode, parseCode } from '@huellas/shared';
 import type { PublicLostReport } from '@huellas/shared';
-import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { ApiError } from '../../api/client';
 import { lostReport } from '../../api/public';
+import { readerHeaders } from '../../api/server';
 
 /** The code of the address, only when it is written as on the posters. */
 export function codeOfPath(segment: string): string | null {
@@ -20,12 +20,9 @@ export const loadReport = cache(async (segment: string): Promise<PublicLostRepor
   const code = codeOfPath(segment);
   if (!code) return null;
   // The API limits by address: the reader's, not that of this server.
-  const forwarded = (await headers()).get('x-forwarded-for');
+  const reader = await readerHeaders();
   try {
-    return await lostReport(code, {
-      cache: 'no-store',
-      headers: forwarded ? { 'x-forwarded-for': forwarded } : undefined,
-    });
+    return await lostReport(code, { cache: 'no-store', headers: reader });
   } catch (error) {
     if (error instanceof ApiError && error.code === 'NOT_AVAILABLE') return null;
     throw error;

@@ -1,5 +1,6 @@
-import { isIPv6 } from 'node:net';
-import type { Request } from 'express';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { isIP, isIPv6 } from 'node:net';
+import type { NextFunction, Request, Response } from 'express';
 
 /** Header with the identifier a client generates for its own installation. */
 export const DEVICE_HEADER = 'x-device-id';
@@ -21,8 +22,37 @@ function network(address: string): string {
     .join(':');
 }
 
+/** The reader a call of the web server is for, once its key was checked. */
+const relayed = new WeakMap<Request, string>();
+
+const digest = (value: string) => createHash('sha256').update(value).digest();
+
+/**
+ * Pages rendered by the web call from its server, maybe through the same proxies as
+ * everybody, which leaves only the address of that server. With the key both share,
+ * it names its reader instead. Without a key configured, nobody can.
+ */
+export function relayedByWebServer(key: string | undefined) {
+  return (request: Request, _response: Response, next: NextFunction): void => {
+    const given = request.headers['x-web-server-key'];
+    const address = request.headers['x-web-client-address'];
+    if (
+      key &&
+      typeof given === 'string' &&
+      typeof address === 'string' &&
+      isIP(address) &&
+      timingSafeEqual(digest(given), digest(key))
+    ) {
+      relayed.set(request, address);
+    }
+    next();
+  };
+}
+
 /** `trustedHops` is the number of proxies in front that append to `X-Forwarded-For`. */
 export function clientAddress(request: Request, trustedHops: number): string {
+  const reader = relayed.get(request);
+  if (reader) return network(reader);
   const forwarded = request.headers['x-forwarded-for'];
   if (trustedHops > 0 && typeof forwarded === 'string') {
     // Only the entries our own proxies wrote are believed: the last ones. With fewer

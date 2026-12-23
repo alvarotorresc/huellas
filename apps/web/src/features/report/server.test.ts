@@ -36,6 +36,19 @@ describe('reading a report on the server', () => {
     expect(api.of(REPORT)[0]!.headers.get('x-forwarded-for')).toBe('203.0.113.7');
   });
 
+  it('should name the reader when it shares a key with the API', async () => {
+    vi.stubEnv('WEB_SERVER_KEY', 'k'.repeat(32));
+    forwarded.value = '10.0.0.1, 203.0.113.7';
+    const api = fakeApi({ [REPORT]: { data: openReport } });
+
+    await loadReport('H-7K2QX');
+
+    const sent = api.of(REPORT)[0]!.headers;
+    expect(sent.get('x-web-server-key')).toBe('k'.repeat(32));
+    expect(sent.get('x-web-client-address')).toBe('203.0.113.7');
+    vi.unstubAllEnvs();
+  });
+
   it('should ask without an address when there is none', async () => {
     forwarded.value = null;
     const api = fakeApi({ [REPORT]: { data: openReport } });
