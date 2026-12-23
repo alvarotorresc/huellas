@@ -59,3 +59,16 @@
     background: var(--color-soft);
   }
 }
+
+.unpictured {
+  display: grid;
+  flex: none;
+  place-items: center;
+  background: var(--color-soft);
+  color: var(--color-text-muted);
+}
+
+.unpictured svg {
+  width: 28px;
+  height: 28px;
+}

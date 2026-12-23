@@ -1,6 +1,6 @@
 'use client';
 
-import { Copy, HandPalm, Phone } from '@phosphor-icons/react/dist/ssr';
+import { Copy, EnvelopeSimple, HandPalm, Phone } from '@phosphor-icons/react/dist/ssr';
 import { appConfig } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -12,9 +12,10 @@ import type { PhotoSource } from './Photo';
 interface Props {
   name: string;
   district: string;
-  phone: string;
+  /** Whoever saw it may have left only one of the two. */
+  phone?: string;
   email?: string;
-  photo: PhotoSource;
+  photo?: PhotoSource;
 }
 
 /** A contact that has just been shown, always with the warning about money. */
@@ -32,21 +33,23 @@ export function ContactCard({ name, district, phone, email, photo }: Props) {
     );
   }, []);
 
-  const dial = `tel:${phone.replace(/\s/g, '')}`;
+  const dial = phone ? `tel:${phone.replace(/\s/g, '')}` : `mailto:${email}`;
 
   return (
     <div className={styles.contact}>
       <div ref={cardRef} className={styles.card}>
         <div className={styles.who}>
-          <Photo {...photo} alt="" className={styles.photo} />
+          {photo && <Photo {...photo} alt="" className={styles.photo} />}
           <div>
             <p className={styles.name}>{name}</p>
             <p className={styles.district}>{district}</p>
           </div>
         </div>
-        <a className={styles.phone} href={dial}>
-          {phone}
-        </a>
+        {phone && (
+          <a className={styles.phone} href={dial}>
+            {phone}
+          </a>
+        )}
         {email && (
           <button
             type="button"
@@ -68,10 +71,16 @@ export function ContactCard({ name, district, phone, email, photo }: Props) {
         <HandPalm weight="fill" aria-hidden="true" />
         {t('scam', { appName: appConfig.displayName })}
       </p>
-      <a className={styles.call} href={dial}>
-        <Phone weight="fill" aria-hidden="true" />
-        {t('call')}
-      </a>
+      {(phone || email) && (
+        <a className={styles.call} href={dial}>
+          {phone ? (
+            <Phone weight="fill" aria-hidden="true" />
+          ) : (
+            <EnvelopeSimple weight="fill" aria-hidden="true" />
+          )}
+          {t(phone ? 'call' : 'write')}
+        </a>
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { CameraSlash } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Photo } from './Photo';
@@ -12,7 +13,8 @@ interface Props {
   status: 'pending' | 'accepted' | 'rejected' | 'unsure';
   /** Missing when there was nothing to compare. */
   score?: number | null;
-  photo: PhotoSource;
+  /** Many sightings have none. */
+  photo?: PhotoSource;
   href?: string;
   onSelect?: () => void;
   'data-show'?: 'pressed' | 'focus';
@@ -31,7 +33,13 @@ export function SightingCard({
   const t = useTranslations('match');
   const content = (
     <>
-      <Photo {...photo} alt="" className={styles.photo} />
+      {photo ? (
+        <Photo {...photo} alt="" className={styles.photo} />
+      ) : (
+        <span className={`${styles.photo} ${styles.unpictured}`}>
+          <CameraSlash weight="bold" aria-hidden="true" />
+        </span>
+      )}
       <span className={styles.text}>
         <span className={styles.place}>{place}</span>
         <span className={styles.time}>{time}</span>

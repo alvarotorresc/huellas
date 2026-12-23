@@ -122,7 +122,8 @@
     "call": "Llamar",
     "copy": "Copiar el correo",
     "copied": "Correo copiado",
-    "scam": "{appName} nunca pide dinero. No pagues antes de ver al animal."
+    "scam": "{appName} nunca pide dinero. No pagues antes de ver al animal.",
+    "write": "Escribir un correo"
   },
   "states": {
     "offline": "Sin conexión. Tu borrador está guardado.",

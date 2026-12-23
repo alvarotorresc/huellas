@@ -18,6 +18,8 @@ export type HapticName =
 
 export interface Feedback {
   play: (sound: SoundName) => void;
+  /** Called on the tap that will end in a sound, which may come after the network. */
+  prime?: () => void;
   vibrate: (haptic: HapticName) => void;
 }
 
@@ -104,15 +106,22 @@ interface Settings {
 export function webFeedback({ sound = () => true, haptics = () => true }: Settings = {}): Feedback {
   let context: AudioContext | undefined;
 
+  const wake = (): AudioContext | undefined => {
+    if (!sound() || typeof AudioContext === 'undefined') return undefined;
+    // On iPhone, "ambient" obeys the silent switch.
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = 'ambient';
+    context ??= new AudioContext();
+    // Before any gesture the browser keeps it suspended: then there is silence.
+    void context.resume().catch(() => undefined);
+    return context;
+  };
+
   return {
+    prime: () => void wake(),
     play(name) {
-      if (!sound() || typeof AudioContext === 'undefined') return;
-      // On iPhone, "ambient" obeys the silent switch.
-      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-      if (session) session.type = 'ambient';
-      context ??= new AudioContext();
-      // Before any gesture the browser keeps it suspended: then there is silence.
-      void context.resume().catch(() => undefined);
+      const context = wake();
+      if (!context) return;
       const start = context.currentTime + 0.03;
       for (const tone of SOUNDS[name]) whistle(context, tone, start);
     },
