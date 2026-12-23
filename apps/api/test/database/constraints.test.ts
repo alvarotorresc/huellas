@@ -383,6 +383,11 @@ VALUES (pg_temp.id(42), '\x01', 1)`,
     sql`UPDATE sightings SET status = 'WITHDRAWN', status_before_withdrawal = 'ACTIVE' WHERE id = pg_temp.id(42);
 UPDATE sightings SET status = 'CONFIRMED', status_before_withdrawal = NULL WHERE id = pg_temp.id(42)`,
   );
+  accepts(
+    'reopening a sighting that a report had closed',
+    sql`UPDATE sightings SET status = 'CLOSED', closed_at = now(), close_cause = 'REPORT_CLOSED' WHERE id = pg_temp.id(43);
+UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL WHERE id = pg_temp.id(43)`,
+  );
   rejects(
     'reviving a closed sighting',
     'trg_sightings_transition',
@@ -542,6 +547,31 @@ VALUES (pg_temp.id(159), pg_temp.id(41), 'ADMIN', pg_temp.id(4))`,
     'admin reads with reason',
     sql`INSERT INTO contact_reveals (id, sighting_id, viewer, revealed_by_user_id, reason)
 VALUES (pg_temp.id(63), pg_temp.id(41), 'ADMIN', pg_temp.id(4), 'complaint under review')`,
+  );
+  accepts(
+    'taking the account off a reveal',
+    sql`UPDATE contact_reveals SET revealed_by_user_id = NULL WHERE id = pg_temp.id(62)`,
+  );
+  accepts(
+    'a question about a contact',
+    sql`INSERT INTO contact_requests (id, match_id, requester_digest, expires_at)
+VALUES (pg_temp.id(65), pg_temp.id(51), 'digest', now() + interval '7 days')`,
+  );
+  rejects(
+    'a second question about the same pair',
+    'contact_requests_match_id_key',
+    sql`INSERT INTO contact_requests (id, match_id, requester_digest, expires_at)
+VALUES (pg_temp.id(66), pg_temp.id(51), 'digest', now() + interval '7 days')`,
+  );
+  rejects(
+    'an answer to a question still pending',
+    'ck_contact_requests_answered',
+    sql`UPDATE contact_requests SET answered_at = now() WHERE id = pg_temp.id(65)`,
+  );
+  rejects(
+    'a question that ran out before it was made',
+    'ck_contact_requests_expires_later',
+    sql`UPDATE contact_requests SET expires_at = created_at WHERE id = pg_temp.id(65)`,
   );
   rejects(
     'two matches in the same slot',
