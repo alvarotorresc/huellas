@@ -118,8 +118,8 @@ export async function placeAndTime(page: Page): Promise<void> {
 export const thanked = (page: Page) =>
   page.getByRole('heading', { name: /¿Es alguno de estos\?|Gracias/ });
 
-/** The six digits of the newest code sent to an address. */
-export async function codeSentTo(email: string): Promise<string> {
+/** The six digits of the newest code sent to an address, other than one already used. */
+export async function codeSentTo(email: string, used?: string): Promise<string> {
   let code: string | undefined;
   await expect
     .poll(
@@ -129,7 +129,7 @@ export async function codeSentTo(email: string): Promise<string> {
           const text = (await readFile(join(MAIL_DIR, file), 'utf8')).replace(/=\r?\n/g, '');
           if (!text.includes(email)) continue;
           code = text.match(/entrar: (\d{6})/)?.[1];
-          if (code) return true;
+          if (code) return code !== used;
         }
         return false;
       },
