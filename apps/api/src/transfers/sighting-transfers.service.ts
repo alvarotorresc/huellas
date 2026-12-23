@@ -152,8 +152,8 @@ export class SightingTransfersService {
       });
       if (!found) throw new AppError('NOT_FOUND', 404);
       const [sightingId, shelterId] = [found.sightingId!, found.toShelterId!];
-      await this.access.lockOperating(tx, userId, shelterId);
       await holdRecipients(tx, sightingId);
+      await this.access.lockOperating(tx, userId, shelterId);
       await lockSighting(tx, sightingId);
       await lockTransfer(tx, transferId);
 
@@ -191,8 +191,8 @@ export class SightingTransfersService {
     const { resourceId } = await this.idempotency.once(
       { scope: `POST /shelters/${shelterId}/transfers/handover:${userId}`, key, body: input },
       async (tx) => {
-        const shelter = await this.access.lockOperating(tx, userId, shelterId);
         await holdRecipients(tx, sightingId);
+        const shelter = await this.access.lockOperating(tx, userId, shelterId);
         await lockSighting(tx, sightingId);
         const sighting = await this.findUnreachable(tx, sightingId);
         assertWithinReach(sighting, shelter);

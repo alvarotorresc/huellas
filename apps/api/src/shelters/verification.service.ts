@@ -177,7 +177,15 @@ export class VerificationService {
       const found = await tx.verificationRequest.findUnique({ where: { id } });
       if (!found) throw new AppError('NOT_FOUND', 404);
       // Waits for whatever a member is doing right now, before the request is held.
-      if (found.shelterId) await lockShelter(tx, found.shelterId, 'UPDATE');
+      // Their accounts come first, as deleting one takes them.
+      if (found.shelterId) {
+        await tx.$queryRaw`
+          SELECT 1 FROM users WHERE id IN (
+            SELECT user_id FROM shelter_members
+            WHERE shelter_id = ${found.shelterId}::uuid AND status = 'ACTIVE'
+          ) ORDER BY id FOR SHARE`;
+        await lockShelter(tx, found.shelterId, 'UPDATE');
+      }
       const request = await lockRequest(tx, id);
       assertMayBecome(request, 'REVOKED');
 
