@@ -549,6 +549,26 @@ describe('from the page of a report', () => {
     ).toEqual(['SIGHTING_LINKED']);
   });
 
+  it('should be born linked with nothing to compare, days later and far off', async () => {
+    const home = somewhere();
+    const report = await createReport(world, home, { lostAt: new Date(ago(120)) });
+
+    const response = await visitor().publish(
+      seenDog(north(3000, home), { fromReportCode: report.code, occurredAt: ago(48) }),
+    );
+
+    const { sighting, bornLinked, notLinkedReason } = created(response);
+    expect({ bornLinked, notLinkedReason }).toEqual({ bornLinked: true });
+    expect(await matchesOf(world, sighting.id)).toMatchObject([
+      { origin: 'LINKED_FROM_PUBLIC_PAGE', status: 'PENDING', score: null },
+    ]);
+    const told = await messagesAbout(world, sighting.id);
+    expect(told.map((message) => [message.recipientUserId, message.key])).toContainEqual([
+      report.ownerUserId,
+      'SIGHTING_LINKED',
+    ]);
+  });
+
   it.each([
     ['SPECIES', { species: 'CAT' }],
     ['BEFORE_LOSS', { occurredAt: ago(72) }],

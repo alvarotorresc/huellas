@@ -51,7 +51,10 @@ export function judgeBornLink(
   const seen = subject(sighting, sighting.occurredAt, sighting.noMarksSeen);
   const result = scoreMatch(lost, seen);
   const failures = hardFilters(lost, seen);
-  const linked = canBeBornLinked(failures, result);
+  // Without a score there was nothing to compare, which is not the same as little
+  // resemblance: whoever wrote from the page of the report already said which it is.
+  const linked =
+    failures.length === 0 && (result.score === null || canBeBornLinked(failures, result));
 
   return { result, notLinkedReason: linked ? null : (failures[0] ?? 'LOW_SCORE') };
 }

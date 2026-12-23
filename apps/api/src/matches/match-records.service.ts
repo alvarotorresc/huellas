@@ -131,10 +131,12 @@ export class MatchRecords implements MatchPort {
       throw notACandidate();
     }
     const result = scoreMatch(lost, seen);
-    if (!canBeBornLinked(hardFilters(lost, seen), result)) throw notACandidate();
-
     const key = { sightingId: sighting.id, lostReportId: report.id };
     const known = await tx.match.findUnique({ where: { sightingId_lostReportId: key } });
+    // The pair written from the page of the report was judged when it was made.
+    const fromItsPage = known?.origin === 'LINKED_FROM_PUBLIC_PAGE';
+    if (!fromItsPage && !canBeBornLinked(hardFilters(lost, seen), result)) throw notACandidate();
+
     const endorsedBySighterAt = known?.endorsedBySighterAt ?? new Date();
     const { explanation, ...numbers } = storedScore(result);
     const match = await tx.match.upsert({
