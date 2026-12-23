@@ -15,9 +15,10 @@ or found one. It is meant to be free, non-profit and open source, starting in Sp
 **Early development. There is nothing to use yet.** What exists is the foundation and the first part
 of the API: the data model with its rules enforced by the database, sign-in without passwords and
 account deletion, limits and protection against abuse, encrypted contacts, photo processing, email
-and an outbox of notifications, the geographic queries, the profiles of animals, lost reports, and
-their public pages with the list, the map and the address search. The web and Android applications
-have no screens for any of it yet.
+and an outbox of notifications, the geographic queries, the profiles of animals, lost reports,
+sightings with or without an account, the matches between both and the reveal of contacts, the
+public pages with the list, the map and the address search, and the scheduled rules. The web and
+Android applications are still being built on top of it.
 
 ## Tech stack
 
@@ -82,25 +83,26 @@ They go in `.env`, at the root. The API refuses to start if one is missing or in
 
 The rest have a local default. Production needs the ones marked, or the API does not start.
 
-| Variable               | In production | Purpose                                                      |
-| ---------------------- | ------------- | ------------------------------------------------------------ |
-| `APP_SECRET`           | Required      | At least 32 characters; keys for codes, limits and captcha   |
-| `CONTACT_KEYS_FILE`    | Required      | Keys that encrypt contacts, see [`crypto`][crypto]           |
-| `FUZZ_SECRET`          | Required      | At least 32 characters; hides exact points. Never change it  |
-| `WEB_URL`, `API_URL`   | Required      | Origins of the web and of the API, for links and redirects   |
-| `PHOTO_DIR`            | Required      | Folder of the photos                                         |
-| `MEDIA_URL_SECRET`     | Required      | At least 32 characters; signs the addresses of photos        |
-| `MAIL_TRANSPORT`       | Required      | `brevo`, or `sink` to write messages to files                |
-| `BREVO_API_KEY`        | With `brevo`  | Sends the email                                              |
-| `MAIL_FROM`            | With `brevo`  | Address the email comes from                                 |
-| `MAIL_SINK_DIR`        | Optional      | Where `sink` writes                                          |
-| `GEOCODING_URL`        | Optional      | Address search service, CartoCiudad by default               |
-| `GOOGLE_CLIENT_ID`     | Optional      | Turns on signing in with Google, with `GOOGLE_CLIENT_SECRET` |
-| `SESSION_DAYS`         | Optional      | Life of a session, 180 by default                            |
-| `SIGN_IN_CODE_MINUTES` | Optional      | Life of a sign-in code; also `SIGN_IN_LINK_MINUTES`          |
-| `SIGN_IN_ATTEMPTS`     | Optional      | Wrong codes before a pause of `SIGN_IN_LOCK_MINUTES`         |
-| `TRUSTED_PROXY_HOPS`   | Required      | Reverse proxies in front, `0` with none                      |
-| `SIGN_IN_DAILY_EMAILS` | Optional      | Emails with a code or a link a day, 200 by default           |
+| Variable                  | In production | Purpose                                                      |
+| ------------------------- | ------------- | ------------------------------------------------------------ |
+| `APP_SECRET`              | Required      | At least 32 characters; keys for codes, limits and captcha   |
+| `CONTACT_KEYS_FILE`       | Required      | Keys that encrypt contacts, see [`crypto`][crypto]           |
+| `FUZZ_SECRET`             | Required      | At least 32 characters; hides exact points. Never change it  |
+| `WEB_URL`, `API_URL`      | Required      | Origins of the web and of the API, for links and redirects   |
+| `PHOTO_DIR`               | Required      | Folder of the photos                                         |
+| `MEDIA_URL_SECRET`        | Required      | At least 32 characters; signs the addresses of photos        |
+| `MAIL_TRANSPORT`          | Required      | `brevo`, or `sink` to write messages to files                |
+| `BREVO_API_KEY`           | With `brevo`  | Sends the email                                              |
+| `MAIL_FROM`               | With `brevo`  | Address the email comes from                                 |
+| `MAIL_SINK_DIR`           | Optional      | Where `sink` writes                                          |
+| `GEOCODING_URL`           | Optional      | Address search service, CartoCiudad by default               |
+| `GOOGLE_CLIENT_ID`        | Optional      | Turns on signing in with Google, with `GOOGLE_CLIENT_SECRET` |
+| `SESSION_DAYS`            | Optional      | Life of a session, 180 by default                            |
+| `SIGN_IN_CODE_MINUTES`    | Optional      | Life of a sign-in code; also `SIGN_IN_LINK_MINUTES`          |
+| `SIGN_IN_ATTEMPTS`        | Optional      | Wrong codes before a pause of `SIGN_IN_LOCK_MINUTES`         |
+| `TRUSTED_PROXY_HOPS`      | Required      | Reverse proxies in front, `0` with none                      |
+| `SIGN_IN_DAILY_EMAILS`    | Optional      | Emails with a code or a link a day, 200 by default           |
+| `SIGN_IN_RESERVED_EMAILS` | Optional      | Of those, kept for addresses that signed in before, 50       |
 
 [crypto]: ./apps/api/src/crypto/README.md
 
@@ -138,6 +140,10 @@ migration, with a test that tries to break them and a line in
 [`constraint-errors.ts`](./apps/api/src/common/constraint-errors.ts).
 
 The tests create their own databases next to the development one, so they do not touch your data.
+
+The journeys in [`apps/api/test/journeys`](./apps/api/test/journeys) walk whole stories through the
+running API, with nothing replaced: a dog lost and found, a report closed without finding it, two
+owners claiming one sighting, and an account deleted with a report open.
 
 ## Data sources
 
@@ -199,6 +205,7 @@ reasons behind each choice are in [`adr/`](./adr):
 5. [NestJS and Prisma for the API](./adr/0005-nestjs-and-prisma.md)
 6. [next-intl for texts](./adr/0006-next-intl-for-texts.md)
 7. [The database enforces the invariants](./adr/0007-database-enforced-invariants.md)
+8. [Scheduled rules run inside the API](./adr/0008-clocks-inside-the-api.md)
 
 ## Contributing
 
