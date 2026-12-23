@@ -157,7 +157,8 @@ describe('an account that collects contacts', () => {
   const finders: { finder: Person; sightingId: string; matchId: string }[] = [];
   let report: { id: string; code: string };
 
-  it('should be given five, and no more', async () => {
+  // Six sightings, five contacts and a dozen rounds of mail.
+  it('should be given five, and no more', { timeout: 90_000 }, async () => {
     greedy = await world.person('greedy').signUp();
     report = await lose(greedy, { ...ALL_DOG, name: 'Nobody' }, NEARBY);
     for (let i = 0; i < 6; i++) {
