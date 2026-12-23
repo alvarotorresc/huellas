@@ -1,0 +1,183 @@
+// Shelters: asking to be one, the profile its members keep, who those members are
+// and what anybody sees of them.
+import { z } from 'zod';
+import {
+  MEMBER_STATUSES,
+  SHELTER_KINDS,
+  SHELTER_STATUSES,
+  VERIFICATION_STATUSES,
+} from '../domain/enums.js';
+import { listedShelterAnimalSchema } from './adoption.js';
+import { instant, latLng, phoneNumber } from './fields.js';
+import { publicSightingSchema } from './public.js';
+
+const emailAddress = z
+  .email()
+  .max(254)
+  .transform((email) => email.toLowerCase());
+
+const webAddress = z.url({ protocol: /^https?$/ }).max(200);
+
+/** Written by the shelter about itself. Its contact is public on purpose. */
+const freeText = (maxLength: number) =>
+  z
+    .string()
+    .trim()
+    .max(maxLength)
+    .transform((text) => text || null)
+    .nullable();
+
+const shelterName = z.string().trim().min(2).max(100);
+/** The seat of an organisation, published as it is: it is nobody's home. */
+const address = z.string().trim().min(5).max(200);
+
+/** Everything the administrator needs to check an organisation, asked at once. */
+export const verificationRequestSchema = z.strictObject({
+  organisationName: shelterName,
+  organisationKind: z.enum(SHELTER_KINDS),
+  taxId: z.string().trim().min(5).max(20).optional(),
+  address,
+  location: latLng,
+  contactEmail: emailAddress,
+  contactPhone: phoneNumber.optional(),
+  website: webAddress.optional(),
+  socialLinks: z.array(webAddress).max(5).optional(),
+});
+export type VerificationRequestInput = z.infer<typeof verificationRequestSchema>;
+
+/** A request as whoever made it, or the administrator, reads it. */
+export const verificationSchema = z.strictObject({
+  id: z.uuid(),
+  status: z.enum(VERIFICATION_STATUSES),
+  organisationName: z.string(),
+  organisationKind: z.enum(SHELTER_KINDS),
+  taxId: z.string().nullable(),
+  address: z.string(),
+  location: latLng,
+  contactEmail: z.string(),
+  contactPhone: z.string().nullable(),
+  website: z.string().nullable(),
+  socialLinks: z.array(z.string()),
+  rejectionReason: z.string().nullable(),
+  revocationReason: z.string().nullable(),
+  /** Once approved. */
+  shelterId: z.uuid().nullable(),
+  createdAt: instant,
+  resolvedAt: instant.nullable(),
+});
+export type Verification = z.infer<typeof verificationSchema>;
+
+/** Why something was turned down, which whoever is concerned gets to read. */
+export const adminReasonSchema = z.strictObject({
+  reason: z
+    .string()
+    .trim()
+    .max(500)
+    .default('')
+    .refine((reason) => reason.length > 0, { params: { errorCode: 'REASON_REQUIRED' } }),
+});
+export type AdminReason = z.infer<typeof adminReasonSchema>;
+
+export const reactivateShelterSchema = z.strictObject({ inviteEmail: emailAddress });
+export type ReactivateShelter = z.infer<typeof reactivateShelterSchema>;
+
+const publicProfile = {
+  name: shelterName,
+  kind: z.enum(SHELTER_KINDS),
+  address,
+  location: latLng,
+  openingHours: freeText(200),
+  publicPhone: phoneNumber.nullable(),
+  publicEmail: emailAddress,
+  description: freeText(1000),
+};
+
+export const updateShelterSchema = z
+  .strictObject({
+    ...publicProfile,
+    /** Where "I am interested" and the rest of the panel's mail go. */
+    interestEmails: z.array(emailAddress).max(5),
+    matchEmailsEnabled: z.boolean(),
+  })
+  .partial();
+export type UpdateShelter = z.infer<typeof updateShelterSchema>;
+
+const shelterFields = {
+  id: z.uuid(),
+  name: z.string(),
+  kind: z.enum(SHELTER_KINDS),
+  address: z.string(),
+  location: latLng,
+  openingHours: z.string().nullable(),
+  publicPhone: z.string().nullable(),
+  publicEmail: z.string(),
+  description: z.string().nullable(),
+};
+
+/** The profile as its members see it. */
+export const shelterSchema = z.strictObject({
+  ...shelterFields,
+  status: z.enum(SHELTER_STATUSES),
+  verification: z.enum(VERIFICATION_STATUSES),
+  interestEmails: z.array(z.string()),
+  matchEmailsEnabled: z.boolean(),
+});
+export type Shelter = z.infer<typeof shelterSchema>;
+
+export const publicShelterSchema = z.strictObject({
+  ...shelterFields,
+  verified: z.literal(true),
+});
+export type PublicShelter = z.infer<typeof publicShelterSchema>;
+
+export const shelterDirectoryQuerySchema = z.strictObject({
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
+  cursor: z.string().max(200).optional(),
+});
+export type ShelterDirectoryQuery = z.output<typeof shelterDirectoryQuerySchema>;
+
+export const shelterCardSchema = publicShelterSchema.extend({
+  distanceBand: z.enum(['LT_1', '1_3', '3_5', '5_10', 'GT_10']),
+});
+export type ShelterCard = z.infer<typeof shelterCardSchema>;
+
+export const publicShelterPageSchema = z.strictObject({
+  shelter: publicShelterSchema,
+  /** The animals it has taken in and not offered for adoption. */
+  sightings: z.array(publicSightingSchema),
+  animals: z.array(listedShelterAnimalSchema),
+});
+export type PublicShelterPage = z.infer<typeof publicShelterPageSchema>;
+
+/**
+ * A colleague, as the others see them. The address is masked: it says who they are
+ * to somebody who already knows them, and nothing to anybody else.
+ */
+export const shelterMemberSchema = z.strictObject({
+  id: z.uuid(),
+  status: z.enum(MEMBER_STATUSES).exclude(['REMOVED']),
+  email: z.string(),
+  you: z.boolean(),
+  /** When they joined, or were invited. */
+  since: instant,
+});
+export type ShelterMember = z.infer<typeof shelterMemberSchema>;
+
+export const inviteMemberSchema = z.strictObject({ email: emailAddress });
+export type InviteMember = z.infer<typeof inviteMemberSchema>;
+
+/** What the invited person reads before joining. */
+export const memberInvitationSchema = z.strictObject({
+  id: z.uuid(),
+  shelterId: z.uuid(),
+  shelterName: z.string(),
+  invitedAt: instant,
+});
+export type MemberInvitation = z.infer<typeof memberInvitationSchema>;
+
+/** Leaving as the last one freezes the shelter, so it has to be said. */
+export const removeMemberSchema = z
+  .strictObject({ confirmFreeze: z.boolean().optional() })
+  .default({});
+export type RemoveMember = z.infer<typeof removeMemberSchema>;
