@@ -124,7 +124,7 @@ describe('the front door', () => {
     expect(router.push).not.toHaveBeenCalled();
   });
 
-  it('should say that an adoption code has no page yet', async () => {
+  it('should open the animal behind an adoption code', async () => {
     const animal = {
       code: 'H-22222',
       status: 'ADOPTION_AVAILABLE',
@@ -151,6 +151,6 @@ describe('the front door', () => {
 
     await userEvent.type(screen.getByLabelText('Código del cartel'), 'H-22222{Enter}');
 
-    expect(await screen.findByText(/en adopción/)).toBeTruthy();
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/es/shelters?animal=H-22222'));
   });
 });

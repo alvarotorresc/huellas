@@ -35,8 +35,11 @@ export function useOpenCode() {
     setProblem(undefined);
     try {
       const found = await lookupCode(formatCode(code, appConfig.codePrefix));
-      if (found.kind === 'report') router.push(routes.report(found.report.code));
-      else setProblem(t('adoption'));
+      router.push(
+        found.kind === 'report'
+          ? routes.report(found.report.code)
+          : routes.adoption(found.animal.code),
+      );
     } catch (error) {
       setProblem(
         error instanceof ApiError && error.code === 'NOT_AVAILABLE'

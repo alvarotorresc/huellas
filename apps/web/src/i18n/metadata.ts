@@ -27,6 +27,7 @@ type Screen =
   | 'mine'
   | 'zones'
   | 'saved'
+  | 'shelters'
   | 'panel';
 
 /** Screens that people use, and that search engines need not list. */

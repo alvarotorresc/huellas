@@ -11,7 +11,8 @@
     "mineTitle": "Tu anuncio · {brand}",
     "zonesTitle": "Mis zonas · {brand}",
     "savedTitle": "Guardados · {brand}",
-    "panelTitle": "Panel de protectora · {brand}"
+    "panelTitle": "Panel de protectora · {brand}",
+    "sheltersTitle": "Protectoras cerca de ti · {brand}"
   },
   "notFound": {
     "title": "No hemos encontrado esta página.",
@@ -219,8 +220,7 @@
     "open": "Abrir",
     "opening": "Buscando…",
     "invalid": "Ese código no tiene la forma de los del cartel. Son como {example}.",
-    "notFound": "No hay ningún anuncio con ese código. Revisa las letras.",
-    "adoption": "Ese código es de un animal en adopción. Su ficha todavía no se puede ver en la web."
+    "notFound": "No hay ningún anuncio con ese código. Revisa las letras."
   },
   "explore": {
     "title": "Mapa de animales",
@@ -891,5 +891,62 @@
       "CLOSED": "El anuncio se cerró",
       "ARCHIVED": "El anuncio está archivado"
     }
+  },
+  "shelters": {
+    "title": "Protectoras",
+    "why": "Para adoptar, o para llevar un animal que tienes recogido.",
+    "near": "Cerca de {place}",
+    "nearYou": "Cerca de ti",
+    "change": "Cambiar de sitio",
+    "where": "Dinos dónde buscar. Tu ubicación solo se usa si la pides.",
+    "searching": "Buscando protectoras…",
+    "directoryFailed": "No hemos podido buscar protectoras",
+    "none": "Todavía no hay protectoras verificadas cerca de este sitio.",
+    "more": "Ver más",
+    "own": "¿Llevas una protectora? Pide la verificación",
+    "loading": "Abriendo…",
+    "failed": "No hemos podido abrir la ficha",
+    "retry": "Volver a intentarlo",
+    "goneTitle": "Esta ficha no está disponible",
+    "goneBody": "Puede que ya no esté en adopción o que la protectora ya no publique aquí.",
+    "kind": {
+      "RESCUE": "Protectora",
+      "SANCTUARY": "Refugio",
+      "ASSOCIATION": "Asociación"
+    },
+    "verified": "{kind} verificada",
+    "metaDescription": "{name}, en {brand}: sus animales en adopción y los que tiene recogidos.",
+    "adoption": "En adopción",
+    "noAdoption": "Ahora no tiene animales en adopción.",
+    "free": "Aquí no se vende ni se cobra por ningún animal. Si te piden dinero, denúncialo.",
+    "waiting": "Recogidos, esperando a su familia",
+    "noWaiting": "Ahora no tiene ninguno esperando.",
+    "foundAt": "{place, select, none {Recogido {when}} other {Recogido en {place}, {when}}}"
+  },
+  "adoption": {
+    "interested": "Me interesa",
+    "waitingList": "Apuntarme en lista de espera",
+    "reserved": "Reservado",
+    "adopted": "Ya adoptado",
+    "reservedNote": "Está reservado. Si la reserva se cae, la protectora tendrá tus datos.",
+    "yourName": "Tu nombre",
+    "nameMissing": "Pon tu nombre.",
+    "email": "Tu correo",
+    "emailInvalid": "Revisa el correo.",
+    "phone": "Teléfono (opcional)",
+    "phoneInvalid": "Revisa el teléfono: nueve cifras, o con el prefijo del país.",
+    "message": "Cuéntales algo (opcional)",
+    "messagePlaceholder": "Cómo es tu casa, si tienes otros animales…",
+    "privacy": "Estos datos le llegan a la protectora por correo, y a nadie más.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "cancel": "Ahora no",
+    "sent": "Enviado. La protectora te escribirá sobre {name} al correo que has puesto.",
+    "photoAlt": "Foto de {name}",
+    "requirements": "Piden:",
+    "chip": "Lleva chip. El número termina en {digits}.",
+    "neutered": "{neutered, select, yes {{sex, select, female {Esterilizada} other {Esterilizado}}} other {Sin esterilizar}}",
+    "months": "{count, plural, one {# mes} other {# meses}}",
+    "years": "{count, plural, one {# año} other {# años}}"
   }
 }
