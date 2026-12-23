@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { Request } from 'express';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createHarness } from '../auth/testing/app.js';
@@ -53,6 +53,19 @@ describe('idempotency', { timeout: 30_000 }, () => {
     expect(first).toEqual({ resourceId: made[0], replayed: false });
     expect(again).toEqual({ resourceId: made[0], replayed: true });
     expect(made).toHaveLength(1);
+  });
+
+  it('should not keep a fingerprint that a copy of the database can guess', async () => {
+    // A body holds a phone number: hashed without a key, every number can be tried.
+    const request = attempt({ body: { phone: '+34600000000' } });
+
+    await idempotency.once(request, creator().create);
+
+    const { requestHash } = await harness.prisma.idempotencyKey.findUniqueOrThrow({
+      where: { scope_key: { scope: request.scope, key: request.key } },
+    });
+    const unkeyed = createHash('sha256').update(JSON.stringify(request.body)).digest('base64url');
+    expect(requestHash).not.toBe(unkeyed);
   });
 
   it('should refuse the same key with another body', async () => {

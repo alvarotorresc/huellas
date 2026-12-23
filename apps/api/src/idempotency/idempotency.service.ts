@@ -1,10 +1,11 @@
-import { createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { AppError } from '../common/app-error.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { appKey } from '../rate-limit/index.js';
 
 const TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -34,6 +35,9 @@ export interface Attempt {
 /** Creates a resource once per key. Only its identifier is remembered, for 24 hours. */
 @Injectable()
 export class IdempotencyService {
+  /** Bodies hold contact details: without a key they could be guessed from the hash. */
+  private readonly fingerprintKey = appKey('idempotency');
+
   constructor(private readonly prisma: PrismaService) {}
 
   /**
@@ -44,7 +48,9 @@ export class IdempotencyService {
     { scope, key, body }: Attempt,
     create: (tx: Tx) => Promise<string>,
   ): Promise<{ resourceId: string; replayed: boolean }> {
-    const requestHash = createHash('sha256').update(canonical(body)).digest('base64url');
+    const requestHash = createHmac('sha256', this.fingerprintKey)
+      .update(canonical(body))
+      .digest('base64url');
 
     return this.prisma.$transaction(
       async (tx) => {
