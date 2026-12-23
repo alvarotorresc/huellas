@@ -9,8 +9,12 @@ const shelter = {
 /** What has to be read of a photo to know who may see it. */
 export const PHOTO_WITH_OWNER = {
   storageKey: true,
-  lostReport: { select: { status: true, closedAt: true, anonymizedAt: true } },
-  sighting: { select: { status: true, shelter } },
+  lostReport: {
+    select: { status: true, closedAt: true, anonymizedAt: true, withdrawnAt: true },
+  },
+  sighting: {
+    select: { status: true, archivedAt: true, closedAt: true, withdrawnAt: true, shelter },
+  },
   animal: { select: { status: true, anonymizedAt: true, shelter } },
 } as const satisfies Prisma.PhotoSelect;
 
@@ -24,6 +28,16 @@ const shelterInput = (row: {
   verification: row.verification?.status ?? null,
 });
 
+/**
+ * Rows of content that was taken down. A photo copied from one thing to another
+ * shares its files, so one of these withholds them all, signed addresses included.
+ */
+export const TAKEN_DOWN: Prisma.PhotoWhereInput[] = [
+  { lostReport: { OR: [{ status: 'WITHDRAWN' }, { withdrawnAt: { not: null } }] } },
+  { sighting: { OR: [{ status: 'WITHDRAWN' }, { withdrawnAt: { not: null } }] } },
+  { animal: { withdrawnAt: { not: null } } },
+];
+
 /** Whether anybody may see the photo. Everything else needs a signed address. */
 export function isPhotoPublic(
   { lostReport, sighting, animal }: PhotoWithOwner,
@@ -33,7 +47,7 @@ export function isPhotoPublic(
   if (lostReport) return isReportPublic(lostReport, now) === 'FULL';
   if (sighting) {
     const holder = sighting.shelter ? shelterInput(sighting.shelter) : undefined;
-    return isSightingPublic(sighting, holder) !== false;
+    return isSightingPublic(sighting, holder, now) !== false;
   }
   // An animal profile is private, except while a public shelter offers it for adoption.
   if (!animal?.shelter || animal.anonymizedAt) return false;

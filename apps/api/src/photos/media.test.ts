@@ -138,7 +138,7 @@ async function expectPublic(id: string) {
   expect(response.body).toEqual(image);
   expect(response.headers).toMatchObject({
     'content-type': 'image/webp',
-    'cache-control': 'public, max-age=3600',
+    'cache-control': 'public, no-cache',
     'x-content-type-options': 'nosniff',
     'cross-origin-resource-policy': 'cross-origin',
   });
@@ -163,17 +163,27 @@ describe('GET /api/v1/media/:photoId/:variant', () => {
     await expectPrivate((await addPhoto(await addReport('CLOSED'))).id);
   });
 
-  it('should stop showing a photo once its sighting is withdrawn', async () => {
+  it('should stop showing a photo once its sighting is taken down', async () => {
     const owner = await addSighting();
     const { id } = await addPhoto(owner);
     await expectPublic(id);
+    const open = url(id, true);
+    await server().get(open).expect(200);
 
     await database.prisma.sighting.update({
       where: { id: owner.sightingId },
       data: { status: 'WITHDRAWN', statusBeforeWithdrawal: 'ACTIVE', withdrawnAt: new Date() },
     });
 
-    await expectPrivate(id);
+    // Also from the address that was signed before.
+    for (const address of [url(id), url(id, true), open]) await server().get(address).expect(404);
+  });
+
+  it('should say nothing new has to be sent while the copy is still allowed', async () => {
+    const { id } = await addPhoto(await addSighting());
+    const first = await server().get(url(id)).expect(200);
+
+    await server().get(url(id)).set('If-None-Match', first.headers.etag!).expect(304);
   });
 
   it('should keep an animal profile private', async () => {
