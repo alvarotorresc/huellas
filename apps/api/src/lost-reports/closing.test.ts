@@ -223,7 +223,10 @@ describe('closing a report', () => {
 describe('deleting the account', () => {
   it('should close without cheer, then leave nothing that names the person', async () => {
     const owner = await newPerson(harness);
-    const animalName = `Toby-${randomUUID().slice(0, 8)}`;
+    // Letters only: eight digits in a row would be refused as a phone number.
+    const animalName = `Toby-${randomUUID()
+      .slice(0, 8)
+      .replace(/\d/g, (digit) => 'ghijklmnop'[Number(digit)]!)}`;
     const report = await publishedReport(owner, {
       name: animalName,
       chipNumber: '941000000000009',
