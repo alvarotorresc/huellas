@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import { SHELTER_MODERATION } from '../common/ports/shelter-moderation.port.js';
 import { DirectoryController } from './directory.controller.js';
 import { DirectoryService } from './directory.service.js';
 import { MembersService } from './members.service.js';
@@ -12,7 +13,8 @@ import { SheltersController } from './shelters.controller.js';
 import { AdminVerificationController, VerificationController } from './verification.controller.js';
 import { VerificationService } from './verification.service.js';
 
-// Global: shelter sightings, transfers and adoption ask who may act for a shelter.
+// Global: shelter sightings, transfers and adoption ask who may act for a shelter,
+// and the administration revokes one through its port.
 @Global()
 @Module({
   controllers: [
@@ -27,9 +29,10 @@ import { VerificationService } from './verification.service.js';
     MembersService,
     ProfileService,
     VerificationService,
+    { provide: SHELTER_MODERATION, useExisting: VerificationService },
     MembershipsErasureStep,
     VerificationRequestsErasureStep,
   ],
-  exports: [ShelterAccess],
+  exports: [ShelterAccess, SHELTER_MODERATION],
 })
 export class SheltersModule {}

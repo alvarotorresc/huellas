@@ -14,6 +14,7 @@ import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
 import type { GeoQueries } from '../common/ports/geo-queries.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort, NotificationRecipient } from '../common/ports/notification.port.js';
+import type { ShelterModeration } from '../common/ports/shelter-moderation.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { VerificationRequest } from '../generated/prisma/client.js';
@@ -50,7 +51,7 @@ function assertMayBecome(request: VerificationRequest, to: VerificationStatus): 
 }
 
 @Injectable()
-export class VerificationService {
+export class VerificationService implements ShelterModeration {
   constructor(
     private readonly prisma: PrismaService,
     private readonly idempotency: IdempotencyService,
@@ -117,11 +118,23 @@ export class VerificationService {
     return this.own(userId, id);
   }
 
-  /** What is waiting for an answer, the longest first. */
-  async queue(): Promise<Verification[]> {
-    const requests = await this.prisma.verificationRequest.findMany({
-      where: { status: 'REQUESTED' },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  /**
+   * What is waiting for an answer, the longest first. It shows who asks and how
+   * to reach them, so reading it is written down.
+   */
+  async queue(adminUserId: string): Promise<Verification[]> {
+    const requests = await this.prisma.$transaction(async (tx) => {
+      const waiting = await tx.verificationRequest.findMany({
+        where: { status: 'REQUESTED' },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      });
+      await this.audit.record(tx, {
+        adminUserId,
+        action: 'VERIFICATION_QUEUE_VIEWED',
+        targetType: 'VERIFICATION',
+        details: { requests: waiting.length },
+      });
+      return waiting;
     });
     return requests.map(toVerification);
   }
@@ -173,38 +186,54 @@ export class VerificationService {
    * are, for the administration to look at one by one.
    */
   async revoke(adminUserId: string, id: string, reason: string): Promise<Verification> {
-    await this.prisma.$transaction(async (tx) => {
-      const found = await tx.verificationRequest.findUnique({ where: { id } });
-      if (!found) throw new AppError('NOT_FOUND', 404);
-      // Waits for whatever a member is doing right now, before the request is held.
-      // Their accounts come first, as deleting one takes them.
-      if (found.shelterId) {
-        await tx.$queryRaw`
-          SELECT 1 FROM users WHERE id IN (
-            SELECT user_id FROM shelter_members
-            WHERE shelter_id = ${found.shelterId}::uuid AND status = 'ACTIVE'
-          ) ORDER BY id FOR SHARE`;
-        await lockShelter(tx, found.shelterId, 'UPDATE');
-      }
-      const request = await lockRequest(tx, id);
-      assertMayBecome(request, 'REVOKED');
-
-      const shelterId = request.shelterId!;
-      await this.resolve(tx, request, { status: 'REVOKED', revocationReason: reason });
-      await withdrawIncomingTransfers(tx, this.notifications, shelterId);
-      await tx.shelterMember.deleteMany({ where: { shelterId, status: 'INVITED' } });
-
-      const members = await tx.shelterMember.findMany({
-        where: { shelterId, status: 'ACTIVE' },
-        select: { userId: true },
-      });
-      await this.tell(tx, id, 'revoked', { shelterId });
-      for (const { userId } of members) {
-        await this.tell(tx, id, 'revoked', { userId: userId! });
-      }
-      await this.record(tx, adminUserId, 'VERIFICATION_REVOKED', id, reason);
-    });
+    await this.prisma.$transaction((tx) => this.revokeIn(tx, adminUserId, id, reason));
     return this.one(id);
+  }
+
+  async revokeShelter(
+    tx: Tx,
+    adminUserId: string,
+    shelterId: string,
+    reason: string,
+  ): Promise<void> {
+    const request = await tx.verificationRequest.findUnique({
+      where: { shelterId },
+      select: { id: true },
+    });
+    if (!request) throw new AppError('NOT_FOUND', 404);
+    await this.revokeIn(tx, adminUserId, request.id, reason);
+  }
+
+  private async revokeIn(tx: Tx, adminUserId: string, id: string, reason: string): Promise<void> {
+    const found = await tx.verificationRequest.findUnique({ where: { id } });
+    if (!found) throw new AppError('NOT_FOUND', 404);
+    // Waits for whatever a member is doing right now, before the request is held.
+    // Their accounts come first, as deleting one takes them.
+    if (found.shelterId) {
+      await tx.$queryRaw`
+        SELECT 1 FROM users WHERE id IN (
+          SELECT user_id FROM shelter_members
+          WHERE shelter_id = ${found.shelterId}::uuid AND status = 'ACTIVE'
+        ) ORDER BY id FOR SHARE`;
+      await lockShelter(tx, found.shelterId, 'UPDATE');
+    }
+    const request = await lockRequest(tx, id);
+    assertMayBecome(request, 'REVOKED');
+
+    const shelterId = request.shelterId!;
+    await this.resolve(tx, request, { status: 'REVOKED', revocationReason: reason });
+    await withdrawIncomingTransfers(tx, this.notifications, shelterId);
+    await tx.shelterMember.deleteMany({ where: { shelterId, status: 'INVITED' } });
+
+    const members = await tx.shelterMember.findMany({
+      where: { shelterId, status: 'ACTIVE' },
+      select: { userId: true },
+    });
+    await this.tell(tx, id, 'revoked', { shelterId });
+    for (const { userId } of members) {
+      await this.tell(tx, id, 'revoked', { userId: userId! });
+    }
+    await this.record(tx, adminUserId, 'VERIFICATION_REVOKED', id, reason);
   }
 
   /** Nothing brings a frozen shelter back but this: active first, then the invitation. */

@@ -66,8 +66,8 @@ export class AdminVerificationController {
 
   @Get('verification-requests')
   @Respond(z.array(verificationSchema))
-  queue(): Promise<Verification[]> {
-    return this.verifications.queue();
+  queue(@CurrentUser() user: SessionUser): Promise<Verification[]> {
+    return this.verifications.queue(user.userId);
   }
 
   @Post('verification-requests/:id/approve')
