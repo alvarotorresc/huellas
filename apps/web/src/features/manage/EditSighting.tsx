@@ -132,6 +132,8 @@ export function EditSighting({ sighting, token, onChange, onExpired }: Props) {
       )}
       {confirmed && <p className={styles.notice}>{t('confirmed')}</p>}
       {!live && <p className={styles.notice}>{t('closedStatus')}</p>}
+      {/* Above the form: whoever comes from the thanks screen comes for this. */}
+      {live && <TakenToShelter sighting={sighting} token={token} />}
 
       {sighting.photo && (
         <Photo {...photoSource(sighting.photo)} sensitive={false} alt="" className={styles.photo} />
@@ -206,8 +208,6 @@ export function EditSighting({ sighting, token, onChange, onExpired }: Props) {
       <p role="alert" className={styles.problem}>
         {problem}
       </p>
-
-      {live && <TakenToShelter sighting={sighting} token={token} />}
 
       {live && (
         <div className={styles.close}>
