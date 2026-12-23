@@ -272,3 +272,58 @@ test('the link of the email signs in another tab and the first one goes on', asy
       .or(page.getByRole('heading', { name: 'Antes de publicar, mira esto' })),
   ).toBeVisible();
 });
+
+test('the email leads to the sighting, a second contact waits for a yes, and the report is corrected', async ({
+  page,
+  browser,
+}) => {
+  const marta = email();
+  let code = '';
+
+  await page.goto('/es/lost');
+  await tellTheLoss(page);
+  await publish(page);
+  await enterWithCode(page, marta);
+  await published(page);
+  code = await codeOf(page);
+  await sighting(browser, code, { custody: true, contact: `first-${Date.now()}@example.test` });
+
+  await test.step('the link of the email opens that very sighting', async () => {
+    await page.goto(await linkSentTo(marta, /https?:\/\/\S+\/n\/[\w-]+/));
+    await expect(page.getByRole('heading', { name: new RegExp(`parece a ${PET}`) })).toBeVisible();
+    await accept(page);
+    await expect(page.getByRole('link', { name: 'Escribir un correo' })).toBeVisible();
+  });
+
+  await test.step('the next contact has to be asked for', async () => {
+    await sighting(browser, code, { custody: true, contact: `second-${Date.now()}@example.test` });
+    await page.goto('/es/mine');
+    await page
+      .getByRole('link', { name: /lo tiene alguien/ })
+      .filter({ hasText: 'Por mirar' })
+      .filter({ hasNotText: 'Triana' })
+      .first()
+      .click();
+    await accept(page);
+    await expect(page.getByText(/Hemos pedido permiso/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Escribir un correo' })).toHaveCount(0);
+  });
+
+  await test.step('a correction of the report is saved', async () => {
+    await page.goto('/es/mine');
+    await page.getByRole('link', { name: 'Editar el anuncio' }).click();
+    await page.getByRole('textbox', { name: 'Nombre' }).fill(`${PET} Segundo`);
+    await page.getByRole('button', { name: 'Guardar los cambios' }).click();
+    await expect(page.getByText('Cambios guardados.')).toBeVisible();
+    await page.goto(`/${code}`);
+    await expect(page.getByRole('heading', { name: `¿Has visto a ${PET} Segundo?` })).toBeVisible();
+  });
+});
+
+/** "It is mine", with its second tap on the same spot. */
+async function accept(page: Page) {
+  await page.getByRole('button', { name: 'Aplica', exact: true }).click();
+  // The same tap twice is not an answer.
+  await page.waitForTimeout(500);
+  await page.getByRole('button', { name: `Sí, es ${PET}: ver su contacto` }).click();
+}

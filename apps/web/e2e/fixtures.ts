@@ -53,8 +53,11 @@ export const test = base.extend({
   },
 });
 
-/** The link of the newest message sent to an address. */
-export async function linkSentTo(email: string): Promise<string> {
+/** The link of the newest message sent to an address, by default the one with a token. */
+export async function linkSentTo(
+  email: string,
+  pattern = /https?:\/\/\S+\/e#[\w.-]+/,
+): Promise<string> {
   let link: string | undefined;
   await expect
     .poll(
@@ -65,7 +68,7 @@ export async function linkSentTo(email: string): Promise<string> {
             .replace(/=\r?\n/g, '')
             .replace(/=3D/g, '=');
           if (!text.includes(email)) continue;
-          link = text.match(/https?:\/\/\S+\/e#[\w.-]+/)?.[0];
+          link = text.match(pattern)?.[0];
           if (link) return true;
         }
         return false;
