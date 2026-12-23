@@ -49,11 +49,13 @@ async function listen(handle: (request: Request) => Promise<Answer> | Answer): P
 const address = (server: Server) => `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
 function vapidKeys() {
-  const pair = createECDH('prime256v1');
-  pair.generateKeys();
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  // In a JWK every part keeps its 32 bytes, leading zeros included.
+  const { x, y, d } = privateKey.export({ format: 'jwk' });
+  const point = [Buffer.from([4]), Buffer.from(x!, 'base64url'), Buffer.from(y!, 'base64url')];
   return {
-    publicKey: pair.getPublicKey().toString('base64url'),
-    privateKey: pair.getPrivateKey().toString('base64url').padStart(43, 'A'),
+    publicKey: Buffer.concat(point).toString('base64url'),
+    privateKey: d!,
     subject: 'mailto:push@example.test',
   };
 }
