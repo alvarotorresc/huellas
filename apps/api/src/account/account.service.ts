@@ -1,7 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import { PinoLogger } from 'nestjs-pino';
+import { sightingsOfAccount } from '../common/account-sightings.js';
 import { AppError } from '../common/app-error.js';
+import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
+import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import { ErasureStepProvider } from '../common/ports/erasure-step.port.js';
 import type { ErasureStep } from '../common/ports/erasure-step.port.js';
 import type { Tx } from '../common/ports/tx.js';
@@ -22,12 +25,14 @@ export class AccountService {
     private readonly prisma: PrismaService,
     private readonly discovery: DiscoveryService,
     private readonly logger: PinoLogger,
+    @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
   ) {}
 
   async preview(userId: string): Promise<DeletionPreview> {
+    const theirs = await sightingsOfAccount(this.prisma, this.crypto, userId);
     const [reports, sightings, animals, zones, sheltersLosingLastMember] = await Promise.all([
       this.prisma.lostReport.count({ where: { ownerUserId: userId } }),
-      this.prisma.sighting.count({ where: { authorUserId: userId, shelterId: null } }),
+      this.prisma.sighting.count({ where: theirs }),
       this.prisma.animalOwner.count({ where: { userId } }),
       this.prisma.alertZone.count({ where: { userId } }),
       this.lastMemberOf(this.prisma, userId),

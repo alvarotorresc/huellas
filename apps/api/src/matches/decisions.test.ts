@@ -955,6 +955,19 @@ describe('linking by whoever reported', () => {
 });
 
 describe('deleting an account', () => {
+  it('should forget what was read from a sighting left without an account at its address', async () => {
+    const step = test.app.get(MatchesErasureStep);
+    const email = `before-signing-up-${randomUUID()}@example.test`;
+    const finder = await world.user({ email, emailVerifiedAt: new Date() });
+    const { mine, sighting, myMatch } = await twoOwners({ email });
+    await accept(mine.ownerUserId, myMatch);
+    expect(await revealsOf(sighting)).toHaveLength(1);
+
+    await prisma.$transaction((tx) => step.erase(tx, finder));
+
+    expect(await revealsOf(sighting)).toEqual([]);
+  });
+
   it('should forget the contacts it read, those read from it and its name in history', async () => {
     const step = test.app.get(MatchesErasureStep);
     const finder = await world.user();

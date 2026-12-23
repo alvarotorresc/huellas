@@ -1,4 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { sightingsOfAccount } from '../common/account-sightings.js';
+import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
+import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import { ErasureStepProvider } from '../common/ports/erasure-step.port.js';
 import type { ErasureStep } from '../common/ports/erasure-step.port.js';
 import type { Tx } from '../common/ports/tx.js';
@@ -13,9 +16,12 @@ export class MatchesErasureStep implements ErasureStep {
   // Before the sightings are made anonymous, while they still say who wrote them.
   readonly order = 45;
 
+  constructor(@Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto) {}
+
   async erase(tx: Tx, userId: string): Promise<void> {
+    const theirs = await sightingsOfAccount(tx, this.crypto, userId);
     await tx.contactReveal.deleteMany({
-      where: { OR: [{ revealedByUserId: userId }, { sighting: { authorUserId: userId } }] },
+      where: { OR: [{ revealedByUserId: userId }, { sighting: theirs }] },
     });
     await tx.matchDecision.updateMany({
       where: { actorUserId: userId },
