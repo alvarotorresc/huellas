@@ -9,5 +9,6 @@ export * from './matches.js';
 export * from './me.js';
 export * from './photos.js';
 export * from './public.js';
+export * from './push.js';
 export * from './sightings.js';
 export * from './warnings.js';
