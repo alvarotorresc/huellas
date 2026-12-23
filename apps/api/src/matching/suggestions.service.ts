@@ -108,10 +108,13 @@ export class SuggestionsService implements MatchingPort {
     const matches = await tx.match.findMany({ where: { lostReportId, sightingId: { in: ids } } });
     const known = new Map(matches.map((match) => [match.sightingId, match]));
 
+    const scores: Score[] = [];
     for (const sighting of sightings) {
       checkTime(deadline);
-      await this.settle(tx, { report, sighting, match: known.get(sighting.id) });
+      const result = await this.settle(tx, { report, sighting, match: known.get(sighting.id) });
+      if (result) scores.push({ lostReportId, sightingId: sighting.id, result });
     }
+    await logScores(tx, scores);
   }
 
   /** A sighting against the open reports around it. */
@@ -134,10 +137,13 @@ export class SuggestionsService implements MatchingPort {
     const matches = await tx.match.findMany({ where: { sightingId, lostReportId: { in: ids } } });
     const known = new Map(matches.map((match) => [match.lostReportId, match]));
 
+    const scores: Score[] = [];
     for (const report of reports) {
       checkTime(deadline);
-      await this.settle(tx, { report, sighting, match: known.get(report.id) });
+      const result = await this.settle(tx, { report, sighting, match: known.get(report.id) });
+      if (result) scores.push({ lostReportId: report.id, sightingId, result });
     }
+    await logScores(tx, scores);
   }
 
   /**
@@ -165,16 +171,16 @@ export class SuggestionsService implements MatchingPort {
 
   /**
    * One pair: a new suggestion, a fresh score for a pending one, or nothing. What a
-   * person has decided keeps the score they saw.
+   * person has decided keeps the score they saw. Returns the score it worked out.
    */
-  private async settle(tx: Tx, { report, sighting, match }: Pairing): Promise<void> {
-    if (match && match.status !== 'PENDING') return;
+  private async settle(tx: Tx, { report, sighting, match }: Pairing): Promise<ScoreResult | null> {
+    if (match && match.status !== 'PENDING') return null;
     const lost = reportSubject(report);
     const seen = sightingSubject(sighting);
-    if (!lost || !seen) return;
+    if (!lost || !seen) return null;
 
     const result = scoreMatch(lost, seen);
-    if (!match && !isNewSuggestion(report, sighting, result)) return;
+    if (!match && !isNewSuggestion(report, sighting, result)) return result;
 
     if (match) await tx.match.update({ where: { id: match.id }, data: storedData(result) });
     else {
@@ -187,7 +193,11 @@ export class SuggestionsService implements MatchingPort {
         },
       });
     }
-    await this.announce(tx, report, sighting, result);
+    // Nobody is told about a pair they put together themselves.
+    if (match?.origin !== 'PROPOSED_BY_OWNER') {
+      await this.announce(tx, report, sighting, result);
+    }
+    return result;
   }
 
   /** Nothing leaves from a draft, and only for a sighting that can still be accepted. */
@@ -217,6 +227,50 @@ export class SuggestionsService implements MatchingPort {
 }
 
 const idOf = ({ id }: { id: string }) => id;
+
+interface Score {
+  lostReportId: string;
+  sightingId: string;
+  result: ScoreResult;
+}
+
+/**
+ * Keeps the last score of every pair that passes the filters, also the ones too
+ * low to suggest: without them there is no telling what a lower threshold would
+ * have caught. Only identifiers, the number and what was compared.
+ */
+async function logScores(tx: Tx, scores: Score[]): Promise<void> {
+  const rows = scores.flatMap(({ lostReportId, sightingId, result }) =>
+    result.score === null
+      ? []
+      : [
+          {
+            lost_report_id: lostReportId,
+            sighting_id: sightingId,
+            score: result.score,
+            points_in_play: result.pointsInPlay,
+            details: {
+              ...result.explanation,
+              chip: result.chip,
+              suggested: isSuggestion(result),
+              critical: isCriticalMatch(result),
+            },
+          },
+        ],
+  );
+  if (rows.length === 0) return;
+  await tx.$executeRaw`
+    INSERT INTO match_score_logs
+      (lost_report_id, sighting_id, score, points_in_play, details, scored_at)
+    SELECT lost_report_id, sighting_id, score, points_in_play, details,
+           ${new Date().toISOString()}::timestamptz
+    FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS scored(
+      lost_report_id uuid, sighting_id uuid, score smallint, points_in_play smallint,
+      details jsonb)
+    ON CONFLICT (lost_report_id, sighting_id) DO UPDATE SET
+      score = EXCLUDED.score, points_in_play = EXCLUDED.points_in_play,
+      details = EXCLUDED.details, scored_at = EXCLUDED.scored_at`;
+}
 
 function storedData(result: ScoreResult) {
   const { explanation, ...numbers } = storedScore(result);

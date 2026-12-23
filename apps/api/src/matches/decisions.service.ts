@@ -240,18 +240,29 @@ export class DecisionsService {
     return {
       // A sighting without contact has nothing to show.
       ...(!empty && { contact }),
-      similar: await this.similarTo(tx, userId, match.sightingId),
+      similar: await this.similarTo(tx, userId, match),
       ...(suggestedFields.length > 0 && { suggestedFields }),
       suggestClose: match.sighting.inCustody,
     };
   }
 
-  /** Other sightings that may show the same animal, for the owner to look at. */
-  private async similarTo(tx: Tx, userId: string, sightingId: string): Promise<PublicSighting[]> {
+  /**
+   * Other sightings that may show the same animal, for the owner to look at. What
+   * they have already turned down is not put in front of them again.
+   */
+  private async similarTo(
+    tx: Tx,
+    userId: string,
+    { sightingId, lostReportId }: MatchInContext,
+  ): Promise<PublicSighting[]> {
     const near = await this.geo.similarSightings(tx, sightingId);
     const ids = near.map((found) => found.id);
     const found = await tx.sighting.findMany({
-      where: { id: { in: ids }, OR: [{ authorUserId: null }, { authorUserId: { not: userId } }] },
+      where: {
+        id: { in: ids },
+        OR: [{ authorUserId: null }, { authorUserId: { not: userId } }],
+        matches: { none: { lostReportId, status: 'REJECTED' } },
+      },
       include: PUBLIC_SIGHTING,
     });
     return found
