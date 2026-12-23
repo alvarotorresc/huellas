@@ -1,4 +1,4 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { AppError } from '../common/app-error.js';
@@ -27,7 +27,7 @@ export class EmailChangeService {
     private readonly sessions: SessionService,
     private readonly limiter: RateLimitService,
     private readonly logger: PinoLogger,
-    @Optional() @Inject(EMAIL_CHANGE_NOTICE) private readonly notice?: EmailChangeNotice,
+    @Inject(EMAIL_CHANGE_NOTICE) private readonly notice: EmailChangeNotice,
   ) {}
 
   /** Sends a code to the new address, whether or not somebody else uses it. */
@@ -71,10 +71,9 @@ export class EmailChangeService {
         },
         data: { consumedAt: new Date() },
       });
-      if (previous) await this.notice?.notifyPrevious(tx, previous);
+      if (previous) await this.notice.notifyPrevious(tx, previous);
     });
 
     this.logger.info({ userId }, 'Account email changed');
-    if (!this.notice) this.logger.error({ userId }, 'No mailer: the previous address was not told');
   }
 }

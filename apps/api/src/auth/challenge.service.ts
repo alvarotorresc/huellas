@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { z } from 'zod';
@@ -28,7 +28,7 @@ export class ChallengeService {
     private readonly secrets: DerivedSecrets,
     private readonly logger: PinoLogger,
     @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
-    @Optional() @Inject(NOTIFICATION_PORT) private readonly notifications?: NotificationPort,
+    @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
   ) {}
 
   /**
@@ -60,14 +60,13 @@ export class ChallengeService {
           expiresAt: new Date(Date.now() + seconds * 1000),
         },
       });
-      await this.notifications?.notify(tx, {
+      await this.notifications.notify(tx, {
         key,
         recipient: null,
         entity: { type: 'AUTH_CHALLENGE', id },
         occurrence: id,
       });
     });
-    if (!this.notifications) this.logger.error('No notification port: the email was not queued');
   }
 
   /**
