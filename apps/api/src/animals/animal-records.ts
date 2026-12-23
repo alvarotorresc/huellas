@@ -5,21 +5,15 @@ import type { Actor } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import type { AnimalFields, AnimalPort } from '../common/ports/animal.port.js';
+import { copyPhotos, removePhotos } from '../common/photos/photo-rows.js';
 import { SHORT_CODE_PORT } from '../common/ports/short-code.port.js';
 import type { ShortCodePort } from '../common/ports/short-code.port.js';
 import type { Tx } from '../common/ports/tx.js';
-import type { AnimalStatus, Prisma } from '../generated/prisma/client.js';
+import type { AnimalStatus } from '../generated/prisma/client.js';
 
 /** Holds the row until the transaction ends, so that two changes cannot cross. */
 export async function lockAnimal(tx: Tx, animalId: string): Promise<void> {
   await tx.$queryRaw`SELECT 1 FROM animals WHERE id = ${animalId}::uuid FOR UPDATE`;
-}
-
-/** Deletes photo rows and returns their storage keys, whose files may now be unused. */
-export async function removePhotos(tx: Tx, where: Prisma.PhotoWhereInput): Promise<string[]> {
-  const photos = await tx.photo.findMany({ where, select: { storageKey: true } });
-  await tx.photo.deleteMany({ where });
-  return photos.map((photo) => photo.storageKey);
 }
 
 /**
@@ -38,32 +32,6 @@ export async function anonymizeAnimal(tx: Tx, animalId: string): Promise<string[
       temperament: null,
       adoptionRequirements: null,
       shelterId: null,
-      anonymizedAt: new Date(),
-    },
-  });
-  return storageKeys;
-}
-
-/**
- * The reports of an animal carry their own copy of it, so they lose the same: what
- * stays is the species, the description in closed fields, the published zone and
- * the dates. The area label goes too, because it may spell out an address.
- */
-export async function anonymizeReports(tx: Tx, animalId: string): Promise<string[]> {
-  const storageKeys = await removePhotos(tx, { lostReport: { animalId } });
-  await tx.lostReport.updateMany({
-    where: { animalId, anonymizedAt: null },
-    data: {
-      ownerUserId: null,
-      name: null,
-      chipNumber: null,
-      marksNote: null,
-      ownerPhoneCiphertext: null,
-      ownerPhoneKeyVersion: null,
-      exactLat: null,
-      exactLng: null,
-      locationSource: null,
-      areaLabel: null,
       anonymizedAt: new Date(),
     },
   });
@@ -110,19 +78,7 @@ export class AnimalRecords implements AnimalPort {
         marksNote: seen.marksNote,
         chipNumber: seen.chipNumber,
         // New rows over the same files.
-        photos: {
-          create: seen.photos.map(
-            ({ position, storageKey, width, height, byteSize, focalX, focalY }) => ({
-              position,
-              storageKey,
-              width,
-              height,
-              byteSize,
-              focalX,
-              focalY,
-            }),
-          ),
-        },
+        photos: { create: copyPhotos(seen.photos) },
       },
       select: { id: true },
     });

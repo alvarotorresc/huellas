@@ -1,7 +1,7 @@
+// An animal as its owner reads it. Both the profiles and the reports answer it.
 import { appConfig, formatCode } from '@huellas/shared';
 import type { AnimalDto, PhotoDto } from '@huellas/shared';
-import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
-import type { Photo, Prisma } from '../generated/prisma/client.js';
+import type { Prisma } from '../generated/prisma/client.js';
 
 export const ANIMAL_WITH_HISTORY = {
   shortCode: { select: { code: true } },
@@ -15,21 +15,6 @@ export const ANIMAL_WITH_HISTORY = {
 export type AnimalWithHistory = Prisma.AnimalGetPayload<{ include: typeof ANIMAL_WITH_HISTORY }>;
 
 const withPrefix = (code: string) => formatCode(code, appConfig.codePrefix);
-
-/** The photo of a profile is private, so its addresses are signed. */
-export function toPhotoDto(photo: Photo, storage: PhotoStorage): PhotoDto {
-  const url = (variant: 'original' | 'medium' | 'thumb') =>
-    storage.urlFor(photo.id, variant, { signed: true });
-
-  return {
-    id: photo.id,
-    urls: { thumb: url('thumb'), medium: url('medium'), full: url('original') },
-    width: photo.width,
-    height: photo.height,
-    focal: { x: photo.focalX, y: photo.focalY },
-    sensitive: photo.sensitive,
-  };
-}
 
 export function toAnimalDto(animal: AnimalWithHistory, photos: PhotoDto[]): AnimalDto {
   return {

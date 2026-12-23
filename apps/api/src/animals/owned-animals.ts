@@ -9,8 +9,10 @@ import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Photo } from '../generated/prisma/client.js';
 import { lockAnimal } from './animal-records.js';
-import { ANIMAL_WITH_HISTORY, toAnimalDto, toPhotoDto } from './animal.dto.js';
-import type { AnimalWithHistory } from './animal.dto.js';
+import { ANIMAL_WITH_HISTORY, toAnimalDto } from '../common/animal-dto.js';
+import type { AnimalWithHistory } from '../common/animal-dto.js';
+import { toPhotoDto } from '../common/photos/photo-dto.js';
+import { deleteUnusedFiles } from '../common/photos/photo-rows.js';
 
 @Injectable()
 export class OwnedAnimals {
@@ -51,17 +53,12 @@ export class OwnedAnimals {
   }
 
   photo(photo: Photo) {
-    return toPhotoDto(photo, this.storage);
+    return toPhotoDto(photo, this.storage, { signed: true });
   }
 
   /** Removes the files that no row uses any more. Call it after the commit. */
-  async deleteUnusedFiles(storageKeys: string[]): Promise<void> {
-    for (const storageKey of new Set(storageKeys)) {
-      // Copies of a photo share their files.
-      if ((await this.prisma.photo.count({ where: { storageKey } })) === 0) {
-        await this.storage.delete(storageKey);
-      }
-    }
+  deleteUnusedFiles(storageKeys: string[]): Promise<void> {
+    return deleteUnusedFiles(this.prisma, this.storage, storageKeys);
   }
 
   private view(animal: AnimalWithHistory): AnimalDto {
