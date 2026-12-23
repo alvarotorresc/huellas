@@ -1,0 +1,94 @@
+'use client';
+
+// Reports that may be about an animal of the shelter. Their owners decide: the
+// shelter sees what they look like and can write to them from their page.
+import type { ShelterMatch, ShelterSighting } from '@huellas/shared';
+import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
+import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { MatchExplanation } from '../../ui/MatchExplanation';
+import { Photo } from '../../ui/Photo';
+import { useAnimalText, useWhen } from '../animal/describe';
+import { photoSource } from '../animal/photo';
+import { reasonsOf } from '../match/explain';
+import { useRoutes } from '../shell/routes';
+import type { PartProps } from './Intakes';
+import styles from './Panel.module.css';
+import { isHere } from './ShelterPanel';
+
+/** Intakes with a report that may be theirs, those without an answer first. */
+export function waitingOwners(intakes: ShelterSighting[]): ShelterSighting[] {
+  return intakes
+    .filter((intake) => isHere(intake) && (intake.matches?.length ?? 0) > 0)
+    .sort((a, b) => Number(a.status === 'CONFIRMED') - Number(b.status === 'CONFIRMED'));
+}
+
+export function Owners({ data }: PartProps) {
+  const t = useTranslations('panel');
+  const text = useAnimalText();
+  const when = useWhen();
+  const list = waitingOwners(data.intakes);
+
+  return (
+    <div className={styles.section}>
+      <header className={styles.head}>
+        <h1>{t('tabs.owners')}</h1>
+      </header>
+      <p>{t('ownersLead')}</p>
+      {list.length === 0 && <p>{t('noOwners')}</p>}
+      <ul className={styles.cards}>
+        {list.map((intake) => (
+          <li key={intake.id} className={styles.card}>
+            <div className={styles.ours}>
+              {intake.photo && (
+                <Photo {...photoSource(intake.photo, 'thumb')} alt="" className={styles.thumb} />
+              )}
+              <p>
+                <strong>{text.summary(intake)}</strong>
+                <span className={styles.muted}>
+                  {t('takenWhen', { when: when.short(intake.occurredAt, intake.location) })}
+                </span>
+              </p>
+            </div>
+            {intake.matches!.map((match) => (
+              <MatchSummary key={match.report.code} match={match} />
+            ))}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function MatchSummary({ match }: { match: ShelterMatch }) {
+  const t = useTranslations('panel');
+  const routes = useRoutes();
+  const locale = useLocale();
+  const text = useAnimalText();
+  const when = useWhen();
+  const { report, score, explanation, confirmed } = match;
+  const name = report.name ?? text.titleOf(report);
+  const [photo] = report.photos;
+  const reasons = reasonsOf({ chip: null, explanation }, { locale, name });
+
+  return (
+    <article className={styles.match} aria-label={t('isIt', { name })}>
+      <h2>{confirmed ? t('isTheirs', { name }) : t('isIt', { name })}</h2>
+      <div className={styles.lost}>
+        {photo && <Photo {...photoSource(photo, 'thumb')} alt="" className={styles.thumb} />}
+        <p>
+          <strong>{name}</strong>
+          <span className={styles.muted}>
+            {t('lostWhen', { when: when.short(report.lostAt, report.location) })}
+          </span>
+        </p>
+      </div>
+      {score !== null && <MatchExplanation score={score} {...reasons} />}
+      <p>{t(confirmed ? 'confirmedNote' : 'ownerDecides')}</p>
+      <Link href={routes.report(report.code)} className={styles.link}>
+        {t('seeReport')}
+        <ArrowRight weight="bold" aria-hidden="true" />
+      </Link>
+    </article>
+  );
+}
