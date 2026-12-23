@@ -2,6 +2,7 @@
 // the owner of a report starts here.
 import { isSightingPublic } from '@huellas/shared';
 import { AppError } from '../common/app-error.js';
+import { holdActiveAccount } from '../common/held-account.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PUBLIC_SIGHTING, shelterInput } from '../common/views/public-sighting.js';
 import type { SightingRow } from '../common/views/public-sighting.js';
@@ -37,8 +38,8 @@ export async function findOwnMatch(
 }
 
 /**
- * The same, holding the report against being closed and the sighting against any
- * other decision until the transaction ends. Read again after locking, so that it
+ * The same, holding the account against being deleted, the report against being
+ * closed and the sighting against any other decision until the transaction ends. Read again after locking, so that it
  * says what is true now.
  */
 export async function lockOwnMatch(
@@ -46,6 +47,7 @@ export async function lockOwnMatch(
   userId: string,
   matchId: string,
 ): Promise<MatchInContext> {
+  await holdActiveAccount(tx, userId);
   const found = await findOwnMatch(tx, userId, matchId);
   await tx.$queryRaw`SELECT id FROM lost_reports WHERE id = ${found.lostReportId}::uuid FOR SHARE`;
   await tx.$queryRaw`SELECT id FROM sightings WHERE id = ${found.sightingId}::uuid FOR UPDATE`;

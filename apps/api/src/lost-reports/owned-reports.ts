@@ -2,6 +2,7 @@
 import type { OwnerLostReport } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
+import { holdActiveAccount } from '../common/held-account.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
@@ -16,8 +17,9 @@ export class OwnedReports {
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
 
-  /** Holds the report until the transaction ends, so that two changes cannot cross. */
+  /** Holds the account and the report until the transaction ends, so that changes cannot cross. */
   async lock(tx: Tx, userId: string, reportId: string): Promise<LostReport> {
+    await holdActiveAccount(tx, userId);
     await tx.$queryRaw`SELECT 1 FROM lost_reports WHERE id = ${reportId}::uuid FOR UPDATE`;
     const report = await tx.lostReport.findFirst({ where: { id: reportId, ownerUserId: userId } });
     if (!report) throw new AppError('NOT_FOUND', 404);

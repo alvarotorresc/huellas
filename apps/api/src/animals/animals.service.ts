@@ -2,6 +2,7 @@ import { animalDescription, UNKNOWN_ANIMAL } from '@huellas/shared';
 import type { AnimalDto, CreateAnimal, UpdateAnimal } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
+import { holdActiveAccount } from '../common/held-account.js';
 import { ANIMAL_PORT } from '../common/ports/animal.port.js';
 import type { AnimalPort } from '../common/ports/animal.port.js';
 import { removePhotos } from '../common/photos/photo-rows.js';
@@ -26,7 +27,10 @@ export class AnimalsService {
     const description = parseInput(animalDescription, { ...UNKNOWN_ANIMAL, ...input });
     const { resourceId } = await this.idempotency.once(
       { scope: `POST /animals:${userId}`, key, body: input },
-      (tx) => this.records.createFromFields(tx, description, userId),
+      async (tx) => {
+        await holdActiveAccount(tx, userId);
+        return this.records.createFromFields(tx, description, userId);
+      },
     );
     return this.owned.get(userId, resourceId);
   }

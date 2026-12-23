@@ -3,6 +3,7 @@
 import type { AnimalDto } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
+import { holdActiveAccount } from '../common/held-account.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
@@ -22,10 +23,11 @@ export class OwnedAnimals {
   ) {}
 
   /**
-   * Locks the animal for the rest of the transaction. Somebody else's animal
-   * answers the same as one that does not exist.
+   * Locks the account and the animal for the rest of the transaction. Somebody
+   * else's animal answers the same as one that does not exist.
    */
   async lock(tx: Tx, userId: string, animalId: string) {
+    await holdActiveAccount(tx, userId);
     await lockAnimal(tx, animalId);
     const animal = await tx.animal.findFirst({
       where: { id: animalId, owners: { some: { userId } } },

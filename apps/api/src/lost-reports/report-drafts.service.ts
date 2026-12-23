@@ -5,6 +5,7 @@ import type { AnimalDto, CreateLostReport, OwnerLostReport } from '@huellas/shar
 import { Inject, Injectable } from '@nestjs/common';
 import { ANIMAL_WITH_HISTORY, toAnimalDto } from '../common/animal-dto.js';
 import { AppError } from '../common/app-error.js';
+import { holdActiveAccount } from '../common/held-account.js';
 import { descriptionOf } from '../common/description.js';
 import { toPhotoDto } from '../common/photos/photo-dto.js';
 import { copyPhotos, deleteUnusedFiles, removePhotos } from '../common/photos/photo-rows.js';
@@ -80,6 +81,7 @@ export class ReportDraftsService {
     userId: string,
     { animalId, animal }: CreateLostReport,
   ): Promise<string> {
+    await holdActiveAccount(tx, userId);
     const id = animalId ?? (await this.createAnimal(tx, userId, animal!));
     const source = await this.ownedAnimal(tx, userId, id);
 

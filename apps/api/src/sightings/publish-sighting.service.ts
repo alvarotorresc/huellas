@@ -20,6 +20,7 @@ import { CaptchaService } from '../captcha/index.js';
 import { takeAllowance } from '../common/allowance.js';
 import { AppError } from '../common/app-error.js';
 import { fromConstraintViolation } from '../common/constraint-errors.js';
+import { holdActiveAccount } from '../common/held-account.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
@@ -200,6 +201,7 @@ export class PublishSightingService {
     data: CreateSighting,
     photo: StoredPhoto | undefined,
   ): Promise<string> {
+    if (userId) await holdActiveAccount(tx, userId);
     // The contact is encrypted for its row, so the identifier comes first.
     const [{ id }] = await tx.$queryRaw<[{ id: string }]>`SELECT uuidv7()::text AS id`;
     const zone = publicPoint(data.location);

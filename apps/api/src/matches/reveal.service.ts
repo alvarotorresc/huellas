@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { limits } from '@huellas/shared';
 import type { WarningKey } from '@huellas/shared';
 import { AppError } from '../common/app-error.js';
+import { holdActiveAccount } from '../common/held-account.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
@@ -136,6 +137,7 @@ export class RevealService implements RevealPort {
 
   private async flag(userId: string): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
+      await holdActiveAccount(tx, userId);
       // One complaint per account and day, however many times it keeps trying.
       const [complaint] = await tx.complaint.createManyAndReturn({
         data: [

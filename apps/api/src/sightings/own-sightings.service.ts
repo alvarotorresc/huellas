@@ -12,6 +12,7 @@ import {
 import type { AuthorSighting, CreateSighting, UpdateSighting } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
+import { holdActiveAccount } from '../common/held-account.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
@@ -79,6 +80,7 @@ export class OwnSightingsService {
   /** The reports the finder recognises. None of them is also an answer. */
   async link(sightingId: string, reportCodes: string[]): Promise<AuthorSighting> {
     await this.prisma.$transaction(async (tx) => {
+      await this.lock(tx, sightingId);
       const codes = new Set(reportCodes.map((code) => parseCode(code, appConfig.codePrefix)));
       const reports = await tx.lostReport.findMany({
         where: { shortCode: { code: { in: [...codes].filter((code) => code !== null) } } },
@@ -213,10 +215,23 @@ export class OwnSightingsService {
     await this.photos.discard(removed);
   }
 
-  /** Locks the sighting, so that no owner decides about it in the middle. */
+  /**
+   * Locks the sighting, so that no owner decides about it in the middle. The account
+   * of its author is held first, the order a deletion takes them in, and what one
+   * erased while this request waited is gone for it too.
+   */
   private async lock(tx: Tx, sightingId: string) {
+    const where = { id: sightingId };
+    const { authorUserId } = await tx.sighting.findUniqueOrThrow({
+      where,
+      select: { authorUserId: true },
+    });
+    if (authorUserId) await holdActiveAccount(tx, authorUserId);
+
     await tx.$queryRaw`SELECT id FROM sightings WHERE id = ${sightingId}::uuid FOR UPDATE`;
-    return tx.sighting.findUniqueOrThrow({ where: { id: sightingId }, include: CURRENT });
+    const sighting = await tx.sighting.findUniqueOrThrow({ where, include: CURRENT });
+    if (sighting.anonymizedAt) throw new AppError('NOT_FOUND', 404);
+    return sighting;
   }
 
   private async replaceContact(
