@@ -93,6 +93,12 @@ export const publicSightingSchema = z.strictObject({
 });
 export type PublicSighting = z.infer<typeof publicSightingSchema>;
 
+/** Asking for the number of an owner costs a proof of work, solved in the background. */
+export const lostReportPhoneRequestSchema = z.strictObject({
+  captcha: z.string().max(4096).optional(),
+});
+export type LostReportPhoneRequest = z.infer<typeof lostReportPhoneRequestSchema>;
+
 export const lostReportPhoneSchema = z.strictObject({
   phone: z.string(),
   scamWarningKey: warningKey,

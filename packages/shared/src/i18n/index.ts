@@ -9,6 +9,7 @@ import type {
   CollarStatus,
   Color,
   ComplaintReason,
+  ContactRequestState,
   CurrentLocation,
   Mark,
   NotificationKey,
@@ -19,6 +20,7 @@ import type {
 } from '../domain/enums.js';
 import type { Locale } from '../locales.js';
 import esCatalogs from './es/catalogs.json' with { type: 'json' };
+import esContact from './es/contact.json' with { type: 'json' };
 import esErrors from './es/errors.json' with { type: 'json' };
 import esMatching from './es/matching.json' with { type: 'json' };
 import esNotifications from './es/notifications.json' with { type: 'json' };
@@ -119,6 +121,11 @@ export const ERROR_MESSAGES: Record<Locale, Record<ErrorCode, string>> = { es: e
 
 /** Fill their placeholders with `formatText`. */
 export const WARNING_TEXTS: Record<Locale, Record<WarningKey, string>> = { es: esWarnings };
+
+/** What the owner of a report reads while, or after, a contact needs permission. */
+export const CONTACT_REQUEST_TEXTS: Record<Locale, Record<ContactRequestState, string>> = {
+  es: esContact,
+};
 
 /** What the page of a report that is no longer open says. */
 export interface PublicPageTexts {

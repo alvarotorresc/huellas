@@ -192,6 +192,8 @@ export const NOTIFICATION_KEYS = [
   'ADOPTION_TRANSFER_CODE',
   'ADMIN_ACCOUNT_FLAGGED',
   'CONTENT_REMOVED',
+  'CONTACT_PERMISSION_REQUESTED',
+  'CONTACT_PERMISSION_GRANTED',
 ] as const;
 export type NotificationKey = (typeof NOTIFICATION_KEYS)[number];
 
@@ -233,8 +235,26 @@ export const COMPLAINT_REASONS = [
   'ANIMAL_FOR_SALE',
   'OTHER',
   'DAILY_LIMIT_EXCEEDED',
+  'CONTACT_LIMIT_EXCEEDED',
 ] as const;
 export type ComplaintReason = (typeof COMPLAINT_REASONS)[number];
+
+/** The reasons a person can give; the others are raised by the application. */
+export const FINDER_COMPLAINT_REASONS = [
+  'SPAM',
+  'SCAM',
+  'INAPPROPRIATE',
+  'ANIMAL_FOR_SALE',
+  'OTHER',
+] as const satisfies ComplaintReason[];
+
+/** A question about a contact, as it is stored. */
+export const CONTACT_REQUEST_STATUSES = ['PENDING', 'GRANTED', 'DECLINED', 'REVIEW'] as const;
+export type ContactRequestStatus = (typeof CONTACT_REQUEST_STATUSES)[number];
+
+/** The same, as the owner of the report reads it: an unanswered one runs out. */
+export const CONTACT_REQUEST_STATES = ['WAITING', 'DECLINED', 'NO_ANSWER', 'UNDER_REVIEW'] as const;
+export type ContactRequestState = (typeof CONTACT_REQUEST_STATES)[number];
 
 export const COMPLAINT_STATUSES = [
   'PENDING',

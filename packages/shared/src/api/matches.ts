@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { CURRENT_LOCATIONS, MATCH_ORIGINS, MATCH_STATUSES } from '../domain/enums.js';
 import type { DistanceBand, TimeBand } from '../geo/bands.js';
 import { ATTRIBUTES } from '../matching/constants.js';
+import { contactRequestSchema } from './contact-requests.js';
 import { instant } from './fields.js';
 import { publicSightingSchema } from './public.js';
 import { warningKey } from './warnings.js';
@@ -40,6 +41,8 @@ export const ownerMatchSchema = z.strictObject({
   createdAt: instant,
   sighting: publicSightingSchema,
   blockedByAnotherReport: z.boolean(),
+  /** Present while, or after, permission for the contact had to be asked. */
+  contactRequest: contactRequestSchema.optional(),
 });
 export type OwnerMatch = z.infer<typeof ownerMatchSchema>;
 

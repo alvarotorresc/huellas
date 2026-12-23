@@ -38,6 +38,8 @@ const EXPECTED = `
   ADOPTION_TRANSFER_CODE         EMAIL           IGNORES -          -
   ADMIN_ACCOUNT_FLAGGED          EMAIL           IGNORES PER_DAY    -
   CONTENT_REMOVED                PUSH_AND_EMAIL  DELAYS  -          -
+  CONTACT_PERMISSION_REQUESTED   BY_AVAILABILITY IGNORES -          -
+  CONTACT_PERMISSION_GRANTED     BY_AVAILABILITY IGNORES -          -
 `
   .trim()
   .split('\n')

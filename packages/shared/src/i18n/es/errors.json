@@ -47,6 +47,8 @@
   "MATCH_BLOCKED": "Otra persona ha confirmado este aviso y no se puede decidir.",
   "MATCH_CLOSED": "El anuncio se cerró y este aviso ya no se puede decidir.",
   "MATCH_NOT_ACCEPTED": "El contacto solo se enseña mientras marques que el aviso es tu animal.",
+  "CONTACT_PERMISSION_REQUIRED": "Antes hay que pedir permiso a quien lo vio.",
+  "CONTACT_REQUEST_CLOSED": "Esta pregunta ya no admite respuesta.",
   "ACCEPT_LIMIT_REACHED": "Has llegado al máximo de contactos de hoy. Mañana podrás ver más.",
   "FIELD_NOT_OFFERED": "Ese dato no se puede añadir a tu anuncio.",
   "SPECIES_MISMATCH": "El aviso es de otra especie.",

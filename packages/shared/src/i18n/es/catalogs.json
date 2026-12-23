@@ -172,6 +172,7 @@
     "INAPPROPRIATE": "Contenido inapropiado",
     "ANIMAL_FOR_SALE": "Animal en venta",
     "OTHER": "Otro",
-    "DAILY_LIMIT_EXCEEDED": "Límite diario superado"
+    "DAILY_LIMIT_EXCEEDED": "Límite diario superado",
+    "CONTACT_LIMIT_EXCEEDED": "Demasiados contactos sin permiso"
   }
 }

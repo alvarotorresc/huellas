@@ -43,7 +43,7 @@
   },
   "SIGHTING_CONFIRMED": {
     "title": "Han confirmado tu aviso",
-    "body": "Quien busca a {name} ({code}) ha marcado tu aviso como suyo y va a ponerse en contacto contigo. {brand} nunca pide dinero: no pagues nada antes de ver al animal. Si no te encaja, denúncialo desde tu aviso."
+    "body": "Quien busca a {name} ({code}) ha marcado tu aviso como suyo y va a ponerse en contacto contigo. {brand} nunca pide dinero: no pagues nada antes de ver al animal. Si no le conoces o no es su animal, deshazlo y denúncialo aquí: {link}"
   },
   "SIGHTING_CONFIRMATION_REVERTED": {
     "title": "Ya no es su animal",
@@ -176,5 +176,13 @@
       "title": "Hemos retirado tu aviso",
       "body": "Lo hemos retirado tras revisar una denuncia. Motivo: {reason}. Si crees que es un error, responde a este mensaje y lo revisamos otra vez."
     }
+  },
+  "CONTACT_PERMISSION_REQUESTED": {
+    "title": "¿Es este el animal que viste?",
+    "body": "Quien busca a {name} ({code}) pide tu contacto. Mira sus fotos y di que sí solo si es el animal que viste: {link} Si no contestas, no le damos nada."
+  },
+  "CONTACT_PERMISSION_GRANTED": {
+    "title": "Ya puedes contactar",
+    "body": "Quien vio al animal ha dicho que sí. Entra para ver su contacto y preguntar por {name}."
   }
 }
