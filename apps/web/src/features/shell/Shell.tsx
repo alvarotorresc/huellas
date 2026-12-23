@@ -11,7 +11,7 @@ import { useRoutes } from './routes';
 import styles from './Shell.module.css';
 
 interface Props {
-  current?: 'home' | 'explore';
+  current?: 'home' | 'explore' | 'mine';
   /** The screen fills the window and scrolls inside, like a map. */
   fill?: boolean;
   /** The screen starts with a salmon block, which the header continues. */

@@ -1,0 +1,167 @@
+'use client';
+
+// The report of the animal that is missing: its sightings, one of them, its
+// details and the way to close it. Each is told apart by the address, so that the
+// back button works and the packaged app needs no more pages.
+import type { OwnerLostReport } from '@huellas/shared';
+import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { OfflineBanner, ErrorState, LoadingList } from '../../ui/States';
+import { Block, Question } from '../../ui/Block';
+import { SignIn } from '../account/SignIn';
+import { useSession } from '../account/useSession';
+import { FlowFrame } from '../shell/FlowFrame';
+import { Shell } from '../shell/Shell';
+import { useRoutes } from '../shell/routes';
+import { useErrorText } from '../shell/useErrorText';
+import { useOnline } from '../shell/useMedia';
+import { CloseReport } from './CloseReport';
+import { CameHome } from './CameHome';
+import { ClosedQuietly } from './ClosedQuietly';
+import { EditReport } from './EditReport';
+import { MatchScreen } from './MatchScreen';
+import styles from './Mine.module.css';
+import { Overview } from './Overview';
+import { chosenReport, useMatches, useReports } from './useReports';
+
+export function MineScreen() {
+  const t = useTranslations('mine');
+  const routes = useRoutes();
+  const router = useRouter();
+  const params = useSearchParams();
+  const session = useSession();
+  const online = useOnline();
+  const errorText = useErrorText();
+  const list = useReports(Boolean(session));
+  const report = list.data && chosenReport(list.data, params.get('report'));
+  const matches = useMatches(report?.id);
+  /** It has just been closed here: the moment to say so, once. */
+  const [justClosed, setJustClosed] = useState<string>();
+
+  const at = (query: string) => `${routes.mine}?report=${report!.id}${query}`;
+  const replaceReport = (next: OwnerLostReport) =>
+    list.set(list.data!.map((each) => (each.id === next.id ? next : each)));
+
+  const frame = (children: React.ReactNode, current = true) => (
+    <Shell current={current ? 'mine' : undefined}>
+      {!online && <OfflineBanner />}
+      {children}
+    </Shell>
+  );
+
+  if (session === null) {
+    return frame(
+      <>
+        <Block>
+          <Question title={t('signInTitle')}>{t('signInLead')}</Question>
+        </Block>
+        <div className={styles.body}>
+          <SignIn returnTo={routes.mine} />
+        </div>
+      </>,
+    );
+  }
+  if (list.error && !list.data) {
+    return frame(
+      <ErrorState
+        title={t('failed')}
+        body={errorText(list.error)}
+        retryLabel={t('retry')}
+        onRetry={list.reload}
+      />,
+    );
+  }
+  if (!list.data) return frame(<LoadingList message={t('loading')} />);
+
+  if (!report) {
+    return frame(
+      <>
+        <Block>
+          <Question title={t('noneTitle')}>{t('noneLead')}</Question>
+        </Block>
+        <div className={styles.body}>
+          <Link href={routes.lost} className={styles.action}>
+            {t('lost')}
+          </Link>
+          <Link href={routes.animals} className={styles.secondary}>
+            {t('animals')}
+          </Link>
+        </div>
+      </>,
+      false,
+    );
+  }
+
+  if (report.status === 'CLOSED') {
+    return (
+      <FlowFrame>
+        {report.closeReason === 'FOUND' ? (
+          <CameHome report={report} celebrate={justClosed === report.id} />
+        ) : (
+          <ClosedQuietly report={report} />
+        )}
+      </FlowFrame>
+    );
+  }
+
+  if (params.has('close')) {
+    return (
+      <FlowFrame>
+        <CloseReport
+          report={report}
+          matches={matches.data ?? []}
+          other={params.get('close') === 'other'}
+          onOther={() => router.push(at('&close=other'))}
+          onKeep={() => router.push(at(''))}
+          onClosed={(closed) => {
+            setJustClosed(closed.id);
+            replaceReport(closed);
+            router.replace(at(''));
+          }}
+        />
+      </FlowFrame>
+    );
+  }
+
+  if (params.has('edit')) {
+    return (
+      <FlowFrame>
+        <EditReport report={report} onSaved={replaceReport} onBack={() => router.push(at(''))} />
+      </FlowFrame>
+    );
+  }
+
+  const matchId = params.get('match');
+  if (matchId) {
+    return (
+      <FlowFrame>
+        <MatchScreen
+          report={report}
+          matches={matches.data}
+          error={matches.error}
+          matchId={matchId}
+          onRetry={matches.reload}
+          onMatches={matches.set}
+          onBack={() => router.push(at(''))}
+          onClose={() => router.push(at('&close=1'))}
+          at={at}
+        />
+      </FlowFrame>
+    );
+  }
+
+  return frame(
+    <Overview
+      report={report}
+      others={list.data.filter((each) => each.status === 'OPEN' && each.id !== report.id)}
+      matches={matches.data}
+      error={matches.error}
+      onRetry={matches.reload}
+      view={params.get('view') === 'map' ? 'map' : 'list'}
+      onView={(view) => router.replace(at(view === 'map' ? '&view=map' : ''))}
+      at={at}
+    />,
+  );
+}
