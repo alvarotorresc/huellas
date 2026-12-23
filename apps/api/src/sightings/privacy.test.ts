@@ -14,6 +14,7 @@ import {
   somewhere,
   Visitor,
 } from './testing/world.js';
+import { SightingTokens } from './sighting-tokens.js';
 import type { World } from './testing/world.js';
 
 let world: World;
@@ -89,6 +90,41 @@ describe('the contact of whoever reports', () => {
     expect(retried.status).toBe(201);
     expect(await world.prisma.sighting.count({ where: { exactLat: at.lat } })).toBe(1);
     expect(storedKeys().size).toBe(files + 1);
+  });
+});
+
+describe('what only the author reads', () => {
+  it('should not be kept by any cache, whichever way they prove who they are', async () => {
+    const somebody = visitor();
+    const published = await somebody.publish(
+      seenDog(somewhere(), { contact: { email: `cache-${randomUUID()}@example.test` } }),
+    );
+    const { sighting, sightingToken } = created(published);
+    const path = `/sightings/${sighting.id}`;
+    const mine = (method: 'get' | 'post' | 'patch' | 'put' | 'delete', suffix = '') =>
+      somebody.send(method, `${path}${suffix}`).set('X-Sighting-Token', sightingToken);
+    const link = await world.prisma.magicLink.findFirstOrThrow({
+      where: { sightingId: sighting.id },
+    });
+    const userId = await createUser(world);
+
+    const answers = [
+      published,
+      await mine('get'),
+      await mine('patch').send({ comment: 'Cojea' }),
+      await mine('put', '/photo').attach('photo', Buffer.from('image'), 'photo.jpg'),
+      await mine('delete', '/photo'),
+      await mine('post', '/links').send({ reportCodes: [] }),
+      await mine('post', '/close'),
+      await somebody.send('post', '/auth/sighting-link/exchange').send({
+        token: world.app.get(SightingTokens).link(link.id),
+      }),
+      await visitor(userId).send('get', '/me/sightings'),
+    ];
+
+    expect(answers.map((response) => response.headers['cache-control'])).toEqual(
+      Array(answers.length).fill('no-store'),
+    );
   });
 });
 

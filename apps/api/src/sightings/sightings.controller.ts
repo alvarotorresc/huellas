@@ -32,6 +32,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { AppError } from '../common/app-error.js';
+import { NoStore } from '../common/no-store.js';
 import { SESSION_PORT } from '../common/ports/session.port.js';
 import type { SessionPort } from '../common/ports/session.port.js';
 import { Respond, ZodPipe } from '../common/validation.js';
@@ -52,6 +53,7 @@ interface Upload {
 
 /** Publishing is open to anybody. Everything else is for the author alone. */
 @Controller('v1/sightings')
+@NoStore()
 export class SightingsController {
   constructor(
     private readonly publishing: PublishSightingService,

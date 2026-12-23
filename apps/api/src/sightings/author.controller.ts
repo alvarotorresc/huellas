@@ -11,6 +11,7 @@ import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { CaptchaService } from '../captcha/index.js';
+import { NoStore } from '../common/no-store.js';
 import type { SessionUser } from '../common/ports/session.port.js';
 import { CurrentUser, SignedIn } from '../common/session.js';
 import { Respond, ZodPipe } from '../common/validation.js';
@@ -19,6 +20,7 @@ import { AuthorSightings } from './author-sightings.js';
 import { MagicLinksService } from './magic-links.service.js';
 
 @Controller('v1')
+@NoStore()
 export class AuthorController {
   constructor(
     private readonly authored: AuthorSightings,
