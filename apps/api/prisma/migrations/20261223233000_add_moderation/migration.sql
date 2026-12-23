@@ -50,6 +50,13 @@ CREATE TRIGGER trg_auth_challenges_count AFTER INSERT ON auth_challenges
 CREATE FUNCTION count_signup_completed() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
+  -- Whoever comes in through another account never asked for a code.
+  IF NOT EXISTS (
+    SELECT 1 FROM auth_challenges c
+    WHERE c.email = NEW.email AND c.kind IN ('LOGIN_CODE', 'LOGIN_LINK')
+      AND c.created_at > now() - interval '1 day') THEN
+    INSERT INTO product_events (name) VALUES ('signup_started');
+  END IF;
   INSERT INTO product_events (name) VALUES ('signup_completed');
   RETURN NULL;
 END $$;

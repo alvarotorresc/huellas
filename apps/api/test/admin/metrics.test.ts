@@ -80,6 +80,15 @@ describe('the figures of the service', () => {
     expect(await recorded(world)).toContain('METRICS_VIEWED');
   });
 
+  it('should count an account made without a code as started and finished', async () => {
+    const before = (await read()).signups;
+
+    await world.prisma.user.create({ data: { email: 'through-google@example.test' } });
+
+    const after = (await read()).signups;
+    expect(after).toEqual({ count: before.count + 1, total: before.total + 1, ratio: 1 });
+  });
+
   it('should count only what happened between the two dates', async () => {
     const before = await read('?from=2000-01-01T00:00:00Z&to=2000-02-01T00:00:00Z');
 
