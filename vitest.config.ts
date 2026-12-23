@@ -13,6 +13,8 @@ export default defineConfig({
       include: ['packages/*/src/**/*.ts', 'apps/api/src/**/*.ts', 'apps/web/src/**/*.{ts,tsx}'],
       exclude: [
         '**/*.test.{ts,tsx}',
+        // Doubles and fixtures of the tests.
+        '**/testing/**',
         'apps/api/src/generated/**',
         'apps/api/src/main.ts',
         // Declarations of what the modules offer each other.
