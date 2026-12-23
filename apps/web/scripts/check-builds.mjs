@@ -1,33 +1,55 @@
-// Checks what each build produced: the language of the document and the texts
-// that only that build should render.
+// Checks what each build produced: the language of the document, the front door,
+// and that each target carries only the report pages that it can serve.
 import { existsSync, readFileSync } from 'node:fs';
 
-const SERVED = 'Versión servida en la web.';
-const PACKAGED = 'Versión empaquetada para la app.';
-
+const FRONT_DOOR = 'He visto o encontrado un animal';
 const NOT_FOUND = 'No hemos encontrado esta página.';
 
+const file = (path) => new URL(`../${path}`, import.meta.url);
+
 const expected = [
-  ['dist-server/server/app/es.html', SERVED],
-  ['dist-static/index.html', PACKAGED],
-  ['dist-static/es.html', PACKAGED],
+  ['dist-server/server/app/es.html', FRONT_DOOR],
+  ['dist-static/index.html', FRONT_DOOR],
+  ['dist-static/es.html', FRONT_DOOR],
   ['dist-static/404.html', NOT_FOUND],
 ];
 
-for (const [file, text] of expected) {
-  const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+for (const [path, text] of expected) {
+  const html = readFileSync(file(path), 'utf8');
   for (const fragment of ['<html lang="es"', text]) {
     if (!html.includes(fragment)) {
-      throw new Error(`${file} does not contain ${fragment}`);
+      throw new Error(`${path} does not contain ${fragment}`);
     }
   }
-  process.stdout.write(`${file}: ok\n`);
+  process.stdout.write(`${path}: ok\n`);
 }
 
+// The served web renders a page per report; the packaged app reads the code from
+// the query, because a static export cannot know the codes in advance.
+const present = [
+  'dist-server/server/app/[locale]/[code]/page.js',
+  'dist-server/server/app/[locale]/[code]/image/route.js',
+  'dist-static/es/report.html',
+  'dist-static/es/report/poster.html',
+  'dist-static/e.html',
+];
 // The sample page of the design system never ships.
-for (const file of ['dist-server/server/app/es/showcase.html', 'dist-static/es/showcase.html']) {
-  if (existsSync(new URL(`../${file}`, import.meta.url))) {
-    throw new Error(`${file} must not be in a production build`);
+const absent = [
+  'dist-server/server/app/es/report.html',
+  'dist-server/server/app/es/showcase.html',
+  'dist-static/es/showcase.html',
+];
+
+for (const [paths, wanted] of [
+  [present, true],
+  [absent, false],
+]) {
+  for (const path of paths) {
+    if (existsSync(file(path)) !== wanted) {
+      throw new Error(
+        `${path} ${wanted ? 'is missing from' : 'must not be in'} a production build`,
+      );
+    }
+    process.stdout.write(`${path}: ${wanted ? 'present' : 'absent'}\n`);
   }
-  process.stdout.write(`${file}: absent\n`);
 }
