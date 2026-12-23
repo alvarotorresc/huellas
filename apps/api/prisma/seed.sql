@@ -2,15 +2,18 @@
 --
 -- Marta has lost Toby in Triana. Javi saw a loose dog from his bike and Lucía took
 -- one home and to the vet. Marta has not decided about Lucía's sighting yet, so
--- accepting it is the next thing to try. Pedro watches the neighbourhood.
+-- accepting it is the next thing to try. Pedro watches the neighbourhood, and a
+-- verified shelter has a dog in adoption.
 --
--- Loading it again adds nothing. The contact bytes are placeholders that nothing can
--- decrypt: there is no encryption key in the repository.
+-- Loading it again adds nothing. The contact bytes written here are placeholders:
+-- there is no encryption key in the repository, so `pnpm db:seed` then writes them
+-- encrypted with the development key of the machine (src/database/seed-contacts.ts).
 
 -- People
 INSERT INTO users (id, email, email_verified_at) VALUES
   ('5eed0000-0000-4000-8000-000000000001', 'marta@example.test', now()),
-  ('5eed0000-0000-4000-8000-000000000002', 'pedro@example.test', now())
+  ('5eed0000-0000-4000-8000-000000000002', 'pedro@example.test', now()),
+  ('5eed0000-0000-4000-8000-000000000003', 'protectora@example.test', now())
 ON CONFLICT DO NOTHING;
 
 INSERT INTO alert_zones (id, user_id, slot, name, lat, lng, radius_meters) VALUES
@@ -100,4 +103,37 @@ INSERT INTO match_decisions (id, match_id, from_status, to_status, actor_kind, a
    'PENDING', 'REJECTED', 'OWNER', '5eed0000-0000-4000-8000-000000000001'),
   ('5eed0000-0000-4000-8000-000000000063', '5eed0000-0000-4000-8000-000000000053',
    'PENDING', 'UNSURE', 'OWNER', '5eed0000-0000-4000-8000-000000000001')
+ON CONFLICT DO NOTHING;
+
+-- A shelter that was verified, with its one member and a dog waiting for a home
+INSERT INTO shelters (id, name, kind, address, lat, lng, opening_hours, public_phone,
+                      public_email, description, updated_at) VALUES
+  ('5eed0000-0000-4000-8000-000000000071', 'Protectora de muestra', 'RESCUE',
+   'Calle de Muestra, Sevilla', 37.3900, -6.0100, 'Sábados de 10:00 a 14:00', '+34600000000',
+   'hola@example.test', 'Datos inventados para probar en local.', now())
+ON CONFLICT DO NOTHING;
+
+INSERT INTO verification_requests (id, requester_user_id, shelter_id, status, organisation_name,
+                                   organisation_kind, address, lat, lng, contact_email,
+                                   resolved_at) VALUES
+  ('5eed0000-0000-4000-8000-000000000072', '5eed0000-0000-4000-8000-000000000003',
+   '5eed0000-0000-4000-8000-000000000071', 'APPROVED', 'Protectora de muestra', 'RESCUE',
+   'Calle de Muestra, Sevilla', 37.3900, -6.0100, 'hola@example.test', now())
+ON CONFLICT DO NOTHING;
+
+INSERT INTO shelter_members (id, shelter_id, user_id, status, joined_at) VALUES
+  ('5eed0000-0000-4000-8000-000000000073', '5eed0000-0000-4000-8000-000000000071',
+   '5eed0000-0000-4000-8000-000000000003', 'ACTIVE', now())
+ON CONFLICT DO NOTHING;
+
+INSERT INTO animals (id, species, name, breed_key, size, sex, colors, status, shelter_id,
+                     approx_age_months, neutered, temperament, adoption_requirements,
+                     updated_at) VALUES
+  ('5eed0000-0000-4000-8000-000000000081', 'DOG', 'Luna', 'mixed', 'MEDIUM', 'FEMALE',
+   '{TAN}', 'ADOPTION_AVAILABLE', '5eed0000-0000-4000-8000-000000000071', 36, true,
+   'Convive con gatos.', 'Paseos largos y alguien en casa parte del día.', now())
+ON CONFLICT DO NOTHING;
+
+INSERT INTO short_codes (code, animal_id) VALUES
+  ('5ADPT', '5eed0000-0000-4000-8000-000000000081')
 ON CONFLICT DO NOTHING;

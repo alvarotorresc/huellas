@@ -51,6 +51,17 @@ describe('the development data', () => {
     expect(rows).toEqual([{ status: 'PENDING' }]);
   });
 
+  it('should have a verified shelter with its member and a dog in adoption', async () => {
+    const { rows } = await client.query(`
+      SELECT v.status, m.status AS member, a.status AS animal FROM shelters s
+      JOIN verification_requests v ON v.shelter_id = s.id
+      JOIN shelter_members m ON m.shelter_id = s.id
+      JOIN animals a ON a.shelter_id = s.id
+      WHERE s.id = '5eed0000-0000-4000-8000-000000000071' AND a.id::text LIKE '5eed%'`);
+
+    expect(rows).toEqual([{ status: 'APPROVED', member: 'ACTIVE', animal: 'ADOPTION_AVAILABLE' }]);
+  });
+
   it('should place the bike sighting more than a kilometre from the loss', async () => {
     const { rows } = await client.query<{ meters: number }>(`
       SELECT ST_Distance(s.exact_geo, r.exact_geo) AS meters FROM sightings s, lost_reports r
