@@ -3,6 +3,8 @@
 // sighting away from the other, and then takes it back.
 import { randomUUID } from 'node:crypto';
 import type {
+  CaseDetail,
+  CaseSummary,
   CreatedSighting,
   MatchDecisionResult,
   OwnerLostReport,
@@ -10,6 +12,7 @@ import type {
   PublicSighting,
 } from '@huellas/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { administrator } from '../shelters/kit.js';
 import { createWorld, dataOf, errorOf, hoursAgo, picture, summary } from './world.js';
 import type { Person, World } from './world.js';
 
@@ -198,5 +201,92 @@ describe('one sighting that two owners could claim', () => {
       where: { countsTowardQuota: true },
     });
     expect(reveals.map(({ quotaSlot }) => quotaSlot)).toEqual([1]);
+  });
+});
+
+describe('an owner who says yes to everything that afternoon', () => {
+  const others: { matchId: string; finder: Person }[] = [];
+
+  /** Another person sees another brown dog near where Nala was lost. */
+  async function anotherSighting(index: number) {
+    const witness = world.person(`witness-${index}`);
+    const seen = dataOf<CreatedSighting>(
+      await witness.report({
+        species: 'DOG',
+        inCustody: false,
+        location: { ...SEEN_AT, source: 'DEVICE' },
+        occurredAt: hoursAgo(1),
+        colors: ['BROWN'],
+        size: 'MEDIUM',
+        collar: 'NO',
+        contact: { email: witness.email },
+      }),
+    );
+    await world.deliver(new Date(Date.now() + 3 * 60 * 1000));
+    const matches = dataOf<OwnerMatch[]>(
+      await carlos.get(`/lost-reports/${nala.id}/matches`).expect(200),
+    );
+    const match = matches.find((item) => item.sighting.id === seen.sighting.id)!;
+    return { matchId: match.id, finder: witness };
+  }
+
+  /** The second contact in a month is only given if whoever saw the animal says so. */
+  async function takes({ matchId, finder: witness }: (typeof others)[number]) {
+    await decide(carlos, matchId, 'ACCEPTED').expect(200);
+    const asked = (await world.deliver()).find(
+      (mail) => mail.key === 'CONTACT_PERMISSION_REQUESTED' && mail.to === witness.name,
+    )!;
+    const token = /\/e#(\S+)/.exec(asked.text)![1]!;
+    await witness.post('/contact-requests/answer').send({ token, grant: true }).expect(200);
+    const contact = await carlos.get(`/matches/${matchId}/contact`).expect(200);
+    expect(JSON.stringify(contact.body)).toContain(witness.email);
+    await world.deliver();
+  }
+
+  it('should read up to five contacts in the day, the fifth included', async () => {
+    for (let index = 0; index < 5; index++) others.push(await anotherSighting(index));
+
+    for (const other of others.slice(0, 4)) await takes(other);
+
+    const contacts = await world.prisma.contactReveal.findMany({
+      where: { countsTowardQuota: true },
+    });
+    expect(contacts.map((reveal) => reveal.quotaSlot).sort()).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it('should not get a sixth, and be put in front of the administrator', async () => {
+    const admin = await administrator(world);
+
+    const refused = await decide(carlos, others[4]!.matchId, 'ACCEPTED').expect(429);
+
+    expect(errorOf(refused).code).toBe('ACCEPT_LIMIT_REACHED');
+    expect(JSON.stringify(refused.body)).not.toContain(others[4]!.finder.email);
+    // An account under review is reported once, however often it tries.
+    await decide(carlos, others[4]!.matchId, 'ACCEPTED').expect(429);
+    const flagged = await world.deliver();
+    expect(summary(flagged)).toEqual(['ADMIN_ACCOUNT_FLAGGED → admin']);
+
+    const account = await world.prisma.user.findUniqueOrThrow({ where: { email: carlos.email } });
+    const queue = dataOf<CaseSummary[]>(await admin.get('/admin/cases?kind=ACCOUNT').expect(200));
+    expect(queue).toMatchObject([
+      { id: account.id, urgency: 'CONTACT', reasons: ['DAILY_LIMIT_EXCEEDED'] },
+    ]);
+
+    const detail = dataOf<CaseDetail>(
+      await admin.get(`/admin/cases/ACCOUNT/${account.id}`).expect(200),
+    );
+    expect(detail.reveals.filter((reveal) => reveal.accountId === account.id)).toHaveLength(5);
+    expect(detail.reveals.every((reveal) => reveal.reportId === nala.id)).toBe(true);
+    for (const { finder: witness } of others) {
+      expect(JSON.stringify(detail)).not.toContain(witness.email);
+    }
+
+    // A worried owner, not an abuser.
+    await admin
+      .post(`/admin/cases/ACCOUNT/${account.id}/resolve`)
+      .send({ action: 'DISMISS', note: 'Looking for their dog' })
+      .expect(204);
+    expect(await world.deliver()).toEqual([]);
+    expect(dataOf<CaseSummary[]>(await admin.get('/admin/cases?kind=ACCOUNT'))).toEqual([]);
   });
 });
