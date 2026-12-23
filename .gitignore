@@ -1,16 +1,16 @@
-# Secretos — nunca en el repo
+# Secrets, never committed
 .env
 .env.*
 !.env.example
 
-# Sistema / editor
+# System and editor files
 .DS_Store
 Thumbs.db
 *.swp
 .idea/
 .vscode/
 
-# Documentación local: vive en el vault de Obsidian y aquí solo hay symlinks
+# Local notes, kept outside the repository
 /docs
 /design
 /BACKLOG.md
