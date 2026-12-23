@@ -36,7 +36,7 @@ export class AuthService {
     const device = await this.devices.recognise(request, email);
     if (device) {
       await this.limiter.enforce(request, [{ rule: LIMITS.codePerDevice, subject: device.id }]);
-      const send = await this.mail.withinDay(true);
+      const send = await this.mail.toKnownDevice(request, email);
       return this.challenges.issue(kind, email, { send });
     }
 
@@ -48,9 +48,9 @@ export class AuthService {
         .map((check) => ({ ...check, subject: `${email} ${check.subject}` })),
     ]);
     const send = await this.mail.toStranger(
+      request,
       kind === 'LOGIN_CODE' ? 'code' : 'link',
       email,
-      await this.devices.hasAny(email),
     );
     return this.challenges.issue(kind, email, { send });
   }
@@ -81,8 +81,10 @@ export class AuthService {
     const { email } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     if (!email) throw new AppError('CONFLICT', 409);
     await this.limitAccount(request, userId, email);
-    // Its own address: it counts against the day, out of the part kept for these.
-    const send = await this.mail.withinDay(true);
+    // Its own address: on a device that signed in before, out of the part kept for them.
+    const send = (await this.devices.recognise(request, email))
+      ? await this.mail.toKnownDevice(request, email)
+      : await this.mail.withinDay(false);
     await this.challenges.issue('REAUTH_CODE', email, { userId, send });
   }
 

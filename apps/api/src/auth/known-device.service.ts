@@ -47,14 +47,6 @@ export class KnownDevices {
       : null;
   }
 
-  /** Whether any device has signed in to `email`, whoever is asking now. */
-  async hasAny(email: string): Promise<boolean> {
-    const count = await this.prisma.knownDevice.count({
-      where: { emailHash: this.inbox(email), expiresAt: { gt: new Date() } },
-    });
-    return count > 0;
-  }
-
   /** Call it once the address is proven. Returns the key of the device. */
   async remember(tx: Tx, known: KnownDevice | null, email: string): Promise<string> {
     const emailHash = this.inbox(email);

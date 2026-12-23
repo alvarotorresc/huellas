@@ -39,7 +39,8 @@ export class EmailChangeService {
     await this.auth.limitAccount(request, userId, email ?? userId);
     // Many accounts must not add up to more emails for one inbox. It is counted
     // apart from signing in, which nothing here may use up.
-    const send = await this.mail.toNewAddress(newEmail, await this.devices.hasAny(newEmail));
+    const known = email !== null && (await this.devices.recognise(request, email)) !== null;
+    const send = await this.mail.toNewAddress(request, newEmail, known ? email : null);
     await this.challenges.issue('EMAIL_CHANGE_CODE', newEmail, { userId, send });
   }
 

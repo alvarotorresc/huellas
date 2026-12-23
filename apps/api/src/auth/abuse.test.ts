@@ -416,25 +416,28 @@ describe('somebody else and the address of a person', { timeout: 120_000 }, () =
     expect(sent).toBe(48);
   });
 
-  it('should stop at a daily ration, keeping part for addresses that signed in before', async () => {
+  it('should stop at a daily ration, keeping part for devices that signed in before', async () => {
     const small = await createHarness({ auth: { dailyEmails: 6, reservedEmails: 2 } });
     // A day of its own, far from the emails of every other test.
     freeze(Date.now() + randomInt(1_000, 100_000) * 24 * 60 * MINUTE);
     try {
       const owner = await small.client().signIn();
-      const ask = async (email: string) => {
+      const ask = async (email: string, device?: string) => {
         const before = small.outbox.length;
-        const response = await small.client().requestCode(email).expect(202);
+        const request = small.client().requestCode(email);
+        const response = await (device ? request.set(KNOWN, device) : request).expect(202);
         expect(body(response).data.requestId).toBeTruthy();
         return small.outbox.length - before;
       };
 
       for (let i = 0; i < 3; i++) expect(await ask(uniqueEmail())).toBe(1);
       expect(await ask(uniqueEmail())).toBe(0);
-      // A new phone of somebody who has been here still gets its code.
-      expect(await ask(owner.email)).toBe(1);
-      expect(await ask(owner.email)).toBe(1);
+      // Knowing the address of somebody who has been here opens nothing.
       expect(await ask(owner.email)).toBe(0);
+      // Their own device still gets its code, out of the part kept for them.
+      expect(await ask(owner.email, owner.deviceKey)).toBe(1);
+      expect(await ask(owner.email, owner.deviceKey)).toBe(1);
+      expect(await ask(owner.email, owner.deviceKey)).toBe(0);
       // Every application of a process writes where the first one does.
       expect(harness.logs.join()).toContain('Daily sign-in email limit reached');
     } finally {

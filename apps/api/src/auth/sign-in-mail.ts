@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import type { Check } from '../rate-limit/index.js';
@@ -18,28 +19,44 @@ export class SignInMail {
   ) {}
 
   /**
-   * For a device nobody knows. Past what an address gets in an hour or a day, one
-   * of each kind an hour still leaves: a flood cannot silence an inbox for long,
-   * nor use up the ration of everybody else.
+   * For a device nobody knows. One network causes only so many a day. Past what an
+   * address gets in an hour or a day, one of each kind an hour still leaves: a
+   * flood cannot silence an inbox for long, nor use up the ration of everybody else.
    */
-  async toStranger(kind: 'code' | 'link', email: string, known: boolean): Promise<boolean> {
+  async toStranger(request: Request, kind: 'code' | 'link', email: string): Promise<boolean> {
+    const network = await this.take(...this.limiter.forOrigin(request, LIMITS.codePerOriginDay));
+    if (!network) return false;
     const room =
       (await this.take(
         { rule: LIMITS.codePerInbox, subject: email },
         { rule: LIMITS.codePerInboxDay, subject: email },
       )) || (await this.take({ rule: LIMITS.codeTrickle, subject: `${kind} ${email}` }));
-    return room && this.withinDay(known);
+    return room && this.withinDay(false);
   }
 
-  async toNewAddress(email: string, known: boolean): Promise<boolean> {
-    const room = await this.take({ rule: LIMITS.codePerNewEmail, subject: email });
-    return room && this.withinDay(known);
+  /**
+   * For a device that has signed in to `email` before, which part of the day is
+   * kept for. An address or a network that already took its share of that part
+   * still gets what anybody would.
+   */
+  async toKnownDevice(request: Request, email: string): Promise<boolean> {
+    const kept = await this.take(
+      { rule: LIMITS.keptPerInbox, subject: email },
+      ...this.limiter.forOrigin(request, LIMITS.keptPerOrigin),
+    );
+    return this.withinDay(kept);
   }
 
-  /** The ration of all the emails of a day, part of it kept for known addresses. */
-  async withinDay(known: boolean): Promise<boolean> {
+  /** To an address an account wants to move to. `from` is set on a known device. */
+  async toNewAddress(request: Request, email: string, from: string | null): Promise<boolean> {
+    if (!(await this.take({ rule: LIMITS.codePerNewEmail, subject: email }))) return false;
+    return from ? this.toKnownDevice(request, from) : this.withinDay(false);
+  }
+
+  /** The ration of all the emails of a day, part of it kept for known devices. */
+  async withinDay(kept: boolean): Promise<boolean> {
     const { dailyEmails, reservedEmails } = this.config;
-    const limit = Math.max(0, dailyEmails - (known ? 0 : reservedEmails));
+    const limit = Math.max(0, dailyEmails - (kept ? 0 : reservedEmails));
     const outcome = await this.limiter.consume([
       { rule: { bucket: 'sign-in-mail', limit, windowSeconds: 24 * 60 * 60 }, subject: 'all' },
     ]);

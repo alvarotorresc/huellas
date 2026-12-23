@@ -25,6 +25,17 @@ export const LIMITS = {
   /** Asking for a code or a link. Per email and origin, so nobody spends another's. */
   codePerEmailAndOrigin: rule('code-email-origin', 5, HOUR),
   codePerOrigin: rule('code-origin', 10, HOUR),
+  /**
+   * Emails one network may cause in a day from unknown devices, so that no single
+   * one spends what everybody shares.
+   */
+  codePerOriginDay: rule('code-origin-day', 20, DAY),
+  /**
+   * How much of the part kept for known devices one address or one network takes.
+   * Past it they are served like anybody else, never refused for this.
+   */
+  keptPerInbox: rule('code-kept-inbox', 5, DAY),
+  keptPerOrigin: rule('code-kept-origin', 5, DAY),
   /** A device that has signed in before has a ration of its own. */
   codePerDevice: rule('code-device', 5, HOUR),
   /** A reauthentication or an email change, per account. */
