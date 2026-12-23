@@ -36,6 +36,8 @@ export const LIMITS = {
   magicLinkPerOrigin: rule('magic-origin', 5, DAY),
   codeSearch: rule('code-search', 20, MINUTE),
   explore: rule('explore', 60, MINUTE),
+  /** Apart from `explore`: typing an address must not use up the map. */
+  geocoding: rule('geocoding', 60, MINUTE),
   secondFactor: rule('second-factor', 5, 15 * MINUTE),
 } satisfies Record<string, Rule>;
 
