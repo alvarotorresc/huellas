@@ -18,3 +18,5 @@ overrides:
   # From the Prisma CLI.
   effect: ^3.22.1
   mysql2: ^3.25.0
+  # From the Capacitor CLI.
+  plist: ^5.0.1
