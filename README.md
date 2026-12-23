@@ -107,6 +107,7 @@ The rest have a local default. Production needs the ones marked, or the API does
 | `SIGN_IN_DAILY_EMAILS`    | Optional      | Emails with a code or a link a day, 200 by default           |
 | `SIGN_IN_RESERVED_EMAILS` | Optional      | Of those, kept for addresses that signed in before, 50       |
 | `PHONE_DAILY_REQUESTS`    | Optional      | Owner phone numbers given a day in all, 500 by default       |
+| `MAIL_DAILY_CAP`          | Optional      | Emails a day the provider takes, 300 by default              |
 
 [crypto]: ./apps/api/src/crypto/README.md
 [push]: ./apps/api/src/push/README.md
