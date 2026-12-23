@@ -8,9 +8,13 @@
     "node": "^24.11.0"
   },
   "scripts": {
-    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "codegen": "pnpm --filter @huellas/shared build",
+    "lint": "pnpm codegen && eslint . --max-warnings 0 && prettier --check .",
+    "typecheck": "pnpm codegen && pnpm -r typecheck",
+    "test": "pnpm codegen && vitest run --coverage",
+    "test:watch": "pnpm codegen && vitest",
     "format": "prettier --write .",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install && pnpm codegen"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^5.30.9",

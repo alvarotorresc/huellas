@@ -225,6 +225,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@vitest/coverage-v8@5.1.2)(vite@8.4.5)
 
+  packages/shared: {}
+
 packages:
 
   '@babel/code-frame@7.29.20':
