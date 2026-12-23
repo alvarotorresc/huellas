@@ -77,10 +77,14 @@ export class SpendService implements Spend {
   }
 
   async holdMail(key: NotificationKey, now: Date): Promise<Date | null> {
-    if (ESSENTIAL.includes(key)) return null;
     const { level } = gauge(await this.sentToday(now), this.mailCap);
-    const held = level >= 3 || (level === 2 && DEFERRABLE.includes(key));
-    return held ? new Date(now.getTime() + HOLD_MS) : null;
+    const held =
+      !ESSENTIAL.includes(key) && (level >= 3 || (level === 2 && DEFERRABLE.includes(key)));
+    if (held) return new Date(now.getTime() + HOLD_MS);
+    // What is let through counts at once: a thousand can fall due in one round,
+    // long before the next time the sent ones are counted.
+    this.mailCache!.sent += 1;
+    return null;
   }
 
   /** Asked for every message that may wait, so it is counted now and then. */
