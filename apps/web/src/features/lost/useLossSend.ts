@@ -42,6 +42,8 @@ export function useLossSend({ draftRef, update, onDone, onRefused }: Options) {
   const [sending, setSending] = useState<Sending | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const busyRef = useRef(false);
+  /** Once the suggestions have been seen, trying again does not show them again. */
+  const reviewedRef = useRef(false);
 
   /** Everything up to a complete draft in the API. Answers its suggestions. */
   const prepare = useCallback(async (): Promise<Outcome> => {
@@ -96,10 +98,11 @@ export function useLossSend({ draftRef, update, onDone, onRefused }: Options) {
     async (reviewed = false) => {
       if (busyRef.current) return;
       busyRef.current = true;
+      reviewedRef.current ||= reviewed;
       setError(null);
       const run = async (): Promise<Outcome> => {
         const { reportId } = draftRef.current;
-        if (reviewed && reportId) return publish(reportId);
+        if (reviewedRef.current && reportId) return publish(reportId);
         const prepared = await prepare();
         if (prepared.kind === 'review' && prepared.matches.length > 0) return prepared;
         return publish(prepared.report.id);
@@ -139,5 +142,11 @@ export function useLossSend({ draftRef, update, onDone, onRefused }: Options) {
     return () => window.removeEventListener('online', resume);
   }, [error, send]);
 
-  return { send, sending, error, clear: useCallback(() => setError(null), []) };
+  /** Forgets the failure: what was told is about to change. */
+  const clear = useCallback(() => {
+    reviewedRef.current = false;
+    setError(null);
+  }, []);
+
+  return { send, sending, error, clear };
 }

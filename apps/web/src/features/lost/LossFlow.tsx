@@ -152,7 +152,7 @@ export function LossFlow() {
   }, [clear, update, draftRef]);
 
   // Each new question is read out and starts at the top.
-  const screen = publishedId ? 'published' : review ? 'review' : error ? 'failed' : step;
+  const screen = publishedId ? 'published' : error ? 'failed' : review ? 'review' : step;
   const shownRef = useRef(screen);
   useEffect(() => {
     if (shownRef.current === screen) return;
@@ -193,17 +193,6 @@ export function LossFlow() {
   let content;
   if (publishedId) {
     content = <Published id={publishedId} report={published} />;
-  } else if (review) {
-    content = (
-      <Review
-        report={review.report}
-        matches={review.matches}
-        onMatches={(matches) => setReview({ ...review, matches })}
-        sending={sending === 'publish'}
-        onPublish={() => void send(true)}
-        onBack={() => setReview(undefined)}
-      />
-    );
   } else if (error) {
     content = (
       <SendFailure
@@ -214,8 +203,20 @@ export function LossFlow() {
         onRetry={() => void send()}
         onReview={() => {
           clear();
+          setReview(undefined);
           go('place');
         }}
+      />
+    );
+  } else if (review) {
+    content = (
+      <Review
+        report={review.report}
+        matches={review.matches}
+        onMatches={(matches) => setReview({ ...review, matches })}
+        sending={sending === 'publish'}
+        onPublish={() => void send(true)}
+        onBack={() => setReview(undefined)}
       />
     );
   } else {

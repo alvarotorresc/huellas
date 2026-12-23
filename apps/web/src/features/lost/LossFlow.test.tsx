@@ -129,6 +129,29 @@ describe('a loss told from a profile', () => {
     expect(api.of('POST /api/v1/lost-reports')).toHaveLength(1);
   });
 
+  it('should say that it did not go out after the suggestions, and only publish again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const api = fakeApi(
+      routes({
+        [`GET /api/v1/lost-reports/${reportId}/matches`]: { data: [ownerMatch] },
+        [PUBLISH]: ['network', 'network', 'network', { data: ownerReport }],
+      }),
+    );
+    renderWithTexts(<LossFlow />);
+
+    await userEvent.click(await screen.findByRole('button', { name: /Toby/ }));
+    await whereAndWhen();
+    await heading('Antes de publicar, mira esto');
+    await press('Publicar el anuncio');
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+
+    await heading('El anuncio no ha salido');
+    await press('Volver a intentarlo');
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalled());
+    expect(api.of(`GET /api/v1/lost-reports/${reportId}/matches`)).toHaveLength(1);
+  });
+
   it('should lead to the report when the animal already has one', async () => {
     fakeApi(
       routes({
