@@ -32,6 +32,7 @@
   "REPORT_INCOMPLETE": "Faltan datos para publicar el anuncio.",
   "REPORT_NOT_OPEN": "El anuncio no está abierto.",
   "REPORT_NOT_ARCHIVED": "Solo se puede reabrir un anuncio archivado.",
+  "REPORT_CANNOT_REOPEN": "Este anuncio ya no se puede reabrir. Si hace falta, puedes publicar uno nuevo desde la ficha.",
   "NOT_A_DRAFT": "Solo se puede descartar un borrador.",
   "CONTENT_WITHDRAWN": "Este contenido se ha retirado y no se puede cambiar.",
   "OUTSIDE_ACTIVE_COUNTRY": "De momento solo se puede publicar en España.",

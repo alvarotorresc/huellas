@@ -8,16 +8,22 @@ import {
 import { LostReportsController } from './lost-reports.controller.js';
 import { OwnedReports } from './owned-reports.js';
 import { OwnerPhoneService } from './owner-phone.service.js';
+import { ReportArchiveClock } from './report-archive.clock.js';
+import { ReportArchiving } from './report-archiving.js';
 import { ReportDraftsService } from './report-drafts.service.js';
 import { ReportEditsService } from './report-edits.service.js';
 import { ReportEnding } from './report-ending.js';
 import { ReportLifecycleService } from './report-lifecycle.service.js';
+import { ReportLinksService } from './report-links.service.js';
 import { ReportPhotosService } from './report-photos.service.js';
+import { ReportReminderClock } from './report-reminder.clock.js';
+import { ReportLinksController, ReportRenewalController } from './report-renewal.controller.js';
+import { ReportRenewalService } from './report-renewal.service.js';
 import { ReportScoring } from './report-scoring.js';
 
 @Module({
   imports: [PublicModule],
-  controllers: [LostReportsController],
+  controllers: [LostReportsController, ReportRenewalController, ReportLinksController],
   providers: [
     PhotoAlbum,
     OwnedReports,
@@ -28,6 +34,11 @@ import { ReportScoring } from './report-scoring.js';
     ReportLifecycleService,
     ReportPhotosService,
     ReportScoring,
+    ReportArchiving,
+    ReportRenewalService,
+    ReportLinksService,
+    ReportReminderClock,
+    ReportArchiveClock,
     CloseReportsErasureStep,
     AnonymizeReportsErasureStep,
   ],

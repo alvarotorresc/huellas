@@ -21,6 +21,32 @@ const recipientOf = (sighting: Sighting): NotificationRecipient => {
   return sighting.authorUserId ? { userId: sighting.authorUserId } : { sightingId: sighting.id };
 };
 
+/**
+ * The matches with what keeps each sighting elsewhere. The sightings are locked
+ * first, so a decision being made about one of them finishes before this reads it.
+ */
+export async function lockedMatches(tx: Tx, reportId: string) {
+  await tx.$queryRaw`
+    SELECT s.id FROM sightings s
+    JOIN matches m ON m.sighting_id = s.id
+    WHERE m.lost_report_id = ${reportId}::uuid
+    ORDER BY s.id FOR UPDATE OF s`;
+  return tx.match.findMany({
+    where: { lostReportId: reportId },
+    include: {
+      sighting: {
+        include: {
+          matches: {
+            where: { lostReportId: { not: reportId }, lostReport: { status: 'OPEN' } },
+            select: { status: true, origin: true, endorsedBySighterAt: true },
+          },
+        },
+      },
+    },
+    orderBy: { sightingId: 'asc' },
+  });
+}
+
 @Injectable()
 export class ReportEnding {
   constructor(
@@ -43,7 +69,7 @@ export class ReportEnding {
     actor: 'OWNER' | 'SYSTEM',
     resolvingMatchId?: string,
   ): Promise<void> {
-    const matches = await this.lockedMatches(tx, report.id);
+    const matches = await lockedMatches(tx, report.id);
     const resolving = reason === 'FOUND' ? resolvingMatchId : undefined;
     const thanked = new Set<string>();
     const released: string[] = [];
@@ -85,32 +111,6 @@ export class ReportEnding {
       await this.matches.release(tx, sightingId, report.animalId);
     }
     await this.releaseAnimal(tx, report.animalId, reason, actor);
-  }
-
-  /**
-   * The matches with what keeps each sighting elsewhere. The sightings are locked
-   * first, so a decision being made about one of them finishes before this reads it.
-   */
-  private async lockedMatches(tx: Tx, reportId: string) {
-    await tx.$queryRaw`
-      SELECT s.id FROM sightings s
-      JOIN matches m ON m.sighting_id = s.id
-      WHERE m.lost_report_id = ${reportId}::uuid
-      ORDER BY s.id FOR UPDATE OF s`;
-    return tx.match.findMany({
-      where: { lostReportId: reportId },
-      include: {
-        sighting: {
-          include: {
-            matches: {
-              where: { lostReportId: { not: reportId }, lostReport: { status: 'OPEN' } },
-              select: { status: true, origin: true, endorsedBySighterAt: true },
-            },
-          },
-        },
-      },
-      orderBy: { sightingId: 'asc' },
-    });
   }
 
   private async end(tx: Tx, sightingId: string, ending: Exclude<Ending, 'RELEASE'>): Promise<void> {
@@ -177,7 +177,7 @@ export class ReportEnding {
  * report is archived, unless another open report or a shelter still holds it.
  * Accepting one whose author cannot be told does not count.
  */
-function endingOf(
+export function endingOf(
   match: Parameters<typeof keepsSightingAlive>[0] & {
     holdsSighting: boolean;
     sighting: Sighting & { matches: Parameters<typeof keepsSightingAlive>[0][] };

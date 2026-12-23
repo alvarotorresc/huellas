@@ -15,6 +15,7 @@ export * from './notifications.js';
 export * from './photos.js';
 export * from './public.js';
 export * from './push.js';
+export * from './report-links.js';
 export * from './saved-reports.js';
 export * from './shelter-sightings.js';
 export * from './shelters.js';
