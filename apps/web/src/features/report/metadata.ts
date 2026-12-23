@@ -1,0 +1,74 @@
+// The title, the text and the picture that a message shows of a link.
+import { appConfig } from '@huellas/shared';
+import type { Locale, PublicLostReport } from '@huellas/shared';
+import type { Metadata } from 'next';
+import { createTranslator } from 'next-intl';
+import { getMessages } from 'next-intl/server';
+import { WEB_URL } from '../../api/config';
+import { momentText } from '../animal/time';
+import { publicUrl, routesFor } from '../shell/routes';
+
+export const PREVIEW_SIZE = 1080;
+
+export async function reportMetadata(
+  locale: Locale,
+  report: PublicLostReport | null,
+): Promise<Metadata> {
+  const messages = await getMessages({ locale });
+  const t = createTranslator({ locale, messages, namespace: 'report' });
+  const animal = createTranslator({ locale, messages, namespace: 'animal' });
+  const brand = appConfig.displayName;
+  const hidden = { index: false, follow: false };
+
+  if (!report) return { title: brand, robots: hidden };
+
+  const shared = {
+    metadataBase: new URL(WEB_URL),
+    alternates: { canonical: publicUrl(report.code) },
+  };
+  if (report.state !== 'OPEN') {
+    const title = report.name ? `${report.name} · ${brand}` : brand;
+    return { ...shared, title, description: t('metaClosed'), robots: hidden };
+  }
+
+  const sex = report.sex === 'FEMALE' ? 'female' : 'other';
+  const noun = animal('noun', { species: report.species, sex });
+  const name = report.name ?? noun;
+  const moment = momentText(report.lostAt, report.location);
+  const title = report.areaLabel
+    ? t('metaTitle', { name, area: report.areaLabel })
+    : t('metaTitleNoArea', { name });
+  const line = report.areaLabel
+    ? t('lostLine', { ...moment, area: report.areaLabel })
+    : t('lostLineNoArea', { ...moment });
+  const colors = report.colors.map((color) => animal('color', { color, sex }));
+  const summary = [noun, new Intl.ListFormat(locale).format(colors)].filter(Boolean).join(', ');
+  const description = t('metaDescription', { summary, line });
+  const images = report.photos.length
+    ? [
+        {
+          url: `${WEB_URL}${routesFor(locale, 'server').report(report.code)}/image`,
+          width: PREVIEW_SIZE,
+          height: PREVIEW_SIZE,
+          type: 'image/jpeg',
+          alt: t('photoAlt', { name }),
+        },
+      ]
+    : undefined;
+
+  return {
+    ...shared,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: publicUrl(report.code),
+      siteName: brand,
+      locale: 'es_ES',
+      type: 'website',
+      images,
+    },
+    twitter: { card: images ? 'summary_large_image' : 'summary' },
+  };
+}

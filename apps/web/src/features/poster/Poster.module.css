@@ -1,0 +1,252 @@
+.screen {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: center;
+  padding: var(--space-4) var(--space-4) var(--space-7);
+}
+
+.controls {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 480px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 48px;
+  color: inherit;
+  font: var(--type-data);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.versions {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+
+.versions a {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 50px;
+  padding: 0 var(--space-2);
+  border-radius: 14px;
+  color: inherit;
+  font: var(--type-data);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.versions a[aria-current] {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+/*
+ * The sheet keeps the shape of A4 and everything in it is measured against its
+ * width, so that the preview and the paper are the same drawing. 1cqw of it is
+ * 2.1 mm on paper.
+ */
+.sheet {
+  --ink: #430a1d;
+  --paper: #ff937f;
+  container-type: inline-size;
+  width: min(100%, 560px);
+  aspect-ratio: 210 / 297;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px #430a1d;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.mono {
+  --ink: #000000;
+  --paper: #ffffff;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: var(--font-display);
+}
+
+.sheet > * {
+  margin-inline: 3.4cqw;
+}
+
+.word {
+  margin-top: 3.4cqw;
+  line-height: 0;
+}
+
+.word svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+  font: 800 197px var(--font-display);
+}
+
+.photo {
+  flex: 1;
+  min-height: 0;
+  margin-block: 2.2cqw 2cqw;
+  overflow: hidden;
+  border-radius: 3.4cqw;
+  background: rgb(67 10 29 / 0.12);
+}
+
+.photo > svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mono .photo {
+  border: 0.5cqw solid #000000;
+  filter: grayscale(1) contrast(1.05);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 3.4cqw;
+}
+
+.name {
+  flex: none;
+  max-width: 50%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.name[data-size='large'] {
+  font-size: 13cqw;
+}
+
+.name[data-size='medium'] {
+  font-size: 9cqw;
+}
+
+.name[data-size='small'] {
+  font-size: 6cqw;
+}
+
+.marks {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 4.1cqw;
+  font-weight: 800;
+  line-height: 1.14;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.since {
+  margin-block: 1.8cqw 2cqw;
+  font-size: 3.2cqw;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqw;
+  margin-bottom: 3.4cqw;
+  padding: 2.6cqw 2.6cqw 2.6cqw 3.6cqw;
+  border-radius: 3.4cqw;
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.scan,
+.url {
+  font-family: var(--font-body);
+  font-size: 2.7cqw;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.code {
+  font-size: 9cqw;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.url {
+  overflow-wrap: anywhere;
+}
+
+.qr {
+  flex: none;
+  width: 24cqw;
+  border-radius: 1cqw;
+}
+
+.qr rect {
+  fill: #ffffff;
+}
+
+.qr path {
+  fill: #000000;
+}
+
+.closed {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5);
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  .screen {
+    display: block;
+    padding: 0;
+  }
+
+  .controls {
+    display: none;
+  }
+
+  .sheet {
+    width: 210mm;
+    /* A hair short of the page, or some printers add a blank one. */
+    height: 296mm;
+    aspect-ratio: auto;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
