@@ -7,6 +7,7 @@ import { PublishSightingService } from './publish-sighting.service.js';
 import { SightingAccess } from './sighting-access.js';
 import { SightingPhotos } from './sighting-photos.js';
 import { SightingTokens } from './sighting-tokens.js';
+import { SightingsErasureStep } from './sightings-erasure.step.js';
 import { SightingsController } from './sightings.controller.js';
 
 @Module({
@@ -19,6 +20,7 @@ import { SightingsController } from './sightings.controller.js';
     SightingAccess,
     SightingPhotos,
     SightingTokens,
+    SightingsErasureStep,
   ],
 })
 export class SightingsModule {}
