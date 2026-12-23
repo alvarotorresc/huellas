@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Dependencies are only allowed to run install scripts when listed here.
+allowBuilds:
+  '@parcel/watcher': false
+  '@prisma/engines': true
+  '@swc/core': false
+  lefthook: true
+  prisma: true
+  sharp: false
+  unrs-resolver: false
