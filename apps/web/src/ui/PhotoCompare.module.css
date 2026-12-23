@@ -1,0 +1,135 @@
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 320px));
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 14px;
+}
+
+.zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-photo);
+  background: transparent;
+}
+
+.photo {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.glass {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #430a1d;
+}
+
+.glass svg {
+  width: 21px;
+  height: 21px;
+}
+
+.pair figcaption {
+  padding: 8px 6px 0;
+  font: var(--type-data);
+  line-height: 1.25;
+}
+
+.pair figcaption span {
+  display: block;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.viewer {
+  --color-focus: #ffe4dc;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #2a0612;
+  color: #ffe4dc;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.caption {
+  flex: 1;
+  padding-right: 48px;
+  font: var(--type-section);
+  text-align: center;
+}
+
+.window {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+
+.track {
+  display: flex;
+  height: 100%;
+  transition: transform 300ms var(--ease-sheet);
+}
+
+.track > div {
+  flex: 0 0 100%;
+  height: 100%;
+}
+
+.big {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: transparent;
+}
+
+.big img {
+  object-fit: contain;
+}
+
+.which {
+  --color-soft: rgb(255 228 220 / 0.16);
+  --color-action: #ffe4dc;
+  --color-on-action: #2a0612;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 14px var(--space-5) 26px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
+}
+
+:global(:root[data-motion='reduced']) .track {
+  transition: none;
+}

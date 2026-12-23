@@ -1,0 +1,6 @@
+.skeleton {
+  display: block;
+  flex: none;
+  border-radius: 10px;
+  background: var(--color-soft);
+}

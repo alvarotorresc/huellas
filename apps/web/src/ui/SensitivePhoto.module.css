@@ -1,0 +1,51 @@
+.sensitive {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.frame {
+  position: relative;
+  height: 330px;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #430a1d;
+}
+
+.blurred,
+.clear,
+.photo {
+  width: 100%;
+  height: 100%;
+}
+
+.blurred {
+  filter: blur(26px);
+  transform: scale(1.15);
+}
+
+.photo {
+  border-radius: 0;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  background: rgb(42 6 18 / 0.72);
+  color: #ffffff;
+  text-align: center;
+}
+
+.veil svg {
+  width: 40px;
+  height: 40px;
+}
+
+.title {
+  font: var(--type-section);
+}

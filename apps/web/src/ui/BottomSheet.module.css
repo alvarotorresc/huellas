@@ -1,0 +1,63 @@
+.sheet {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  /* As tall as its highest position shows. */
+  height: calc(100% - 92px);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--color-background);
+  box-shadow: var(--shadow-sheet);
+  transform: translateY(55%);
+  transition: transform 420ms var(--ease-sheet);
+}
+
+.sheet[data-dragging] {
+  transition: none;
+}
+
+.handle {
+  display: block;
+  width: 100%;
+  min-height: 62px;
+  padding: 10px var(--space-5) 6px;
+  border: 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: transparent;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle::before {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin: 0 auto 10px;
+  border-radius: 3px;
+  background: var(--color-border);
+}
+
+.handle:focus-visible {
+  outline-offset: -3px;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
+}
+
+:global(:root[data-motion='reduced']) .sheet {
+  transition: none;
+}

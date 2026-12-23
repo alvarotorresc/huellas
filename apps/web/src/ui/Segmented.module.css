@@ -1,0 +1,42 @@
+.segmented {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+
+.option {
+  display: flex;
+  flex: 1;
+}
+
+.option span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 50px;
+  padding: 0 var(--space-2);
+  border-radius: 14px;
+  font: var(--type-data);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.option:active span {
+  transform: scale(var(--press-scale));
+}
+
+.option input:checked + span {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.option input:focus-visible + span {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}

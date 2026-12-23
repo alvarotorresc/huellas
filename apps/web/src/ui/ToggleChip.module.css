@@ -1,0 +1,52 @@
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: inset 0 0 0 2.5px var(--color-border);
+  font: var(--type-data);
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.chip svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--color-action);
+  color: var(--color-on-action);
+  box-shadow: none;
+}
+
+.chip:active:not(:disabled),
+.chip[data-show='pressed'] {
+  transform: scale(var(--press-scale));
+}
+
+.chip[data-show='focus'] {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.chip:disabled {
+  color: var(--color-text-muted);
+  box-shadow: inset 0 0 0 2px var(--color-line);
+}
+
+.floating {
+  background: #ffffff;
+  color: #430a1d;
+  box-shadow: inset 0 0 0 2px #430a1d;
+}
+
+.floating[aria-pressed='true'] {
+  background: #430a1d;
+  color: #ffffff;
+}

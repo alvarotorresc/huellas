@@ -1,0 +1,96 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: center;
+}
+
+.title {
+  padding: var(--space-5) var(--space-5) 0;
+  font: 800 3.5rem/0.94 var(--font-display);
+  letter-spacing: -0.028em;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+  padding-top: 46px;
+}
+
+/* The door the animals look out from behind. */
+.door {
+  position: relative;
+  width: 272px;
+  height: 420px;
+  border-bottom: 9px solid var(--pack-garnet);
+}
+
+.door > div {
+  position: absolute;
+}
+
+.arch {
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border: 9px solid var(--pack-garnet);
+  border-bottom: 0;
+  border-radius: 142px 142px 0 0;
+  background: var(--pack-garnet);
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.first {
+  top: -52px;
+  left: -20px;
+  height: 124px;
+  rotate: -13deg;
+}
+
+.second {
+  bottom: 0;
+  left: -51px;
+  height: 98px;
+}
+
+.third {
+  top: -22px;
+  left: 182px;
+  height: 132px;
+  rotate: 11deg;
+}
+
+.fourth {
+  bottom: 0;
+  left: 233px;
+  height: 100px;
+}
+
+.foot {
+  --color-action: #ffffff;
+  --color-on-action: #430a1d;
+  --color-action-pressed: #ffd5ca;
+  --color-text: #ffffff;
+  --color-border: #ffffff;
+  --color-soft: rgb(255 255 255 / 0.14);
+  --color-focus: #ffffff;
+  padding: var(--space-4) var(--space-5) calc(18px + env(safe-area-inset-bottom, 0px));
+  background: var(--color-door-lost);
+  color: #ffffff;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.actions > button {
+  flex: 1;
+  min-width: 0;
+}
