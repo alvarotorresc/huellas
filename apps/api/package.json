@@ -13,7 +13,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "db:migrate:new": "prisma migrate dev --create-only"
+    "db:migrate:new": "prisma migrate dev --create-only",
+    "db:seed": "prisma db execute --file prisma/seed.sql"
   },
   "dependencies": {
     "@huellas/shared": "workspace:*",
