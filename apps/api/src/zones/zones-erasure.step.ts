@@ -10,6 +10,7 @@ export class ZonesErasureStep implements ErasureStep {
   readonly order = 80;
 
   async erase(tx: Tx, userId: string): Promise<void> {
+    await tx.zoneAlert.deleteMany({ where: { userId } });
     await tx.alertZone.deleteMany({ where: { userId } });
   }
 }

@@ -12,36 +12,10 @@ import { codeOf } from '../common/views/public-fields.js';
 import { openPublicReport, PUBLIC_REPORT } from '../common/views/public-report.js';
 import type { ReportRow } from '../common/views/public-report.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { decodeCursor, encodeCursor } from '../notifications/keyset.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 const notAvailable = () => new AppError('NOT_AVAILABLE', 404);
-
-interface Cursor {
-  savedAt: string;
-  reportId: string;
-}
-
-const encode = ({ savedAt, reportId }: Cursor) =>
-  Buffer.from(JSON.stringify([savedAt, reportId])).toString('base64url');
-
-function decode(cursor: string): Cursor {
-  let value: unknown;
-  try {
-    value = JSON.parse(Buffer.from(cursor, 'base64url').toString());
-  } catch {
-    value = null;
-  }
-  const [savedAt, reportId] = Array.isArray(value) ? (value as unknown[]) : [];
-  if (
-    typeof savedAt !== 'string' ||
-    Number.isNaN(Date.parse(savedAt)) ||
-    typeof reportId !== 'string' ||
-    !/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(reportId)
-  ) {
-    throw new AppError('VALIDATION_ERROR', 400, [{ field: 'cursor', code: 'invalid' }]);
-  }
-  return { savedAt, reportId };
-}
 
 /** What moderation withdrew, and what was never published, is not shown at all. */
 const SHOWN = {
@@ -56,15 +30,15 @@ export class SavedReportsService {
   ) {}
 
   async list(userId: string, { cursor, limit }: SavedReportsQuery): Promise<Page<SavedReportDto>> {
-    const after = cursor === undefined ? undefined : decode(cursor);
+    const after = cursor === undefined ? undefined : decodeCursor(cursor);
     const rows = await this.prisma.savedReport.findMany({
       where: {
         userId,
         lostReport: SHOWN,
         ...(after && {
           OR: [
-            { createdAt: { lt: new Date(after.savedAt) } },
-            { createdAt: new Date(after.savedAt), lostReportId: { lt: after.reportId } },
+            { createdAt: { lt: after.at } },
+            { createdAt: after.at, lostReportId: { lt: after.id } },
           ],
         }),
       },
@@ -77,7 +51,7 @@ export class SavedReportsService {
     return new Page(
       shown.map((row) => this.view(row.lostReport, row.createdAt)),
       rows.length > limit && last
-        ? encode({ savedAt: last.createdAt.toISOString(), reportId: last.lostReportId })
+        ? encodeCursor({ at: last.createdAt, id: last.lostReportId })
         : null,
     );
   }

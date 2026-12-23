@@ -369,6 +369,7 @@ model User {
   contactRequests   ContactRequest[]
   matchDecisions    MatchDecision[]
   secondFactor      AdminSecondFactor?
+  zoneAlerts        ZoneAlert[]
 
   @@map("users")
 }
@@ -558,13 +559,15 @@ model LostReport {
   createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  matches    Match[]
-  photos     Photo[]
-  shortCode  ShortCode?
-  complaints Complaint[]
-  savedBy    SavedReport[]
-  scoreLogs  MatchScoreLog[]
-  reveals    ContactReveal[]
+  matches     Match[]
+  photos      Photo[]
+  shortCode   ShortCode?
+  complaints  Complaint[]
+  savedBy     SavedReport[]
+  scoreLogs   MatchScoreLog[]
+  reveals     ContactReveal[]
+  zoneFanouts ZoneFanout[]
+  zoneAlerts  ZoneAlert[]
 
   @@index([animalId, status])
   @@index([ownerUserId, status])
@@ -638,6 +641,8 @@ model Sighting {
   scoreLogs     MatchScoreLog[]
   reveals       ContactReveal[]
   notifications Notification[]
+  zoneFanouts   ZoneFanout[]
+  zoneAlerts    ZoneAlert[]
 
   @@index([status, species, occurredAt])
   @@index([chipNumber])
@@ -946,9 +951,52 @@ model AlertZone {
   status          AlertZoneStatus                        @default(ACTIVE)
   createdAt       DateTime                               @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  alerts ZoneAlert[]
+
   @@unique([userId, slot])
   @@index([geo], type: Gist)
   @@map("alert_zones")
+}
+
+// What was published and still has to be matched against the zones. Filled by the
+// database, in the transaction that publishes.
+model ZoneFanout {
+  id           BigInt      @id @default(autoincrement())
+  lostReportId String?     @unique @map("lost_report_id") @db.Uuid
+  lostReport   LostReport? @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
+  sightingId   String?     @unique @map("sighting_id") @db.Uuid
+  sighting     Sighting?   @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("zone_fanouts")
+}
+
+// What a person hears about through a zone, once at most for each report or sighting.
+model ZoneAlert {
+  id             String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId         String      @map("user_id") @db.Uuid
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  zoneId         String?     @map("zone_id") @db.Uuid
+  zone           AlertZone?  @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  lostReportId   String?     @map("lost_report_id") @db.Uuid
+  lostReport     LostReport? @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
+  sightingId     String?     @map("sighting_id") @db.Uuid
+  sighting       Sighting?   @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  distanceMeters Int         @map("distance_meters")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Not to be looked at before then.
+  dueAt          DateTime?   @map("due_at") @db.Timestamptz(3)
+  /// Held back, to go out in a summary.
+  forDigest      Boolean     @default(false) @map("for_digest")
+  /// When it left in a message, or was dropped.
+  handledAt      DateTime?   @map("handled_at") @db.Timestamptz(3)
+  messageKey     String?     @map("message_key")
+
+  @@unique([userId, lostReportId])
+  @@unique([userId, sightingId])
+  @@index([handledAt, dueAt])
+  @@index([userId, createdAt])
+  @@map("zone_alerts")
 }
 
 // ---------------------------------------------------------------- Notification (also the outbox)
