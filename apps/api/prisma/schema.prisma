@@ -469,12 +469,14 @@ model AnimalOwner {
 // ---------------------------------------------------------------- Lost report
 
 model LostReport {
-  id          String       @id @default(uuid(7)) @db.Uuid
-  animalId    String       @map("animal_id") @db.Uuid
-  animal      Animal       @relation(fields: [animalId], references: [id], onDelete: Restrict)
-  ownerUserId String?      @map("owner_user_id") @db.Uuid
-  owner       User?        @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
-  status      ReportStatus @default(DRAFT)
+  id                   String       @id @default(uuid(7)) @db.Uuid
+  animalId             String       @map("animal_id") @db.Uuid
+  animal               Animal       @relation(fields: [animalId], references: [id], onDelete: Restrict)
+  ownerUserId          String?      @map("owner_user_id") @db.Uuid
+  owner                User?        @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  status               ReportStatus @default(DRAFT)
+  // The profile was made for this report: discarding the draft removes it too.
+  animalBornWithReport Boolean      @default(false) @map("animal_born_with_report")
 
   // Snapshot of the animal taken when the report is prepared.
   species     Species
