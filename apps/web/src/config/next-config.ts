@@ -1,5 +1,7 @@
 import { appConfig, DEFAULT_LOCALE } from '@huellas/shared';
 import type { NextConfig } from 'next';
+import { apiUrlOf } from '../api/config';
+import { contentSecurityPolicy } from './csp';
 
 /** The address printed on posters and sent around: the prefix and the code. */
 const SHORT_LINK = `/:code(${appConfig.codePrefix}-[0-9A-Za-z]{5,8})`;
@@ -60,6 +62,13 @@ export function nextConfig(
         {
           source: '/:path*',
           headers: [
+            {
+              key: 'Content-Security-Policy',
+              value: contentSecurityPolicy(
+                apiUrlOf(env.API_URL, process.env.NODE_ENV === 'production'),
+                { development: process.env.NODE_ENV === 'development' },
+              ),
+            },
             { key: 'X-Content-Type-Options', value: 'nosniff' },
             { key: 'X-Frame-Options', value: 'DENY' },
             { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

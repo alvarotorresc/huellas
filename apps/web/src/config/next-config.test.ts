@@ -32,6 +32,20 @@ describe('nextConfig', () => {
       });
     });
 
+    it('should allow its pages nothing but itself, the API and the map', async () => {
+      const rules = await nextConfig('server', false, { API_URL: 'https://api.example.test/' })
+        .headers!();
+      const policy = rules[0]!.headers.find(({ key }) => key === 'Content-Security-Policy')!.value;
+
+      expect(policy).toContain("default-src 'self'");
+      expect(policy).toContain("frame-ancestors 'none'");
+      expect(policy).toContain("object-src 'none'");
+      expect(policy).toContain(
+        "connect-src 'self' https://api.example.test https://tiles.openfreemap.org",
+      );
+      expect(policy).not.toContain('unsafe-eval');
+    });
+
     it('should set security headers on every path', async () => {
       const rules = await nextConfig('server').headers?.();
       const keys = rules?.[0]?.headers.map((header) => header.key);
