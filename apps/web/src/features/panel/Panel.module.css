@@ -97,9 +97,15 @@
 
 .menu b {
   position: absolute;
-  top: 6px;
-  right: 14px;
+  top: 4px;
+  left: calc(50% + 12px);
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-tag);
+  background: var(--color-soft);
+  color: var(--color-text);
   font-variant-numeric: tabular-nums;
+  line-height: 20px;
 }
 
 .menu a {
@@ -788,6 +794,7 @@ li[data-selected] .waiting {
 
   .menu b {
     position: static;
+    text-align: center;
   }
 
   .who {

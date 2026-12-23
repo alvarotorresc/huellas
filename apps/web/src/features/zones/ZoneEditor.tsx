@@ -146,7 +146,7 @@ export function ZoneEditor({ zone, others, onBack, onSaved, onDeleted }: Props) 
       </div>
 
       <div className={styles.controls}>
-        <RadiusSlider value={radius} onChange={setRadius} />
+        {location && <RadiusSlider value={radius} onChange={setRadius} />}
         <LocationButton
           label={t('here')}
           variant={location ? 'secondary' : 'primary'}

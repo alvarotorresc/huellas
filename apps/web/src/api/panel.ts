@@ -161,6 +161,21 @@ export async function addShelterAnimalPhoto(
   return answer.data;
 }
 
+export const updateShelterAnimalPhoto = (
+  shelterId: string,
+  animalId: string,
+  photoId: string,
+  focal: { x: number; y: number },
+) =>
+  send(
+    'PATCH',
+    `${animalPath(shelterId, animalId)}/photos/${encodeURIComponent(photoId)}`,
+    photoSchema,
+    {
+      focal,
+    },
+  );
+
 export const interests = (shelterId: string, animalId: string, signal?: AbortSignal) =>
   read(`${animalPath(shelterId, animalId)}/interests`, z.array(interestSchema), signal);
 

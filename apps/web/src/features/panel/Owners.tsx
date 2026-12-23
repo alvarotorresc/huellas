@@ -46,7 +46,7 @@ export function Owners({ data }: PartProps) {
               <p>
                 <strong>{text.summary(intake)}</strong>
                 <span className={styles.muted}>
-                  {t('takenWhen', { when: when.short(intake.occurredAt, intake.location) })}
+                  {t('takenWhen', { when: when.inline(intake.occurredAt, intake.location) })}
                 </span>
               </p>
             </div>
@@ -79,11 +79,11 @@ export function MatchSummary({ match }: { match: ShelterMatch }) {
         <p>
           <strong>{name}</strong>
           <span className={styles.muted}>
-            {t('lostWhen', { when: when.short(report.lostAt, report.location) })}
+            {t('lostWhen', { when: when.inline(report.lostAt, report.location) })}
           </span>
         </p>
       </div>
-      {score !== null && <MatchExplanation score={score} {...reasons} />}
+      {score !== null && <MatchExplanation score={score} hint={t('clue')} {...reasons} />}
       <p>{t(confirmed ? 'confirmedNote' : 'ownerDecides')}</p>
       <Link href={routes.report(report.code)} className={styles.link}>
         {t('seeReport')}

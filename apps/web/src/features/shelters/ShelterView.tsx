@@ -119,7 +119,7 @@ function Waiting({ sighting }: { sighting: PublicSighting }) {
         <span className={styles.hint}>
           {t('foundAt', {
             place: sighting.areaLabel ?? 'none',
-            when: when.short(sighting.occurredAt, sighting.location),
+            when: when.inline(sighting.occurredAt, sighting.location),
           })}
         </span>
       </span>

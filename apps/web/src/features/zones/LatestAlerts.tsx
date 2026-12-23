@@ -56,7 +56,7 @@ function Alert({ alert }: { alert: ZoneAlert }) {
     alert.type === 'REPORT'
       ? t('lostAlert', { name: alert.name ?? 'none' })
       : t('seenAlert', { species: alert.species, custody: alert.inCustody ? 'yes' : 'no' });
-  const time = when.short(alert.at);
+  const time = when.inline(alert.at);
 
   return (
     <Link href={href} className={styles.alert}>

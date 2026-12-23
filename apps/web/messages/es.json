@@ -1022,7 +1022,7 @@
     "lostWhen": "Se perdió {when}",
     "isIt": "¿Es {name}?",
     "isTheirs": "Es {name}",
-    "ownerDecides": "Lo decide su familia. Si ha puesto teléfono, está en su anuncio.",
+    "ownerDecides": "Si ha puesto teléfono, está en su anuncio.",
     "confirmedNote": "Su familia ha dicho que es suyo. Poneos de acuerdo y, al entregarlo, cerradlo.",
     "seeReport": "Ver el anuncio",
     "backToIntakes": "Recogidos",
@@ -1156,7 +1156,10 @@
     "saved": "Cambios guardados.",
     "required": "Falta este dato.",
     "phoneInvalid": "Revisa el teléfono: nueve cifras, o con el prefijo del país.",
-    "moreAbout": "Más datos"
+    "moreAbout": "Más datos",
+    "clue": "Es una pista. Lo decide su familia.",
+    "touchFace": "Toca su cara, para que no se corte",
+    "thisAnimal": "este animal"
   },
   "verify": {
     "loading": "Mirando vuestra solicitud…",

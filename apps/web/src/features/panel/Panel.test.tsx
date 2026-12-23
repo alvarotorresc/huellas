@@ -286,11 +286,13 @@ describe('the panel of a shelter', () => {
   it('should edit a profile and record an animal that was already there', async () => {
     const CREATE = `POST ${base}/animals`;
     const PHOTO = `POST ${base}/animals/${luna.id}/photos`;
+    const FACE = `PATCH ${base}/animals/${luna.id}/photos/${luna.photos[0]!.id}`;
     const api = fakeApi(
       routes({
         [PATCH_ANIMAL]: { data: luna },
         [CREATE]: { data: { ...luna, id: `${luna.id.slice(0, -1)}2`, name: 'Coco' } },
         [PHOTO]: { data: luna.photos[0] },
+        [FACE]: { data: luna.photos[0] },
       }),
     );
     show('tab=adoptions');
@@ -301,8 +303,13 @@ describe('the panel of a shelter', () => {
       new File(['x'], 'a.jpg', { type: 'image/jpeg' }),
     );
     await waitFor(() => expect(api.of(PHOTO)).toHaveLength(1));
+    // Where the face is, moved from the keyboard, is saved with the rest.
+    screen.getByRole('button', { name: 'Foto de Luna. Toca su cara' }).focus();
+    await userEvent.keyboard('{ArrowUp}');
     await press('Guardar los cambios');
-    await waitFor(() => expect(api.of(PATCH_ANIMAL)).toHaveLength(1));
+    await waitFor(() => expect(api.of(FACE)).toHaveLength(1));
+    expect(api.of(FACE)[0]!.body).toEqual({ focal: { x: 0.5, y: 0.23 } });
+    expect(api.of(PATCH_ANIMAL)).toHaveLength(1);
 
     await press('Uno que ya estaba');
     await press('Ponerlo en adopción');

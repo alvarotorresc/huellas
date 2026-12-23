@@ -3,7 +3,7 @@
 // Animals somebody says they have brought: the shelter says whether they arrived.
 import type { ExploreCard, Shelter, ShelterTransfer } from '@huellas/shared';
 import { Check, HandHeart, X } from '@phosphor-icons/react/dist/ssr';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import type { FormEvent } from 'react';
 import { answerTransfer, handOver } from '../../api/panel';
@@ -106,7 +106,7 @@ function Pending({
         <span className={styles.muted}>
           {[
             sighting.areaLabel,
-            t('takenWhen', { when: when.short(sighting.occurredAt, sighting.location) }),
+            t('takenWhen', { when: when.inline(sighting.occurredAt, sighting.location) }),
           ]
             .filter(Boolean)
             .join('. ')}
@@ -151,7 +151,7 @@ function History({ transfer }: { transfer: ShelterTransfer }) {
     <li>
       <span>{text.summary(transfer.sighting)}</span>
       <span className={styles.muted}>
-        {t(`status.${transfer.status}`)}, {when.short(transfer.resolvedAt ?? transfer.createdAt)}
+        {t(`status.${transfer.status}`)}, {when.inline(transfer.resolvedAt ?? transfer.createdAt)}
         {transfer.handedOverByNote && `. ${transfer.handedOverByNote}`}
       </span>
     </li>
@@ -163,7 +163,6 @@ function Handover({ shelter, shelterId, reload }: PartProps & { shelter: Shelter
   const t = useTranslations('panel');
   const text = useAnimalText();
   const when = useWhen();
-  const locale = useLocale();
   const errorText = useErrorText();
   const load = useCallback(
     async (signal: AbortSignal) => {
@@ -232,10 +231,9 @@ function Handover({ shelter, shelterId, reload }: PartProps & { shelter: Shelter
             <span>
               {text.summary(card)}
               <span className={styles.muted}>
-                {[card.areaLabel, when.short(card.occurredAt, card.location)]
+                {[card.areaLabel, when.inline(card.occurredAt, card.location)]
                   .filter(Boolean)
-                  .join(', ')
-                  .toLocaleLowerCase(locale)}
+                  .join(', ')}
               </span>
             </span>
           </label>

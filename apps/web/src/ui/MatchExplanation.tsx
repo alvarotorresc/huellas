@@ -10,9 +10,11 @@ interface Props {
   agrees: string[];
   /** What differs, or what could not be compared. */
   doubts: string[];
+  /** Who decides, when it is not the reader. */
+  hint?: string;
 }
 
-export function MatchExplanation({ score, sameChip = false, agrees, doubts }: Props) {
+export function MatchExplanation({ score, sameChip = false, agrees, doubts, hint }: Props) {
   const t = useTranslations('match');
   const level = score >= 80 ? 'high' : score >= 50 ? 'medium' : 'low';
   const Doubt = level === 'low' ? X : Question;
@@ -29,7 +31,7 @@ export function MatchExplanation({ score, sameChip = false, agrees, doubts }: Pr
         </p>
         <p className={styles.verdict}>
           {sameChip ? t('chip') : t(level)}
-          <span>{sameChip ? t('chipHint') : t('hint')}</span>
+          <span>{hint ?? (sameChip ? t('chipHint') : t('hint'))}</span>
         </p>
       </div>
       <ul className={styles.list}>

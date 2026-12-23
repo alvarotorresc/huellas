@@ -13,10 +13,12 @@ import {
   interests,
   transferCode,
   updateShelterAnimal,
+  updateShelterAnimalPhoto,
 } from '../../api/panel';
 import { emailOf } from '../../drafts/payload';
 import { reducePhoto } from '../../photos/reduce';
 import { Button } from '../../ui/Button';
+import { FacePointPicker } from '../../ui/FacePointPicker';
 import { Photo } from '../../ui/Photo';
 import { Segmented } from '../../ui/Segmented';
 import { TextField } from '../../ui/TextField';
@@ -256,12 +258,20 @@ function Editor({
   const t = useTranslations('panel');
   const [values, setValues] = useState(() => valuesOfShelterAnimal(animal));
   const [preparing, setPreparing] = useState(false);
+  const [photo] = animal.photos;
+  const [face, setFace] = useState(photo?.focal ?? null);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
     const { species, ...changes } = animalInput(values);
     void species;
-    if (await run(() => updateShelterAnimal(shelterId, animal.id, changes))) onClose();
+    const saved = await run(async () => {
+      const next = await updateShelterAnimal(shelterId, animal.id, changes);
+      if (!photo || !face || face === photo.focal) return next;
+      const moved = await updateShelterAnimalPhoto(shelterId, animal.id, photo.id, face);
+      return { ...next, photos: next.photos.map((each) => (each.id === moved.id ? moved : each)) };
+    });
+    if (saved) onClose();
   };
 
   const addPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -296,6 +306,17 @@ function Editor({
           <Camera weight="bold" aria-hidden="true" />
           {preparing ? t('uploading') : t('addPhoto')}
         </label>
+      )}
+      {photo && (
+        <div>
+          <p className={styles.label}>{t('touchFace')}</p>
+          <FacePointPicker
+            src={photoSource(photo).src}
+            name={animal.name ?? t('thisAnimal')}
+            value={face}
+            onChange={setFace}
+          />
+        </div>
       )}
       <AnimalForm values={values} onChange={setValues} fixedSpecies />
       <Button type="submit" loading={busy}>

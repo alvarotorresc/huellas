@@ -89,14 +89,21 @@ export function useAnimalText() {
 export function useWhen() {
   const t = useTranslations('when');
 
+  const short = (iso: string, point?: LatLng | null) => {
+    const { recency, time, weekday, date } = recencyText(iso, point);
+    return recency === 'week'
+      ? t('weekday', { weekday, time })
+      : recency === 'older'
+        ? date
+        : t(recency, { time });
+  };
+
   return {
-    short(iso: string, point?: LatLng | null) {
-      const { recency, time, weekday, date } = recencyText(iso, point);
-      return recency === 'week'
-        ? t('weekday', { weekday, time })
-        : recency === 'older'
-          ? date
-          : t(recency, { time });
+    short,
+    /** The same in the middle of a sentence: `hoy, 16:40`. */
+    inline(iso: string, point?: LatLng | null) {
+      const text = short(iso, point);
+      return text.charAt(0).toLocaleLowerCase('es') + text.slice(1);
     },
     full(iso: string, point?: LatLng | null) {
       return momentText(iso, point);
