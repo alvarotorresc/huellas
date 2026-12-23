@@ -43,6 +43,16 @@ export const deviceInfo = () => ({
   timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid',
 });
 
+/** Whose a sign-in link is, without using it. */
+export async function viewLink(token: string): Promise<string> {
+  const { data } = await request('/api/v1/auth/link/view', {
+    method: 'POST',
+    body: { token },
+    schema: z.object({ email: z.string() }),
+  });
+  return data.email;
+}
+
 export async function requestCode(email: string, captcha?: string) {
   const { data } = await request('/api/v1/auth/code', {
     method: 'POST',

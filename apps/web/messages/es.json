@@ -497,7 +497,11 @@
     "entered": "Te llevamos a donde estabas.",
     "goOn": "Seguir",
     "staleSignIn": "Ese enlace ya se ha usado o ha caducado. Entra otra vez.",
-    "unsupported": "Desde la web todavía no se puede contestar a este enlace."
+    "enterTitle": "¿Entrar en tu cuenta?",
+    "enterBody": "Este enlace entra como {email}. Si no lo has pedido tú, no entres: lo que publicaras quedaría en esa cuenta.",
+    "enterSwitch": "Ahora estás dentro como {email}.",
+    "enter": "Entrar",
+    "enterCancel": "No entrar"
   },
   "errors": {
     "OFFLINE": "Sin conexión.",

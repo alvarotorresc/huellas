@@ -1,37 +1,66 @@
 'use client';
 
-// One's own sighting, opened from the link of the email or right after sending it.
+// What the links of the emails open: one's own sighting (also right after sending
+// it), signing in, or the question of a family about the contact.
 import type { AuthorSighting } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { exchangeLink } from '../../api/account';
+import { exchangeLink, viewLink } from '../../api/account';
 import { ApiError } from '../../api/client';
 import { keepCredentials } from '../../api/credentials';
 import { readStored } from '../../api/storage';
 import { exchangeSightingLink, ownSighting } from '../../api/sightings';
 import { ErrorState, LoadingList } from '../../ui/States';
-import { forgetPending, loadPending } from '../account/pending';
+import { forgetPending, loadPending, requestedHere } from '../account/pending';
 import { SignIn } from '../account/SignIn';
 import { signedIn } from '../account/useSession';
+import { FinderScreen } from '../finder/FinderScreen';
+import { Button } from '../../ui/Button';
 import { FlowFrame } from '../shell/FlowFrame';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { keepSession, keptSession } from '../sighting/session';
 import { AskLink } from './AskLink';
 import { EditSighting } from './EditSighting';
+import { readFragment, releaseFragment } from './held-link';
 import styles from './Manage.module.css';
 
 type State =
   | { phase: 'opening' }
   | { phase: 'ready'; sighting: AuthorSighting; token: string }
-  | { phase: 'expired' | 'none' | 'entered' | 'staleSignIn' | 'unsupported' }
+  | { phase: 'expired' | 'none' | 'entered' | 'staleSignIn' }
+  /** A sign-in link that this browser did not ask for: nothing without a tap. */
+  | { phase: 'confirm'; email: string; current?: string }
   | { phase: 'failed'; error: unknown };
 
-/** The token of the email travels after the `#`, which no server ever sees. */
-export function readFragment(): string {
-  return window.location.hash.slice(1);
+function signInFailed(error: unknown): State {
+  const expired = error instanceof ApiError && error.code === 'LINK_EXPIRED';
+  if (!expired) return { phase: 'failed', error };
+  // Pressed a second time, by somebody who is already in.
+  return { phase: readStored('session') ? 'entered' : 'staleSignIn' };
+}
+
+/** The account of this browser, if it has one open. */
+function currentEmail(): string | undefined {
+  const session = readStored('session');
+  return session ? (JSON.parse(session) as { email: string }).email : undefined;
+}
+
+/**
+ * Anybody can ask for a link to their own account and send it to somebody else,
+ * who would then write their home and their number into it. So it signs in by
+ * itself only in the browser that asked for it.
+ */
+async function openSignIn(token: string): Promise<State> {
+  try {
+    const email = await viewLink(token);
+    if (requestedHere(email)) return signIn(token);
+    return { phase: 'confirm', email, current: currentEmail() };
+  } catch (error) {
+    return signInFailed(error);
+  }
 }
 
 /** A sign-in link works once, however many times the screen asks for it. */
@@ -47,13 +76,9 @@ function signIn(token: string): Promise<State> {
         return { phase: 'entered' };
       },
       (error: unknown): State => {
-        const expired = error instanceof ApiError && error.code === 'LINK_EXPIRED';
-        if (!expired) {
-          exchanged.delete(token);
-          return { phase: 'failed', error };
-        }
-        // Pressed a second time, by somebody who is already in.
-        return { phase: readStored('session') ? 'entered' : 'staleSignIn' };
+        const failed = signInFailed(error);
+        if (failed.phase === 'failed') exchanged.delete(token);
+        return failed;
       },
     );
     exchanged.set(token, entry);
@@ -62,10 +87,8 @@ function signIn(token: string): Promise<State> {
 }
 
 async function open(fragment: string): Promise<State> {
-  // The answer to whoever asks for a contact has no screen here yet.
-  if (fragment.startsWith('c.')) return { phase: 'unsupported' };
   // Sign-in links use the same address; sighting links say what they are.
-  if (fragment && !fragment.startsWith('s.')) return signIn(fragment);
+  if (fragment && !fragment.startsWith('s.')) return openSignIn(fragment);
   try {
     if (fragment) keepSession(await exchangeSightingLink(fragment));
     const session = keptSession();
@@ -84,9 +107,17 @@ const TITLES = {
   expired: 'expiredTitle',
   entered: 'enteredTitle',
   staleSignIn: 'expiredTitle',
+  confirm: 'enterTitle',
 } as const;
 
 export function ManageSighting() {
+  const [fragment] = useState(readFragment);
+  // The link of whoever saw an animal, answered without an account.
+  if (fragment.startsWith('c.')) return <FinderScreen token={fragment} />;
+  return <OwnLink fragment={fragment} />;
+}
+
+function OwnLink({ fragment }: { fragment: string }) {
   const t = useTranslations('manage');
   const shell = useTranslations('shell');
   const routes = useRoutes();
@@ -94,7 +125,6 @@ export function ManageSighting() {
   const errorText = useErrorText();
   // Where the person was when they asked for the link.
   const [returnTo] = useState(() => loadPending()?.returnTo ?? routes.mine);
-  const [fragment] = useState(readFragment);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<State>({ phase: 'opening' });
 
@@ -102,10 +132,7 @@ export function ManageSighting() {
     let current = true;
     void open(fragment).then((next) => {
       if (!current) return;
-      // The token leaves the address bar as soon as it has been used.
-      if (next.phase === 'ready' || next.phase === 'entered') {
-        window.history.replaceState(null, '', window.location.pathname);
-      }
+      if (next.phase !== 'failed' && next.phase !== 'confirm') releaseFragment();
       setState(next);
       if (next.phase === 'entered') {
         forgetPending();
@@ -124,6 +151,17 @@ export function ManageSighting() {
   );
 
   const closed = state.phase === 'ready' && state.sighting.status === 'CLOSED';
+
+  const enter = async () => {
+    setState({ phase: 'opening' });
+    const next = await signIn(fragment);
+    if (next.phase !== 'failed') releaseFragment();
+    setState(next);
+    if (next.phase === 'entered') {
+      forgetPending();
+      router.replace(returnTo);
+    }
+  };
 
   return (
     <FlowFrame>
@@ -167,9 +205,14 @@ export function ManageSighting() {
           </Link>
         </div>
       )}
-      {state.phase === 'unsupported' && (
+      {state.phase === 'confirm' && (
         <div className={styles.body}>
-          <p>{t('unsupported')}</p>
+          <p>{t('enterBody', { email: state.email })}</p>
+          {state.current && <p>{t('enterSwitch', { email: state.current })}</p>}
+          <Button onClick={() => void enter()}>{t('enter')}</Button>
+          <Link href={routes.home} onClick={releaseFragment} className={styles.home}>
+            {t('enterCancel')}
+          </Link>
         </div>
       )}
       {state.phase === 'staleSignIn' && (
@@ -189,9 +232,11 @@ export function ManageSighting() {
           }}
         />
       )}
-      <Link href={routes.home} className={styles.home}>
-        {shell('home')}
-      </Link>
+      {state.phase !== 'confirm' && (
+        <Link href={routes.home} className={styles.home}>
+          {shell('home')}
+        </Link>
+      )}
     </FlowFrame>
   );
 }

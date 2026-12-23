@@ -5,7 +5,7 @@ import { readStored, removeStored, writeStored } from '../../api/storage';
 
 const NAME = 'sign-in';
 /** How long the link of an email works; its code lives a little less. */
-export const LINK_MINUTES = 15;
+export const LINK_MINUTES = 120;
 export const CODE_MINUTES = 10;
 
 const pendingSchema = z.object({
@@ -28,6 +28,10 @@ export function loadPending(now = Date.now()): Pending | null {
     return null;
   }
 }
+
+/** Whether this browser asked for a link to `email` that could still be working. */
+export const requestedHere = (email: string): boolean =>
+  loadPending()?.email.trim().toLowerCase() === email.trim().toLowerCase();
 
 export const keepPending = (pending: Pending): void => {
   writeStored(NAME, JSON.stringify(pending));

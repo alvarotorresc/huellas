@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { writeStored } from '../../api/storage';
 import { withPictures } from '../../testing/browser';
 import { fakeApi } from '../../testing/fake-api';
 import { ownSighting, sightingId } from '../../testing/fixtures';
@@ -247,34 +248,70 @@ describe('one’s own sighting', () => {
     expect(api.calls).toHaveLength(0);
   });
 
+  const VIEW = 'POST /api/v1/auth/link/view';
+  const EXCHANGE_LINK = 'POST /api/v1/auth/link/exchange';
+  const signedInAs = (email: string) => ({
+    [VIEW]: { data: { email } },
+    [EXCHANGE_LINK]: { data: { me: { id: '1', email }, isNewAccount: false } },
+  });
+
   it('should sign in with the link of the email and go back where it was asked', async () => {
-    keepPending({ email: 'marta@example.test', sentAt: Date.now(), returnTo: '/es/lost' });
+    keepPending({ email: 'Marta@example.test', sentAt: Date.now(), returnTo: '/es/lost' });
     at('#challenge.signature');
-    const api = fakeApi({
-      'POST /api/v1/auth/link/exchange': {
-        data: { me: { id: '1', email: 'marta@example.test' }, isNewAccount: false },
-      },
-    });
+    const api = fakeApi(signedInAs('marta@example.test'));
     renderWithTexts(<ManageSighting />);
 
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/es/lost'));
-    expect(api.calls[0]!.body).toMatchObject({ token: 'challenge.signature', platform: 'WEB' });
+    expect(api.of(EXCHANGE_LINK)[0]!.body).toMatchObject({
+      token: 'challenge.signature',
+      platform: 'WEB',
+    });
     expect(window.location.hash).toBe('');
     expect(loadPending()).toBeNull();
   });
 
-  it('should not take the link to answer about a contact for a sign-in', async () => {
-    at('#c.match.signature');
-    const api = fakeApi({});
+  it.each([
+    ['that asked for nothing', null],
+    ['waiting for another address', 'marta@example.test'],
+  ])('should not sign in on its own a browser %s', async (_case, waiting) => {
+    if (waiting) keepPending({ email: waiting, sentAt: Date.now(), returnTo: '/es/lost' });
+    writeStored('session', JSON.stringify({ email: 'marta@example.test' }));
+    // A link works once, so each case has its own.
+    at(`#theirs.${waiting ?? 'nothing'}`);
+    const api = fakeApi(signedInAs('somebody@example.test'));
     renderWithTexts(<ManageSighting />);
 
-    expect(await screen.findByText(/todavía no se puede contestar/)).toBeTruthy();
-    expect(api.calls).toHaveLength(0);
+    expect(await screen.findByText(/como somebody@example.test/)).toBeTruthy();
+    expect(screen.getByText('Ahora estás dentro como marta@example.test.')).toBeTruthy();
+    expect(window.location.hash).toBe('');
+    expect(api.of(EXCHANGE_LINK)).toHaveLength(0);
+
+    await press('Entrar');
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalled());
+    expect(api.of(EXCHANGE_LINK)).toHaveLength(1);
+  });
+
+  it('should open the question of a family, and keep it through a reload', async () => {
+    at('#c.match.signature');
+    const api = fakeApi({ 'POST /api/v1/contact-requests/view': { error: 'LINK_EXPIRED' } });
+    const first = renderWithTexts(<ManageSighting />);
+    expect(await screen.findByRole('heading', { name: 'Este enlace ya no sirve' })).toBeTruthy();
+    expect(window.location.hash).toBe('');
+    first.unmount();
+
+    renderWithTexts(<ManageSighting />);
+
+    expect(await screen.findByRole('heading', { name: 'Este enlace ya no sirve' })).toBeTruthy();
+    expect(api.calls.map((call) => call.body)).toEqual([
+      { token: 'c.match.signature' },
+      { token: 'c.match.signature' },
+    ]);
   });
 
   it('should offer to sign in again when the link is no longer good', async () => {
     at('#spent.signature');
-    fakeApi({ 'POST /api/v1/auth/link/exchange': { error: 'LINK_EXPIRED', status: 400 } });
+    fakeApi({ 'POST /api/v1/auth/link/view': { error: 'LINK_EXPIRED', status: 400 } });
     renderWithTexts(<ManageSighting />);
 
     expect(await screen.findByRole('button', { name: 'Mandadme un código' })).toBeTruthy();
