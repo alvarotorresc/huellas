@@ -46,7 +46,7 @@ const TOBY = {
   coatLength: 'SHORT',
   sex: 'MALE',
   collar: 'YES',
-  collarColor: 'OTHER',
+  collarColor: 'RED',
   marks: ['LIMPS'],
   chipNumber: CHIP,
 };
@@ -119,7 +119,7 @@ describe('a dog that is lost and comes home', () => {
         colors: ['BROWN', 'WHITE'],
         size: 'LARGE',
         collar: 'YES',
-        collarColor: 'OTHER',
+        collarColor: 'RED',
         coatLength: 'SHORT',
       }),
     );

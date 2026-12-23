@@ -50,14 +50,18 @@
   "collarColors": {
     "absent": "No me fijé",
     "values": {
+      "RED": "Rojo",
+      "BLUE": "Azul",
+      "GREEN": "Verde",
+      "YELLOW": "Amarillo",
+      "ORANGE": "Naranja",
+      "PINK": "Rosa",
+      "PURPLE": "Morado",
       "BLACK": "Negro",
       "WHITE": "Blanco",
       "GREY": "Gris",
       "BROWN": "Marrón",
-      "TAN": "Canela",
-      "TABBY": "Atigrado",
-      "TRICOLOR": "Tricolor",
-      "MIXED": "Mezcla",
+      "MULTICOLOR": "Varios colores",
       "OTHER": "Otro color"
     }
   },

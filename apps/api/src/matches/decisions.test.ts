@@ -838,7 +838,7 @@ describe('once accepted', () => {
 
     const response = await apply(['chipNumber', 'sex', 'collarColor', 'marks']).expect(200);
 
-    const copied = { chipNumber: '941000000000007', collar: 'YES', collarColor: 'TAN' };
+    const copied = { chipNumber: '941000000000007', collar: 'YES', collarColor: 'RED' };
     expect(data(response)).toMatchObject({
       ...copied,
       sex: 'MALE',

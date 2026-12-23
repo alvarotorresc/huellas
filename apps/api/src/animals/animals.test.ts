@@ -100,7 +100,7 @@ describe('POST /animals', () => {
       name: ' Toby ',
       colors: ['BROWN', 'WHITE'],
       collar: 'YES',
-      collarColor: 'OTHER',
+      collarColor: 'RED',
       marks: ['LIMPS'],
       chipNumber: '941 000 000 000 001',
       breedKey: 'beagle',

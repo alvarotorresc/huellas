@@ -17,7 +17,7 @@ const toby = subject({
   sex: 'MALE',
   breedKey: 'mixed',
   collar: 'YES',
-  collarColor: 'OTHER',
+  collarColor: 'RED',
   marks: ['LIMPS'],
   chipNumber: CHIP,
 });
@@ -42,7 +42,7 @@ const betterLook = subject({
   colors: ['BROWN'],
   size: 'MEDIUM',
   collar: 'YES',
-  collarColor: 'OTHER',
+  collarColor: 'RED',
 });
 
 const inCustody = subject({
@@ -51,7 +51,7 @@ const inCustody = subject({
   coatLength: 'MEDIUM',
   sex: 'MALE',
   collar: 'YES',
-  collarColor: 'OTHER',
+  collarColor: 'RED',
   marks: ['LIMPS'],
   point: north(300),
   at: hoursAfter(48),

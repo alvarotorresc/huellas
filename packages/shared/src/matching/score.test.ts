@@ -86,7 +86,7 @@ describe.each<[Attribute, Partial<Traits>, Partial<Traits>, Outcome]>([
   ],
   ['COLLAR', { collar: 'YES', collarColor: 'GREY' }, { collar: 'YES' }, 'full'],
   ['COLLAR', { collar: 'YES' }, { collar: 'YES', collarColor: 'GREY' }, 'full'],
-  ['COLLAR', { collar: 'YES', collarColor: 'GREY' }, { collar: 'YES', collarColor: 'TAN' }, 0.4],
+  ['COLLAR', { collar: 'YES', collarColor: 'GREY' }, { collar: 'YES', collarColor: 'RED' }, 0.4],
   ['COLLAR', { collar: 'YES' }, { collar: 'NO' }, 0.25],
   ['COLLAR', { collar: 'NO' }, { collar: 'YES' }, 'none'],
   ['COLLAR', { collar: 'YES' }, {}, 'out'],

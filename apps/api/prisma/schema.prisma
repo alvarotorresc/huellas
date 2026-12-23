@@ -69,14 +69,18 @@ enum Color {
 }
 
 enum CollarColor {
+  RED
+  BLUE
+  GREEN
+  YELLOW
+  ORANGE
+  PINK
+  PURPLE
   BLACK
   WHITE
   GREY
   BROWN
-  TAN
-  TABBY
-  TRICOLOR
-  MIXED
+  MULTICOLOR
   OTHER
 }
 

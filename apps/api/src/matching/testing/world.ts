@@ -28,7 +28,7 @@ export const DOG = {
   size: 'MEDIUM',
   colors: ['BROWN'],
   collar: 'YES',
-  collarColor: 'TAN',
+  collarColor: 'RED',
 } as const satisfies Partial<Prisma.SightingUncheckedCreateInput>;
 
 type ReportData = Partial<Prisma.LostReportUncheckedCreateInput> & { at?: LatLng };

@@ -22,7 +22,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO animals (id, species, name, breed_key, size, sex, colors, coat_length, collar,
                      collar_color, marks, marks_note, chip_number, status, updated_at) VALUES
   ('5eed0000-0000-4000-8000-000000000021', 'DOG', 'Toby', 'mixed', 'MEDIUM', 'MALE',
-   '{BROWN,WHITE}', 'SHORT', 'YES', 'OTHER', '{LIMPS}', 'Cojea de la pata trasera izquierda.',
+   '{BROWN,WHITE}', 'SHORT', 'YES', 'RED', '{LIMPS}', 'Cojea de la pata trasera izquierda.',
    '941000000000001', 'LOST', now())
 ON CONFLICT DO NOTHING;
 
@@ -36,7 +36,7 @@ INSERT INTO lost_reports (id, animal_id, owner_user_id, status, species, name, b
                           location_source, area_label, updated_at) VALUES
   ('5eed0000-0000-4000-8000-000000000031', '5eed0000-0000-4000-8000-000000000021',
    '5eed0000-0000-4000-8000-000000000001', 'OPEN', 'DOG', 'Toby', 'mixed', 'MEDIUM', 'MALE',
-   '{BROWN,WHITE}', 'SHORT', 'YES', 'OTHER', '{LIMPS}', 'Cojea de la pata trasera izquierda.',
+   '{BROWN,WHITE}', 'SHORT', 'YES', 'RED', '{LIMPS}', 'Cojea de la pata trasera izquierda.',
    '941000000000001', now() - interval '2 days', now() - interval '47 hours',
    37.3836, -6.0021, 37.3845, -6.0030, 'ADDRESS', 'Triana', now())
 ON CONFLICT DO NOTHING;
@@ -68,7 +68,7 @@ INSERT INTO sightings (id, in_custody, current_location, species, occurred_at, p
   ('5eed0000-0000-4000-8000-000000000044', true, 'VET', 'DOG',
    now() - interval '3 hours', now() - interval '2 hours', now() - interval '2 hours',
    37.3849, -6.0040, 37.3857, -6.0048, 'ADDRESS', 'Triana',
-   '{BROWN,WHITE}', 'MEDIUM', 'YES', 'OTHER', 'Estaba en mi portal. En el veterinario han leído el chip.',
+   '{BROWN,WHITE}', 'MEDIUM', 'YES', 'RED', 'Estaba en mi portal. En el veterinario han leído el chip.',
    '941000000000001', now())
 ON CONFLICT DO NOTHING;
 

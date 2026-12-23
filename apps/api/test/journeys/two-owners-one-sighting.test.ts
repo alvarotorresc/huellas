@@ -82,7 +82,7 @@ beforeAll(async () => {
       size: 'MEDIUM',
       coatLength: 'SHORT',
       collar: 'YES',
-      collarColor: 'OTHER',
+      collarColor: 'RED',
     },
     TOBY_HOME,
     30,

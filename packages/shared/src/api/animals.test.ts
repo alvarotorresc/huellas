@@ -63,7 +63,7 @@ describe('updateAnimalSchema', () => {
 
 describe('animalDescription', () => {
   it('should accept a collar with its colour and a breed of the species', () => {
-    const toby = { ...blank, collar: 'YES', collarColor: 'OTHER', breedKey: 'beagle' };
+    const toby = { ...blank, collar: 'YES', collarColor: 'RED', breedKey: 'beagle' };
 
     expect(animalDescription.safeParse(toby).success).toBe(true);
   });

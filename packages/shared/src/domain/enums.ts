@@ -42,7 +42,22 @@ export const COLORS = [
 ] as const;
 export type Color = (typeof COLORS)[number];
 
-export const COLLAR_COLORS = [...COLORS, 'OTHER'] as const;
+/** Apart from the colours of a coat: a collar is often red or blue, and never tabby. */
+export const COLLAR_COLORS = [
+  'RED',
+  'BLUE',
+  'GREEN',
+  'YELLOW',
+  'ORANGE',
+  'PINK',
+  'PURPLE',
+  'BLACK',
+  'WHITE',
+  'GREY',
+  'BROWN',
+  'MULTICOLOR',
+  'OTHER',
+] as const;
 export type CollarColor = (typeof COLLAR_COLORS)[number];
 
 export const COAT_LENGTHS = ['SHORT', 'MEDIUM', 'LONG'] as const;
