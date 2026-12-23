@@ -1,0 +1,97 @@
+import { z } from 'zod';
+import { catalog, isValidBreed } from '../catalogs/index.js';
+import {
+  ANIMAL_STATUSES,
+  COAT_LENGTHS,
+  COLLAR_COLORS,
+  COLLAR_STATUSES,
+  COLORS,
+  MARKS,
+  REPORT_STATUSES,
+  SEXES,
+  SIZES,
+  SPECIES,
+} from '../domain/enums.js';
+import { publicText } from './fields.js';
+import { photoSchema } from './photos.js';
+
+/** Breeds are a list per country, and Spain is the only one open. */
+const BREED_COUNTRY = 'ES';
+
+/** A microchip number, written in any grouping. */
+export const chipNumber = z
+  .string()
+  .transform((value) => value.replace(/[\s.-]/g, '').toUpperCase())
+  .pipe(z.string().regex(/^[0-9A-Z]{9,15}$/));
+
+const optionalText = (maxLength: number) =>
+  publicText(maxLength)
+    .transform((text) => text || null)
+    .nullable();
+
+const unique = <T>(values: T[]) => new Set(values).size === values.length;
+
+/** The closed fields that describe an animal. `null` and `[]` mean "I do not know". */
+const animalShape = {
+  species: z.enum(SPECIES),
+  name: optionalText(50),
+  breedKey: z.string().max(60).nullable(),
+  size: z.enum(SIZES).nullable(),
+  sex: z.enum(SEXES).nullable(),
+  colors: z.array(z.enum(COLORS)).max(catalog.colors.max).refine(unique),
+  coatLength: z.enum(COAT_LENGTHS).nullable(),
+  collar: z.enum(COLLAR_STATUSES).nullable(),
+  collarColor: z.enum(COLLAR_COLORS).nullable(),
+  marks: z.array(z.enum(MARKS)).refine(unique),
+  marksNote: optionalText(500),
+  chipNumber: chipNumber.nullable(),
+};
+
+/** The rules between fields, checked on a whole description. */
+export const animalDescription = z.strictObject(animalShape).superRefine((animal, context) => {
+  if (animal.breedKey && !isValidBreed(BREED_COUNTRY, animal.species, animal.breedKey)) {
+    context.addIssue({ code: 'custom', path: ['breedKey'], message: 'Unknown breed' });
+  }
+  if (animal.collarColor && animal.collar !== 'YES') {
+    context.addIssue({ code: 'custom', path: ['collarColor'], message: 'There is no collar' });
+  }
+});
+export type AnimalDescription = z.infer<typeof animalDescription>;
+
+export const createAnimalSchema = z.strictObject(animalShape).partial().required({ species: true });
+export type CreateAnimal = z.infer<typeof createAnimalSchema>;
+
+export const updateAnimalSchema = z.strictObject(animalShape).partial();
+export type UpdateAnimal = z.infer<typeof updateAnimalSchema>;
+
+/** A report in the history of an animal. Drafts have no code yet. */
+const animalReportSchema = z.strictObject({
+  id: z.uuid(),
+  code: z.string().nullable(),
+  status: z.enum(REPORT_STATUSES),
+  lostAt: z.iso.datetime().nullable(),
+});
+
+/** An animal as its owner sees it. */
+export const animalSchema = z.strictObject({
+  id: z.uuid(),
+  /** With the display prefix. */
+  code: z.string(),
+  status: z.enum(ANIMAL_STATUSES),
+  species: z.enum(SPECIES),
+  name: z.string().nullable(),
+  breedKey: z.string().nullable(),
+  size: z.enum(SIZES).nullable(),
+  sex: z.enum(SEXES).nullable(),
+  colors: z.array(z.enum(COLORS)),
+  coatLength: z.enum(COAT_LENGTHS).nullable(),
+  collar: z.enum(COLLAR_STATUSES).nullable(),
+  collarColor: z.enum(COLLAR_COLORS).nullable(),
+  marks: z.array(z.enum(MARKS)),
+  marksNote: z.string().nullable(),
+  chipNumber: z.string().nullable(),
+  photos: z.array(photoSchema),
+  /** Newest first. */
+  reports: z.array(animalReportSchema),
+});
+export type AnimalDto = z.infer<typeof animalSchema>;
