@@ -10,6 +10,7 @@ import {
 } from '@huellas/shared';
 import type { ExploreType, Species } from '@huellas/shared';
 import { z } from 'zod';
+import { solveCaptcha } from './captcha';
 import { request } from './client';
 import type { RequestOptions } from './client';
 
@@ -89,9 +90,12 @@ export async function lookupCode(code: string, { signal }: Read = {}) {
   return data;
 }
 
+/** Asking costs a proof of work, which the phone does on its own. */
 export async function ownerPhone(code: string) {
+  const { payload } = await solveCaptcha();
   const { data } = await request(`/api/v1/public/lost-reports/${encodeURIComponent(code)}/phone`, {
     method: 'POST',
+    body: { captcha: payload },
     schema: lostReportPhoneSchema,
   });
   return data;

@@ -16,6 +16,9 @@ import { whatsappUrl } from './share';
 
 vi.mock('../../ui/map/MapView', () => import('../../testing/fake-map'));
 vi.mock('next/navigation', () => import('../../testing/navigation'));
+vi.mock('../../api/captcha', () => ({
+  solveCaptcha: () => Promise.resolve({ payload: 'solved', expiresAt: Date.now() + 60_000 }),
+}));
 
 const PHONE = 'POST /api/v1/public/lost-reports/H-7K2QX/phone';
 const press = (name: RegExp | string) => userEvent.click(screen.getByRole('button', { name }));
@@ -91,6 +94,7 @@ describe('the public page of an open report', () => {
 
     const call = await screen.findByRole('link', { name: 'Llamar al +34600000000' });
     expect(call.getAttribute('href')).toBe('tel:+34600000000');
+    expect(api.calls[0]!.body).toEqual({ captcha: 'solved' });
     expect(screen.getByText(/Huellas nunca te pedirá dinero/)).toBeTruthy();
   });
 
