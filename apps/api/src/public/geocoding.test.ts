@@ -2,8 +2,9 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { GeocodingSuggestion } from '@huellas/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createReportsApp } from '../common/testing/reports-app.js';
+import { createReportsApp, newPerson } from '../common/testing/reports-app.js';
 import type { ReportsApp } from '../common/testing/reports-app.js';
+import { completion, publishedReport } from '../common/testing/reports-fixtures.js';
 import { CartoCiudadGeocoder } from './geocoder.js';
 
 const portal = {
@@ -33,6 +34,7 @@ let requests: URL[] = [];
 
 function answerTo(url: URL): unknown {
   if (url.pathname === '/candidates') return [portal, street, lost];
+  if (url.pathname === '/reverseGeocode') return { muni: 'Sevilla', poblacion: 'Sevilla' };
   return url.searchParams.get('id') === '2' ? { ...street, lat: 37.385, lng: -6.002 } : lost;
 }
 
@@ -142,5 +144,36 @@ describe('CartoCiudadGeocoder', () => {
     requests = [];
     await expiring.suggest('tercera');
     expect(requests.length).toBeGreaterThan(0);
+  });
+});
+
+describe('a loss placed with the location of the phone', () => {
+  it('should be named after the town of its published zone, never of the exact place', async () => {
+    const person = await newPerson(harness);
+
+    const report = await publishedReport(person, { areaLabel: null });
+
+    expect(report.areaLabel).toBe('Sevilla');
+    const asked = requests.find((url) => url.pathname === '/reverseGeocode')!;
+    expect(Number(asked.searchParams.get('lat'))).not.toBe(completion().location.lat);
+  });
+
+  it('should be published all the same when the town cannot be told', async () => {
+    behaviour = 'fails';
+    const person = await newPerson(harness);
+
+    const report = await publishedReport(person, { areaLabel: null });
+
+    expect(report.areaLabel).toBeNull();
+    expect(report.status).toBe('OPEN');
+  });
+
+  it('should keep the name it was given without asking', async () => {
+    const person = await newPerson(harness);
+
+    const report = await publishedReport(person);
+
+    expect(report.areaLabel).toBe('Triana, Sevilla');
+    expect(requests.some((url) => url.pathname === '/reverseGeocode')).toBe(false);
   });
 });

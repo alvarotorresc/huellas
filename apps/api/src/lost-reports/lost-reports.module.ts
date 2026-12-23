@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PhotoAlbum } from '../common/photos/photo-album.js';
+import { PublicModule } from '../public/public.module.js';
 import {
   CloseReportsErasureStep,
   AnonymizeReportsErasureStep,
@@ -15,6 +16,7 @@ import { ReportPhotosService } from './report-photos.service.js';
 import { ReportScoring } from './report-scoring.js';
 
 @Module({
+  imports: [PublicModule],
   controllers: [LostReportsController],
   providers: [
     PhotoAlbum,

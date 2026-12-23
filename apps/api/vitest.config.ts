@@ -35,6 +35,8 @@ export default defineProject({
         'huellas',
         '_constraints_test',
       ),
+      // No test calls the public geocoder: nothing listens on this port.
+      GEOCODING_URL: 'http://127.0.0.1:9',
     },
   },
 });

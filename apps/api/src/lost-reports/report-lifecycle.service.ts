@@ -1,5 +1,6 @@
 // Publishing and closing. Both can be asked twice, by a double tap or by a retry,
 // and happen once.
+import { publicPoint } from '@huellas/shared';
 import type { CloseLostReport, OwnerLostReport } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
@@ -15,6 +16,8 @@ import type { ShortCodePort } from '../common/ports/short-code.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { IdempotencyService } from '../idempotency/index.js';
+import { GEOCODER } from '../public/geocoder.js';
+import type { Geocoder } from '../public/geocoder.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { OwnedReports } from './owned-reports.js';
 import { ReportEnding } from './report-ending.js';
@@ -33,6 +36,7 @@ export class ReportLifecycleService {
     @Inject(GEO_QUERIES) private readonly geo: GeoQueries,
     @Inject(SHORT_CODE_PORT) private readonly codes: ShortCodePort,
     @Inject(ANIMAL_PORT) private readonly animals: AnimalPort,
+    @Inject(GEOCODER) private readonly geocoder: Geocoder,
     private readonly logger: PinoLogger,
   ) {}
 
@@ -49,12 +53,18 @@ export class ReportLifecycleService {
     const hits = await takeAllowance(this.rates, this.logger, request, [
       { rule: LIMITS.reportPerAccount, subject: userId },
     ]);
+    // Placed with the location of the phone, it has no town to name in the message
+    // to the neighbours. Only the published zone is asked about, never the place.
+    const area =
+      current.areaLabel || !current.exactLocation
+        ? null
+        : await this.geocoder.areaAt(publicPoint(current.exactLocation));
     let published = false;
     try {
       await this.idempotency.once(
         { scope: `POST /lost-reports/publish:${userId}`, key, body: { reportId } },
         async (tx) => {
-          published = await this.open(tx, userId, reportId);
+          published = await this.open(tx, userId, reportId, area);
           return reportId;
         },
       );
@@ -93,7 +103,12 @@ export class ReportLifecycleService {
   }
 
   /** `false` when it was already open. */
-  private async open(tx: Tx, userId: string, reportId: string): Promise<boolean> {
+  private async open(
+    tx: Tx,
+    userId: string,
+    reportId: string,
+    area: string | null,
+  ): Promise<boolean> {
     const report = await this.owned.lock(tx, userId, reportId);
     if (report.status === 'OPEN') return false;
     if (report.status !== 'DRAFT') throw new AppError('INVALID_TRANSITION', 409);
@@ -116,7 +131,13 @@ export class ReportLifecycleService {
 
     await tx.lostReport.update({
       where: { id: reportId },
-      data: { status: 'OPEN', publishedAt, countryCode: country, matchingPendingAt: publishedAt },
+      data: {
+        status: 'OPEN',
+        publishedAt,
+        countryCode: country,
+        matchingPendingAt: publishedAt,
+        ...(!report.areaLabel && area && { areaLabel: area }),
+      },
     });
     await this.codes.assign(tx, { lostReportId: reportId });
     const animal = await tx.animal.findUniqueOrThrow({ where: { id: report.animalId } });

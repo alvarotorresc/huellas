@@ -21,6 +21,8 @@ const phoneDailyRequests = z.preprocess(
 
 @Module({
   controllers: [PublicController, GeocodingController],
+  // Publishing a loss asks which town it happened in.
+  exports: [GEOCODER],
   providers: [
     ExploreService,
     PhoneService,

@@ -2,7 +2,7 @@
 // answers: CartoCiudad, the public geocoder of the Spanish administration. Queries
 // are addresses, so they are never logged.
 import { areaLabel } from '@huellas/shared';
-import type { GeocodingSuggestion } from '@huellas/shared';
+import type { GeocodingSuggestion, LatLng } from '@huellas/shared';
 import { z } from 'zod';
 import { AppError } from '../common/app-error.js';
 
@@ -10,6 +10,8 @@ export const GEOCODER = Symbol('Geocoder');
 
 export interface Geocoder {
   suggest(query: string): Promise<GeocodingSuggestion[]>;
+  /** The town around a point, `null` when it cannot be told. Never fails. */
+  areaAt(point: LatLng): Promise<string | null>;
 }
 
 export const CARTOCIUDAD_URL = 'https://www.cartociudad.es/geocoder/api/geocoder';
@@ -38,11 +40,13 @@ type Place = z.infer<typeof place>;
 
 const coordinates = z.looseObject({ lat: z.number(), lng: z.number() });
 
+const surroundings = z.looseObject({ muni: z.string().nullish(), poblacion: z.string().nullish() });
+
 /** Streets and towns come without coordinates, which a second request gives. */
 const located = (point: { lat?: number | null; lng?: number | null }) =>
   typeof point.lat === 'number' && typeof point.lng === 'number' && (point.lat || point.lng);
 
-const nameOfArea = ({ poblacion, muni }: Place): string | null => {
+const nameOfArea = ({ poblacion, muni }: z.infer<typeof surroundings>): string | null => {
   for (const name of [poblacion, muni]) {
     const parsed = areaLabel.safeParse(name ?? null);
     if (parsed.success && parsed.data) return parsed.data;
@@ -82,6 +86,20 @@ export class CartoCiudadGeocoder implements Geocoder {
     return found;
   }
 
+  /** Publishing waits for it, so it gives up sooner than a search. */
+  async areaAt({ lat, lng }: LatLng): Promise<string | null> {
+    try {
+      const found = await this.get(
+        'reverseGeocode',
+        { lat: String(lat), lon: String(lng) },
+        Math.min(this.options.timeoutMs, 2_000),
+      );
+      return nameOfArea(surroundings.parse(found));
+    } catch {
+      return null;
+    }
+  }
+
   private async locate(candidate: Place): Promise<GeocodingSuggestion | null> {
     let point: { lat?: number | null; lng?: number | null } = candidate;
     if (!located(point)) {
@@ -101,10 +119,14 @@ export class CartoCiudadGeocoder implements Geocoder {
     };
   }
 
-  private async get(path: string, params: Record<string, string>): Promise<unknown> {
+  private async get(
+    path: string,
+    params: Record<string, string>,
+    timeoutMs = this.options.timeoutMs,
+  ): Promise<unknown> {
     const address = `${this.url}/${path}?${new URLSearchParams(params).toString()}`;
     const response = await fetch(address, {
-      signal: AbortSignal.timeout(this.options.timeoutMs),
+      signal: AbortSignal.timeout(timeoutMs),
       redirect: 'error',
     });
     if (!response.ok) throw new Error(`Geocoder answered ${response.status}`);
