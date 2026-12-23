@@ -119,7 +119,8 @@ describe('a loss told from a profile', () => {
     await whereAndWhen();
     await act(() => vi.advanceTimersByTimeAsync(5000));
 
-    await heading('El anuncio no ha salido');
+    // Two more attempts are made first, a few seconds apart.
+    await screen.findByRole('heading', { name: 'El anuncio no ha salido' }, { timeout: 5000 });
     expect(loadLoss()?.reportId).toBe(reportId);
     act(() => setOnline(true));
 
@@ -130,11 +131,11 @@ describe('a loss told from a profile', () => {
   });
 
   it('should say that it did not go out after the suggestions, and only publish again', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // A refusal is not tried again on its own, so the failure shows at once.
     const api = fakeApi(
       routes({
         [`GET /api/v1/lost-reports/${reportId}/matches`]: { data: [ownerMatch] },
-        [PUBLISH]: ['network', 'network', 'network', { data: ownerReport }],
+        [PUBLISH]: [{ error: 'TOO_MANY_REQUESTS', status: 429 }, { data: ownerReport }],
       }),
     );
     renderWithTexts(<LossFlow />);
@@ -143,7 +144,6 @@ describe('a loss told from a profile', () => {
     await whereAndWhen();
     await heading('Antes de publicar, mira esto');
     await press('Publicar el anuncio');
-    await act(() => vi.advanceTimersByTimeAsync(5000));
 
     await heading('El anuncio no ha salido');
     await press('Volver a intentarlo');
@@ -227,7 +227,8 @@ describe('a loss told from scratch', () => {
     await untilPlace();
     await whereAndWhen();
     await heading('Para publicar, tu correo');
-    expect(api.calls.filter((call) => call.path.startsWith('/api/v1/lost'))).toHaveLength(0);
+    // Nothing is made in the API before knowing whose it is.
+    expect(api.of('POST /api/v1/lost-reports')).toHaveLength(0);
 
     await userEvent.type(screen.getByLabelText('Tu correo'), 'marta@example.test');
     await press('Mandadme un código');

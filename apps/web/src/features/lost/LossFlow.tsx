@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ApiError } from '../../api/client';
 import { animals } from '../../api/owner';
 import { readStored } from '../../api/storage';
-import { clearLoss, emptyLoss, isStarted, missingStep, newKeys } from '../../drafts/loss-draft';
+import { emptyLoss, isStarted, missingStep, newKeys } from '../../drafts/loss-draft';
 import type { LossDraft, LossStep } from '../../drafts/loss-draft';
 import { useFeedback } from '../../platform/FeedbackContext';
 import { OfflineBanner } from '../../ui/States';
@@ -68,13 +68,14 @@ export function LossFlow() {
         setReview(outcome);
         return;
       }
-      clearLoss();
+      // Forgotten on screen too: what has gone out must never be sent again.
+      reset();
       vibrate('success');
       setReview(undefined);
       setPublished(outcome.report);
       router.replace(`${routes.lost}?published=${outcome.report.id}`);
     },
-    [router, routes.lost, vibrate],
+    [router, routes.lost, vibrate, reset],
   );
   const go = useCallback(
     (step: LossStep) => {
@@ -152,7 +153,8 @@ export function LossFlow() {
   }, [clear, update, draftRef]);
 
   // Each new question is read out and starts at the top.
-  const screen = publishedId ? 'published' : error ? 'failed' : review ? 'review' : step;
+  const screen =
+    publishedId || published ? 'published' : error ? 'failed' : review ? 'review' : step;
   const shownRef = useRef(screen);
   useEffect(() => {
     if (shownRef.current === screen) return;
@@ -191,8 +193,8 @@ export function LossFlow() {
   };
 
   let content;
-  if (publishedId) {
-    content = <Published id={publishedId} report={published} />;
+  if (publishedId || published) {
+    content = <Published id={publishedId ?? published!.id} report={published} />;
   } else if (error) {
     content = (
       <SendFailure
@@ -269,7 +271,7 @@ export function LossFlow() {
 
   return (
     <FlowFrame ref={frameRef}>
-      {!online && !publishedId && <OfflineBanner draft />}
+      {!online && screen !== 'published' && <OfflineBanner draft />}
       {content}
     </FlowFrame>
   );
