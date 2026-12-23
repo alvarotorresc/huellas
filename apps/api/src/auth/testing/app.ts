@@ -230,7 +230,8 @@ export async function createHarness(
     async secretFor(email, kind, requestId) {
       const challenge = await prisma.authChallenge.findFirstOrThrow({
         where: { email, kind, id: requestId },
-        orderBy: { createdAt: 'desc' },
+        // While the clock is stopped a spent one is as recent as the live one.
+        orderBy: [{ createdAt: 'desc' }, { consumedAt: { sort: 'desc', nulls: 'first' } }],
       });
       return secrets.secretFor(challenge);
     },
