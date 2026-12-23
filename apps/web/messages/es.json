@@ -259,7 +259,8 @@
     "distance": "{place}, {distance}",
     "filtersOn": "{count, plural, one {Filtros: # puesto} other {Filtros: # puestos}}",
     "show": "Ver: {result}",
-    "clear": "Quitar los filtros"
+    "clear": "Quitar los filtros",
+    "seen": "Lo he visto"
   },
   "sightingView": {
     "seen": "Visto el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
@@ -872,5 +873,23 @@
     "installAdd": "Elige «Añadir a pantalla de inicio».",
     "installOpen": "Abre {brand} desde su icono y activa los avisos.",
     "failed": "No hemos podido activarlas. Vuelve a intentarlo."
+  },
+  "saved": {
+    "title": "Guardados",
+    "why": "Para tenerlos a mano si los ves. Solo los ves tú.",
+    "signIn": "Entra con tu correo y lo guardamos. Solo lo ves tú.",
+    "loading": "Abriendo tus guardados…",
+    "failed": "No hemos podido abrir tus guardados",
+    "retry": "Volver a intentarlo",
+    "empty": "Todavía no has guardado ningún anuncio. En cada anuncio tienes el botón «Guardar».",
+    "seeMap": "Ver quién falta por volver",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "remove": "Quitar a {name}",
+    "outcome": {
+      "FOUND": "Ya está en casa",
+      "CLOSED": "El anuncio se cerró",
+      "ARCHIVED": "El anuncio está archivado"
+    }
   }
 }

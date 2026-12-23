@@ -3,7 +3,7 @@
 // What a marker or a card opens without leaving the map.
 import { appConfig } from '@huellas/shared';
 import type { PublicLostReport, PublicSighting } from '@huellas/shared';
-import { ArrowLeft, ShareNetwork } from '@phosphor-icons/react/dist/ssr';
+import { ArrowLeft, Eye, ShareNetwork } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -19,6 +19,9 @@ import { photoSource } from '../animal/photo';
 import { sightingUrl, useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useShare } from '../shell/useShare';
+import { useShareMessage } from '../report/share';
+import { ShareButton } from '../report/ShareActions';
+import { SaveButton } from '../saved/SaveButton';
 import styles from './Explore.module.css';
 
 export type Selection = { kind: 'report'; code: string } | { kind: 'sighting'; id: string };
@@ -88,6 +91,7 @@ function ReportPreview({ report }: { report: PublicLostReport }) {
   const routes = useRoutes();
   const text = useAnimalText();
   const when = useWhen();
+  const message = useShareMessage();
 
   if (report.state !== 'OPEN') {
     return (
@@ -110,7 +114,15 @@ function ReportPreview({ report }: { report: PublicLostReport }) {
       <p className={styles.muted}>
         {[report.areaLabel, when.short(report.lostAt, report.location)].filter(Boolean).join('. ')}
       </p>
-      <Link href={routes.report(report.code)} className={styles.primaryLink}>
+      <Link href={routes.seenReport(report.code)} className={styles.primaryLink}>
+        <Eye weight="bold" aria-hidden="true" />
+        {t('seen')}
+      </Link>
+      <div className={styles.pair}>
+        <ShareButton {...message(report)} />
+        <SaveButton code={report.code} />
+      </div>
+      <Link href={routes.report(report.code)} className={styles.pageLink}>
         {t('toPage')}
       </Link>
     </>

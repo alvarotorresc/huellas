@@ -10,6 +10,7 @@ import { Wordmark } from '../../ui/brand/Wordmark';
 import { Homecoming } from '../../ui/pack/Homecoming';
 import { Photo } from '../../ui/Photo';
 import { StatusTag } from '../../ui/StatusTag';
+import { SaveButton } from '../saved/SaveButton';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
 import { useRoutes } from '../shell/routes';
@@ -17,7 +18,7 @@ import { Sources } from '../shell/Sources';
 import { PhoneReveal } from './PhoneReveal';
 import styles from './Report.module.css';
 import { useShareMessage } from './share';
-import { ShareActions } from './ShareActions';
+import { ShareActions, ShareButton, WhatsappLink } from './ShareActions';
 import { ZoneMap } from './ZoneMap';
 
 export function ReportFrame({ children }: { children: ReactNode }) {
@@ -173,12 +174,16 @@ function OpenReport({ report }: { report: OpenPublicLostReport }) {
               <Eye weight="bold" aria-hidden="true" />
               {t('seen')}
             </Link>
+            <div className={styles.pair}>
+              <ShareButton {...message} />
+              <SaveButton code={report.code} />
+            </div>
             {report.hasPhone && <PhoneReveal code={report.code} />}
             <p className={styles.quietCentre}>{t('noAccount')}</p>
           </div>
 
           <div className={styles.spread}>
-            <ShareActions {...message} />
+            <WhatsappLink {...message} />
             <Link href={routes.poster(report.code)} className={styles.textLink}>
               <Printer weight="bold" aria-hidden="true" />
               {t('poster')}

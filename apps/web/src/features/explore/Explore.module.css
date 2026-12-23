@@ -319,3 +319,32 @@
   font: var(--type-button);
   text-decoration: none;
 }
+
+.primaryLink {
+  gap: 10px;
+}
+
+.primaryLink svg {
+  width: 24px;
+  height: 24px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-2);
+  justify-self: stretch;
+}
+
+.pair p:empty {
+  display: none;
+}
+
+.pageLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: inherit;
+  font: var(--type-data);
+  font-weight: 800;
+}
