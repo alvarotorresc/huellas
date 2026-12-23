@@ -1,10 +1,12 @@
-// The number of an owner, one report at a time and only when asked. Past its limits
-// it answers as if there were no number, so that nobody learns where the limit is.
+// The number of an owner, one report at a time and only when asked, at the price of
+// a proof of work. Past its limits it answers as if there were no number, so that
+// nobody learns where the limit is.
 import { isReportPublic } from '@huellas/shared';
 import type { LostReportPhone } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';
+import { CaptchaService } from '../captcha/index.js';
 import { AppError } from '../common/app-error.js';
 import { decryptOwnerPhone } from '../common/owner-phone.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
@@ -28,12 +30,15 @@ export class PhoneService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly rates: RateLimitService,
+    private readonly captcha: CaptchaService,
     private readonly logger: PinoLogger,
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
     @Inject(PHONE_DAILY_REQUESTS) private readonly dailyRequests: number,
   ) {}
 
-  async show(request: Request, input: string): Promise<LostReportPhone> {
+  async show(request: Request, input: string, captcha?: string): Promise<LostReportPhone> {
+    // Before anything is looked up, so that every guess at a code costs the same.
+    await this.captcha.assert(captcha);
     const report = await this.prisma.lostReport.findFirst({
       where: { shortCode: { code: codeFrom(input) } },
     });

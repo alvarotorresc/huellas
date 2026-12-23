@@ -31,20 +31,25 @@ afterAll(async () => {
 });
 
 /** Somebody from an address that has asked for nothing yet. */
-const ask = () => harness.client().post(`/api/v1/public/lost-reports/${code}/phone`);
+const ask = async () => {
+  const client = harness.client();
+  const captcha = await client.solveCaptcha();
+  return client.post(`/api/v1/public/lost-reports/${code}/phone`).send({ captcha });
+};
 
 const logged = (message: string) => harness.logs.filter((line) => line.includes(message));
 
 describe('the daily ceiling of phone numbers', () => {
   it('should stop everybody once reached, and raise the alarm before and when it is', async () => {
-    for (let index = 0; index < 3; index += 1) await ask().expect(200);
+    for (let index = 0; index < 3; index += 1) expect((await ask()).status).toBe(200);
     expect(logged('Daily phone request limit')).toEqual([]);
 
-    await ask().expect(200);
+    expect((await ask()).status).toBe(200);
     expect(logged('Daily phone request limit nearly reached')).toHaveLength(1);
 
-    await ask().expect(200);
-    const refused = await ask().expect(404);
+    expect((await ask()).status).toBe(200);
+    const refused = await ask();
+    expect(refused.status).toBe(404);
 
     expect(refused.body).toMatchObject({ error: { code: 'PHONE_NOT_AVAILABLE' } });
     const [alarm] = logged('Daily phone request limit reached');

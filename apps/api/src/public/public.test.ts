@@ -100,8 +100,10 @@ describe('the page of a report', () => {
     await close(person, closing.id, reason);
 
     const response = await get(`/public/lost-reports/${closing.code}`).expect(200);
-    const phone = await visitor()
+    const asking = visitor();
+    const phone = await asking
       .post(`/api/v1/public/lost-reports/${closing.code}/phone`)
+      .send({ captcha: await asking.solveCaptcha() })
       .expect(404);
 
     // No photos, place or description: there is nothing to make a poster from.
@@ -245,29 +247,47 @@ describe('the page of a report', () => {
 });
 
 describe('the phone number', () => {
-  const ask = (code: string | null, client = visitor()) =>
-    client.post(`/api/v1/public/lost-reports/${code}/phone`);
+  const ask = async (code: string | null, client = visitor()) => {
+    const captcha = await client.solveCaptcha();
+    return client.post(`/api/v1/public/lost-reports/${code}/phone`).send({ captcha });
+  };
 
   it('should be given on request, with the warning and not to be cached', async () => {
-    const response = await ask(report.code).expect(200);
+    const response = await ask(report.code);
+    expect(response.status).toBe(200);
 
     expect(response.headers['cache-control']).toBe('no-store');
     expect(dataOf(response)).toEqual({ phone: PHONE, scamWarningKey: 'SCAM_WARNING' });
     expect(harness.logs.join('')).not.toContain('612555777');
   });
 
+  it('should cost a proof of work, each one used once', async () => {
+    const client = visitor();
+    const path = `/api/v1/public/lost-reports/${report.code}/phone`;
+    const without = await client.post(path).expect(400);
+    const captcha = await client.solveCaptcha();
+    await client.post(path).send({ captcha }).expect(200);
+    const spent = await client.post(path).send({ captcha }).expect(400);
+
+    expect(errorOf(without).code).toBe('CAPTCHA_REQUIRED');
+    expect(errorOf(spent).code).toBe('CAPTCHA_INVALID');
+  });
+
   it('should stop at three a day for one report and say nothing about the limit', async () => {
     const client = visitor();
-    for (let index = 0; index < 3; index += 1) await ask(report.code, client).expect(200);
+    for (let index = 0; index < 3; index += 1)
+      expect((await ask(report.code, client)).status).toBe(200);
     const person = await newPerson(harness);
     const silent = await publishedReport(person);
 
-    const limited = await ask(report.code, client).expect(404);
-    const withoutPhone = await ask(silent.code, client).expect(404);
+    const limited = await ask(report.code, client);
+    expect(limited.status).toBe(404);
+    const withoutPhone = await ask(silent.code, client);
+    expect(withoutPhone.status).toBe(404);
 
     expect(limited.body).toEqual(withoutPhone.body);
     expect(limited.headers['retry-after']).toBeUndefined();
-    await ask(report.code).expect(200);
+    expect((await ask(report.code)).status).toBe(200);
   });
 
   /** Copies of the published report, with a code and a number of its own each. */
@@ -313,17 +333,17 @@ describe('the phone number', () => {
 
     // No network asked for more than eight, and the site still stops at thirty.
     expect(statuses).toEqual([...Array<number>(30).fill(200), 404]);
-    await ask(codes[30]!, harness.client('2001:db8:78::1')).expect(200);
+    expect((await ask(codes[30]!, harness.client('2001:db8:78::1'))).status).toBe(200);
   });
 
   it('should stop at ten different reports a day from one origin', async () => {
     const codes = await reportsWithPhone('PHNE', 11);
     const client = visitor();
 
-    for (const code of codes.slice(0, 10)) await ask(code, client).expect(200);
-    await ask(codes[10]!, client).expect(404);
+    for (const code of codes.slice(0, 10)) expect((await ask(code, client)).status).toBe(200);
+    expect((await ask(codes[10]!, client)).status).toBe(404);
     // One already asked for costs nothing.
-    await ask(codes[0]!, client).expect(200);
+    expect((await ask(codes[0]!, client)).status).toBe(200);
   });
 });
 

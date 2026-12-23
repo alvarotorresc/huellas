@@ -223,7 +223,10 @@ describe('a dog that is lost and comes home', () => {
     expect(page).toMatchObject({ state: 'OPEN', name: 'Toby', chipLast4: CHIP.slice(-4) });
     expect(JSON.stringify(page)).not.toContain(String(CALLE_BETIS.lat));
     expect(JSON.stringify(page)).not.toContain(OWNER_PHONE);
-    const phone = await javi.post(`/public/lost-reports/${report.code}/phone`).expect(200);
+    const phone = await javi
+      .post(`/public/lost-reports/${report.code}/phone`)
+      .send({ captcha: await javi.solvedCaptcha() })
+      .expect(200);
     expect(dataOf<{ phone: string }>(phone).phone).toBe(OWNER_PHONE);
     expect(await world.deliver()).toEqual([]);
   });
@@ -394,7 +397,10 @@ describe('a dog that is lost and comes home', () => {
 
   it('should leave a page that only says that the dog is home', async () => {
     const page = await javi.get(`/public/lost-reports/${report.code}`).expect(200);
-    const phone = await javi.post(`/public/lost-reports/${report.code}/phone`).expect(404);
+    const phone = await javi
+      .post(`/public/lost-reports/${report.code}/phone`)
+      .send({ captcha: await javi.solvedCaptcha() })
+      .expect(404);
     const mine = await lucia
       .get(`/sightings/${luciaSighting.sighting.id}`)
       .set('x-sighting-token', luciaSighting.sightingToken)

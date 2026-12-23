@@ -3,6 +3,7 @@ import {
   codeLookupSchema,
   exploreCardSchema,
   exploreQuerySchema,
+  lostReportPhoneRequestSchema,
   lostReportPhoneSchema,
   mapPointSchema,
   mapQuerySchema,
@@ -14,12 +15,13 @@ import type {
   ExploreCard,
   ExploreQuery,
   LostReportPhone,
+  LostReportPhoneRequest,
   MapPoint,
   MapQuery,
   PublicLostReport,
   PublicSighting,
 } from '@huellas/shared';
-import { Controller, Get, Header, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';
 import type { Page } from '../common/page.js';
@@ -78,8 +80,12 @@ export class PublicController {
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   @Respond(lostReportPhoneSchema)
-  phone(@Req() request: Request, @Param('code', code) input: string): Promise<LostReportPhone> {
-    return this.phones.show(request, input);
+  phone(
+    @Req() request: Request,
+    @Param('code', code) input: string,
+    @Body(new ZodPipe(lostReportPhoneRequestSchema)) { captcha }: LostReportPhoneRequest,
+  ): Promise<LostReportPhone> {
+    return this.phones.show(request, input, captcha);
   }
 
   @Get('sightings/:id')

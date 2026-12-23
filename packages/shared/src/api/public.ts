@@ -94,9 +94,10 @@ export const publicSightingSchema = z.strictObject({
 export type PublicSighting = z.infer<typeof publicSightingSchema>;
 
 /** Asking for the number of an owner costs a proof of work, solved in the background. */
-export const lostReportPhoneRequestSchema = z.strictObject({
-  captcha: z.string().max(4096).optional(),
-});
+export const lostReportPhoneRequestSchema = z
+  .strictObject({ captcha: z.string().max(4096).optional() })
+  // A request without a body is one without the proof, and is answered as such.
+  .default({});
 export type LostReportPhoneRequest = z.infer<typeof lostReportPhoneRequestSchema>;
 
 export const lostReportPhoneSchema = z.strictObject({

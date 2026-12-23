@@ -130,7 +130,10 @@ describe('a report closed with the dog still missing', () => {
 
   it('should leave a neutral page and no number to ask for', async () => {
     const page = await javi.get(`/public/lost-reports/${report.code}`).expect(200);
-    const phone = await javi.post(`/public/lost-reports/${report.code}/phone`).expect(404);
+    const phone = await javi
+      .post(`/public/lost-reports/${report.code}/phone`)
+      .send({ captcha: await javi.solvedCaptcha() })
+      .expect(404);
 
     expect(dataOf<PublicLostReport>(page)).toEqual({
       code: report.code,
