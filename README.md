@@ -95,6 +95,10 @@ The rest have a local default. Production needs the ones marked, or the API does
 | `MAIL_FROM`               | With `brevo`  | Address the email comes from                                 |
 | `MAIL_SINK_DIR`           | Optional      | Where `sink` writes; required to use it in production        |
 | `GEOCODING_URL`           | Optional      | Address search service, CartoCiudad by default               |
+| `VAPID_PUBLIC_KEY`        | Optional      | With the next one, push to browsers, see [`push`][push]      |
+| `VAPID_PRIVATE_KEY`       | Optional      | Signs the pushes to browsers                                 |
+| `VAPID_SUBJECT`           | Optional      | `mailto:` or URL of who runs the server, the site by default |
+| `FCM_CREDENTIALS_FILE`    | Optional      | Firebase service account, for push to the Android app        |
 | `GOOGLE_CLIENT_ID`        | Optional      | Turns on signing in with Google, with `GOOGLE_CLIENT_SECRET` |
 | `SESSION_DAYS`            | Optional      | Life of a session, 180 by default                            |
 | `SIGN_IN_CODE_MINUTES`    | Optional      | Life of a sign-in code; also `SIGN_IN_LINK_MINUTES`          |
@@ -105,6 +109,7 @@ The rest have a local default. Production needs the ones marked, or the API does
 | `PHONE_DAILY_REQUESTS`    | Optional      | Owner phone numbers given a day in all, 500 by default       |
 
 [crypto]: ./apps/api/src/crypto/README.md
+[push]: ./apps/api/src/push/README.md
 
 ## Scripts
 

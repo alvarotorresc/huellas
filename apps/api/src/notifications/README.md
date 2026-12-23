@@ -51,9 +51,26 @@ until then, so a row holds identifiers only.
   that dies between the send and the commit repeats it with the same identifier,
   which the mail provider drops for a while.
 - A critical push is followed by an email after three minutes unless
-  `recordDelivery` or `recordOpening` came first. No push sender exists yet, so
-  today everything that could be pushed goes by email, and push-only keys are not
-  queued.
+  `recordDelivery` or `recordOpening` came first. Without the keys of
+  [push](../push/README.md) everything that could be pushed goes by email, and
+  push-only keys are not queued.
+- What is not critical waits for the quiet hours of the person to end, on the clock
+  of their device.
+
+## Zone alerts
+
+Publishing leaves a row in `zone_fanouts`, written by the database. Every ten
+seconds `zones` matches it, by published points only, and `digest` decides what
+each person hears: the first at once, what comes within fifteen minutes together,
+three a day (ten at most), nothing during quiet hours. What is held back goes out
+in one `ZONE_QUIET_DIGEST`. Nobody hears twice about the same report or sighting,
+and drawing or moving a zone tells nothing about what was published before. A zone
+message about several things carries `count`, `lost`, `seen` and `zoneIds`.
+
+## Following a notification
+
+`/n/:id` asks `GET /api/v1/notifications/:id` where to go: the screen, the
+identifiers and how things stand now. `POST …/opened` records the tap.
 
 ## Mail
 
