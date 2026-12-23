@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
@@ -6,12 +6,15 @@ import type { DevicePlatform, Prisma } from '../generated/prisma/client.js';
 import type { SessionPort, SessionUser } from '../common/ports/session.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { appKey } from '../rate-limit/index.js';
 import { AUTH_CONFIG } from './config.js';
 import type { AuthConfig } from './config.js';
 import { bearerToken, OriginGuard, SESSION_COOKIE } from './origin.guard.js';
 
 const TOUCH_AFTER_MS = 60 * 60 * 1000;
 const ROTATE_AFTER_SECONDS = 24 * 60 * 60;
+/** A replaced token still works this long: requests in flight, or a lost answer. */
+const GRACE_MS = 60 * 1000;
 
 /** What the session port answers, with what only this side of it needs. */
 export interface SessionContext extends SessionUser {
@@ -23,6 +26,8 @@ export interface SessionContext extends SessionUser {
   viaCookie: boolean;
 }
 
+const WITH_USER = { user: { select: { status: true, isAdmin: true } } } as const;
+
 export interface NewSession {
   userId: string;
   platform: DevicePlatform;
@@ -32,9 +37,17 @@ export interface NewSession {
   locale: string;
 }
 
-/** An opaque token. It carries when it was issued, which the stored hash also covers. */
-function newToken(): string {
-  return `${randomBytes(32).toString('base64url')}.${Math.floor(Date.now() / 1000)}`;
+/**
+ * An opaque token: the family of its session, a secret of its own and when it was
+ * issued, all covered by the stored hash. The family stays through rotations, so
+ * that an old token is still recognised as one of the session.
+ */
+function tokenOf(family: string, secret: string, issuedAt: number): string {
+  return `${family}.${secret}.${Math.floor(issuedAt / 1000)}`;
+}
+
+function familyOf(token: string): string | undefined {
+  return /^([\w-]{22})\.[\w-]{43}\.\d+$/.exec(token)?.[1];
 }
 
 function hashToken(token: string): string {
@@ -72,6 +85,7 @@ function live(userId: string): Prisma.DeviceSessionWhereInput {
 export class SessionService implements SessionPort {
   /** Several guards ask about the same request, which is looked up once. */
   private readonly seen = new WeakMap<Request, Promise<SessionContext | null>>();
+  private readonly successorKey = appKey('session-successor');
 
   constructor(
     private readonly prisma: PrismaService,
@@ -82,7 +96,8 @@ export class SessionService implements SessionPort {
 
   /** Returns the token, which is not stored anywhere. */
   async create(tx: Tx, session: NewSession): Promise<{ id: string; token: string }> {
-    const token = newToken();
+    const family = randomBytes(16).toString('base64url');
+    const token = tokenOf(family, randomBytes(32).toString('base64url'), Date.now());
     const { id } = await tx.deviceSession.create({
       data: {
         userId: session.userId,
@@ -92,6 +107,7 @@ export class SessionService implements SessionPort {
         timeZone: session.timeZone,
         locale: session.locale,
         tokenHash: hashToken(token),
+        tokenFamilyHash: hashToken(family),
         expiresAt: this.expiry(),
       },
       select: { id: true },
@@ -119,13 +135,11 @@ export class SessionService implements SessionPort {
     const token = bearer ?? cookie;
     if (!token || token.length > 100) return null;
 
-    const session = await this.prisma.deviceSession.findUnique({
-      where: { tokenHash: hashToken(token) },
-      include: { user: { select: { status: true, isAdmin: true } } },
-    });
+    const found = await this.find(token);
+    if (!found) return null;
+    const { session, replaced } = found;
     const now = new Date();
     if (
-      !session ||
       session.status !== 'ACTIVE' ||
       session.revokedAt ||
       session.expiresAt <= now ||
@@ -140,7 +154,8 @@ export class SessionService implements SessionPort {
         where: { id: session.id, revokedAt: null },
         data: { lastUsedAt: now, expiresAt: this.expiry() },
       });
-      if (!bearer && request.res) this.setCookie(request.res, token);
+      // The browser already holds a newer cookie than a replaced one.
+      if (!bearer && !replaced && request.res) this.setCookie(request.res, token);
     }
 
     return {
@@ -155,18 +170,75 @@ export class SessionService implements SessionPort {
     };
   }
 
-  /** A new token for the same session, at most once a day. The old one stops working. */
-  async rotate({ sessionId, token }: SessionContext): Promise<string | undefined> {
-    const issuedAt = Number(token.split('.')[1]);
-    if (Date.now() / 1000 - issuedAt < ROTATE_AFTER_SECONDS) return undefined;
+  /**
+   * The session of a token. A token that was already replaced means two hold the
+   * same session, and nobody can tell which is the owner: it ends, and the owner
+   * signs in again.
+   */
+  private async find(token: string) {
+    const tokenHash = hashToken(token);
+    const current = await this.prisma.deviceSession.findUnique({
+      where: { tokenHash },
+      include: WITH_USER,
+    });
+    if (current) return { session: current, replaced: false };
 
-    const next = newToken();
+    const family = familyOf(token);
+    const session =
+      family &&
+      (await this.prisma.deviceSession.findUnique({
+        where: { tokenFamilyHash: hashToken(family) },
+        include: WITH_USER,
+      }));
+    if (!session) return null;
+    const inGrace =
+      session.previousTokenHash === tokenHash &&
+      Date.now() - (session.rotatedAt?.getTime() ?? 0) < GRACE_MS;
+    if (inGrace) return { session, replaced: true };
+
+    if ((await this.revoke(session.userId, { id: session.id })) > 0) {
+      this.logger.warn({ userId: session.userId }, 'A replaced session token was used again');
+    }
+    return null;
+  }
+
+  /**
+   * A new token for the same session, at most once a day. It is computed from the
+   * one it replaces, so asking twice gives the same answer.
+   */
+  async rotate({ sessionId, token }: SessionContext): Promise<string | undefined> {
+    const issuedAt = Number(token.split('.')[2]);
+    // A token without an age is never rotated.
+    if (!(Date.now() / 1000 - issuedAt >= ROTATE_AFTER_SECONDS)) return undefined;
+
+    const rotatedAt = new Date();
+    const next = this.successor(token, rotatedAt);
+    const previousTokenHash = hashToken(token);
     // Matching the old hash lets only one of two requests at once rotate.
     const { count } = await this.prisma.deviceSession.updateMany({
-      where: { id: sessionId, tokenHash: hashToken(token), revokedAt: null },
-      data: { tokenHash: hashToken(next), lastUsedAt: new Date(), expiresAt: this.expiry() },
+      where: { id: sessionId, tokenHash: previousTokenHash, revokedAt: null },
+      data: {
+        tokenHash: hashToken(next),
+        previousTokenHash,
+        rotatedAt,
+        lastUsedAt: rotatedAt,
+        expiresAt: this.expiry(),
+      },
     });
-    return count === 1 ? next : undefined;
+    if (count === 1) return next;
+
+    // Somebody with this same token was first: it gets what they got.
+    const session = await this.prisma.deviceSession.findFirst({
+      where: { id: sessionId, previousTokenHash, revokedAt: null },
+    });
+    if (!session?.rotatedAt) return undefined;
+    const given = this.successor(token, session.rotatedAt);
+    return hashToken(given) === session.tokenHash ? given : undefined;
+  }
+
+  private successor(token: string, at: Date): string {
+    const secret = createHmac('sha256', this.successorKey).update(token).digest('base64url');
+    return tokenOf(familyOf(token)!, secret, at.getTime());
   }
 
   list(userId: string) {
@@ -197,7 +269,8 @@ export class SessionService implements SessionPort {
   }
 
   async markReauthenticated(sessionId: string): Promise<void> {
-    await this.prisma.deviceSession.update({
+    // The session may be gone by now, with its account.
+    await this.prisma.deviceSession.updateMany({
       where: { id: sessionId },
       data: { reauthenticatedAt: new Date() },
     });

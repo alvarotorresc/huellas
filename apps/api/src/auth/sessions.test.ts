@@ -191,11 +191,12 @@ describe('sessions', { timeout: 30_000 }, () => {
 
       expect(next).not.toBe(token);
       await me(next).expect(200);
+      vi.setSystemTime(Date.now() + 61_000);
       await me(token).expect(401);
       await refresh(token).expect(401);
     });
 
-    it('should leave one working token after two rotations at once', async () => {
+    it('should give both of two rotations at once the same token', async () => {
       const { token } = await harness.client().signIn();
       vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 25 * HOUR });
 
@@ -204,14 +205,14 @@ describe('sessions', { timeout: 30_000 }, () => {
       const tokens = responses
         .map((response) => body<{ token?: string }>(response).data?.token)
         .filter((next) => next !== undefined);
-      expect(tokens).toHaveLength(1);
+      expect(new Set(tokens).size).toBe(1);
       await me(tokens[0]!).expect(200);
     });
 
     it('should not let anybody forge the age of a token', async () => {
       const { token } = await harness.client().signIn();
 
-      await refresh(`${token.split('.')[0]}.0`).expect(401);
+      await refresh(`${token.split('.').slice(0, 2).join('.')}.0`).expect(401);
     });
 
     it('should send the new token of a browser only in its cookie', async () => {
@@ -230,7 +231,63 @@ describe('sessions', { timeout: 30_000 }, () => {
       const next = cookies.at(-1)!.split(';')[0]!;
       expect(next).not.toBe(cookie);
       await harness.client().get('/api/v1/me').set('Cookie', next).expect(200);
+      vi.setSystemTime(Date.now() + 61_000);
       await harness.client().get('/api/v1/me').set('Cookie', cookie).expect(401);
+    });
+  });
+
+  describe('a token that was already replaced', () => {
+    const tomorrow = () => vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 25 * HOUR });
+    const later = () => vi.setSystemTime(Date.now() + 61_000);
+    const next = async (token: string) =>
+      body<{ token: string }>(await refresh(token).expect(200)).data.token;
+
+    it('should end the session, so that whoever copied it does not stay', async () => {
+      const owner = await harness.client().signIn();
+      tomorrow();
+      // The thief holds a copy of the token and renews it first.
+      const thief = await next(owner.token);
+      await me(thief).expect(200);
+      later();
+
+      await me(owner.token).expect(401);
+
+      await me(thief).expect(401);
+    });
+
+    it('should be recognised after many rotations', async () => {
+      const owner = await harness.client().signIn();
+      tomorrow();
+      let thief = await next(owner.token);
+      for (let day = 0; day < 3; day++) {
+        vi.setSystemTime(Date.now() + 25 * HOUR);
+        thief = await next(thief);
+      }
+
+      await me(owner.token).expect(401);
+
+      await me(thief).expect(401);
+    });
+
+    it('should still serve for a minute, and give the same new token again', async () => {
+      const { token } = await harness.client().signIn();
+      tomorrow();
+      const first = await next(token);
+
+      // The answer was lost, or another request was already on its way.
+      await me(token).expect(200);
+      expect(await next(token)).toBe(first);
+      await me(first).expect(200);
+    });
+
+    it('should not let a stranger end a session by making one up', async () => {
+      const { token } = await harness.client().signIn();
+      const [, , issuedAt] = token.split('.');
+      tomorrow();
+      await me(`${'A'.repeat(22)}.${'A'.repeat(43)}.${issuedAt}`).expect(401);
+      later();
+
+      await me(token).expect(200);
     });
   });
 
