@@ -4,10 +4,12 @@
 import { randomUUID } from 'node:crypto';
 import type {
   AnimalDto,
+  CaseSummary,
   Interest,
   MatchDecisionResult,
   OwnerMatch,
   PublicShelterPage,
+  PublicSighting,
   Shelter,
   ShelterAnimal,
   ShelterCard,
@@ -411,7 +413,39 @@ describe('a shelter from beginning to end', () => {
     ).toBeGreaterThan(0);
   });
 
-  // Closing them, giving them back or publishing them again one by one belongs to
-  // the queue of the administration, which is not built yet.
-  it.todo('should let the administrator resolve each animal of a revoked shelter');
+  it('should let the administrator resolve each animal of a revoked shelter', async () => {
+    const waiting = dataOf<CaseSummary[]>(
+      await admin.get('/admin/cases?kind=HELD_SIGHTING').expect(200),
+    );
+    expect(waiting.map((item) => item.id).sort()).toEqual([taken[2]!.id, taken[3]!.id].sort());
+    expect(waiting[0]).toMatchObject({
+      urgency: 'LIVE',
+      actions: ['CLOSE', 'RETURN', 'REACTIVATE'],
+    });
+    const decide = (id: string, action: string) =>
+      admin
+        .post(`/admin/cases/HELD_SIGHTING/${id}/resolve`)
+        .send({ action, note: 'Spoke to the refuge by phone' });
+
+    // The shelter published them itself: there is nobody to give them back to.
+    await decide(taken[2]!.id, 'RETURN').expect(409);
+    await decide(taken[2]!.id, 'CLOSE').expect(204);
+    await decide(taken[3]!.id, 'REACTIVATE').expect(204);
+    await decide(taken[3]!.id, 'CLOSE').expect(409);
+
+    const closed = await world.prisma.sighting.findUniqueOrThrow({ where: { id: taken[2]!.id } });
+    expect(closed).toMatchObject({ status: 'CLOSED', closeCause: 'ADMIN' });
+    const loose = dataOf<PublicSighting>(
+      await neighbour.get(`/public/sightings/${taken[3]!.id}`).expect(200),
+    );
+    expect(loose).toMatchObject({ status: 'ACTIVE', inCustody: false, shelter: null });
+    expect(await admin.get('/admin/cases?kind=HELD_SIGHTING')).toMatchObject({
+      body: { data: [] },
+    });
+    const record = await world.prisma.adminAuditLog.findMany({
+      where: { targetType: 'HELD_SIGHTING' },
+    });
+    expect(record.map((row) => row.action).sort()).toEqual(['CASE_CLOSE', 'CASE_REACTIVATE']);
+    expect(await world.deliver()).toEqual([]);
+  });
 });
