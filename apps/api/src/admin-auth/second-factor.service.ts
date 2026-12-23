@@ -1,15 +1,22 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { appConfig } from '@huellas/shared';
 import type { Request } from 'express';
 import { Secret, TOTP } from 'otpauth';
 import { PinoLogger } from 'nestjs-pino';
+import { AuditService } from '../audit/index.js';
 import type { SessionContext } from '../auth/index.js';
 import { AppError } from '../common/app-error.js';
+import { holdActiveAccount } from '../common/held-account.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
+import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { MAILER } from '../mail/mailer.js';
+import type { Mailer } from '../mail/mailer.js';
+import { renderEmail } from '../mail/template.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
+import { SECOND_FACTOR_LOCKED_TEXTS } from './texts.es.js';
 
 const RECOVERY_CODES = 10;
 const PERIOD_SECONDS = 30;
@@ -18,14 +25,19 @@ const aad = (userId: string) => `admin_second_factors:${userId}:secret_ciphertex
 
 const hashRecovery = (code: string) => createHash('sha256').update(code).digest('base64url');
 
+type Method = 'TOTP' | 'RECOVERY';
+type Step = 'ENROLLED' | 'CONFIRMED' | 'PASSED' | 'LOCKED';
+
 /** Time-based codes, required of the administrator before anything under `admin`. */
 @Injectable()
 export class SecondFactorService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly limiter: RateLimitService,
+    private readonly audit: AuditService,
     private readonly logger: PinoLogger,
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
+    @Inject(MAILER) private readonly mailer: Mailer,
   ) {}
 
   /** The only time the secret and the recovery codes leave the server. */
@@ -46,10 +58,14 @@ export class SecondFactorService {
       keyVersion,
       recoveryCodeHashes: recoveryCodes.map(hashRecovery),
     };
-    await this.prisma.adminSecondFactor.upsert({
-      where: { userId },
-      create: { userId, ...factor },
-      update: factor,
+    await this.prisma.$transaction(async (tx) => {
+      await holdActiveAccount(tx, userId);
+      await tx.adminSecondFactor.upsert({
+        where: { userId },
+        create: { userId, ...factor },
+        update: factor,
+      });
+      await this.record(tx, userId, 'ENROLLED');
     });
 
     const totp = new TOTP({ issuer: appConfig.displayName, label: 'admin', secret });
@@ -61,10 +77,14 @@ export class SecondFactorService {
     const factor = await this.factor(session.userId);
     if (factor.confirmedAt) throw new AppError('ALREADY_ENROLLED', 409);
 
-    await this.attempt(request, session, () => this.checkTotp(session.userId, factor, code));
-    await this.prisma.adminSecondFactor.update({
-      where: { userId: session.userId },
-      data: { confirmedAt: new Date() },
+    await this.attempt(request, session, 'TOTP', async (tx) => {
+      if (!(await this.checkTotp(tx, session.userId, factor, code))) return false;
+      await tx.adminSecondFactor.update({
+        where: { userId: session.userId },
+        data: { confirmedAt: new Date() },
+      });
+      await this.record(tx, session.userId, 'CONFIRMED');
+      return true;
     });
     this.logger.info({ userId: session.userId }, 'Second factor enrolled');
   }
@@ -74,32 +94,90 @@ export class SecondFactorService {
     const factor = await this.factor(session.userId);
     if (!factor.confirmedAt) throw new AppError('INVALID_CODE', 400);
 
-    await this.attempt(request, session, async () =>
-      /^\d{6}$/.test(code)
-        ? this.checkTotp(session.userId, factor, code)
-        : this.spendRecovery(session.userId, code.toLowerCase()),
+    const method: Method = /^\d{6}$/.test(code) ? 'TOTP' : 'RECOVERY';
+    await this.attempt(request, session, method, (tx) =>
+      method === 'TOTP'
+        ? this.checkTotp(tx, session.userId, factor, code)
+        : this.spendRecovery(tx, session.userId, code.toLowerCase()),
     );
   }
 
+  /**
+   * One guess. A code of the authenticator is one of a million with three good
+   * at a time, so after ten wrong ones in a row it takes one a day, and the
+   * administrator is told. Recovery codes are too long to guess and keep working.
+   */
   private async attempt(
     request: Request,
     { userId, sessionId }: SessionContext,
-    check: () => Promise<boolean>,
+    method: Method,
+    check: (tx: Tx) => Promise<boolean>,
   ): Promise<void> {
-    const checks = [{ rule: LIMITS.secondFactor, subject: userId }];
-    await this.limiter.enforce(request, checks);
-    if (!(await check())) {
+    // Per session, so that somebody else guessing does not hold the administrator.
+    const soon = { rule: LIMITS.secondFactor, subject: sessionId };
+    await this.limiter.enforce(request, [soon]);
+    const failures = { rule: LIMITS.totpFailures, subject: userId };
+    const whileFailing = { rule: LIMITS.totpWhileFailing, subject: userId };
+    // Counted before looking, so guesses from many sessions at once cannot get past.
+    const counted = method === 'TOTP' ? await this.limiter.consume([failures]) : null;
+    if (counted?.ok === false && !(await this.limiter.consume([whileFailing])).ok) {
+      request.res?.setHeader('Retry-After', LIMITS.totpWhileFailing.windowSeconds);
+      throw new AppError('TOO_MANY_ATTEMPTS', 429);
+    }
+
+    const passed = await this.prisma.$transaction(async (tx) => {
+      await holdActiveAccount(tx, userId);
+      if (!(await check(tx))) return false;
+      const used = await this.limiter.used(failures);
+      await tx.deviceSession.updateMany({
+        where: { id: sessionId },
+        data: { secondFactorAt: new Date() },
+      });
+      // The attempt that got in is not a failure, though it was counted.
+      const failedBefore = counted?.ok ? used - 1 : used;
+      await this.record(tx, userId, 'PASSED', { method, failedBefore });
+      return true;
+    });
+
+    if (!passed) {
       this.logger.warn({ userId }, 'Second factor rejected');
+      if (counted?.ok && counted.remaining === 0) await this.lock(userId);
       throw new AppError('INVALID_CODE', 400);
     }
-    await this.limiter.forget(checks[0]!);
-    await this.prisma.deviceSession.update({
-      where: { id: sessionId },
-      data: { secondFactorAt: new Date() },
+    for (const check of [soon, failures, whileFailing]) await this.limiter.forget(check);
+  }
+
+  private async lock(userId: string): Promise<void> {
+    await this.limiter.consume([{ rule: LIMITS.totpWhileFailing, subject: userId }]);
+    await this.prisma.$transaction((tx) => this.record(tx, userId, 'LOCKED'));
+
+    const { email } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!email) return;
+    const values = { brand: appConfig.displayName };
+    const content = renderEmail({ ...SECOND_FACTOR_LOCKED_TEXTS, values });
+    // Not awaited: the answer does not wait for the mail provider, nor fail with it.
+    void this.mailer.send({ id: randomUUID(), to: [email], ...content }).catch((error: unknown) => {
+      this.logger.error({ err: error }, 'The administrator was not told of the guesses');
+    });
+  }
+
+  private async record(
+    tx: Tx,
+    userId: string,
+    step: Step,
+    details?: { method: Method; failedBefore: number },
+  ): Promise<void> {
+    await this.audit.record(tx, {
+      adminUserId: userId,
+      action: `SECOND_FACTOR_${step}`,
+      targetType: 'ADMIN_SECOND_FACTOR',
+      targetId: userId,
+      details,
     });
   }
 
   private async checkTotp(
+    tx: Tx,
     userId: string,
     { secretCiphertext, keyVersion }: { secretCiphertext: Uint8Array; keyVersion: number },
     code: string,
@@ -111,7 +189,7 @@ export class SecondFactorService {
 
     // A code stays valid for a while, so the step it belongs to is spent.
     const step = Math.floor(Date.now() / 1000 / PERIOD_SECONDS) + delta;
-    const { count } = await this.prisma.idempotencyKey.createMany({
+    const { count } = await tx.idempotencyKey.createMany({
       data: [
         {
           scope: 'totp',
@@ -125,9 +203,9 @@ export class SecondFactorService {
     return count === 1;
   }
 
-  private async spendRecovery(userId: string, code: string): Promise<boolean> {
+  private async spendRecovery(tx: Tx, userId: string, code: string): Promise<boolean> {
     const hash = hashRecovery(code);
-    const spent = await this.prisma.$executeRaw`
+    const spent = await tx.$executeRaw`
       UPDATE admin_second_factors
       SET recovery_code_hashes = array_remove(recovery_code_hashes, ${hash})
       WHERE user_id = ${userId}::uuid AND ${hash} = ANY(recovery_code_hashes)`;

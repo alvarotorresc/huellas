@@ -5,7 +5,7 @@ import pg from 'pg';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AuditService } from '../audit/audit.service.js';
 import { createHarness } from '../auth/testing/app.js';
-import type { Harness, Session } from '../auth/testing/app.js';
+import type { AccountHarness, Session } from '../auth/testing/app.js';
 
 /** A route somebody adds later, without remembering to protect it. */
 @Controller('v1')
@@ -34,7 +34,7 @@ const bearer = { type: 'bearer' } as const;
 const HOUR = 60 * 60 * 1000;
 
 describe('administration', { timeout: 30_000 }, () => {
-  let harness: Harness;
+  let harness: AccountHarness;
   let admin: Session;
   let totp: TOTP;
   let recovery: string[];
@@ -195,9 +195,9 @@ describe('administration', { timeout: 30_000 }, () => {
 
     it('should be listed newest first, a page at a time', async () => {
       const audit = harness.app.get(AuditService);
+      await verify(nextCode()).expect(204);
       await record(audit, 'first');
       await record(audit, 'second');
-      await verify(nextCode()).expect(204);
 
       const page = await call('get', 'audit-log?limit=1').expect(200);
       expect(page.body).toMatchObject({
@@ -224,6 +224,90 @@ describe('administration', { timeout: 30_000 }, () => {
       } finally {
         await client.end();
       }
+    });
+  });
+
+  describe('an intruder who only reads the email of the administrator', () => {
+    const intruder = () => harness.client().signIn(admin.email);
+    const forget = () =>
+      harness.prisma.rateLimitHit.deleteMany({
+        where: { bucket: { in: ['second-factor', 'totp-failed', 'totp-locked'] } },
+      });
+    const wrongTotp = () => {
+      const valid = [-30_000, 0, 30_000].map((shift) =>
+        totp.generate({ timestamp: Date.now() + shift }),
+      );
+      return ['000000', '111111', '222222', '333333'].find((code) => !valid.includes(code))!;
+    };
+    const guess = async (session: Session, code: string) =>
+      (await call('post', 'second-factor/verify', session).send({ code })).status;
+    const alerts = () => harness.mails.filter((mail) => mail.to.includes(admin.email));
+    const MINUTES = 60_000;
+
+    it(
+      'should get ten guesses at the authenticator, and then one a day',
+      { timeout: 90_000 },
+      async () => {
+        await forget();
+        vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });
+        const thief = await intruder();
+        const told = alerts().length;
+        // As many an hour as one session may send.
+        const spend = async (hours: number) => {
+          let compared = 0;
+          for (let hour = 0; hour < hours; hour++) {
+            for (let i = 0; i < 5; i++) {
+              if ((await guess(thief, wrongTotp())) === 400) compared++;
+            }
+            vi.setSystemTime(Date.now() + 60 * MINUTES);
+          }
+          return compared;
+        };
+
+        expect(await spend(23)).toBe(10);
+        expect(alerts().length - told).toBe(1);
+        expect(alerts().at(-1)!.text).not.toMatch(/\b\d{6}\b/);
+        expect(await spend(24)).toBe(1);
+      },
+    );
+
+    it('should not shut the administrator out of the recovery codes', async () => {
+      await forget();
+      const thief = await intruder();
+      for (let i = 0; i < 5; i++) await guess(thief, 'not-a-code');
+      expect(await guess(thief, 'not-a-code')).toBe(429);
+
+      await verify(recovery[3]!).expect(204);
+    });
+
+    it('should record how many guesses there were when the administrator gets in', async () => {
+      await forget();
+      const thief = await intruder();
+      for (let i = 0; i < 3; i++) await guess(thief, wrongTotp());
+
+      await verify(nextCode()).expect(204);
+
+      const row = await harness.prisma.adminAuditLog.findFirstOrThrow({
+        where: { adminUserId: admin.userId, action: 'SECOND_FACTOR_PASSED' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      });
+      expect(row.details).toEqual({ method: 'TOTP', failedBefore: 3 });
+    });
+
+    it('should hold every step of the second factor, with the change itself', async () => {
+      const rows = await harness.prisma.adminAuditLog.findMany({
+        where: { adminUserId: admin.userId, targetType: 'ADMIN_SECOND_FACTOR' },
+      });
+
+      expect(new Set(rows.map(({ action }) => action))).toEqual(
+        new Set([
+          'SECOND_FACTOR_ENROLLED',
+          'SECOND_FACTOR_CONFIRMED',
+          'SECOND_FACTOR_PASSED',
+          'SECOND_FACTOR_LOCKED',
+        ]),
+      );
+      expect(JSON.stringify(rows)).not.toContain(recovery[0]);
     });
   });
 });
