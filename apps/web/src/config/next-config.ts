@@ -13,6 +13,8 @@ export function nextConfig(target = 'server'): NextConfig {
   const shared: NextConfig = {
     env: { BUILD_TARGET: target },
     poweredByHeader: false,
+    // Otherwise `next dev` creates a file in the project on its first run.
+    agentRules: false,
     // There is one root layout per language, so no layout can render the 404.
     experimental: { globalNotFound: true },
   };

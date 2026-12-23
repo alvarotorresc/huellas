@@ -37,6 +37,10 @@ describe('nextConfig', () => {
     });
   });
 
+  it.each(['server', 'static'])('should not let the %s target write into the project', (target) => {
+    expect(nextConfig(target).agentRules).toBe(false);
+  });
+
   it('should reject an unknown target', () => {
     expect(() => nextConfig('mobile')).toThrow(/BUILD_TARGET/);
   });
