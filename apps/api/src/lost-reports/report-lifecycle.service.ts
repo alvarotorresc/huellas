@@ -3,6 +3,8 @@
 import type { CloseLostReport, OwnerLostReport } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
+import { PinoLogger } from 'nestjs-pino';
+import { takeAllowance } from '../common/allowance.js';
 import { AppError } from '../common/app-error.js';
 import { ANIMAL_PORT } from '../common/ports/animal.port.js';
 import type { AnimalPort } from '../common/ports/animal.port.js';
@@ -31,6 +33,7 @@ export class ReportLifecycleService {
     @Inject(GEO_QUERIES) private readonly geo: GeoQueries,
     @Inject(SHORT_CODE_PORT) private readonly codes: ShortCodePort,
     @Inject(ANIMAL_PORT) private readonly animals: AnimalPort,
+    private readonly logger: PinoLogger,
   ) {}
 
   /** Publishing an open report again changes nothing and costs nothing. */
@@ -43,7 +46,9 @@ export class ReportLifecycleService {
     const current = await this.owned.get(userId, reportId);
     if (current.status === 'OPEN') return current;
 
-    const hits = await this.takeDailyAllowance(request, userId);
+    const hits = await takeAllowance(this.rates, this.logger, request, [
+      { rule: LIMITS.reportPerAccount, subject: userId },
+    ]);
     let published = false;
     try {
       await this.idempotency.once(
@@ -85,14 +90,6 @@ export class ReportLifecycleService {
       }
     });
     return this.owned.get(userId, reportId);
-  }
-
-  private async takeDailyAllowance(request: Request, userId: string): Promise<bigint[]> {
-    const taken = await this.rates.consume([{ rule: LIMITS.reportPerAccount, subject: userId }]);
-    if (taken.ok) return taken.ids;
-
-    request.res?.setHeader('Retry-After', taken.retryAfterSeconds);
-    throw new AppError('TOO_MANY_REQUESTS', 429);
   }
 
   /** `false` when it was already open. */

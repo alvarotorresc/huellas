@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { distanceMeters } from '@huellas/shared';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { storedFiles } from '../animals/testing/fake-photos.js';
 import { expectNoPersonalData } from '../common/testing/public-response.js';
+import { SuggestionsService } from '../matching/suggestions.service.js';
 import {
   ago,
   createReport,
@@ -15,6 +16,7 @@ import {
   messagesAbout,
   north,
   seenDog,
+  solvedCaptcha,
   somewhere,
   Visitor,
 } from './testing/world.js';
@@ -245,6 +247,33 @@ describe('a bad connection', () => {
     // Two more publications still fit in the hour.
     expect((await somebody.publish(seenDog(somewhere()))).status).toBe(201);
     expect((await somebody.publish(seenDog(somewhere()))).status).toBe(201);
+  });
+
+  it('should spend neither allowance nor captcha when the fault is ours', async () => {
+    const somebody = visitor();
+    const key = randomUUID();
+    const data = { ...seenDog(somewhere()), captcha: await solvedCaptcha(world) };
+    const matching = vi
+      .spyOn(world.app.get(SuggestionsService), 'onSighting')
+      .mockRejectedValueOnce(new Error('matching is down'));
+
+    const failed = await somebody.publish(data, { key });
+    // Its captcha is good for the same request and nothing else.
+    const other = await somebody.publish(data);
+    const changed = await somebody.publish({ ...data, comment: 'Cojea' }, { key });
+    const retry = await somebody.publish(data, { key });
+    matching.mockRestore();
+
+    expect(failed.status).toBe(500);
+    expect([errorOf(other).code, errorOf(changed).code]).toEqual([
+      'CAPTCHA_INVALID',
+      'CAPTCHA_INVALID',
+    ]);
+    expect(retry.status).toBe(201);
+    // Three an hour, and only the one that was published counts.
+    expect((await somebody.publish(seenDog(somewhere()))).status).toBe(201);
+    expect((await somebody.publish(seenDog(somewhere()))).status).toBe(201);
+    expect((await somebody.publish(seenDog(somewhere()))).status).toBe(429);
   });
 
   it('should publish once when the same request arrives twice at once', async () => {

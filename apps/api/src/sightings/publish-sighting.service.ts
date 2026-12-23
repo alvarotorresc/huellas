@@ -12,8 +12,11 @@ import {
 import type { CreatedSighting, CreateSighting, ScoreResult } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
+import { PinoLogger } from 'nestjs-pino';
 import { CaptchaService } from '../captcha/index.js';
+import { takeAllowance } from '../common/allowance.js';
 import { AppError } from '../common/app-error.js';
+import { fromConstraintViolation } from '../common/constraint-errors.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
@@ -45,6 +48,13 @@ import { SightingTokens } from './sighting-tokens.js';
 /** What a match stores of its score besides the number. */
 type StoredExplanation = ScoreResult['explanation'] & { chip: ScoreResult['chip'] };
 
+/** How many captchas waiting for their retry are remembered. */
+const MAX_REMEMBERED = 1000;
+
+/** Whether a failure is not the fault of whoever asked. */
+const isOurs = (error: unknown) =>
+  error instanceof AppError ? error.status >= 500 : !fromConstraintViolation(error);
+
 export interface Publication {
   /** `null` for whoever publishes without an account. */
   userId: string | null;
@@ -58,6 +68,11 @@ export interface Publication {
 export class PublishSightingService {
   /** Keys being published right now. There is one API process. */
   private readonly inFlight = new Set<string>();
+  /**
+   * Requests whose captcha was accepted and that are not done, by key, with what
+   * they asked for. After a failure of ours, their retry is not asked for another.
+   */
+  private readonly solved = new Map<string, string>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -73,6 +88,7 @@ export class PublishSightingService {
     @Inject(MATCHING_PORT) private readonly matching: MatchingPort,
     @Inject(MATCH_PORT) private readonly matches: MatchPort,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
+    private readonly logger: PinoLogger,
   ) {}
 
   async publish(publication: Publication): Promise<CreatedSighting> {
@@ -82,14 +98,18 @@ export class PublishSightingService {
 
     this.inFlight.add(flight);
     try {
-      const id = await this.createOnce(scope, publication);
+      const id = await this.createOnce(scope, flight, publication);
       return await this.answer(id, publication.data);
     } finally {
       this.inFlight.delete(flight);
     }
   }
 
-  private async createOnce(scope: string, publication: Publication): Promise<string> {
+  private async createOnce(
+    scope: string,
+    flight: string,
+    publication: Publication,
+  ): Promise<string> {
     const { idempotencyKey: key, data, upload, userId } = publication;
     // A retry may carry a freshly solved captcha: it is still the same request.
     const body = {
@@ -100,42 +120,67 @@ export class PublishSightingService {
       where: { scope, key, resourceId: { not: null }, expiresAt: { gt: new Date() } },
     });
 
+    const asked = JSON.stringify(body);
+    let spent: bigint[] = [];
     let photo: StoredPhoto | undefined;
-    if (!published) {
-      await this.admit(publication);
-      photo = upload && (await this.photos.store(upload));
-    }
     try {
+      if (!published) {
+        spent = await this.admit(publication, flight, asked);
+        photo = upload && (await this.photos.store(upload));
+      }
       const { resourceId } = await this.idempotency.once({ scope, key, body }, (tx) => {
         // Only reached by a request that went through the checks above.
         if (published) throw new AppError('IDEMPOTENCY_KEY_REUSED', 409);
         return this.insert(tx, userId, data, photo);
       });
+      this.solved.delete(flight);
       return resourceId;
+    } catch (error) {
+      // Neither the allowance nor the captcha is spent by a failure of ours.
+      if (isOurs(error)) await this.limits.forget({ ids: spent });
+      // A refusal of another request under the same key takes nothing from this one.
+      else if (this.solved.get(flight) === asked) this.solved.delete(flight);
+      throw error;
     } finally {
       // Removes the files only if no row came to use them.
       if (photo) await this.photos.discard([photo.storageKey]);
     }
   }
 
-  /** What has to be true before anything is written, cheapest first. */
-  private async admit({ userId, request, data }: Publication): Promise<void> {
+  /**
+   * What has to be true before anything is written, cheapest first. Returns what it
+   * spent of the daily or hourly allowance.
+   */
+  private async admit(
+    { userId, request, data }: Publication,
+    flight: string,
+    asked: string,
+  ): Promise<bigint[]> {
     assertNotInTheFuture(data.occurredAt);
     if (!(await this.geo.countryAt(this.prisma, data.location))) {
       throw new AppError('OUTSIDE_ACTIVE_COUNTRY', 409);
     }
     if (userId) {
-      await this.limits.enforce(request, [{ rule: LIMITS.sightingPerAccount, subject: userId }]);
-      return;
+      return takeAllowance(this.limits, this.logger, request, [
+        { rule: LIMITS.sightingPerAccount, subject: userId },
+      ]);
     }
     if (await this.geo.suspensionCovering(this.prisma, data.location, new Date())) {
       throw new AppError('ANONYMOUS_POSTING_SUSPENDED', 403);
     }
-    await this.captcha.assert(data.captcha);
-    await this.limits.enforce(request, [
+    await this.assertCaptcha(flight, asked, data.captcha);
+    return takeAllowance(this.limits, this.logger, request, [
       ...this.limits.forOrigin(request, LIMITS.anonymousSightingPerHour),
       ...this.limits.forOrigin(request, LIMITS.anonymousSightingPerDay),
     ]);
+  }
+
+  private async assertCaptcha(flight: string, asked: string, captcha?: string): Promise<void> {
+    if (this.solved.get(flight) === asked) return;
+    await this.captcha.assert(captcha);
+    this.solved.set(flight, asked);
+    // The oldest goes first, so that the memory it takes is bounded.
+    if (this.solved.size > MAX_REMEMBERED) this.solved.delete(this.solved.keys().next().value!);
   }
 
   private async insert(
