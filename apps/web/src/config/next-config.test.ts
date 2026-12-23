@@ -38,7 +38,10 @@ describe('nextConfig', () => {
   });
 
   it.each(['server', 'static'])('should not let the %s target write into the project', (target) => {
-    expect(nextConfig(target).agentRules).toBe(false);
+    expect(nextConfig(target)).toMatchObject({
+      agentRules: false,
+      experimental: { agentUpgrade: false, agentFeedback: false },
+    });
   });
 
   it('should reject an unknown target', () => {
