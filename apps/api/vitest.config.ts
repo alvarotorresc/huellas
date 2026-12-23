@@ -1,14 +1,36 @@
 import { existsSync } from 'node:fs';
 import { defineProject } from 'vitest/config';
 
-// Tests run against the database of the local `.env`, when there is one.
+// Tests run next to the database of the local `.env`, when there is one.
 const envFile = new URL('../../.env', import.meta.url);
 if (existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
 
+/** The same server as `url`, on a database that only the tests use. */
+function testDatabase(url: string | undefined, role: string, suffix: string): string {
+  const result = new URL(url ?? `postgresql://${role}@localhost:5439/huellas`);
+  result.pathname += suffix;
+  return result.href;
+}
+
+const { DATABASE_URL, MIGRATION_DATABASE_URL } = process.env;
+
 export default defineProject({
   // NestJS resolves constructor dependencies from the decorator metadata.
   oxc: { decorator: { legacy: true, emitDecoratorMetadata: true } },
-  test: { name: 'api', include: ['src/**/*.test.ts', 'test/**/*.test.ts'] },
+  test: {
+    name: 'api',
+    include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
+    globalSetup: ['test/database/setup.ts'],
+    env: {
+      DATABASE_URL: testDatabase(DATABASE_URL, 'huellas_app', '_test'),
+      MIGRATION_DATABASE_URL: testDatabase(MIGRATION_DATABASE_URL, 'huellas', '_test'),
+      CONSTRAINTS_DATABASE_URL: testDatabase(
+        MIGRATION_DATABASE_URL,
+        'huellas',
+        '_constraints_test',
+      ),
+    },
+  },
 });
