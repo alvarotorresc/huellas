@@ -1,0 +1,228 @@
+.map {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: light-dark(#fce7df, #2c0716);
+}
+
+/* MapLibre sets `position: relative` on its container. */
+.map .canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* Buttons over the map keep the same colours in both themes. */
+.zoom {
+  position: absolute;
+  top: var(--map-controls-top, var(--space-3));
+  right: var(--space-3);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.zoom > button {
+  box-shadow: 0 0 0 2px #430a1d;
+}
+
+/* Fingers pinch: there the buttons would only cover animals. */
+@media (pointer: coarse) {
+  .zoom {
+    display: none;
+  }
+}
+
+/*
+ * Above the credit, which takes up to two lines on a narrow screen. When almost
+ * everything is covered they stay behind the cover instead of climbing to the top.
+ */
+.views {
+  position: absolute;
+  bottom: calc(min(var(--map-inset, 0px), 55%) + 40px);
+  left: var(--space-3);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.views .spain {
+  --color-action: #ffffff;
+  --color-on-action: #430a1d;
+  --color-action-pressed: #ffe8e1;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 2px #430a1d;
+  font: 700 1rem/1 var(--font-body);
+}
+
+/* The islands' own box: how many there are, and a way there. */
+.inset {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 56px;
+  padding: 0 14px 0 6px;
+  border: 2px dashed #430a1d;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #430a1d;
+  font: 700 1rem/1 var(--font-body);
+}
+
+.inset > span:first-child {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #430a1d;
+  color: #ffffff;
+  font: 800 1.125rem/1 var(--font-display);
+}
+
+.picker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  translate: -50% -50%;
+  border: 3px solid light-dark(#430a1d, #ffe4dc);
+  border-radius: 50%;
+  background: rgb(168 31 59 / 0.13);
+  pointer-events: none;
+}
+
+.notice {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  font: var(--type-data);
+  text-align: center;
+}
+
+.failed {
+  background: light-dark(#fce7df, #2c0716);
+}
+
+.marker {
+  position: relative;
+  display: block;
+  width: 58px;
+  height: 58px;
+  padding: 4px;
+  border: 0;
+  border-radius: 18px;
+  background: #430a1d;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.marker[aria-pressed='true'] {
+  background: #ffffff;
+  box-shadow: 0 0 0 4px #430a1d;
+  scale: 1.14;
+}
+
+.face {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+}
+
+.kind {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  border: 2px solid #ffffff;
+  border-radius: 10px;
+  background: #430a1d;
+  color: #ffffff;
+  font: 800 0.875rem/1 var(--font-body);
+}
+
+.kind svg {
+  width: 17px;
+  height: 17px;
+}
+
+.marker[data-status='lost'] .kind {
+  background: #a81f3b;
+}
+
+.marker[data-status='seen'] .kind {
+  border-color: #430a1d;
+  background: #ffffff;
+  color: #430a1d;
+}
+
+.marker[data-status='inCustody'] .kind {
+  border-color: #430a1d;
+  background: #ffd5ca;
+  color: #430a1d;
+}
+
+.tag {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  margin-top: 6px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: #430a1d;
+  color: #ffffff;
+  font: 700 0.8125rem/1 var(--font-body);
+  white-space: nowrap;
+}
+
+.bubble {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #430a1d;
+  color: #ffffff;
+  font: 800 1.25rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.bubble[data-size='large'] {
+  width: 58px;
+  height: 58px;
+}
+
+/* Somebody is looking for an animal in here. */
+.bubble[data-lost] {
+  box-shadow: 0 0 0 3px #a81f3b;
+}
+
+/* The credit: always readable, and above whatever covers the bottom. */
+.map :global(.maplibregl-ctrl-bottom-right) {
+  bottom: var(--map-inset, 0px);
+}
+
+.map :global(.maplibregl-ctrl-attrib) {
+  background: rgb(255 255 255 / 0.9);
+  color: #430a1d;
+  font: 500 0.6875rem/1.4 var(--font-body);
+}
+
+.map :global(.maplibregl-ctrl-attrib a) {
+  color: #430a1d;
+}
