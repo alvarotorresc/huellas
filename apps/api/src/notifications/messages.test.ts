@@ -252,12 +252,12 @@ const CASES: Record<string, Case> = {
   CONTACT_PERMISSION_GRANTED: {
     request: about('owner', 'CONTACT_PERMISSION_GRANTED', 'SIGHTING', pair),
     to: owner,
-    says: () => ['ha dicho que sí', 'Toby', screen],
+    says: () => ['Ya se puede ver el contacto', 'Toby', screen],
   },
   SIGHTING_CONFIRMATION_REVERTED: {
     request: about('sighter', 'SIGHTING_CONFIRMATION_REVERTED', 'SIGHTING'),
     to: sighter,
-    says: () => ['rectificado'],
+    says: () => ['ya no está confirmado'],
   },
   'REPORT_CLOSED_THANKS found': {
     request: about('sighter', 'REPORT_CLOSED_THANKS', 'LOST_REPORT', worded('found')),
@@ -412,6 +412,11 @@ const CASES: Record<string, Case> = {
     request: about('sighter', 'CONTENT_REMOVED', 'COMPLAINT', worded('sighting')),
     to: sighter,
     says: () => ['tu aviso', 'Motivo: Estafa'],
+  },
+  'CONTENT_REMOVED listing': {
+    request: about('owner', 'CONTENT_REMOVED', 'COMPLAINT', worded('listing')),
+    to: owner,
+    says: () => ['ficha de adopción', 'Motivo: Estafa'],
   },
 };
 

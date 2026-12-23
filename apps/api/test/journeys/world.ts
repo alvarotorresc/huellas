@@ -117,6 +117,11 @@ export interface World extends TestApp {
   person(name: string): Person;
   /** Sends what is due at `at`, and returns the email that had not been read. */
   deliver(at?: Date): Promise<Mail[]>;
+  /**
+   * Email that did not go through the outbox and has been seen by `deliver`, such
+   * as what the clocks tell the administrator.
+   */
+  directMails: Omit<Mail, 'key'>[];
   /** Messages still waiting to be sent. */
   waiting(): Promise<string[]>;
   /** One round of the clocks, as if it were `at`. */
@@ -124,7 +129,11 @@ export interface World extends TestApp {
   close(): Promise<void>;
 }
 
-export async function createWorld(name: string): Promise<World> {
+export async function createWorld(
+  name: string,
+  /** What stands in for something outside the application, such as the size of a disk. */
+  overrides: [symbol, unknown][] = [],
+): Promise<World> {
   const database = await createIsolatedDatabase(`journey_${name}`);
   const folder = await mkdtemp(join(tmpdir(), 'journey-'));
   const mailFolder = join(folder, 'mail');
@@ -137,18 +146,20 @@ export async function createWorld(name: string): Promise<World> {
   vi.stubEnv('MAIL_SINK_DIR', mailFolder);
   // Keys of this run only, whatever the machine has configured.
   vi.stubEnv('CONTACT_KEYS_FILE', '');
-  const test = await createTestApp({ env: { DATABASE_URL: database.url } });
+  const test = await createTestApp({ env: { DATABASE_URL: database.url }, overrides });
   await test.app.listen(0);
   vi.unstubAllEnvs();
 
   const prisma = test.app.get(PrismaService);
   const names = new Map<string, string>();
   const read = new Set<string>();
+  const directMails: Omit<Mail, 'key'>[] = [];
 
   const world: World = {
     ...test,
     prisma,
     photoFolder,
+    directMails,
 
     person(who) {
       const email = `${who}.${randomUUID()}@example.test`;
@@ -164,8 +175,10 @@ export async function createWorld(name: string): Promise<World> {
         read.add(file);
         const { to, subject, text } = parseMail(await readFile(join(mailFolder, file), 'utf8'));
         const id = file.slice(file.indexOf('-') + 1, -'.eml'.length);
-        const { key } = await prisma.notification.findUniqueOrThrow({ where: { id } });
-        mails.push({ key, to: names.get(to) ?? to, subject, text });
+        const mail = { to: names.get(to) ?? to, subject, text };
+        const row = await prisma.notification.findUnique({ where: { id } });
+        if (row) mails.push({ key: row.key, ...mail });
+        else directMails.push(mail);
       }
       return mails;
     },
