@@ -1239,6 +1239,19 @@ VALUES (pg_temp.id(373), 'SIGHTING', 'ACCEPTED', pg_temp.id(345), pg_temp.id(31)
   );
 });
 
+describe('queued zone alerts', () => {
+  rejects(
+    'a fan out about nothing',
+    'ck_zone_fanouts_one_subject',
+    sql`INSERT INTO zone_fanouts DEFAULT VALUES`,
+  );
+  rejects(
+    'an alert about nothing',
+    'ck_zone_alerts_one_subject',
+    sql`INSERT INTO zone_alerts (user_id, distance_meters) VALUES (pg_temp.id(1), 10)`,
+  );
+});
+
 describe('every rule', () => {
   it('is made to fire by some case above', async () => {
     const declared = await client.query<{ name: string }>(sql`

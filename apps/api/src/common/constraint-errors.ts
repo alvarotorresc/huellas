@@ -160,6 +160,13 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   ck_zones_location_range: invalid,
   ck_zones_max_three: { status: 409, code: 'ZONE_LIMIT_REACHED' },
   ck_zones_radius: invalid,
+  ck_zone_alerts_one_subject: null,
+  ck_zone_fanouts_one_subject: null,
+  // Written by the database and the clocks, which skip what is already there.
+  zone_alerts_user_id_lost_report_id_key: null,
+  zone_alerts_user_id_sighting_id_key: null,
+  zone_fanouts_lost_report_id_key: null,
+  zone_fanouts_sighting_id_key: null,
   notifications_dedupe_key_channel_key: null,
   photos_animal_id_position_key: conflict,
   photos_lost_report_id_position_key: conflict,
