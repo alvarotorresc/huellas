@@ -238,9 +238,9 @@ test('the signal drops while publishing and it goes out when it comes back', asy
   if (await review.isVisible()) await publish(page);
   await expect(failed).toBeVisible({ timeout: 30_000 });
 
-  await page.reload();
   await page.unroute('**/api/v1/lost-reports/*/publish');
-  await publish(page);
+  await page.reload();
+  // Nothing is lost: it carries on from where it was.
   await published(page);
 });
 
