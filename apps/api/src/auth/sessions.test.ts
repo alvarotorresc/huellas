@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SESSION_PORT } from '../common/ports/session.port.js';
 import type { SessionPort } from '../common/ports/session.port.js';
+import { SessionService } from './session.service.js';
 import { createHarness, uniqueEmail, WEB_URL } from './testing/app.js';
 import type { Harness, Session } from './testing/app.js';
 
@@ -278,6 +279,17 @@ describe('sessions', { timeout: 30_000 }, () => {
       await me(token).expect(200);
       expect(await next(token)).toBe(first);
       await me(first).expect(200);
+    });
+
+    it('should give no new token to a session closed meanwhile', async () => {
+      const { token } = await harness.client().signIn();
+      tomorrow();
+      const sessions = harness.app.get(SessionService);
+      const request = { method: 'GET', headers: { authorization: `Bearer ${token}` } } as never;
+      const context = (await sessions.authenticate(request))!;
+      await sessions.revoke(context.userId, { id: context.sessionId });
+
+      expect(await sessions.rotate(context)).toBeUndefined();
     });
 
     it('should not let a stranger end a session by making one up', async () => {

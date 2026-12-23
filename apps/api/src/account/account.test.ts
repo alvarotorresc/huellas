@@ -172,6 +172,15 @@ describe('deleting the account', { timeout: 30_000 }, () => {
     expect(again.userId).not.toBe(session.userId);
   });
 
+  it('should delete an account that has no address', async () => {
+    const session = await signedIn();
+    await harness.prisma.user.update({ where: { id: session.userId }, data: { email: null } });
+
+    await remove(session).expect(204);
+
+    expect((await userOf(session)).status).toBe('DELETED');
+  });
+
   it('should delete everything or nothing', async () => {
     const session = await signedIn();
     failing = true;

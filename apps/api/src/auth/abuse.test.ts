@@ -217,6 +217,20 @@ describe('somebody else and the address of a person', { timeout: 120_000 }, () =
     await owner.verifyCode(victim, await codeInInbox(victim)).expect(200);
   });
 
+  it('should answer as ever when nothing in a full inbox is good any more', async () => {
+    const victim = uniqueEmail();
+    for (let i = 0; i < 20; i++) await harness.client().requestCode(victim);
+    // Signing in spends every code and link sent so far.
+    await exchange(harness.client(), await linkInInbox(victim)).expect(200);
+    const sent = harness.outbox.length;
+
+    const owner = harness.client();
+    await owner.requestCode(victim).expect(202);
+
+    expect(harness.outbox).toHaveLength(sent);
+    await owner.verifyCode(victim, await harness.secretFor(victim, 'LOGIN_CODE')).expect(200);
+  });
+
   it('should compare no more than twenty guesses a day from unknown devices', async () => {
     freeze();
     const victim = uniqueEmail();

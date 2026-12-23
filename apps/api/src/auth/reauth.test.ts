@@ -272,6 +272,19 @@ describe('proving the email again, and changing it', { timeout: 30_000 }, () => 
       await me(session).expect(200);
     });
 
+    it('should give an address to an account that had none', async () => {
+      const session = await signedIn();
+      await harness.prisma.user.update({ where: { id: session.userId }, data: { email: null } });
+      const told = harness.notices.length;
+      const next = uniqueEmail();
+      await change(session, next).expect(202);
+
+      const response = await confirm(session, await codeFor(next)).expect(200);
+
+      expect(body(response).data.email).toBe(next);
+      expect(harness.notices).toHaveLength(told);
+    });
+
     it('should ask for a recent proof to confirm too', async () => {
       const session = await signedIn();
       const next = uniqueEmail();
