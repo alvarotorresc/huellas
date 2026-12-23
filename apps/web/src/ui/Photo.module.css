@@ -26,3 +26,27 @@
   width: 34px;
   height: 34px;
 }
+
+/* Somebody marked it as hard to see. */
+.sensitive {
+  position: relative;
+}
+
+.sensitive .image {
+  filter: blur(18px) saturate(0.6);
+  transform: scale(1.2);
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(42 6 18 / 0.45);
+  color: #ffffff;
+}
+
+.veil svg {
+  width: 30px;
+  height: 30px;
+}

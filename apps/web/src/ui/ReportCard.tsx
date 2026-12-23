@@ -1,4 +1,5 @@
-import type { Sex } from '@huellas/shared';
+import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
+import type { Sex, Species } from '@huellas/shared';
 import Link from 'next/link';
 import { Photo } from './Photo';
 import type { PhotoSource } from './Photo';
@@ -15,7 +16,9 @@ interface Props {
   /** A district and a distance in ranges, never an address. */
   place: string;
   time: string;
-  photo: PhotoSource;
+  /** Without one, the silhouette of its species holds its place. */
+  photo?: PhotoSource;
+  species?: Species;
   href?: string;
   onSelect?: () => void;
   'data-show'?: 'pressed' | 'focus';
@@ -23,10 +26,17 @@ interface Props {
 
 /** An announcement in a list. The whole card is one control. */
 export function ReportCard({ status, sex, name, description, place, time, photo, ...rest }: Props) {
-  const { href, onSelect, 'data-show': show } = rest;
+  const { href, onSelect, species, 'data-show': show } = rest;
+  const Silhouette = species === 'CAT' ? Cat : Dog;
   const content = (
     <>
-      <Photo {...photo} alt="" className={styles.photo} />
+      {photo ? (
+        <Photo {...photo} alt="" className={styles.photo} />
+      ) : (
+        <span className={`${styles.photo} ${styles.unpictured}`}>
+          <Silhouette weight="fill" aria-hidden="true" />
+        </span>
+      )}
       <span className={styles.text}>
         <StatusTag status={status} sex={sex} />
         <span className={styles.name}>{name}</span>

@@ -22,11 +22,14 @@ const FRIENDS = [
 
 interface Props {
   name: string;
-  photo: PhotoSource;
+  /** Missing on a public page, which keeps no photo of a closed report. */
+  photo?: PhotoSource;
   /** When it was lost, when it came back and who to thank. */
   children: ReactNode;
-  onShare: () => void;
-  onSave: () => void;
+  /** What to do next: by default, sharing the news and saving the picture. */
+  actions?: ReactNode;
+  onShare?: () => void;
+  onSave?: () => void;
   /** Sounds and vibrates once on appearing. Only at the moment it happens. */
   celebrate?: boolean;
 }
@@ -35,7 +38,15 @@ interface Props {
  * The animal is home: the one celebration of the product. It is only for a
  * report closed because the animal came back.
  */
-export function Homecoming({ name, photo, children, onShare, onSave, celebrate = false }: Props) {
+export function Homecoming({
+  name,
+  photo,
+  children,
+  actions,
+  onShare,
+  onSave,
+  celebrate = false,
+}: Props) {
   const t = useTranslations('homecoming');
   const feedback = useFeedback();
   const frameRef = useRef<HTMLDivElement>(null);
@@ -54,7 +65,7 @@ export function Homecoming({ name, photo, children, onShare, onSave, celebrate =
     <section className={styles.home} data-surface="block">
       <h1 className={styles.title}>{t('title', { name })}</h1>
       <div className={styles.stage}>
-        <div className={styles.door}>
+        <div className={[styles.door, !photo && styles.closed].filter(Boolean).join(' ')}>
           {FRIENDS.map(({ character, className, look }, index) => (
             <div key={character} className={className}>
               <PackCharacter
@@ -67,23 +78,30 @@ export function Homecoming({ name, photo, children, onShare, onSave, celebrate =
             </div>
           ))}
           <div ref={frameRef} className={styles.arch}>
-            <Photo {...photo} alt={t('photo', { name })} className={styles.photo} priority />
+            {photo && (
+              <Photo {...photo} alt={t('photo', { name })} className={styles.photo} priority />
+            )}
           </div>
         </div>
       </div>
       <div className={styles.foot}>
         <p>{children}</p>
         <div className={styles.actions}>
-          <Button onClick={onShare} icon={<ShareNetwork weight="bold" aria-hidden="true" />}>
-            {t('share')}
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={onSave}
-            icon={<DownloadSimple weight="bold" aria-hidden="true" />}
-          >
-            {t('save')}
-          </Button>
+          {actions}
+          {onShare && (
+            <Button onClick={onShare} icon={<ShareNetwork weight="bold" aria-hidden="true" />}>
+              {t('share')}
+            </Button>
+          )}
+          {onSave && (
+            <Button
+              variant="secondary"
+              onClick={onSave}
+              icon={<DownloadSimple weight="bold" aria-hidden="true" />}
+            >
+              {t('save')}
+            </Button>
+          )}
         </div>
       </div>
     </section>

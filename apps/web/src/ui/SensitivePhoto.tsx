@@ -18,7 +18,7 @@ export function SensitivePhoto({ alt, ...photo }: PhotoSource & { alt: string })
     <div className={styles.sensitive}>
       <div className={styles.frame}>
         <div className={shown ? styles.clear : styles.blurred} aria-hidden={!shown || undefined}>
-          <Photo {...photo} alt={shown ? alt : ''} className={styles.photo} />
+          <Photo {...photo} sensitive={false} alt={shown ? alt : ''} className={styles.photo} />
         </div>
         {!shown && (
           <div className={styles.veil}>

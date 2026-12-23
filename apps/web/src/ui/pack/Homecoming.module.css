@@ -25,6 +25,11 @@
   border-bottom: 9px solid var(--pack-garnet);
 }
 
+/* Without a photo there is nothing to fill a tall doorway with. */
+.door.closed {
+  height: 250px;
+}
+
 .door > div {
   position: absolute;
 }
@@ -90,7 +95,7 @@
   margin-top: 14px;
 }
 
-.actions > button {
+.actions > * {
   flex: 1;
   min-width: 0;
 }

@@ -28,8 +28,8 @@ export class FakeMap {
   readonly zoomIn = vi.fn();
   readonly zoomOut = vi.fn();
   readonly fitBounds = vi.fn();
-  readonly easeTo = vi.fn((to: { center: [number, number]; zoom: number }) => {
-    this.moveTo(to.center, to.zoom);
+  readonly easeTo = vi.fn((to: { center?: [number, number]; zoom?: number }) => {
+    if (to.center) this.moveTo(to.center, to.zoom ?? this.zoom);
   });
 
   constructor(readonly options: Options) {
@@ -59,6 +59,16 @@ export class FakeMap {
   }
 
   getZoom = () => this.zoom;
+  getBounds = () => {
+    const topLeft = this.unproject([0, 0]);
+    const bottomRight = this.unproject([SIZE.width, SIZE.height]);
+    return {
+      getWest: () => topLeft.lng,
+      getNorth: () => topLeft.lat,
+      getEast: () => bottomRight.lng,
+      getSouth: () => bottomRight.lat,
+    };
+  };
   getCenter = () => this.center;
   getContainer = () => ({ clientWidth: SIZE.width, clientHeight: SIZE.height });
   project = ([lng, lat]: [number, number]) => ({

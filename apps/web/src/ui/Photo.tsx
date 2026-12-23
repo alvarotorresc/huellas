@@ -1,6 +1,6 @@
 'use client';
 
-import { ImageBroken } from '@phosphor-icons/react/dist/ssr';
+import { EyeSlash, ImageBroken } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import styles from './Photo.module.css';
@@ -11,6 +11,8 @@ export interface PhotoSource {
   src: string;
   /** Where the face is, as fractions of the picture. */
   focal?: Focal;
+  /** Hard to see: drawn blurred. `SensitivePhoto` is what lets the reader ask. */
+  sensitive?: boolean;
 }
 
 interface Props extends PhotoSource {
@@ -21,7 +23,7 @@ interface Props extends PhotoSource {
 }
 
 /** A photo of an animal: never tinted, nothing on the face, cropped around it. */
-function Frame({ src, alt, focal, className, priority = false }: Props) {
+function Frame({ src, alt, focal, sensitive = false, className, priority = false }: Props) {
   const t = useTranslations('photo');
   const [failed, setFailed] = useState(false);
   // An error that happened before the page was interactive is only visible here.
@@ -30,7 +32,9 @@ function Frame({ src, alt, focal, className, priority = false }: Props) {
   };
 
   return (
-    <span className={[styles.frame, className].filter(Boolean).join(' ')}>
+    <span
+      className={[styles.frame, sensitive && styles.sensitive, className].filter(Boolean).join(' ')}
+    >
       {failed ? (
         <span
           className={styles.missing}
@@ -54,6 +58,12 @@ function Frame({ src, alt, focal, className, priority = false }: Props) {
           style={focal && { objectPosition: focalPosition(focal) }}
           onError={() => setFailed(true)}
         />
+      )}
+      {sensitive && !failed && (
+        <span className={styles.veil}>
+          <EyeSlash weight="bold" aria-hidden="true" />
+          <span className="visually-hidden">{t('sensitive')}</span>
+        </span>
       )}
     </span>
   );

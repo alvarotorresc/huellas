@@ -203,7 +203,10 @@ describe('MapView', () => {
     expect(ring.children).toHaveLength(0);
 
     act(() => map.moveTo([-5.99, 37.39], 14));
-    expect(onPick).toHaveBeenLastCalledWith({ lat: 37.39, lng: -5.99 });
+    expect(onPick).toHaveBeenLastCalledWith(
+      { lat: 37.39, lng: -5.99 },
+      { byPerson: false, zoom: expect.any(Number) as number },
+    );
   });
 
   it('should keep the whole alert area in sight', async () => {
@@ -253,5 +256,96 @@ describe('MapView', () => {
     act(() => map.fire('load'));
     expect(screen.getByRole('alert').textContent).toContain('El mapa no se puede cargar');
     expect(markers()).toHaveLength(0);
+  });
+
+  it('should move where it is asked to, once for each request', async () => {
+    const view = (key: string) => (
+      <MapView label="Cerca" center={triana} zoom={5} focus={{ key, center: triana, zoom: 14 }} />
+    );
+    const { rerender } = renderWithTexts(view('a'));
+    const map = await loadedMap();
+    expect(map.easeTo).toHaveBeenCalledTimes(1);
+
+    rerender(view('a'));
+    expect(map.easeTo).toHaveBeenCalledTimes(1);
+    rerender(view('b'));
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
+  });
+
+  it('should frame the bounds it is asked for', async () => {
+    renderWithTexts(
+      <MapView
+        label="Cerca"
+        center={triana}
+        zoom={5}
+        focus={{ key: 'spain', bounds: SPAIN_BOUNDS }}
+      />,
+    );
+    const map = await loadedMap();
+
+    expect(map.fitBounds).toHaveBeenCalledWith(SPAIN_BOUNDS, expect.anything());
+  });
+
+  it('should tell what is in sight and whether a person moved it', async () => {
+    const onView = vi.fn();
+    const onPick = vi.fn();
+    renderWithTexts(
+      <MapView label="Cerca" center={triana} zoom={13} onView={onView} onPick={onPick} />,
+    );
+    const map = await loadedMap();
+
+    expect(onView).toHaveBeenLastCalledWith(expect.objectContaining({ center: triana, zoom: 13 }));
+    act(() => map.fire('moveend', { originalEvent: new MouseEvent('mouseup') }));
+    expect(onPick).toHaveBeenLastCalledWith(triana, { byPerson: true, zoom: 13 });
+    act(() => map.fire('moveend'));
+    expect(onPick).toHaveBeenLastCalledWith(triana, { byPerson: false, zoom: 13 });
+  });
+
+  it('should centre on what is left above whatever covers it', async () => {
+    const view = (inset: number) => (
+      <MapView label="Cerca" center={triana} zoom={13} bottomInset={inset} />
+    );
+    const { rerender } = renderWithTexts(view(200));
+    const map = await loadedMap();
+    expect(map.easeTo).toHaveBeenLastCalledWith(
+      expect.objectContaining({ padding: { top: 0, right: 0, bottom: 200, left: 0 } }),
+    );
+
+    // Covered almost whole, there is nothing to centre.
+    rerender(view(550));
+    expect(map.easeTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('should draw the species where there is no photo', async () => {
+    renderWithTexts(
+      <MapView
+        label="Cerca"
+        center={triana}
+        zoom={13}
+        items={[
+          { id: 'a', name: 'Gato visto', status: 'seen', species: 'CAT', point: triana },
+          {
+            id: 'b',
+            name: 'Perro visto',
+            status: 'seen',
+            species: 'DOG',
+            point: { lat: 37.38, lng: -5.97 },
+          },
+        ]}
+      />,
+    );
+    await loadedMap();
+
+    const marker = screen.getByRole('button', { name: /Gato visto/ });
+    expect(marker.querySelector('img')).toBeNull();
+    expect(marker.querySelectorAll('svg').length).toBeGreaterThan(1);
+  });
+
+  it('should be a picture when it is still', async () => {
+    renderWithTexts(<MapView label="Cerca" center={triana} zoom={13} still />);
+    const map = await loadedMap();
+
+    expect(map.options.interactive).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Acercar' })).toBeNull();
   });
 });

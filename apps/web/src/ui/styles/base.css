@@ -97,6 +97,12 @@ img {
   outline-offset: 3px;
 }
 
+/* What a page says when it needs scripts to do its job. */
+.noscript {
+  padding: var(--space-4) var(--space-5);
+  font: var(--type-data);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

@@ -1,7 +1,7 @@
 'use client';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { MapPinArea, Minus, Plus } from '@phosphor-icons/react/dist/ssr';
+import { Cat, Dog, MapPinArea, Minus, Plus } from '@phosphor-icons/react/dist/ssr';
 import type { LatLng } from '@huellas/shared';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
@@ -35,24 +35,45 @@ export interface MapItem {
   point: LatLng;
   status: 'lost' | 'seen' | 'inCustody';
   name: string;
-  photo: PhotoSource;
+  /** Without one, the silhouette of its species is drawn. */
+  photo?: PhotoSource;
+  species?: 'DOG' | 'CAT';
   /** A few words under the photo: the hour, on the timeline of one animal. */
   tag?: string;
+}
+
+export type MapFocus = { key: string } & (
+  { center: LatLng; zoom: number } | { bounds: [[number, number], [number, number]] }
+);
+
+export interface MapViewport {
+  center: LatLng;
+  zoom: number;
+  west: number;
+  south: number;
+  east: number;
+  north: number;
 }
 
 interface Props {
   /** Names the map for a screen reader. */
   label: string;
   items?: MapItem[];
-  /** Where it opens. Later changes do not move it. */
+  /** Where it opens. Later changes do not move it: `focus` does. */
   center: LatLng;
   zoom: number;
+  /** Moves the map there when `key` changes: a place or an area somebody chose. */
+  focus?: MapFocus;
+  /** What is in sight each time the map comes to rest. */
+  onView?: (view: MapViewport) => void;
+  /** A picture of the place: it does not move, so that the page scrolls over it. */
+  still?: boolean;
   selectedId?: string;
   onSelect?: (id: string) => void;
   /** Several animals that no zoom can pull apart. */
   onSelectMany?: (ids: string[]) => void;
   /** Draws a fixed zone in the middle and reports what is under it. */
-  onPick?: (center: LatLng) => void;
+  onPick?: (center: LatLng, moved: { byPerson: boolean; zoom: number }) => void;
   /** An alert area: the whole of it is kept in sight. */
   area?: { center: LatLng; radiusMeters: number };
   /** Offers the whole of Spain, for maps of what is around. */
@@ -95,6 +116,9 @@ export function MapView({
   onSelect,
   onSelectMany,
   onPick,
+  focus,
+  onView,
+  still = false,
   area,
   spain = false,
   bottomInset = 0,
@@ -115,9 +139,16 @@ export function MapView({
   const [wide, setWide] = useState(false);
   const byId = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const pickRef = useRef(onPick);
+  const viewRef = useRef(onView);
+  const focusRef = useRef(focus);
+  const stillRef = useRef(still);
+  const focusedRef = useRef<string>(undefined);
+  const paddedRef = useRef(0);
 
   useEffect(() => {
     pickRef.current = onPick;
+    viewRef.current = onView;
+    focusRef.current = focus;
   });
 
   /** Places the markers, and the zones of those drawn as a photo. */
@@ -260,6 +291,7 @@ export function MapView({
           dragRotate: false,
           pitchWithRotate: false,
           touchPitch: false,
+          interactive: !stillRef.current,
           // The credit is a condition of the map data: it is never collapsed.
           attributionControl: { compact: false },
           locale: { 'Map.Title': label },
@@ -280,6 +312,18 @@ export function MapView({
             setState('failed');
           }
         });
+        const report = () => {
+          const bounds = created.getBounds();
+          const { lat, lng } = created.getCenter();
+          viewRef.current?.({
+            center: { lat, lng },
+            zoom: created.getZoom(),
+            west: bounds.getWest(),
+            south: bounds.getSouth(),
+            east: bounds.getEast(),
+            north: bounds.getNorth(),
+          });
+        };
         created.on('load', () => {
           // MapLibre still counts a failed source as loaded.
           if (broken) return;
@@ -291,6 +335,7 @@ export function MapView({
           setState('ready');
           sizePicker();
           arrangeRef.current();
+          report();
         });
         created.on('move', () => {
           sizePicker();
@@ -298,12 +343,15 @@ export function MapView({
           grouped = created.getZoom();
           arrangeRef.current();
         });
-        created.on('moveend', () => {
+        created.on('moveend', (event) => {
           const { lat, lng } = created.getCenter();
           cameraRef.current = { center: { lat, lng }, zoom: created.getZoom() };
           grouped = created.getZoom();
-          pickRef.current?.({ lat, lng });
+          // Only the movements a finger, a wheel or a key caused carry their event.
+          const byPerson = 'originalEvent' in event && event.originalEvent !== undefined;
+          pickRef.current?.({ lat, lng }, { byPerson, zoom: created.getZoom() });
           arrangeRef.current();
+          report();
         });
       } catch {
         // No WebGL, or the library did not arrive.
@@ -317,12 +365,37 @@ export function MapView({
       placed.clear();
       view?.remove();
       mapRef.current = null;
+      paddedRef.current = 0;
       setPins([]);
       setState('loading');
     };
   }, [theme, attempt, label, sizePicker]);
 
   const duration = () => (prefersReducedMotion() ? 0 : 500);
+
+  // What covers the bottom is not part of the view: centre on what is left in sight.
+  useEffect(() => {
+    const view = mapRef.current;
+    if (state !== 'ready' || !view || bottomInset === paddedRef.current) return;
+    // With almost everything covered there is nothing to centre.
+    if (bottomInset > view.getContainer().clientHeight * 0.7) return;
+    paddedRef.current = bottomInset;
+    view.easeTo({ padding: { top: 0, right: 0, bottom: bottomInset, left: 0 }, duration: 0 });
+  }, [bottomInset, state]);
+
+  const focusKey = focus?.key;
+  useEffect(() => {
+    const view = mapRef.current;
+    const target = focusRef.current;
+    if (state !== 'ready' || !view || !target || focusedRef.current === target.key) return;
+    focusedRef.current = target.key;
+    if ('bounds' in target) {
+      view.fitBounds(target.bounds, { padding: 24, duration: duration() });
+    } else {
+      const { center: to, zoom: level } = target;
+      view.easeTo({ center: [to.lng, to.lat], zoom: level, duration: duration() });
+    }
+  }, [focusKey, state]);
 
   useEffect(() => {
     if (state !== 'ready' || !area) return;
@@ -343,7 +416,7 @@ export function MapView({
     } else {
       beforeRef.current = cameraRef.current;
       view.fitBounds(SPAIN_BOUNDS, {
-        padding: { top: 72, right: 24, bottom: bottomInset + 48, left: 24 },
+        padding: { top: 72, right: 24, bottom: 48, left: 24 },
         duration: duration(),
       });
     }
@@ -420,7 +493,7 @@ export function MapView({
           </Button>
         </div>
       )}
-      {state === 'ready' && (
+      {state === 'ready' && !still && (
         <div className={styles.zoom}>
           <IconButton solid label={t('zoomIn')} onClick={() => mapRef.current?.zoomIn()}>
             <Plus weight="bold" aria-hidden="true" />
@@ -490,6 +563,7 @@ function MarkerFace({ items, photo, selected, onOpen }: FaceProps) {
   }
 
   const Icon = STATUS_ICONS[first.status];
+  const Species = first.species === 'CAT' ? Cat : Dog;
   const others = items.length - 1;
   return (
     <button
@@ -502,7 +576,13 @@ function MarkerFace({ items, photo, selected, onOpen }: FaceProps) {
         .join('. ')}
       onClick={onOpen}
     >
-      <Photo {...first.photo} alt="" className={styles.face} priority />
+      {first.photo ? (
+        <Photo {...first.photo} alt="" className={styles.face} priority />
+      ) : (
+        <span className={`${styles.face} ${styles.unpictured}`}>
+          <Species weight="fill" aria-hidden="true" />
+        </span>
+      )}
       <span className={styles.kind} aria-hidden="true">
         {others > 0 ? `+${others}` : <Icon weight="bold" />}
       </span>

@@ -72,3 +72,17 @@ div.card .text > :last-child {
     background: var(--color-soft);
   }
 }
+
+.unpictured {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-photo);
+  background: var(--color-soft);
+  color: var(--color-text-muted);
+}
+
+.unpictured svg {
+  width: 48px;
+  height: 48px;
+}

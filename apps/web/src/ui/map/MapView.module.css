@@ -226,3 +226,15 @@
 .map :global(.maplibregl-ctrl-attrib a) {
   color: #430a1d;
 }
+
+.unpictured {
+  display: grid;
+  place-items: center;
+  background: #ffd5ca;
+  color: #430a1d;
+}
+
+.unpictured svg {
+  width: 32px;
+  height: 32px;
+}
