@@ -8,7 +8,8 @@ import type { TestApp } from '../../test/app.js';
 import { CurrentUser, SignedIn } from './session.js';
 import type { SessionUser } from './ports/session.port.js';
 import { fakeSessions, TEST_USER_HEADER } from './testing/fake-sessions.js';
-import { Respond, ZodPipe } from './validation.js';
+import { Page } from './page.js';
+import { Respond, RespondPage, ZodPipe } from './validation.js';
 
 const note = z.strictObject({ text: publicText(50), at: latLng.optional() });
 
@@ -24,6 +25,18 @@ class NotesController {
   @Respond(note)
   leak(): unknown {
     return { text: 'fine', ownerPhone: '612345678' };
+  }
+
+  @Get('pages')
+  @RespondPage(note)
+  pages(): Page<unknown> {
+    return new Page([{ text: 'one' }], 'next');
+  }
+
+  @Get('leaky-page')
+  @RespondPage(note)
+  leakyPage(): Page<unknown> {
+    return new Page([{ text: 'fine', ownerPhone: '612345678' }], null);
   }
 
   @Get('mine')
@@ -96,6 +109,23 @@ describe('shared schemas and sessions', () => {
       const response = await server().get('/api/notes/leak').expect(500);
 
       expect(response.text).not.toContain('612345678');
+    });
+  });
+
+  describe('pages', () => {
+    it('should answer the items as data and the cursor as meta', async () => {
+      const response = await server().get('/api/notes/pages').expect(200);
+
+      expect(response.body).toEqual({
+        data: [{ text: 'one' }],
+        meta: { nextCursor: 'next', hasMore: true },
+      });
+    });
+
+    it('should fail instead of sending a field the schema does not have', async () => {
+      const response = await server().get('/api/notes/leaky-page').expect(500);
+
+      expect(JSON.stringify(response.body)).not.toContain('612345678');
     });
   });
 

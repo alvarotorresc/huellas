@@ -11,6 +11,7 @@ import { map } from 'rxjs';
 import type { Observable } from 'rxjs';
 import type { z } from 'zod';
 import { AppError } from './app-error.js';
+import { Page } from './page.js';
 
 function fieldErrors(issue: z.core.$ZodIssue): FieldError[] {
   // One entry per unknown field, so that each one is named.
@@ -60,4 +61,25 @@ class ResponseSchemaInterceptor implements NestInterceptor {
 /** Checks what a route answers, before it is wrapped in the envelope. */
 export function Respond(schema: z.ZodType): MethodDecorator & ClassDecorator {
   return UseInterceptors(new ResponseSchemaInterceptor(schema));
+}
+
+class PageSchemaInterceptor implements NestInterceptor {
+  constructor(private readonly item: z.ZodType) {}
+
+  intercept(_context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    return next.handle().pipe(
+      map(
+        (page: Page<unknown>) =>
+          new Page(
+            page.items.map((item) => this.item.parse(item)),
+            page.nextCursor,
+          ),
+      ),
+    );
+  }
+}
+
+/** Like `Respond`, for a route that answers a page: every item is checked. */
+export function RespondPage(item: z.ZodType): MethodDecorator & ClassDecorator {
+  return UseInterceptors(new PageSchemaInterceptor(item));
 }
