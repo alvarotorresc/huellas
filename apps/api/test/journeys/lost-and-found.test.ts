@@ -14,7 +14,8 @@ import type {
   PublicSighting,
 } from '@huellas/shared';
 import { distanceMeters } from '@huellas/shared';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { days, round } from '../clocks/kit.js';
 import {
   createWorld,
   dataOf,
@@ -74,6 +75,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  vi.useRealTimers();
   await world.close();
 });
 
@@ -413,6 +415,22 @@ describe('a dog that is lost and comes home', () => {
     });
     expect(errorOf(phone).code).toBe('PHONE_NOT_AVAILABLE');
     expect(dataOf<AuthorSighting>(mine).status).toBe('ARCHIVED');
+  });
+
+  it('should forget the contacts a month later, and the page after three', async () => {
+    const contacts = () =>
+      world.prisma.sightingContact.count({
+        where: { sightingId: { in: [javiSighting.sighting.id, luciaSighting.sighting.id] } },
+      });
+    days(31);
+    expect(await round(world)).toEqual([]);
+    expect(await contacts()).toBe(0);
+    await javi.get(`/public/lost-reports/${report.code}`).expect(200);
+
+    days(60);
+    expect(await round(world)).toEqual([]);
+
+    await javi.get(`/public/lost-reports/${report.code}`).expect(404);
   });
 
   it('should have kept contacts and exact points out of the logs', () => {

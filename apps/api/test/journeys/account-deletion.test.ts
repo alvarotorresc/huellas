@@ -12,7 +12,8 @@ import type {
   OwnerMatch,
   PublicLostReport,
 } from '@huellas/shared';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { days, round } from '../clocks/kit.js';
 import { ZoneAlertLoop } from '../../src/digest/zone-alerts.loop.js';
 import {
   createWorld,
@@ -274,6 +275,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  vi.useRealTimers();
   await world.close();
 });
 
@@ -467,6 +469,18 @@ describe('deleting an account with a dog still lost', () => {
     await world.runClocks(new Date(Date.now() + 2 * HOUR_MS));
 
     expect(await storedKeys()).toEqual(used);
+  });
+
+  it('should drop the contact left beside their report a month later', async () => {
+    const left = () =>
+      world.prisma.sightingContact.count({ where: { sightingId: javiSighting.sighting.id } });
+    expect(await left()).toBe(1);
+
+    days(31);
+    await round(world);
+
+    // The report went with the account and can never open again: nothing waits for it.
+    expect(await left()).toBe(0);
   });
 
   it('should answer a poster with nothing', async () => {
