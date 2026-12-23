@@ -8,6 +8,7 @@ export * from './fields.js';
 export * from './lost-reports.js';
 export * from './matches.js';
 export * from './me.js';
+export * from './notifications.js';
 export * from './photos.js';
 export * from './public.js';
 export * from './push.js';
