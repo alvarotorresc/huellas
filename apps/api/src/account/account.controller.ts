@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { RequireReauth, SessionService } from '../auth/index.js';
+import { RequireReauth, RequireSecondFactorFromAdmin, SessionService } from '../auth/index.js';
 import type { SessionContext } from '../auth/index.js';
 import { CurrentUser, SignedIn } from '../common/session.js';
 import { ZodPipe } from '../common/validation.js';
@@ -26,6 +26,7 @@ export class AccountController {
   @Delete()
   @HttpCode(204)
   @RequireReauth()
+  @RequireSecondFactorFromAdmin()
   async delete(
     @CurrentUser() { userId }: SessionContext,
     @Body(new ZodPipe(deletion)) body: z.output<typeof deletion>,

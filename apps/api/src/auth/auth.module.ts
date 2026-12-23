@@ -13,7 +13,7 @@ import { EmailChangeService } from './email-change.service.js';
 import { GoogleController } from './google.controller.js';
 import { GoogleService } from './google.service.js';
 import { KnownDevices } from './known-device.service.js';
-import { ReauthGuard } from './guards.js';
+import { AdminIdentityGuard, ReauthGuard } from './guards.js';
 import { MeView } from './me-view.js';
 import { OriginGuard } from './origin.guard.js';
 import { SessionService } from './session.service.js';
@@ -36,6 +36,7 @@ import { SignInService } from './sign-in.service.js';
     SessionService,
     { provide: SESSION_PORT, useExisting: SessionService },
     ReauthGuard,
+    AdminIdentityGuard,
     MeView,
     SignInService,
     AuthService,
@@ -48,6 +49,7 @@ import { SignInService } from './sign-in.service.js';
     CHALLENGE_SECRETS,
     SessionService,
     ReauthGuard,
+    AdminIdentityGuard,
     MeView,
     EmailChangeService,
     KnownDevices,

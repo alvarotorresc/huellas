@@ -4,7 +4,7 @@ import { Secret, TOTP } from 'otpauth';
 import pg from 'pg';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AuditService } from '../audit/audit.service.js';
-import { createHarness } from '../auth/testing/app.js';
+import { createHarness, uniqueEmail } from '../auth/testing/app.js';
 import type { AccountHarness, Session } from '../auth/testing/app.js';
 
 /** A route somebody adds later, without remembering to protect it. */
@@ -292,6 +292,38 @@ describe('administration', { timeout: 30_000 }, () => {
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       });
       expect(row.details).toEqual({ method: 'TOTP', failedBefore: 3 });
+    });
+
+    it('should not move the account elsewhere nor delete it', async () => {
+      const thief = await intruder();
+      await harness.client().reauthenticate(thief);
+      const as = (method: 'post' | 'delete', path: string) =>
+        harness.client()[method](`/api/v1/${path}`).auth(thief.token, bearer);
+
+      const responses = [
+        await as('post', 'me/email').send({ newEmail: uniqueEmail() }),
+        await as('post', 'me/email/confirm').send({ code: '000000' }),
+        await as('delete', 'me'),
+      ];
+
+      for (const response of responses) {
+        expect([response.status, body(response).error.code]).toEqual([
+          401,
+          'SECOND_FACTOR_REQUIRED',
+        ]);
+      }
+    });
+
+    it('should let the administrator change the address with the second factor', async () => {
+      await verify(nextCode()).expect(204);
+      await harness.client().reauthenticate(admin);
+
+      await harness
+        .client()
+        .post('/api/v1/me/email')
+        .auth(admin.token, bearer)
+        .send({ newEmail: uniqueEmail() })
+        .expect(202);
     });
 
     it('should hold every step of the second factor, with the change itself', async () => {

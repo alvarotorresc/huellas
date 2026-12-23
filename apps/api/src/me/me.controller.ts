@@ -17,6 +17,7 @@ import {
   KnownDevices,
   MeView,
   RequireReauth,
+  RequireSecondFactorFromAdmin,
   SessionService,
 } from '../auth/index.js';
 import type { Me, SessionContext } from '../auth/index.js';
@@ -71,6 +72,7 @@ export class MeController {
   @Post('email')
   @HttpCode(202)
   @RequireReauth()
+  @RequireSecondFactorFromAdmin()
   async changeEmail(
     @Req() request: Request,
     @CurrentUser() session: SessionContext,
@@ -83,6 +85,7 @@ export class MeController {
   @Post('email/confirm')
   @HttpCode(200)
   @RequireReauth()
+  @RequireSecondFactorFromAdmin()
   async confirmEmail(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,

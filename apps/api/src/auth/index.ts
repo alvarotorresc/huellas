@@ -4,7 +4,7 @@ export type { ChallengeSecrets } from './challenge-secrets.js';
 export { EMAIL_CHANGE_NOTICE, EmailChangeService } from './email-change.service.js';
 export type { EmailChangeNotice } from './email-change.service.js';
 export { KnownDevices } from './known-device.service.js';
-export { RequireReauth } from './guards.js';
+export { RequireReauth, RequireSecondFactorFromAdmin, SECOND_FACTOR_MS } from './guards.js';
 export { MeView } from './me-view.js';
 export type { Me } from './me-view.js';
 export { SessionService } from './session.service.js';

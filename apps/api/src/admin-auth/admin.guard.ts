@@ -3,10 +3,9 @@ import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { PATH_METADATA } from '@nestjs/common/constants.js';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { SessionService } from '../auth/index.js';
+import { SECOND_FACTOR_MS, SessionService } from '../auth/index.js';
 import { AppError } from '../common/app-error.js';
 
-const SECOND_FACTOR_MS = 12 * 60 * 60 * 1000;
 const BEFORE_SECOND_FACTOR = 'beforeSecondFactor';
 
 /** For the routes that set up and pass the second factor itself. */
