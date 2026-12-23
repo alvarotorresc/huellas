@@ -79,6 +79,12 @@ export async function createReportsApp({
     },
     block: () => Promise.resolve(),
     endorse: () => Promise.resolve(),
+    release: async (tx, sightingId) => {
+      await tx.sighting.update({
+        where: { id: sightingId },
+        data: { status: 'ACTIVE', closedAt: null, closeCause: null },
+      });
+    },
   };
 
   const doubles: [symbol, unknown][] = [

@@ -84,7 +84,7 @@ export class ReportLifecycleService {
       if (report.status !== 'OPEN') throw new AppError('REPORT_NOT_OPEN', 409);
       if (resolvingMatchId) await this.assertResolving(tx, reportId, resolvingMatchId);
 
-      await this.ending.close(tx, report, reason, 'OWNER');
+      await this.ending.close(tx, report, reason, 'OWNER', resolvingMatchId);
       if (resolvingMatchId) {
         await tx.lostReport.update({ where: { id: reportId }, data: { resolvingMatchId } });
       }

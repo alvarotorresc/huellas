@@ -2,6 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { canBeBornLinked, hardFilters, scoreMatch, THRESHOLDS } from '@huellas/shared';
 import { AppError } from '../common/app-error.js';
 import type { MatchPort } from '../common/ports/match.port.js';
+import { MATCHING_PORT } from '../common/ports/matching.port.js';
+import type { MatchingPort } from '../common/ports/matching.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
@@ -39,7 +41,41 @@ export function logDecision(
 /** What the rest of the API, and a decision, may do to the matches. */
 @Injectable()
 export class MatchRecords implements MatchPort {
-  constructor(@Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort) {}
+  constructor(
+    @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
+    @Inject(MATCHING_PORT) private readonly matching: MatchingPort,
+  ) {}
+
+  async release(tx: Tx, sightingId: string, reportAnimalId: string): Promise<void> {
+    const linked = await this.unblock(tx, sightingId);
+    const sighting = await tx.sighting.findUniqueOrThrow({ where: { id: sightingId } });
+    const takenByAReport =
+      sighting.status === 'CONFIRMED' ||
+      (sighting.status === 'CLOSED' && sighting.closeCause === 'REPORT_CLOSED');
+    if (takenByAReport) {
+      await tx.sighting.update({
+        where: { id: sightingId },
+        data: {
+          status: 'ACTIVE',
+          closedAt: null,
+          closeCause: null,
+          ...(sighting.animalId === reportAnimalId && { animalId: null }),
+        },
+      });
+    }
+    // Whoever was waiting behind gets the sighting back, and hears about it if
+    // they never did.
+    for (const other of linked) {
+      const { ownerUserId, status } = other.lostReport;
+      if (!ownerUserId || status !== 'OPEN') continue;
+      await alertOwner(tx, this.notifications, 'SIGHTING_LINKED', {
+        ownerUserId,
+        lostReportId: other.lostReportId,
+        sightingId,
+      });
+    }
+    await this.matching.onSighting(tx, sightingId);
+  }
 
   async close(tx: Tx, lostReportId: string): Promise<void> {
     // Sightings first, as every decision does, so that neither waits for the other.
@@ -82,7 +118,7 @@ export class MatchRecords implements MatchPort {
    * Gives every blocked match the state it had. Returns those that a person had
    * linked and nobody has looked at, so that their owners can be told.
    */
-  async unblock(tx: Tx, sightingId: string): Promise<Owned[]> {
+  private async unblock(tx: Tx, sightingId: string): Promise<Owned[]> {
     const blocked = await tx.match.findMany({
       where: { sightingId, status: 'BLOCKED' },
       include: WITH_OWNER,

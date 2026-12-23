@@ -9,8 +9,6 @@ import type {
 import { AppError } from '../common/app-error.js';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
 import type { GeoQueries } from '../common/ports/geo-queries.port.js';
-import { MATCHING_PORT } from '../common/ports/matching.port.js';
-import type { MatchingPort } from '../common/ports/matching.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
@@ -18,7 +16,7 @@ import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PUBLIC_SIGHTING, toPublicSighting } from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { alertOwner, silenceAlert } from '../matching/match-alerts.js';
+import { silenceAlert } from '../matching/match-alerts.js';
 import { isVisibleSighting, lockOwnMatch } from './match-access.js';
 import type { MatchInContext } from './match-access.js';
 import { logDecision, MatchRecords } from './match-records.service.js';
@@ -59,7 +57,6 @@ export class DecisionsService {
     private readonly records: MatchRecords,
     private readonly reveals: RevealService,
     private readonly matches: OwnerMatches,
-    @Inject(MATCHING_PORT) private readonly matching: MatchingPort,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
     @Inject(GEO_QUERIES) private readonly geo: GeoQueries,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
@@ -135,17 +132,7 @@ export class DecisionsService {
     const { id, sightingId, lostReportId, lostReport, sighting } = match;
     await tx.match.update({ where: { id }, data: { status: decision } });
     const logged = await logDecision(tx, match, decision, userId);
-    const linked = await this.records.unblock(tx, sightingId);
-
-    if (sighting.status === 'CONFIRMED') {
-      await tx.sighting.update({
-        where: { id: sightingId },
-        data: {
-          status: 'ACTIVE',
-          ...(sighting.animalId === lostReport.animalId && { animalId: null }),
-        },
-      });
-    }
+    await this.records.release(tx, sightingId, lostReport.animalId);
     if (!sighting.shelterId) {
       await this.notifications.notify(tx, {
         key: 'SIGHTING_CONFIRMATION_REVERTED',
@@ -154,18 +141,6 @@ export class DecisionsService {
         occurrence: logged.id,
       });
     }
-    // Whoever was waiting behind gets the sighting back, and hears about it if
-    // they never did.
-    for (const other of linked) {
-      const { ownerUserId, status } = other.lostReport;
-      if (!ownerUserId || status !== 'OPEN') continue;
-      await alertOwner(tx, this.notifications, 'SIGHTING_LINKED', {
-        ownerUserId,
-        lostReportId: other.lostReportId,
-        sightingId,
-      });
-    }
-    await this.matching.onSighting(tx, sightingId);
     await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });
   }
 

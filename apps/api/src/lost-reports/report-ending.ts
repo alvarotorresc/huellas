@@ -14,7 +14,7 @@ import type { NotificationPort, NotificationRecipient } from '../common/ports/no
 import type { Tx } from '../common/ports/tx.js';
 import type { CloseReason, LostReport, Sighting } from '../generated/prisma/client.js';
 
-type Ending = 'CLOSE' | 'ARCHIVE' | 'KEEP';
+type Ending = 'CLOSE' | 'RELEASE' | 'ARCHIVE' | 'KEEP';
 
 const recipientOf = (sighting: Sighting): NotificationRecipient => {
   if (sighting.shelterId) return { shelterId: sighting.shelterId };
@@ -30,21 +30,29 @@ export class ReportEnding {
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
   ) {}
 
-  /** `report` is locked by the caller and is open. */
+  /**
+   * `report` is locked by the caller and is open. `resolvingMatchId` names the
+   * sighting the animal was found through, and nothing else closes a sighting: a
+   * report that ends any other way gives it back to everybody.
+   */
   async close(
     tx: Tx,
     report: LostReport,
     reason: CloseReason,
     actor: 'OWNER' | 'SYSTEM',
+    resolvingMatchId?: string,
   ): Promise<void> {
     const matches = await this.lockedMatches(tx, report.id);
+    const resolving = reason === 'FOUND' ? resolvingMatchId : undefined;
     const thanked = new Set<string>();
+    const released: string[] = [];
 
     for (const match of matches) {
       const { sighting } = match;
       const live = keepsSightingAlive(match);
-      const ending = endingOf(match.status, live, sighting);
-      await this.end(tx, sighting.id, ending);
+      const ending = endingOf(match, match.id === resolving);
+      if (ending === 'RELEASE') released.push(sighting.id);
+      else await this.end(tx, sighting.id, ending);
       // Whoever only got a suggestion from the system never spoke about this animal,
       // and what moderation withdrew gets no thanks.
       if ((live || ending === 'CLOSE') && sighting.status !== 'WITHDRAWN') {
@@ -71,6 +79,10 @@ export class ReportEnding {
       },
     });
     if (matches.length > 0) await this.matches.close(tx, report.id);
+    // Only once this report's matches are closed can the others take a decision.
+    for (const sightingId of released) {
+      await this.matches.release(tx, sightingId, report.animalId);
+    }
     await this.releaseAnimal(tx, report.animalId, reason, actor);
   }
 
@@ -100,7 +112,7 @@ export class ReportEnding {
     });
   }
 
-  private async end(tx: Tx, sightingId: string, ending: Ending): Promise<void> {
+  private async end(tx: Tx, sightingId: string, ending: Exclude<Ending, 'RELEASE'>): Promise<void> {
     if (ending === 'KEEP') return;
     const data =
       ending === 'CLOSE'
@@ -160,16 +172,25 @@ export class ReportEnding {
 }
 
 /**
- * The accepted sighting closes with the report. One that a person linked to it is
+ * The sighting the animal was found through closes with the report; one accepted
+ * otherwise goes back to everybody. A sighting its finder linked to the report is
  * archived, unless another open report or a shelter still holds it.
  */
 function endingOf(
-  status: string,
-  live: boolean,
-  sighting: Sighting & { matches: Parameters<typeof keepsSightingAlive>[0][] },
+  match: Parameters<typeof keepsSightingAlive>[0] & {
+    sighting: Sighting & { matches: Parameters<typeof keepsSightingAlive>[0][] };
+  },
+  resolving: boolean,
 ): Ending {
+  const { status, origin, endorsedBySighterAt, sighting } = match;
   if (sighting.status !== 'ACTIVE' && sighting.status !== 'CONFIRMED') return 'KEEP';
-  if (status === 'ACCEPTED') return 'CLOSE';
-  if (!live || sighting.status !== 'ACTIVE' || sighting.shelterId) return 'KEEP';
+  if (status === 'ACCEPTED') return resolving ? 'CLOSE' : 'RELEASE';
+  // What the owner alone thought of somebody else's sighting never removes it.
+  const linkedByFinder =
+    endorsedBySighterAt !== null ||
+    origin === 'PROPOSED_BY_SIGHTER' ||
+    origin === 'LINKED_FROM_PUBLIC_PAGE';
+  if (!linkedByFinder || !keepsSightingAlive(match)) return 'KEEP';
+  if (sighting.status !== 'ACTIVE' || sighting.shelterId) return 'KEEP';
   return sighting.matches.some((other) => keepsSightingAlive(other)) ? 'KEEP' : 'ARCHIVE';
 }
