@@ -158,9 +158,7 @@
     "codeTitle": "¿Tienes el código de un cartel?",
     "free": "{brand} es gratis, no lleva publicidad y no vende tus datos.",
     "appTitle": "¿Qué ha pasado?",
-    "titleSeen": "¿Lo has visto?",
-    "status": "Estamos construyendo {appName}.",
-    "build": "{target, select, static {Versión empaquetada para la app.} other {Versión servida en la web.}}"
+    "titleSeen": "¿Lo has visto?"
   },
   "sources": {
     "title": "Datos de",

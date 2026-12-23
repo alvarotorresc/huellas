@@ -1,0 +1,17 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5);
+}
+
+.page a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: inherit;
+  font: var(--type-data);
+  text-underline-offset: 4px;
+}

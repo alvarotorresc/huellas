@@ -1,0 +1,33 @@
+.block {
+  padding-top: var(--space-5);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--space-5);
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 18px;
+  border-radius: var(--radius-control);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font: var(--type-button);
+  text-align: center;
+  text-decoration: none;
+}
+
+.action svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}

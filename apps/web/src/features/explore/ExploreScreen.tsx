@@ -1,0 +1,354 @@
+'use client';
+
+// The map and the list of the same thing: what the map shows is what is listed.
+import { appConfig, EXPLORE_TYPES, formatCode, parseCode, SPECIES } from '@huellas/shared';
+import type { ExploreType, Species } from '@huellas/shared';
+import { Crosshair, Eye, HandHeart, Megaphone } from '@phosphor-icons/react/dist/ssr';
+import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import { mapPoints } from '../../api/public';
+import { currentPosition, LocationError } from '../../geo/location';
+import { rememberArea, rememberedArea } from '../../geo/remembered';
+import type { Area } from '../../geo/remembered';
+import { BottomSheet } from '../../ui/BottomSheet';
+import type { SheetSnap } from '../../ui/BottomSheet';
+import { Button, IconButton } from '../../ui/Button';
+import { ChipGroup } from '../../ui/ChipGroup';
+import { MapView } from '../../ui/map/MapView';
+import type { MapFocus, MapViewport } from '../../ui/map/MapView';
+import { SPAIN_BOUNDS } from '../../ui/map/geometry';
+import { ErrorState, LoadingList, OfflineBanner } from '../../ui/States';
+import { ToggleChip } from '../../ui/ToggleChip';
+import { CardList } from '../animal/CardList';
+import { useOpenCode } from '../places/CodeForm';
+import { PlaceSearch } from '../places/PlaceSearch';
+import { useErrorText } from '../shell/useErrorText';
+import { useMedia, useOnline, WIDE_SCREEN } from '../shell/useMedia';
+import { boxOf, radiusOf, SPAIN_VIEW, viewportAround, zoomFor } from './bounds';
+import styles from './Explore.module.css';
+import { markersOf, markersOfCards, pointKey } from './markers';
+import { Detail } from './SightingDetail';
+import type { Selection } from './SightingDetail';
+import { useExplore } from './useExplore';
+import { useMarkerName } from './useMarkerName';
+
+const PAUSE_MS = 350;
+const RADII = ['view', '1', '5', '25'] as const;
+const SINCE = ['any', 'week', 'month'] as const;
+const TYPE_ICONS = { lost: Megaphone, seen: Eye, in_custody: HandHeart } as const;
+
+/** The day a filter starts on, as a date without time. */
+export function sinceDate(since: (typeof SINCE)[number], now = Date.now()): string | undefined {
+  if (since === 'any') return undefined;
+  const days = since === 'week' ? 7 : 31;
+  return new Date(now - days * 86_400_000).toISOString().slice(0, 10);
+}
+
+interface Place {
+  area: Area;
+  focus: MapFocus;
+}
+
+const placeAt = (area: Area, zoom: number): Place => ({
+  area,
+  focus: { key: `${area.lat},${area.lng},${zoom}`, center: area, zoom },
+});
+
+export function ExploreScreen() {
+  const t = useTranslations('explore');
+  const places = useTranslations('place');
+  const errorText = useErrorText();
+  const markerName = useMarkerName();
+  const params = useSearchParams();
+  const wide = useMedia(WIDE_SCREEN);
+  const online = useOnline();
+  const code = useOpenCode();
+
+  const [type, setType] = useState<ExploreType | undefined>(() =>
+    EXPLORE_TYPES.find((value) => value === params.get('type')),
+  );
+  const [species, setSpecies] = useState<Species>();
+  const [since, setSince] = useState<(typeof SINCE)[number]>('any');
+  const [radius, setRadius] = useState<(typeof RADII)[number]>('view');
+  // This screen only renders on the client, so the device can be read at once.
+  const [start] = useState(() => (typeof window === 'undefined' ? null : rememberedArea()));
+  const [place, setPlace] = useState<Place | null>(() => (start ? placeAt(start, 13) : null));
+  const [view, setView] = useState<MapViewport>(() =>
+    start ? viewportAround(start, 3, 13) : SPAIN_VIEW,
+  );
+  const [selection, setSelection] = useState<Selection | null>(() => {
+    const sighting = params.get('sighting');
+    return sighting ? { kind: 'sighting', id: sighting } : null;
+  });
+  const [snap, setSnap] = useState<SheetSnap>(() => (selection ? 'full' : 'half'));
+  const [cover, setCover] = useState(0);
+  const [locationProblem, setLocationProblem] = useState<string>();
+
+  const km = radius === 'view' || !place ? null : Number(radius);
+  const center = km && place ? place.area : view.center;
+  const listed = useExplore(
+    {
+      lat: Number(center.lat.toFixed(4)),
+      lng: Number(center.lng.toFixed(4)),
+      radiusKm: km ?? radiusOf(view),
+      species,
+      type,
+      since: sinceDate(since),
+    },
+    PAUSE_MS,
+  );
+  const cards = useMemo(() => listed.cards ?? [], [listed.cards]);
+
+  // The map knows every point of the view; the list only its first page.
+  const box = boxOf(view);
+  const boxKey = JSON.stringify({ ...box, species, type });
+  const filtered = since !== 'any' || km !== null;
+  const [points, setPoints] = useState<Awaited<ReturnType<typeof mapPoints>>>([]);
+  useEffect(() => {
+    if (filtered) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      mapPoints(JSON.parse(boxKey) as Parameters<typeof mapPoints>[0], {
+        signal: controller.signal,
+      }).then(setPoints, () => {
+        // The list says what is wrong; the map keeps what it had.
+      });
+    }, PAUSE_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [boxKey, filtered]);
+
+  const items = filtered ? markersOfCards(cards, markerName) : markersOf(points, cards, markerName);
+
+  const select = (next: Selection | null) => {
+    setSelection(next);
+    if (next) setSnap('full');
+    else setSnap('half');
+    const url = new URL(window.location.href);
+    if (next?.kind === 'sighting') url.searchParams.set('sighting', next.id);
+    else url.searchParams.delete('sighting');
+    window.history.replaceState(null, '', url);
+  };
+
+  const onMarker = (id: string) => {
+    const point = points.find((candidate) => pointKey(candidate) === id);
+    const card = cards.find((c) => (c.type === 'LOST' ? c.code : c.sightingId) === id);
+    const lost = point ? point.type === 'LOST' : card?.type === 'LOST';
+    select(lost ? { kind: 'report', code: id } : { kind: 'sighting', id });
+  };
+
+  const goTo = (area: Area, zoom = 13.5) => {
+    rememberArea(area);
+    setPlace(placeAt(area, zoom));
+    setView(viewportAround(area, 2, zoom));
+    setSelection(null);
+    setSnap('half');
+  };
+
+  const locate = async () => {
+    setLocationProblem(undefined);
+    try {
+      goTo(await currentPosition());
+    } catch (error) {
+      setLocationProblem(places(error instanceof LocationError ? error.problem : 'unavailable'));
+    }
+  };
+
+  const changeRadius = (next: (typeof RADII)[number]) => {
+    setRadius(next);
+    if (next !== 'view' && place) {
+      const zoom = zoomFor(Number(next));
+      setPlace(placeAt(place.area, zoom));
+    }
+  };
+
+  const search = (
+    <PlaceSearch
+      className={styles.search}
+      label={t('search')}
+      placeholder={t('searchPlaceholder')}
+      onPick={({ lat, lng, areaLabel, label }) => goTo({ lat, lng, label: areaLabel ?? label })}
+      intercept={(text) => {
+        const parsed = /^[a-z]-/i.test(text) ? parseCode(text, appConfig.codePrefix) : null;
+        if (!parsed) return null;
+        return (
+          <div>
+            <Button variant="primary" loading={code.opening} onClick={() => void code.open(text)}>
+              {t('openCode', { code: formatCode(parsed, appConfig.codePrefix) })}
+            </Button>
+            <p role="alert">{code.problem}</p>
+          </div>
+        );
+      }}
+      onEnter={(text) => void code.open(text)}
+    />
+  );
+
+  const filters = (
+    <div className={styles.filters} role="group" aria-label={t('filters')}>
+      {EXPLORE_TYPES.map((value) => {
+        const Icon = TYPE_ICONS[value];
+        return (
+          <ToggleChip
+            key={value}
+            floating={!wide}
+            icon={<Icon weight="bold" aria-hidden="true" />}
+            pressed={type === value}
+            onChange={(pressed) => setType(pressed ? value : undefined)}
+          >
+            {t(`type.${value}`)}
+          </ToggleChip>
+        );
+      })}
+      {SPECIES.map((value) => (
+        <ToggleChip
+          key={value}
+          floating={!wide}
+          pressed={species === value}
+          onChange={(pressed) => setSpecies(pressed ? value : undefined)}
+        >
+          {t(`species.${value}`)}
+        </ToggleChip>
+      ))}
+    </div>
+  );
+
+  const count = listed.hasMore
+    ? t('countMore', { count: cards.length })
+    : t('count', { count: cards.length });
+  const title = !listed.cards ? t('searching') : count;
+
+  const list = selection ? (
+    <Detail selection={selection} onBack={() => select(null)} />
+  ) : (
+    <>
+      <div className={styles.more}>
+        <ChipGroup
+          label={t('since')}
+          value={since}
+          onChange={setSince}
+          options={SINCE.map((value) => ({
+            value,
+            label: t(value === 'any' ? 'sinceAny' : value === 'week' ? 'sinceWeek' : 'sinceMonth'),
+          }))}
+        />
+        {place && (
+          <ChipGroup
+            label={t('radius')}
+            value={radius}
+            onChange={changeRadius}
+            options={RADII.map((value) => ({
+              value,
+              label: value === 'view' ? t('radiusView') : t('radiusKm', { km: value }),
+            }))}
+          />
+        )}
+      </div>
+      {listed.error ? (
+        <ErrorState
+          title={t('errorTitle')}
+          body={errorText(listed.error)}
+          retryLabel={t('retry')}
+          onRetry={listed.retry}
+        />
+      ) : !listed.cards ? (
+        <LoadingList message={t('searching')} />
+      ) : cards.length === 0 ? (
+        <p className={styles.nothing}>{t('emptyBody')}</p>
+      ) : (
+        <>
+          <CardList
+            cards={cards}
+            distances={place !== null}
+            onSelectSighting={(id) => select({ kind: 'sighting', id })}
+          />
+          {listed.hasMore && (
+            <div className={styles.next}>
+              <Button
+                variant="secondary"
+                loading={listed.loadingMore}
+                loadingLabel={t('loadingMore')}
+                onClick={() => void listed.more()}
+              >
+                {t('more')}
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+    </>
+  );
+
+  const map = (
+    <MapView
+      className={styles.map}
+      label={t('title')}
+      items={items}
+      center={start ?? SPAIN_VIEW.center}
+      zoom={start ? 13 : SPAIN_VIEW.zoom}
+      focus={place?.focus ?? (start ? undefined : { key: 'spain', bounds: SPAIN_BOUNDS })}
+      area={km && place ? { center: place.area, radiusMeters: km * 1000 } : undefined}
+      selectedId={
+        selection ? (selection.kind === 'report' ? selection.code : selection.id) : undefined
+      }
+      spain
+      bottomInset={wide ? 0 : cover}
+      onView={setView}
+      onSelect={onMarker}
+      onSelectMany={() => setSnap('full')}
+    />
+  );
+
+  return (
+    <div className={styles.explore}>
+      <h1 className="visually-hidden">{t('title')}</h1>
+      {!online && <OfflineBanner />}
+      <p className="visually-hidden" role="status">
+        {listed.cards && !listed.loading ? count : ''}
+      </p>
+      {wide ? (
+        <div className={styles.split}>
+          <div className={styles.panel}>
+            <div className={styles.panelHead}>
+              {search}
+              <Button
+                variant="secondary"
+                icon={<Crosshair weight="bold" aria-hidden="true" />}
+                onClick={() => void locate()}
+              >
+                {t('locate')}
+              </Button>
+              <p role="alert">{locationProblem}</p>
+              {filters}
+              <h2>{title}</h2>
+            </div>
+            {list}
+          </div>
+          {map}
+        </div>
+      ) : (
+        <div className={styles.stage} data-snap={snap}>
+          {map}
+          <div className={styles.overlay}>
+            <div className={styles.bar}>
+              {search}
+              <IconButton solid label={t('locate')} onClick={() => void locate()}>
+                <Crosshair weight="bold" aria-hidden="true" />
+              </IconButton>
+            </div>
+            <p role="alert" className={styles.problem}>
+              {locationProblem}
+            </p>
+            {filters}
+          </div>
+          <BottomSheet title={title} snap={snap} onSnapChange={setSnap} onCoverChange={setCover}>
+            {list}
+          </BottomSheet>
+        </div>
+      )}
+    </div>
+  );
+}

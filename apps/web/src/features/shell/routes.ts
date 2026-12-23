@@ -1,0 +1,32 @@
+// Where everything lives. The served application renders a report at its own
+// address; the static export of the Android app cannot make a page per code, so
+// there the code travels in the query.
+import { useLocale } from 'next-intl';
+import { WEB_URL } from '../../api/config';
+
+export function routesFor(locale: string, target = process.env.BUILD_TARGET) {
+  const base = `/${locale}`;
+  const packaged = target === 'static';
+
+  return {
+    home: base,
+    explore: `${base}/explore`,
+    sighting: `${base}/sighting`,
+    lost: `${base}/lost`,
+    /** The same in every language: it is where the links of the emails point. */
+    manage: '/e',
+    report: (code: string) => (packaged ? `${base}/report?code=${code}` : `${base}/${code}`),
+    poster: (code: string) =>
+      packaged ? `${base}/report/poster?code=${code}` : `${base}/${code}/poster`,
+    seenReport: (code: string) => `${base}/sighting?report=${code}`,
+    exploreSighting: (id: string) => `${base}/explore?sighting=${id}`,
+  };
+}
+
+export const useRoutes = () => routesFor(useLocale());
+
+/** The short address of a report, the one on its poster. */
+export const publicUrl = (code: string): string => `${WEB_URL}/${code}`;
+
+export const sightingUrl = (locale: string, id: string): string =>
+  `${WEB_URL}${routesFor(locale, 'server').exploreSighting(id)}`;

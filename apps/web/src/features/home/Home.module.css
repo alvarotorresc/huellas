@@ -1,0 +1,257 @@
+.hero {
+  padding: 6px var(--space-4) var(--space-4);
+  border-radius: 0 0 var(--radius-block) var(--radius-block);
+  overflow: hidden;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 var(--space-1);
+}
+
+.brand {
+  font-size: 2rem;
+}
+
+.mapLink {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  color: inherit;
+}
+
+.mapLink svg {
+  width: 26px;
+  height: 26px;
+}
+
+.full {
+  display: none;
+}
+
+.intro h1 {
+  max-width: 8ch;
+  padding: var(--space-2) var(--space-1) 0;
+  font: 800 2.5rem/1 var(--font-display);
+  letter-spacing: -0.028em;
+}
+
+/* The lead is for whoever arrives at the web on a large screen. */
+.intro p {
+  display: none;
+}
+
+/* The animals stand on the doors, to the side of the question. */
+.stage {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  height: 112px;
+  margin-top: -40px;
+  padding-right: var(--space-5);
+  pointer-events: none;
+}
+
+.pet {
+  height: 126px;
+}
+
+.extraPet {
+  display: none;
+}
+
+.doors {
+  position: relative;
+  display: grid;
+  gap: 10px;
+}
+
+.page {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.nearby {
+  padding-top: var(--space-5);
+}
+
+.nearbyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-5);
+  margin-bottom: var(--space-2);
+}
+
+.textLink,
+.change {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 48px;
+  color: inherit;
+  font: var(--type-data);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.change {
+  margin: 0 var(--space-5);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.ask {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5) var(--space-3);
+}
+
+.map {
+  display: none;
+}
+
+.code {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-6) var(--space-5) 0;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-line);
+}
+
+@media (min-width: 900px) {
+  .hero {
+    padding: var(--space-2) max(var(--space-6), calc((100% - 1280px) / 2 + var(--space-4)))
+      var(--space-7);
+    border-radius: 0 0 40px 40px;
+  }
+
+  .top {
+    display: none;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    align-items: end;
+    gap: var(--space-7);
+  }
+
+  .short {
+    display: none;
+  }
+
+  .full {
+    display: block;
+  }
+
+  .full > span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .intro h1 {
+    max-width: none;
+    font-size: clamp(3.5rem, 6.4vw, 5.75rem);
+    line-height: 0.94;
+  }
+
+  .intro p {
+    display: block;
+    padding-bottom: var(--space-2);
+    font: 500 1.25rem/1.45 var(--font-body);
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    justify-items: start;
+    height: 190px;
+    margin-top: var(--space-4);
+    padding: 0;
+  }
+
+  .pet {
+    grid-area: 1 / 1;
+    height: 204px;
+    margin-left: 320px;
+  }
+
+  .extraPet {
+    display: block;
+    height: 150px;
+  }
+
+  .extraPet:first-child {
+    grid-area: 1 / 1;
+    margin-left: 90px;
+  }
+
+  .extraPet:last-child {
+    grid-area: 1 / 2;
+    margin-left: 60px;
+    margin-bottom: -20px;
+  }
+
+  .doors {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: end;
+    gap: var(--space-4);
+  }
+
+  .doors > :first-child {
+    min-height: 200px;
+    padding: 36px 40px;
+  }
+
+  .doors > :first-child > span > span:first-child {
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+  }
+
+  .doors > :last-child {
+    min-height: 162px;
+    padding: 28px 32px;
+  }
+
+  .doors > :last-child > span > span:first-child {
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+  }
+
+  .nearby {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: var(--space-6);
+    padding: var(--space-7) var(--space-4) 0;
+  }
+
+  .map {
+    position: sticky;
+    top: var(--space-4);
+    display: flex;
+    height: 560px;
+    overflow: hidden;
+    border-radius: var(--radius-block);
+  }
+
+  .map > * {
+    flex: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mapLink:hover,
+  .change:hover,
+  .textLink:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
