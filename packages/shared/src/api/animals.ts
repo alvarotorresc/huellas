@@ -65,6 +65,21 @@ export function checkDescription(
 export const animalDescription = z.strictObject(animalShape).superRefine(checkDescription);
 export type AnimalDescription = z.infer<typeof animalDescription>;
 
+/** What is unknown about an animal until somebody says it. */
+export const UNKNOWN_ANIMAL = {
+  name: null,
+  breedKey: null,
+  size: null,
+  sex: null,
+  colors: [],
+  coatLength: null,
+  collar: null,
+  collarColor: null,
+  marks: [],
+  marksNote: null,
+  chipNumber: null,
+} satisfies Omit<AnimalDescription, 'species'>;
+
 export const createAnimalSchema = z.strictObject(animalShape).partial().required({ species: true });
 export type CreateAnimal = z.infer<typeof createAnimalSchema>;
 

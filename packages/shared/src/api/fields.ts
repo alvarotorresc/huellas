@@ -39,7 +39,7 @@ export const locationInput = latLng.extend({ source: z.enum(LOCATION_SOURCES) })
 export type LocationInput = z.infer<typeof locationInput>;
 
 /** Radius of the zone that is published instead of a point. */
-export const PUBLIC_RADIUS_METERS = 500;
+export const PUBLIC_RADIUS_METERS = 500 as const;
 
 export const publicZone = latLng.extend({ radiusMeters: z.literal(PUBLIC_RADIUS_METERS) });
 export type PublicZone = z.infer<typeof publicZone>;
