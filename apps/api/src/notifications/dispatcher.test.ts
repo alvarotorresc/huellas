@@ -95,18 +95,19 @@ describe('dispatching', () => {
     expect(notifications.mailer.sent).toEqual([]);
   });
 
-  it('should send the critical first, then the codes, then the rest', async () => {
-    await queue(reminder());
+  it('should take the critical and the codes before the rest', async () => {
+    for (const occurrence of ['a', 'b', 'c', 'd']) await queue(reminder(occurrence));
     await queue(await signInCode());
     await queue(linked());
 
     await notifications.dispatcher.dispatchDue(later(1000));
 
-    expect(notifications.mailer.sent.map((email) => email.subject.split(' ')[0])).toEqual([
-      'Alguien',
-      'Tu',
-      '¿Sigues',
-    ]);
+    // Those sent at the same time may finish in any order.
+    const first = notifications.mailer.sent.slice(0, AT_ONCE);
+    expect(first.map((email) => email.subject.split(' ')[0])).toEqual(
+      expect.arrayContaining(['Alguien', 'Tu']),
+    );
+    expect(notifications.mailer.sent).toHaveLength(6);
   });
 
   it('should retry, waiting longer each time, and give up after a day', async () => {
