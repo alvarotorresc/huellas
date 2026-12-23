@@ -1,3 +1,5 @@
+import type { DistanceBand, TimeBand } from '../geo/bands.js';
+import type { Attribute } from '../matching/constants.js';
 import type {
   CloseReason,
   CoatLength,
@@ -14,7 +16,10 @@ import type {
 } from '../domain/enums.js';
 import type { Locale } from '../locales.js';
 import esCatalogs from './es/catalogs.json' with { type: 'json' };
+import esMatching from './es/matching.json' with { type: 'json' };
 import esText from './es/text.json' with { type: 'json' };
+
+export { formatText } from './format.js';
 
 /** A question of a form: its answers and the one for "I do not know". */
 interface Choices<Key extends string> {
@@ -40,6 +45,43 @@ export interface CatalogTexts {
 }
 
 export const CATALOG_TEXTS: Record<Locale, CatalogTexts> = { es: esCatalogs };
+
+type SimilarItem = 'color' | 'colors' | 'size' | 'coatLength' | 'sex' | 'breed' | 'marks';
+
+export interface MatchingTexts {
+  species: string;
+  onlySpecies: string;
+  matched: string;
+  partialOne: string;
+  partialMany: string;
+  mismatchedOne: string;
+  mismatchedMany: string;
+  and: string;
+  attributes: Record<Attribute, { name: string; withArticle: string; plural: boolean }>;
+  distance: Record<DistanceBand, string>;
+  time: Record<TimeBand, string>;
+  sameChip: string;
+  sameChipNamed: string;
+  nearAndRecent: string;
+  reasons: Record<
+    | 'SPECIES'
+    | 'BEFORE_LOSS'
+    | 'TOO_FAR'
+    | 'DIFFERENT_CHIP'
+    | 'NOT_COMPARABLE'
+    | 'CONFIRMED_ELSEWHERE'
+    | 'OWN_SIGHTING',
+    string
+  >;
+  similar: Record<SimilarItem, { same: string; name: string }> & {
+    sentence: string;
+    noCollar: string;
+    collar: string;
+    collarColor: string;
+  };
+}
+
+export const MATCHING_TEXTS: Record<Locale, MatchingTexts> = { es: esMatching };
 
 /** Texts about free text fields. */
 export const TEXT_FIELD_TEXTS: Record<Locale, { contactInText: string }> = { es: esText };

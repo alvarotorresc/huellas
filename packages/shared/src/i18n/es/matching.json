@@ -1,0 +1,59 @@
+{
+  "species": "especie",
+  "onlySpecies": "Coincide la especie",
+  "matched": "Coinciden {list}",
+  "partialOne": "{list} coincide en parte",
+  "partialMany": "{list} coinciden en parte",
+  "mismatchedOne": "no coincide {list}",
+  "mismatchedMany": "no coinciden {list}",
+  "and": "y",
+  "attributes": {
+    "COLORS": { "name": "colores", "withArticle": "los colores", "plural": true },
+    "SIZE": { "name": "tamaño", "withArticle": "el tamaño", "plural": false },
+    "COLLAR": { "name": "collar", "withArticle": "el collar", "plural": false },
+    "MARKS": { "name": "señas", "withArticle": "las señas", "plural": true },
+    "COAT_LENGTH": { "name": "largo de pelo", "withArticle": "el largo de pelo", "plural": false },
+    "BREED": { "name": "raza", "withArticle": "la raza", "plural": false },
+    "SEX": { "name": "sexo", "withArticle": "el sexo", "plural": false }
+  },
+  "distance": {
+    "LT_1": "a menos de 1 km",
+    "1_3": "entre 1 y 3 km",
+    "3_5": "entre 3 y 5 km",
+    "5_10": "entre 5 y 10 km",
+    "GT_10": "a más de 10 km"
+  },
+  "time": {
+    "BEFORE": "antes de que lo echaras en falta",
+    "SAME_DAY": "el mismo día",
+    "1_3_DAYS": "entre 1 y 3 días después",
+    "3_7_DAYS": "entre 3 días y una semana después",
+    "1_4_WEEKS": "entre una semana y un mes después",
+    "OVER_MONTH": "más de un mes después"
+  },
+  "sameChip": "El número de chip coincide.",
+  "sameChipNamed": "El chip coincide con el de la ficha de {name}.",
+  "nearAndRecent": "Visto cerca y hace poco; sin más datos.",
+  "reasons": {
+    "SPECIES": "Este aviso es de un {sighting} y tu anuncio es de un {report}.",
+    "BEFORE_LOSS": "Este aviso es anterior a la hora en que lo perdiste.",
+    "TOO_FAR": "Este aviso está a más de {km} km de donde lo perdiste.",
+    "DIFFERENT_CHIP": "El número de chip de este aviso no es el de tu animal.",
+    "NOT_COMPARABLE": "Este aviso no dice nada que se pueda comparar con tu anuncio, y no se vio ni cerca ni hace poco.",
+    "CONFIRMED_ELSEWHERE": "Otro dueño ya ha confirmado este aviso.",
+    "OWN_SIGHTING": "Este aviso lo publicaste tú."
+  },
+  "similar": {
+    "sentence": "Se parece al aviso que acabas de confirmar: {list}.",
+    "color": { "same": "mismo", "name": "color" },
+    "colors": { "same": "mismos", "name": "colores" },
+    "size": { "same": "mismo", "name": "tamaño" },
+    "coatLength": { "same": "mismo", "name": "largo de pelo" },
+    "sex": { "same": "mismo", "name": "sexo" },
+    "breed": { "same": "misma", "name": "raza" },
+    "marks": { "same": "mismas", "name": "señas" },
+    "noCollar": "los dos sin collar",
+    "collar": "los dos con collar",
+    "collarColor": "los dos con collar del mismo color"
+  }
+}
