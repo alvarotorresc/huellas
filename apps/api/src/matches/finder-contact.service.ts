@@ -18,7 +18,7 @@ import { PrismaService } from '../database/prisma.service.js';
 import { silenceAlert } from '../matching/match-alerts.js';
 import { toPublicLostReport } from '../public/public-views.js';
 import { ContactLinks } from './contact-links.js';
-import { ANSWER_WINDOW_MS } from './contact-permissions.js';
+import { ANSWER_WINDOW_MS, ContactPermissions } from './contact-permissions.js';
 import { DecisionsService } from './decisions.service.js';
 import { logDecision } from './match-records.service.js';
 
@@ -32,12 +32,17 @@ const WITH_CONTEXT = {
 const closed = () => new AppError('CONTACT_REQUEST_CLOSED', 409);
 const TIMEOUT_MS = 15_000;
 
+/** How long after its report ended the link of a finder still opens. */
+const LINK_DAYS_AFTER_CLOSING = 90;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 @Injectable()
 export class FinderContactService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly links: ContactLinks,
     private readonly decisions: DecisionsService,
+    private readonly permissions: ContactPermissions,
     @Inject(MATCH_PORT) private readonly matches: MatchPort,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
@@ -130,11 +135,14 @@ export class FinderContactService {
 
   /**
    * Gone once the sighting is anonymous, or a shelter's: whoever brought the animal
-   * there no longer answers for it.
+   * there no longer answers for it. Gone too some time after the report ended, so
+   * that an old email in somebody else's hands does nothing.
    */
   private async find(tx: Tx, matchId: string) {
     const match = await tx.match.findUnique({ where: { id: matchId }, include: WITH_CONTEXT });
-    if (!match || match.sighting.anonymizedAt || match.sighting.shelterId) {
+    const ended = match?.lostReport.closedAt ?? match?.lostReport.archivedAt;
+    const over = ended && ended.getTime() < Date.now() - LINK_DAYS_AFTER_CLOSING * DAY_MS;
+    if (!match || over || match.sighting.anonymizedAt || match.sighting.shelterId) {
       throw new AppError('LINK_EXPIRED', 400);
     }
     return match;
@@ -155,6 +163,7 @@ export class FinderContactService {
   /** Records the no, also when nobody had been asked. */
   private async decline(tx: Tx, match: Found): Promise<void> {
     const { id: matchId, lostReport } = match;
+    const owner = lostReport.ownerUserId;
     const answered = { status: 'DECLINED' as const, answeredAt: new Date() };
     await tx.contactRequest.upsert({
       where: { matchId },
@@ -162,8 +171,11 @@ export class FinderContactService {
       create: {
         ...answered,
         matchId,
-        requestedByUserId: lostReport.ownerUserId,
-        requesterDigest: this.crypto.digest(lostReport.ownerUserId ?? matchId),
+        requestedByUserId: owner,
+        // As the account would ask for it, also after being deleted and made again.
+        requesterDigest: owner
+          ? (await this.permissions.hold(tx, owner)).digest
+          : this.crypto.digest(matchId),
         expiresAt: new Date(Date.now() + ANSWER_WINDOW_MS),
       },
     });
