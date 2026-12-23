@@ -175,7 +175,11 @@ export class Takedown {
     if (other) {
       throw new AppError('ANIMAL_HAS_OPEN_REPORT', 409, { reportId: other.id });
     }
-    await tx.lostReport.update({ where: { id }, data: { status: 'OPEN', withdrawnAt: null } });
+    await tx.lostReport.update({
+      where: { id },
+      // The days it was off count for nothing: its reminders start over.
+      data: { status: 'OPEN', withdrawnAt: null, renewedAt: new Date(), reminderCount: 0 },
+    });
     const animal = await tx.animal.findUniqueOrThrow({
       where: { id: report.animalId },
       select: { status: true },
@@ -207,6 +211,9 @@ export class Takedown {
         status: previous,
         statusBeforeWithdrawal: null,
         withdrawnAt: null,
+        // Nor do they count against the days of a sighting.
+        expiryAnchorAt: new Date(),
+        custodyCheckSentAt: null,
         ...(unreachable && { inCustody: false, currentLocation: null }),
       },
     });
