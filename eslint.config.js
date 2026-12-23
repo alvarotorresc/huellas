@@ -7,6 +7,10 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// Rules that need type information load the whole program. The pre-commit hook
+// turns them off to stay fast; `pnpm lint` and CI run everything.
+const typeAware = process.env.ESLINT_TYPE_AWARE !== 'off';
+
 export default defineConfig(
   globalIgnores([
     '**/dist/**',
@@ -21,6 +25,10 @@ export default defineConfig(
     'docs/**',
     'design/**',
   ]),
+  {
+    // A directive for a type-aware rule looks unused when those rules are off.
+    linterOptions: { reportUnusedDisableDirectives: typeAware ? 'warn' : 'off' },
+  },
   js.configs.recommended,
   {
     files: ['**/*.{js,mjs}'],
@@ -28,10 +36,10 @@ export default defineConfig(
   },
   {
     files: ['**/*.{ts,tsx}'],
-    extends: [tseslint.configs.recommendedTypeChecked],
+    extends: [typeAware ? tseslint.configs.recommendedTypeChecked : tseslint.configs.recommended],
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['vitest.config.ts'] },
+        projectService: typeAware && { allowDefaultProject: ['vitest.config.ts'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
