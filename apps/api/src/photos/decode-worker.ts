@@ -10,6 +10,8 @@ export interface DecodeJob {
   type: 'jpeg' | 'png' | 'webp';
   maxPixels: number;
   maxMemoryBytes: number;
+  /** Smaller files, for when the disk is filling up. */
+  compact?: boolean;
 }
 
 export type DecodeResult =
@@ -23,7 +25,12 @@ export type DecodeResult =
     }
   | { ok: false; reason: string };
 
-export async function decode({ image, type, maxPixels }: DecodeJob): Promise<DecodeResult> {
+export async function decode({
+  image,
+  type,
+  maxPixels,
+  compact = false,
+}: DecodeJob): Promise<DecodeResult> {
   // Nothing but these three decoders is ever reachable, whatever the bytes claim.
   sharp.block({ operation: ['VipsForeignLoad'] });
   sharp.unblock({
@@ -47,11 +54,15 @@ export async function decode({ image, type, maxPixels }: DecodeJob): Promise<Dec
   const shrink = (input: Sharp, side: number) =>
     input.resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true });
 
-  const original = await shrink(sharp(image, options).autoOrient(), 1600)
-    .webp({ quality: 80 })
+  const side = compact ? 1200 : 1600;
+  const quality = compact ? 65 : 80;
+  const original = await shrink(sharp(image, options).autoOrient(), side)
+    .webp({ quality })
     .toBuffer({ resolveWithObject: true });
-  const medium = await shrink(sharp(original.data), 800).webp({ quality: 80 }).toBuffer();
-  const thumb = await shrink(sharp(original.data), 320).webp({ quality: 75 }).toBuffer();
+  const medium = await shrink(sharp(original.data), 800).webp({ quality }).toBuffer();
+  const thumb = await shrink(sharp(original.data), 320)
+    .webp({ quality: quality - 5 })
+    .toBuffer();
 
   return {
     ok: true,

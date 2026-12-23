@@ -45,7 +45,11 @@ export class SandboxedPhotoProcessor implements PhotoProcessor {
   private running = 0;
   private readonly waiting: (() => void)[] = [];
 
-  constructor(private readonly limits: PhotoLimits = PHOTO_LIMITS) {}
+  constructor(
+    private readonly limits: PhotoLimits = PHOTO_LIMITS,
+    /** Whether to save room, asked for each upload. */
+    private readonly compact: () => Promise<boolean> = () => Promise.resolve(false),
+  ) {}
 
   async process(upload: Buffer): Promise<ProcessedPhoto> {
     if (upload.length > this.limits.maxBytes) throw new AppError('PAYLOAD_TOO_LARGE', 413);
@@ -54,7 +58,7 @@ export class SandboxedPhotoProcessor implements PhotoProcessor {
 
     await this.acquire();
     try {
-      return await this.decode(upload, type);
+      return await this.decode(upload, type, await this.compact());
     } finally {
       this.release();
     }
@@ -78,7 +82,7 @@ export class SandboxedPhotoProcessor implements PhotoProcessor {
     else this.running -= 1;
   }
 
-  private decode(image: Buffer, type: ImageType): Promise<ProcessedPhoto> {
+  private decode(image: Buffer, type: ImageType, compact: boolean): Promise<ProcessedPhoto> {
     return new Promise((resolve, reject) => {
       // The decoder gets no environment: it has no use for the application secrets.
       const worker = fork(WORKER, [], {
@@ -119,6 +123,7 @@ export class SandboxedPhotoProcessor implements PhotoProcessor {
         type,
         maxPixels: this.limits.maxPixels,
         maxMemoryBytes: this.limits.maxMemoryBytes,
+        compact,
       };
       // A worker that died while starting is reported by `exit`.
       worker.send(job, () => {});

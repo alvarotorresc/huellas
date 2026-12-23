@@ -5,6 +5,9 @@ import { PinoLogger } from 'nestjs-pino';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import type { Tx } from '../common/ports/tx.js';
+import { madridDay } from '../common/days.js';
+import { SPEND } from '../common/ports/spend.port.js';
+import type { Spend } from '../common/ports/spend.port.js';
 import { ENV } from '../config/env.js';
 import type { Env } from '../config/env.js';
 import { PrismaService } from '../database/prisma.service.js';
@@ -64,6 +67,7 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
     @Inject(ENV) private readonly env: Env,
     @Optional() @Inject(PUSH_SENDER) private readonly push?: PushSender,
+    @Optional() @Inject(SPEND) private readonly spend?: Spend,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -145,6 +149,10 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
   private async deliver(tx: Tx, row: Notification, now: Date): Promise<void> {
     const quiet = await quietDelay(tx, row, now);
     if (quiet) return this.hold(tx, row, quiet);
+    // With the daily ration of email running out, what can wait does.
+    const short = row.channel === 'EMAIL' ? await this.spend?.holdMail(row.key, now) : null;
+    if (short) return this.hold(tx, row, short);
+    if (await this.alreadyToldToday(tx, row, now)) return this.drop(tx, row);
     const params = openParams(this.crypto, row.dedupeKey, paramsOf(row));
     const composed = await this.composer.compose(tx, row, params);
     if (!composed) return this.drop(tx, row);
@@ -227,6 +235,22 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
       body: rendered.text,
       url: link,
     });
+  }
+
+  /**
+   * Messages grouped by day go once a day, however many things caused them. The
+   * lock makes two sent at the same time count each other.
+   */
+  private async alreadyToldToday(tx: Tx, row: Notification, now: Date): Promise<boolean> {
+    if (NOTIFICATIONS[row.key].grouping !== 'PER_DAY' || !row.recipientUserId) return false;
+    await tx.$executeRaw`
+      SELECT pg_advisory_xact_lock(hashtextextended(${`day:${row.key}:${row.recipientUserId}`}, 0))`;
+    const [{ sent }] = await tx.$queryRaw<[{ sent: number }]>`
+      SELECT count(*)::int AS sent FROM notifications
+      WHERE key = ${row.key}::"NotificationKey" AND recipient_user_id = ${row.recipientUserId}::uuid
+        AND id <> ${row.id}::uuid
+        AND sent_at >= (${madridDay(now)}::date::timestamp AT TIME ZONE 'Europe/Madrid')`;
+    return sent > 0;
   }
 
   private async hold(tx: Tx, row: Notification, until: Date): Promise<void> {
