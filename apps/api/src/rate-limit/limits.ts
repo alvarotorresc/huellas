@@ -66,8 +66,12 @@ export const LIMITS = {
   reportPerAccount: rule('report-account', 3, DAY),
   phonePerReport: rule('phone-report', 3, DAY),
   phoneDistinctReports: rule('phone-reports', 10, DAY, true),
-  /** Every phone number given in a day, whoever asks. The limit is configurable. */
-  phonesEveryone: rule('phone-everyone', 500, DAY),
+  /**
+   * Numbers given in a day to everybody together, counting each network and report
+   * once. Past it a network still gets the first one it asks for. The limit is
+   * configurable.
+   */
+  phonesEveryone: rule('phone-everyone', 500, DAY, true),
   interestPerOrigin: rule('interest-origin', 3, DAY),
   interestPerAnimal: rule('interest-animal', 1, DAY),
   complaintPerOrigin: rule('complaint-origin', 5, DAY),

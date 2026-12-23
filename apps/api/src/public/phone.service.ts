@@ -1,6 +1,7 @@
 // The number of an owner, one report at a time and only when asked, at the price of
 // a proof of work. Past its limits it answers as if there were no number, so that
-// nobody learns where the limit is.
+// nobody learns where the limit is. The ceiling for everybody slows down whoever
+// collects numbers, and never takes from a neighbour the one they came for.
 import { isReportPublic } from '@huellas/shared';
 import type { LostReportPhone } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
@@ -50,26 +51,31 @@ export class PhoneService {
     const perReport = this.rates
       .forOrigin(request, LIMITS.phonePerReport)
       .map((check) => ({ ...check, subject: `${check.subject}:${id}` }));
-    const ceiling = { ...LIMITS.phonesEveryone, limit: this.dailyRequests };
-    // The ceiling goes last, to read what is left of it.
-    const outcome = await this.rates.consume([
+    const own = await this.rates.consume([
       ...perReport,
       ...this.rates.forOrigin(request, LIMITS.phoneDistinctReports, id),
-      { rule: ceiling, subject: 'all' },
     ]);
-    if (!outcome.ok) {
-      if (outcome.bucket === ceiling.bucket) {
-        this.logger.error('Daily phone request limit reached');
-      } else {
-        this.logger.warn({ bucket: outcome.bucket }, 'Rate limit reached');
-      }
+    if (!own.ok) {
+      this.logger.warn({ bucket: own.bucket }, 'Rate limit reached');
       throw notAvailable();
     }
-    if (ceiling.limit - outcome.left.at(-1)! === Math.ceil(ceiling.limit * ALARM_AT)) {
-      this.logger.error('Daily phone request limit nearly reached');
-    }
+    // The last check is the one of the whole connection: with all its numbers but
+    // one still to ask for, this is the only report it has asked about.
+    const first = own.left.at(-1)! === this.rates.widest(request, LIMITS.phoneDistinctReports) - 1;
+    await this.countForEverybody(`${this.rates.connectionOf(request)}:${id}`, first);
     await this.watch(id);
     return { phone: decryptOwnerPhone(this.crypto, report)!, scamWarningKey: 'SCAM_WARNING' };
+  }
+
+  private async countForEverybody(asked: string, first: boolean): Promise<void> {
+    const rule = { ...LIMITS.phonesEveryone, limit: this.dailyRequests };
+    const outcome = await this.rates.consume([{ rule, subject: 'all', objectId: asked }]);
+    if (!outcome.ok) {
+      this.logger.error('Daily phone request limit reached');
+      if (!first) throw notAvailable();
+    } else if (rule.limit - outcome.remaining === Math.ceil(rule.limit * ALARM_AT)) {
+      this.logger.error('Daily phone request limit nearly reached');
+    }
   }
 
   private async watch(reportId: string): Promise<void> {
