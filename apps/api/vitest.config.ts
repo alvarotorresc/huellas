@@ -23,6 +23,10 @@ export default defineProject({
     name: 'api',
     include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
     globalSetup: ['test/database/setup.ts'],
+    // Every file starts the whole application against one database server, and
+    // with all of them running at once a test can take several seconds.
+    testTimeout: 20_000,
+    hookTimeout: 60_000,
     env: {
       DATABASE_URL: testDatabase(DATABASE_URL, 'huellas_app', '_test'),
       MIGRATION_DATABASE_URL: testDatabase(MIGRATION_DATABASE_URL, 'huellas', '_test'),
