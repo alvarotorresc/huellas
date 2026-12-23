@@ -13,6 +13,7 @@ import { PUBLIC_SIGHTING, toPublicSighting } from '../common/views/public-sighti
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma, Sighting } from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
+import { RateLimitService } from '../rate-limit/index.js';
 import {
   isOperating,
   lockShelter,
@@ -22,6 +23,10 @@ import {
 import { holdRecipients, lockSighting, lockTransfer } from './locks.js';
 import { TakeIn } from './take-in.js';
 import { tellHowItEnded } from './transfer-notices.js';
+
+/** Animals a shelter may record on its own in a day, for whoever it cannot reach. */
+export const HANDOVERS_PER_DAY = 5;
+const HANDOVERS = { bucket: 'shelter-handover', limit: HANDOVERS_PER_DAY, windowSeconds: 86_400 };
 
 /**
  * Farther than anybody carries a found animal. Between the published zone and the
@@ -66,6 +71,7 @@ export class SightingTransfersService {
     private readonly idempotency: IdempotencyService,
     private readonly access: ShelterAccess,
     private readonly takeIn: TakeIn,
+    private readonly limits: RateLimitService,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
@@ -179,7 +185,11 @@ export class SightingTransfersService {
     return this.one(transferId);
   }
 
-  /** Born accepted, and nobody is written to: whoever brought the animal left no way. */
+  /**
+   * Born accepted, and nobody is written to: whoever brought the animal left no
+   * way. So that it does not happen in silence, each one waits in the queue of the
+   * administrator, and a shelter may only record a few a day.
+   */
   async handover(
     userId: string,
     key: string,
@@ -196,6 +206,8 @@ export class SightingTransfersService {
         await lockSighting(tx, sightingId);
         const sighting = await this.findUnreachable(tx, sightingId);
         assertWithinReach(sighting, shelter);
+        const allowed = await this.limits.consume([{ rule: HANDOVERS, subject: shelterId }]);
+        if (!allowed.ok) throw new AppError('TOO_MANY_REQUESTS', 429);
 
         const { id } = await tx.transfer.create({
           data: {
