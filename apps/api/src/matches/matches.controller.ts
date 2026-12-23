@@ -25,7 +25,7 @@ import { OwnerMatches } from './owner-matches.service.js';
 const id = new ZodPipe(z.uuid());
 
 /** Matches, seen by the owner of the report. Nobody else gets more than a 404. */
-@Controller()
+@Controller('v1')
 @SignedIn()
 export class MatchesController {
   constructor(

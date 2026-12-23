@@ -51,7 +51,7 @@ beforeEach(() => {
 function call(userId: string, method: 'get' | 'post', path: string) {
   const address = `10.${randomInt(255)}.${randomInt(255)}.${randomInt(255)}`;
   return request(test.app.getHttpServer())
-    [method](`/api${path}`)
+    [method](`/api/v1${path}`)
     .set(TEST_USER_HEADER, userId)
     .set('X-Forwarded-For', address);
 }
@@ -552,10 +552,10 @@ describe('harvesting phone numbers', () => {
     const { myMatch } = await twoOwners();
 
     for (const path of [`/matches/${myMatch}`, `/matches/${myMatch}/contact`]) {
-      await request(test.app.getHttpServer()).get(`/api${path}`).expect(401);
+      await request(test.app.getHttpServer()).get(`/api/v1${path}`).expect(401);
     }
     await request(test.app.getHttpServer())
-      .post(`/api/matches/${myMatch}/decision`)
+      .post(`/api/v1/matches/${myMatch}/decision`)
       .send({ status: 'ACCEPTED' })
       .expect(401);
   });
