@@ -204,7 +204,7 @@ function OwnerPhoneSetting({ report, onSaved }: Pick<Props, 'report' | 'onSaved'
   return (
     <section className={styles.phone} aria-labelledby="phone-title">
       <h2 id="phone-title">{t('phoneTitle')}</h2>
-      <p className={styles.note}>{t(report.hasPhone ? 'phoneOn' : 'phoneOff')}</p>
+      <p>{t(report.hasPhone ? 'phoneOn' : 'phoneOff')}</p>
       <TextField
         type="tel"
         label={t(report.hasPhone ? 'phoneNew' : 'phone')}
