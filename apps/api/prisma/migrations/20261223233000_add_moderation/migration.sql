@@ -30,23 +30,8 @@ ALTER TABLE lost_reports ADD CONSTRAINT ck_reports_withdrawn_not_open CHECK (
 -- An animal a shelter recorded for somebody it could not reach waits for a look.
 ALTER TABLE "transfers" ADD COLUMN "reviewed_at" TIMESTAMPTZ(3);
 
--- Sign-ups started and finished. The address is only looked at, never copied.
-CREATE FUNCTION count_signup_started() RETURNS trigger
-LANGUAGE plpgsql AS $$
-BEGIN
-  IF NEW.kind IN ('LOGIN_CODE', 'LOGIN_LINK')
-     AND NOT EXISTS (SELECT 1 FROM users WHERE email = NEW.email)
-     AND NOT EXISTS (
-       SELECT 1 FROM auth_challenges c
-       WHERE c.email = NEW.email AND c.id <> NEW.id AND c.kind IN ('LOGIN_CODE', 'LOGIN_LINK')
-         AND c.created_at > NEW.created_at - interval '1 day') THEN
-    INSERT INTO product_events (name) VALUES ('signup_started');
-  END IF;
-  RETURN NULL;
-END $$;
-CREATE TRIGGER trg_auth_challenges_count AFTER INSERT ON auth_challenges
-  FOR EACH ROW EXECUTE FUNCTION count_signup_started();
-
+-- Sign-ups finished. Those started are counted later by a clock: looking for the
+-- account while a code is asked for would tell by the time taken whether it exists.
 CREATE FUNCTION count_signup_completed() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN

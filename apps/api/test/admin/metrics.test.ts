@@ -57,6 +57,9 @@ describe('the figures of the service', () => {
       .send({ reason: 'FOUND', resolvingMatchId: match!.id })
       .expect(200);
     await world.deliver();
+    // Sign-ups started are counted by a clock, which leaves the last minute alone.
+    await world.runClocks(new Date(Date.now() + 2 * 60 * 1000));
+    await world.runClocks(new Date(Date.now() + 3 * 60 * 1000));
 
     const metrics = await read();
 
@@ -80,13 +83,34 @@ describe('the figures of the service', () => {
     expect(await recorded(world)).toContain('METRICS_VIEWED');
   });
 
+  it('should count somebody who asked for a code and never typed it', async () => {
+    const before = (await read()).signups;
+    // The clocks of the tests run in the future: the count goes on from now.
+    const state = { until: new Date().toISOString() };
+    await world.prisma.systemFlag.update({
+      where: { key: 'metrics.signups' },
+      data: { value: state },
+    });
+    const person = world.person('gave-up');
+    await person.post('/auth/code').send({ email: person.email }).expect(202);
+    await person.post('/auth/code').send({ email: person.email }).expect(202);
+    // Whoever has an account is not signing up again.
+    await world.person('returning').post('/auth/code').send({ email: owner.email }).expect(202);
+    await world.deliver();
+
+    await world.runClocks(new Date(Date.now() + 5 * 60 * 1000));
+
+    const after = (await read()).signups;
+    expect([after.count, after.total]).toEqual([before.count, before.total + 1]);
+  });
+
   it('should count an account made without a code as started and finished', async () => {
     const before = (await read()).signups;
 
     await world.prisma.user.create({ data: { email: 'through-google@example.test' } });
 
     const after = (await read()).signups;
-    expect(after).toEqual({ count: before.count + 1, total: before.total + 1, ratio: 1 });
+    expect([after.count, after.total]).toEqual([before.count + 1, before.total + 1]);
   });
 
   it('should count only what happened between the two dates', async () => {
