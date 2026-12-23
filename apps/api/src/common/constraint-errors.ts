@@ -38,6 +38,7 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   ck_animals_collar_color: invalid,
   ck_animals_max_colors: invalid,
   ck_animals_shelter_state: null,
+  ck_animals_withdrawn_not_offered: { status: 409, code: 'CONTENT_WITHDRAWN' },
   trg_animals_anonymized_inert: anonymized,
   trg_animals_reclaimed_is_final: invalidTransition,
   trg_owners_not_on_anonymized: anonymized,
@@ -57,6 +58,8 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   ck_reports_public_zone_contains_point: null,
   ck_reports_published_complete: { status: 409, code: 'REPORT_INCOMPLETE' },
   ck_reports_reminders: null,
+  // Taken down by the administration: only it puts it back.
+  ck_reports_withdrawn_not_open: { status: 409, code: 'CONTENT_WITHDRAWN' },
   lost_reports_resolving_match_id_key: null,
   trg_public_point_frozen: null,
   trg_reports_resolving_match: invalid,

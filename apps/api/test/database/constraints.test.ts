@@ -205,6 +205,12 @@ describe('animals', () => {
     sql`UPDATE animals SET shelter_id = pg_temp.id(31) WHERE id = pg_temp.id(11)`,
   );
   rejects(
+    'offering a listing that was taken down',
+    'ck_animals_withdrawn_not_offered',
+    sql`UPDATE animals SET status = 'ADOPTION_AVAILABLE', shelter_id = pg_temp.id(31),
+withdrawn_at = now() WHERE id = pg_temp.id(14)`,
+  );
+  rejects(
     'anonymised animal keeping name',
     'ck_animals_anonymized',
     sql`UPDATE animals SET anonymized_at = now() WHERE id = pg_temp.id(14)`,
@@ -301,6 +307,11 @@ WHERE id = pg_temp.id(21)`,
     'phone without key version',
     'ck_reports_phone_key',
     sql`UPDATE lost_reports SET owner_phone_ciphertext = '\x01' WHERE id = pg_temp.id(21)`,
+  );
+  rejects(
+    'a report that was taken down and is still open',
+    'ck_reports_withdrawn_not_open',
+    sql`UPDATE lost_reports SET withdrawn_at = now() WHERE id = pg_temp.id(21)`,
   );
   rejects(
     'third reminder',
@@ -1165,7 +1176,7 @@ VALUES (pg_temp.id(362), pg_temp.id(341), pg_temp.id(351), pg_temp.id(321), 'OWN
     sql`UPDATE sightings SET status = 'WITHDRAWN', status_before_withdrawal = 'CONFIRMED', withdrawn_at = now() WHERE id = pg_temp.id(341);
 UPDATE sightings SET status = 'CONFIRMED', status_before_withdrawal = NULL WHERE id = pg_temp.id(341);
 UPDATE lost_reports SET status = 'WITHDRAWN', withdrawn_at = now() WHERE id = pg_temp.id(322);
-UPDATE lost_reports SET status = 'OPEN' WHERE id = pg_temp.id(322)`,
+UPDATE lost_reports SET status = 'OPEN', withdrawn_at = NULL WHERE id = pg_temp.id(322)`,
   );
   accepts(
     'archive and reopen keeping the accepted match',

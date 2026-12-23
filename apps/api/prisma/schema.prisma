@@ -476,16 +476,19 @@ model Animal {
   adoptionRequirements String?  @map("adoption_requirements")
 
   anonymizedAt DateTime? @map("anonymized_at") @db.Timestamptz(3)
+  /// A listing the administration took down, which cannot be offered again.
+  withdrawnAt  DateTime? @map("withdrawn_at") @db.Timestamptz(3)
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owners    AnimalOwner[]
-  reports   LostReport[]
-  sightings Sighting[]
-  photos    Photo[]
-  transfers Transfer[]
-  interests AdoptionInterest[]
-  shortCode ShortCode?
+  owners     AnimalOwner[]
+  reports    LostReport[]
+  sightings  Sighting[]
+  photos     Photo[]
+  transfers  Transfer[]
+  interests  AdoptionInterest[]
+  complaints Complaint[]
+  shortCode  ShortCode?
 
   @@index([shelterId, status])
   @@map("animals")
@@ -824,6 +827,7 @@ model Shelter {
   transfersReceived Transfer[]           @relation("TransferToShelter")
   interests         AdoptionInterest[]
   notifications     Notification[]
+  complaints        Complaint[]
 
   @@index([status])
   @@index([geo], type: Gist)
@@ -906,6 +910,8 @@ model Transfer {
 
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   resolvedAt DateTime? @map("resolved_at") @db.Timestamptz(3)
+  /// When the administrator looked at one a shelter recorded on its own.
+  reviewedAt DateTime? @map("reviewed_at") @db.Timestamptz(3)
 
   @@index([sightingId, status])
   @@index([animalId, status])
@@ -1049,6 +1055,10 @@ model Complaint {
   accountUserId  String?         @map("account_user_id") @db.Uuid
   account        User?           @relation("ReportedAccount", fields: [accountUserId], references: [id], onDelete: Cascade)
   origin         ComplaintOrigin @default(PERSON)
+  shelterId      String?         @map("shelter_id") @db.Uuid
+  shelter        Shelter?        @relation(fields: [shelterId], references: [id], onDelete: Cascade)
+  animalId       String?         @map("animal_id") @db.Uuid
+  animal         Animal?         @relation(fields: [animalId], references: [id], onDelete: Cascade)
   reporterUserId String?         @map("reporter_user_id") @db.Uuid
   reporter       User?           @relation("Reporter", fields: [reporterUserId], references: [id], onDelete: SetNull)
   reason         ComplaintReason
@@ -1063,6 +1073,9 @@ model Complaint {
   @@index([status, priority, createdAt])
   @@index([lostReportId])
   @@index([sightingId])
+  @@index([shelterId])
+  @@index([animalId])
+  @@index([accountUserId])
   @@map("complaints")
 }
 
