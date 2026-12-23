@@ -3,7 +3,7 @@
 // A way to reach whoever saw it, and who will see what they leave.
 import { Check, X } from '@phosphor-icons/react/dist/ssr';
 import { CATALOG_TEXTS, CURRENT_LOCATIONS, WARNING_TEXTS } from '@huellas/shared';
-import type { CurrentLocation, Locale } from '@huellas/shared';
+import type { CurrentLocation } from '@huellas/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ContactProblem } from '../../drafts/payload';
 import { ChipGroup } from '../../ui/ChipGroup';
@@ -33,7 +33,7 @@ export function ContactFields(props: Props) {
   const { inCustody, phone, email, currentLocation, onChange, problem, missingLocation } = props;
   const { explain = false, contact = true } = props;
   const t = useTranslations('sighting');
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const locations = CATALOG_TEXTS[locale].currentLocations;
 
   return (
