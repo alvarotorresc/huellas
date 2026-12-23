@@ -91,7 +91,7 @@ describe('a report nobody says anything about', () => {
     const mails = await round(world);
 
     expect(summary(mails)).toEqual(['REPORT_REMINDER → marta']);
-    expect(mails[0]!.subject).toBe('Seguimos buscando a Toby');
+    expect(mails[0]!.subject).toBe('El anuncio de Toby sigue abierto');
     link = tokenIn(mails, 'r');
     expect(await round(world)).toEqual([]);
     expect((await reportRow(world, toby.id)).reminderCount).toBe(1);

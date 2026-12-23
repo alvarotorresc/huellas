@@ -21,8 +21,8 @@
   },
   "REPORT_REMINDER": {
     "first": {
-      "title": "Seguimos buscando a {name}",
-      "body": "Han pasado 30 días y su anuncio sigue a la vista. Si quieres que siga así, confírmalo con un toque. Y si ya está en casa, cuánto nos alegramos: puedes cerrarlo cuando quieras."
+      "title": "El anuncio de {name} sigue abierto",
+      "body": "Han pasado 30 días y la gente de la zona lo sigue viendo. Si quieres que siga así, confírmalo con un toque. Si ya no hace falta, puedes cerrarlo cuando quieras, sin dar explicaciones."
     },
     "second": {
       "title": "El anuncio de {name} sigue aquí",
