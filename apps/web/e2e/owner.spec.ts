@@ -89,6 +89,8 @@ async function sighting(
     .click();
   await placeAndTime(page);
   await page.locator('input[type=file]').setInputFiles(await photoOf(page));
+  // The photo is made small first: moving on before would send the sighting bare.
+  await expect(page.getByRole('button', { name: 'Quitar la foto' })).toBeVisible();
   await page.getByRole('button', { name: 'Seguir' }).click();
   if (custody) await page.getByText('En mi casa', { exact: true }).click();
   if (contact) await page.getByRole('textbox', { name: /Correo/ }).fill(contact);
@@ -147,8 +149,11 @@ test('Marta loses her dog, two people see him and he comes home', async ({ page,
   await test.step('the second tap on the same spot shows how to reach Lucía', async () => {
     await page
       .getByRole('link', { name: /lo tiene alguien/ })
+      // Hers: the one the database was seeded with names a neighbourhood.
+      .filter({ hasNotText: 'Triana' })
       .first()
       .click();
+    await expect(page.getByRole('heading', { name: new RegExp(`parece a ${PET}`) })).toBeVisible();
     await page.getByRole('button', { name: 'Aplica', exact: true }).click();
     // The same tap twice is not an answer.
     await page.waitForTimeout(500);

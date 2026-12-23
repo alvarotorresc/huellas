@@ -11,9 +11,14 @@ test('the map lists what is around and opens a report by its code', async ({ pag
   await page.getByLabel('Dirección o código del cartel').fill('calle betis');
   await page.getByRole('button', { name: /CALLE BETIS/ }).click();
   await expect(page.getByRole('link', { name: new RegExp(SEEDED.name) })).toBeVisible();
-  await page.getByRole('button', { name: 'Vistos' }).click();
+  const onlySightings = async () => {
+    await page.getByRole('button', { name: /^Filtros/ }).click();
+    await page.getByRole('button', { name: 'Vistos' }).click();
+    await page.getByRole('button', { name: /^Ver: / }).click();
+  };
+  await onlySightings();
   await expect(page.getByRole('link', { name: new RegExp(SEEDED.name) })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Vistos' }).click();
+  await onlySightings();
 
   await page.getByLabel('Dirección o código del cartel').fill(SEEDED.code);
   await page.getByRole('button', { name: `Abrir el anuncio ${SEEDED.code}` }).click();
@@ -26,7 +31,13 @@ test('nothing asks for the location until it is wanted', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
 
-  await expect(page.getByRole('link', { name: new RegExp(SEEDED.name) })).toBeVisible();
+  // Whatever is nearest by now, something is listed.
+  await expect(
+    page
+      .getByRole('region', { name: /Cerca de/ })
+      .getByRole('listitem')
+      .first(),
+  ).toBeVisible();
 });
 
 test('no screen spills sideways, from a small phone to a desktop', async ({ page }) => {
