@@ -142,7 +142,7 @@ describe('publishing without an account', () => {
 
     const response = await visitor().publish(seenDog(paris, { contact: { email: email() } }));
 
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(400);
     expect(errorOf(response)).toMatchObject({
       code: 'OUTSIDE_ACTIVE_COUNTRY',
       message: 'De momento solo se puede publicar en España.',

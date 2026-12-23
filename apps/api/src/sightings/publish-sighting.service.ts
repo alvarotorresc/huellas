@@ -169,7 +169,7 @@ export class PublishSightingService {
   ): Promise<bigint[]> {
     assertNotInTheFuture(data.occurredAt);
     if (!(await this.geo.countryAt(this.prisma, data.location))) {
-      throw new AppError('OUTSIDE_ACTIVE_COUNTRY', 409);
+      throw new AppError('OUTSIDE_ACTIVE_COUNTRY', 400);
     }
     if (userId) {
       return takeAllowance(this.limits, this.logger, request, [

@@ -239,6 +239,16 @@ describe('editing', () => {
     expect((await rowOf(id)).comment).toBe('Sigue allí');
   });
 
+  it('should answer a place outside the country as publishing does', async () => {
+    const { act } = await published();
+
+    const response = await act('patch').send({
+      location: { lat: 48.85, lng: 2.35, source: 'DEVICE' },
+    });
+
+    expect([response.status, errorOf(response).code]).toEqual([400, 'OUTSIDE_ACTIVE_COUNTRY']);
+  });
+
   it('should keep the rules between fields', async () => {
     const { id, act } = await published({ collar: 'YES', collarColor: 'BLACK' });
 

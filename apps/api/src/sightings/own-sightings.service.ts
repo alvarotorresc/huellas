@@ -125,7 +125,7 @@ export class OwnSightingsService {
       const { lat, lng } = after.location;
       const moved = lat !== before.location.lat || lng !== before.location.lng;
       if (moved && !(await this.geo.countryAt(tx, after.location))) {
-        throw new AppError('OUTSIDE_ACTIVE_COUNTRY', 409);
+        throw new AppError('OUTSIDE_ACTIVE_COUNTRY', 400);
       }
       // The published zone only moves with the place itself.
       const zone = moved ? publicPoint(after.location) : null;
