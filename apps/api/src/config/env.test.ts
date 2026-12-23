@@ -36,15 +36,6 @@ describe('parseEnv', () => {
     expect(() => parseEnv({})).toThrow(/DATABASE_URL/);
   });
 
-  it('should require the secret of the published zones in production', () => {
-    const production = { DATABASE_URL, NODE_ENV: 'production' };
-
-    expect(() => parseEnv(production)).toThrow(/FUZZ_SECRET/);
-    expect(() => parseEnv({ ...production, FUZZ_SECRET: 'short' })).toThrow(/FUZZ_SECRET/);
-    expect(parseEnv({ ...production, FUZZ_SECRET: 'x'.repeat(32) }).NODE_ENV).toBe('production');
-    expect(parseEnv({ DATABASE_URL, FUZZ_SECRET: '' }).FUZZ_SECRET).toBeUndefined();
-  });
-
   it('should name the invalid variable without printing its value', () => {
     const attempt = () => parseEnv({ DATABASE_URL: 'mysql://user:hunter2@host/db' });
 

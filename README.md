@@ -87,7 +87,6 @@ The rest have a local default. Production needs the ones marked, or the API does
 | ------------------------- | ------------- | ------------------------------------------------------------ |
 | `APP_SECRET`              | Required      | At least 32 characters; keys for codes, limits and captcha   |
 | `CONTACT_KEYS_FILE`       | Required      | Keys that encrypt contacts, see [`crypto`][crypto]           |
-| `FUZZ_SECRET`             | Required      | At least 32 characters; hides exact points. Never change it  |
 | `WEB_URL`, `API_URL`      | Required      | Origins of the web and of the API, for links and redirects   |
 | `PHOTO_DIR`               | Required      | Folder of the photos                                         |
 | `MEDIA_URL_SECRET`        | Required      | At least 32 characters; signs the addresses of photos        |

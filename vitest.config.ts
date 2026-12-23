@@ -25,7 +25,7 @@ export default defineConfig({
         ...minimum(85),
         // Where a mistake shows a contact, an exact point or somebody else's data.
         'packages/shared/src/matching/**': minimum(95),
-        'packages/shared/src/geo/fuzz.ts': minimum(95),
+        'packages/shared/src/geo/zone.ts': minimum(95),
         'apps/api/src/auth/**': minimum(95),
         'apps/api/src/crypto/**': minimum(95),
       },
