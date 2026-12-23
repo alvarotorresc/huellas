@@ -156,7 +156,7 @@ describe('telling that an animal was seen', () => {
     await userEvent.clear(screen.getByLabelText(/que ayude/));
     await userEvent.type(screen.getByLabelText(/Número de chip/), '12');
     await press('Seguir');
-    expect(screen.getByText(/entre 9 y 15/)).toBeTruthy();
+    expect(screen.getByText(/tiene 15 cifras/)).toBeTruthy();
     await userEvent.clear(screen.getByLabelText(/Número de chip/));
     await press('Añadir color, tamaño y señas');
     await press('Negro');
