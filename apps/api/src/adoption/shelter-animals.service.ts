@@ -115,6 +115,8 @@ export class ShelterAnimalsService {
         },
       });
       if (!status || status === animal.status) return;
+      // Offering one taken in goes through `create`, which checks nobody claimed it.
+      if (animal.status === 'AT_SHELTER') throw new AppError('INVALID_TRANSITION', 409);
       await this.animals.setStatus(tx, animalId, status, 'MEMBER');
       if (status === 'ADOPTED') await this.closeSightings(tx, animalId);
     });

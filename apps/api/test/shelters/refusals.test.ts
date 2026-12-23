@@ -275,6 +275,14 @@ describe('handing an animal over', () => {
     ]);
     const taken = dataOf<ShelterTransfer>(await handover(unreachable.sighting.id).expect(201));
     expect(taken.status).toBe('ACCEPTED');
+    // Its new profile is offered by asking to, not by editing its status.
+    const [profile] = dataOf<ShelterAnimal[]>(await lucia.get(`/shelters/${shelterId}/animals`));
+    const path = `/shelters/${shelterId}/animals/${profile!.id}`;
+    expect(profile!.status).toBe('AT_SHELTER');
+    expect(await codeOfRefusal(lucia.patch(path).send({ status: 'ADOPTION_AVAILABLE' }))).toEqual([
+      409,
+      'INVALID_TRANSITION',
+    ]);
     expect(await codeOfRefusal(handover(unreachable.sighting.id))).toEqual([
       409,
       'SIGHTING_NOT_AVAILABLE',
