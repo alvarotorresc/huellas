@@ -796,7 +796,15 @@
       "VET": "Está en un veterinario",
       "SHELTER": "Está en una protectora"
     },
-    "otherTime": "Otra hora"
+    "otherTime": "Otra hora",
+    "stillTitle": "¿Sigues buscando a {name}?",
+    "stillBody": "Con un toque el anuncio sigue en marcha. Sin respuesta, se archiva a los 90 días.",
+    "renew": "Sí, sigo buscando",
+    "renewed": "Anotado. El anuncio de {name} sigue en marcha.",
+    "archivedTitle": "El anuncio de {name} está archivado",
+    "archivedBody": "Ya no sale en el mapa. Si sigues buscando, vuelve a abrirlo.",
+    "reopen": "Volver a abrirlo",
+    "reopened": "El anuncio de {name} vuelve a estar en marcha."
   },
   "landing": {
     "title": "Un momento",

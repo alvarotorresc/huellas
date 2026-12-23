@@ -136,6 +136,17 @@ export const closeReport = (id: string, body: CloseLostReport) =>
     (answer) => answer.data,
   );
 
+/** "I am still looking": the reminders start over. */
+export const renewReport = (id: string) =>
+  request(`${reportPath(id)}/renew`, { method: 'POST', schema: ownerLostReportSchema }).then(
+    (answer) => answer.data,
+  );
+
+export const reopenReport = (id: string) =>
+  request(`${reportPath(id)}/reopen`, { method: 'POST', schema: ownerLostReportSchema }).then(
+    (answer) => answer.data,
+  );
+
 export const updateAnimalFromReport = (id: string) =>
   request(`${reportPath(id)}/update-animal`, { method: 'POST', schema: animalSchema }).then(
     (answer) => answer.data,

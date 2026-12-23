@@ -240,3 +240,22 @@
 .home h1 {
   padding-inline: 52px;
 }
+
+/* The answer to the reminder, above everything else of the report. */
+.still,
+.kept {
+  margin: 0 var(--space-5);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-soft);
+}
+
+.still {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.kept {
+  background: var(--color-home-soft);
+  font: var(--type-data);
+}

@@ -167,6 +167,7 @@ export function MineScreen() {
       matches={matches.data}
       error={matches.error}
       onRetry={matches.reload}
+      onReport={replaceReport}
       view={params.get('view') === 'map' ? 'map' : 'list'}
       onView={(view) => router.replace(at(view === 'map' ? '&view=map' : ''))}
       at={at}

@@ -20,6 +20,7 @@ import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useRouter } from 'next/navigation';
 import styles from './Mine.module.css';
+import { StillLooking } from './StillLooking';
 import { pendingCount } from './useReports';
 
 interface Props {
@@ -29,6 +30,7 @@ interface Props {
   matches: OwnerMatch[] | undefined;
   error: unknown;
   onRetry: () => void;
+  onReport: (report: OwnerLostReport) => void;
   view: 'list' | 'map';
   onView: (view: 'list' | 'map') => void;
   at: (query: string) => string;
@@ -40,7 +42,8 @@ function timeKey({ contactRequest, sighting }: OwnerMatch) {
   return sighting.inCustody ? ('heldAt' as const) : ('seenAt' as const);
 }
 
-export function Overview({ report, others, matches, error, onRetry, view, onView, at }: Props) {
+export function Overview(props: Props) {
+  const { report, others, matches, error, onRetry, onReport, view, onView, at } = props;
   const t = useTranslations('mine');
   const routes = useRoutes();
   const router = useRouter();
@@ -100,6 +103,8 @@ export function Overview({ report, others, matches, error, onRetry, view, onView
           </p>
         </div>
       </header>
+
+      <StillLooking report={report} onChange={onReport} />
 
       <Segmented
         label={t('view')}

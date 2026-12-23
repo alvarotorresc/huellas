@@ -305,3 +305,41 @@ describe('correcting the report', () => {
     expect(api.of(PUT)[1]!.body).toEqual({ phone: '+34600000000' });
   });
 });
+
+describe('the reminder of a report', () => {
+  const RENEW = `POST /api/v1/lost-reports/${reportId}/renew`;
+  const REOPEN = `POST /api/v1/lost-reports/${reportId}/reopen`;
+
+  it('should keep the report open with one tap', async () => {
+    const api = fakeApi(
+      routes({
+        [REPORTS]: { data: [{ ...ownerReport, reminderCount: 1 }] },
+        [RENEW]: { data: { ...ownerReport, reminderCount: 0 } },
+      }),
+    );
+    renderWithTexts(<MineScreen />);
+
+    expect(await heading('¿Sigues buscando a Toby?')).toBeTruthy();
+    await press('Sí, sigo buscando');
+
+    expect(await screen.findByText(/sigue en marcha/)).toBeTruthy();
+    expect(api.of(RENEW)).toHaveLength(1);
+  });
+
+  it('should bring an archived one back, and say when it cannot', async () => {
+    const archived = { ...ownerReport, status: 'ARCHIVED' };
+    fakeApi(
+      routes({
+        [REPORTS]: { data: [archived] },
+        [REOPEN]: [{ error: 'REPORT_CANNOT_REOPEN', status: 409 }, { data: ownerReport }],
+      }),
+    );
+    renderWithTexts(<MineScreen />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Volver a abrirlo' }));
+    expect(await screen.findByText(/ya no se puede reabrir/)).toBeTruthy();
+    await press('Volver a abrirlo');
+
+    expect(await screen.findByText(/vuelve a estar en marcha/)).toBeTruthy();
+  });
+});
