@@ -309,8 +309,10 @@ describe('the phone number', () => {
 describe('explore', () => {
   // Far from everything else in the database, so that only this set is found.
   const here = { lat: 43.0097, lng: -7.5567 };
-  const near = { lat: 43.0197, lng: -7.5567 };
-  const far = { lat: 43.097, lng: -7.5567 };
+  // Two and seven kilometres away: the published zone of each moves up to half a
+  // kilometre, which must not take it out of its range of distance.
+  const near = { lat: 43.0277, lng: -7.5567 };
+  const far = { lat: 43.077, lng: -7.5567 };
   let lost: OwnerLostReport;
   let seen: string;
   let held: string;
