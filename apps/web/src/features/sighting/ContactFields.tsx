@@ -2,7 +2,7 @@
 
 // A way to reach whoever saw it, and who will see what they leave.
 import { Check, X } from '@phosphor-icons/react/dist/ssr';
-import { CATALOG_TEXTS, CURRENT_LOCATIONS } from '@huellas/shared';
+import { CATALOG_TEXTS, CURRENT_LOCATIONS, WARNING_TEXTS } from '@huellas/shared';
 import type { CurrentLocation, Locale } from '@huellas/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ContactProblem } from '../../drafts/payload';
@@ -33,7 +33,8 @@ export function ContactFields(props: Props) {
   const { inCustody, phone, email, currentLocation, onChange, problem, missingLocation } = props;
   const { explain = false, contact = true } = props;
   const t = useTranslations('sighting');
-  const locations = CATALOG_TEXTS[useLocale() as Locale].currentLocations;
+  const locale = useLocale() as Locale;
+  const locations = CATALOG_TEXTS[locale].currentLocations;
 
   return (
     <>
@@ -69,6 +70,10 @@ export function ContactFields(props: Props) {
             }
             onChange={(event) => onChange({ phone: event.target.value })}
           />
+          {/* Whoever has the animal can only be asked first, or take a yes back, by email. */}
+          {inCustody && !email.trim() && (
+            <p className={styles.invite}>{WARNING_TEXTS[locale].LEAVE_AN_EMAIL_TOO}</p>
+          )}
           <TextField
             type="email"
             label={t('email')}
@@ -103,7 +108,9 @@ export function ContactFields(props: Props) {
           </ul>
         </div>
       )}
-      {explain && phone.trim() && !email.trim() && <p className={styles.hint}>{t('onlyPhone')}</p>}
+      {explain && !inCustody && phone.trim() && !email.trim() && (
+        <p className={styles.hint}>{t('onlyPhone')}</p>
+      )}
     </>
   );
 }

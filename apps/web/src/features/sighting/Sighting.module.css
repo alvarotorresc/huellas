@@ -160,6 +160,13 @@
   font: var(--type-small);
 }
 
+.invite {
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+  font: var(--type-data);
+}
+
 .faceTitle {
   margin-bottom: calc(var(--space-2) * -1);
 }

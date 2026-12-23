@@ -170,7 +170,7 @@ describe('telling that an animal was seen', () => {
     expect(screen.getByText(/deja un teléfono o un correo/)).toBeTruthy();
     await userEvent.click(screen.getByRole('radio', { name: 'En un veterinario' }));
     await userEvent.type(screen.getByLabelText('Teléfono'), '600000000');
-    expect(screen.getByText(/podrás corregirlo/)).toBeTruthy();
+    expect(screen.getByText(/así te preguntamos antes de dar tu teléfono/)).toBeTruthy();
     await press('Enviar el aviso');
 
     await heading('Gracias');
