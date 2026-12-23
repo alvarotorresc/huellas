@@ -11,6 +11,7 @@ import {
   report as readReport,
   reportMatches,
   setOwnerPhone,
+  updateAnimalFromReport,
   updateReport,
 } from '../../api/owner';
 import { newKeys } from '../../drafts/loss-draft';
@@ -85,6 +86,9 @@ export function useLossSend({ draftRef, update, onDone, onRefused }: Options) {
     async (reportId: string): Promise<Outcome> => {
       setSending('publish');
       const published = await publishReport(reportId, draftRef.current.keys.publish);
+      // A profile born with this report gets its photo too, for next time. Nobody
+      // waits for it: the report is already out.
+      if (!draftRef.current.animalId) void updateAnimalFromReport(reportId).catch(() => undefined);
       return { kind: 'published', report: published };
     },
     [draftRef],

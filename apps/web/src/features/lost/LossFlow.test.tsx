@@ -219,6 +219,7 @@ describe('a loss told from scratch', () => {
         ...sign,
         'GET /api/v1/animals': { data: [] },
         [`POST /api/v1/lost-reports/${reportId}/photos`]: { status: 201, data: photo },
+        [`POST /api/v1/lost-reports/${reportId}/update-animal`]: { data: withPhoto },
       }),
     );
     renderWithTexts(<LossFlow />);
@@ -236,6 +237,10 @@ describe('a loss told from scratch', () => {
     expect(api.of('POST /api/v1/lost-reports')[0]!.body).toMatchObject({
       animal: { species: 'DOG', name: 'Toby', colors: ['BROWN'], size: 'MEDIUM' },
     });
+    // The new profile keeps the photo of the report.
+    await waitFor(() =>
+      expect(api.of(`POST /api/v1/lost-reports/${reportId}/update-animal`)).toHaveLength(1),
+    );
   });
 
   it('should bring back what was written after leaving', async () => {
