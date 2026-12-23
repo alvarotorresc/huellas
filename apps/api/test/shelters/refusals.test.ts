@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import type {
   CreatedSighting,
+  PublicShelterPage,
   ShelterAnimal,
   ShelterSighting,
   ShelterTransfer,
@@ -366,5 +367,132 @@ describe('the animals offered for adoption', () => {
 
     expect(await world.prisma.adoptionInterest.count()).toBe(0);
     await takenIn(lucia, shelterId, { colors: ['BROWN'] });
+  });
+});
+
+describe('the public page and the profile', () => {
+  it('should answer alike for whatever is not there', async () => {
+    for (const id of ['not-a-shelter', randomUUID()]) {
+      expect(await codeOfRefusal(stranger.get(`/public/shelters/${id}`))).toEqual([
+        404,
+        'NOT_AVAILABLE',
+      ]);
+    }
+    for (const code of ['nonsense', 'ZZZZZ']) {
+      const attempt = stranger
+        .post(`/public/animals/${code}/interests`)
+        .set('Idempotency-Key', randomUUID())
+        .send({ name: 'Ana', email: 'ana@example.test' });
+      expect(await codeOfRefusal(attempt)).toEqual([404, 'NOT_AVAILABLE']);
+    }
+  });
+
+  it('should keep the seat of a shelter in an active country', async () => {
+    const path = `/shelters/${shelterId}`;
+
+    expect(await codeOfRefusal(lucia.patch(path).send({ location: ABROAD }))).toEqual([
+      400,
+      'OUTSIDE_ACTIVE_COUNTRY',
+    ]);
+    const moved = await lucia.patch(path).send({ location: NEARBY, publicPhone: null }).expect(200);
+    expect(moved.body).toMatchObject({ data: { location: NEARBY, publicPhone: null } });
+  });
+
+  it('should list an adopted animal as such until its adopter has the profile', async () => {
+    const offered = await lucia
+      .post(`/shelters/${shelterId}/animals`)
+      .set('Idempotency-Key', randomUUID())
+      .send({ animal: { species: 'DOG', name: 'Duna' } })
+      .expect(201);
+    const { id, code } = dataOf<ShelterAnimal>(offered);
+    const path = `/shelters/${shelterId}/animals/${id}`;
+    await lucia
+      .post(`${path}/photos`)
+      .set('Idempotency-Key', randomUUID())
+      .attach('file', await picture(), 'duna.jpg')
+      .expect(201);
+    await lucia.patch(path).send({ status: 'ADOPTION_RESERVED' }).expect(200);
+    await lucia.patch(path).send({ status: 'ADOPTED' }).expect(200);
+
+    const page = await stranger.get(`/public/shelters/${shelterId}`).expect(200);
+    const listed = dataOf<PublicShelterPage>(page).animals.find((animal) => animal.code === code)!;
+
+    expect(listed.status).toBe('ADOPTED');
+    // No longer public, so it opens only with the signature the page carries.
+    await stranger.get(listed.photos[0]!.urls.thumb.replace(/^.*\/api\/v1/, '')).expect(200);
+  });
+});
+
+describe('a sighting the shelter can no longer act on', () => {
+  it('should not be closed nor handed over', async () => {
+    const held = await takenIn(lucia, shelterId, { colors: ['GREY'] });
+    const passerby = await seen(world.person('tourist'));
+    const rows = { where: { id: { in: [held.id, passerby.sighting.id] } } };
+    const close = () => lucia.post(`/shelters/${shelterId}/sightings/${held.id}/close`);
+    const handover = () =>
+      lucia
+        .post(`/shelters/${shelterId}/transfers/handover`)
+        .set('Idempotency-Key', randomUUID())
+        .send({ sightingId: passerby.sighting.id, handedOverByNote: 'A neighbour' });
+
+    // As the administration leaves what it withdraws.
+    await world.prisma.sighting.updateMany({
+      ...rows,
+      data: { status: 'WITHDRAWN', statusBeforeWithdrawal: 'ACTIVE' },
+    });
+    expect(await codeOfRefusal(close())).toEqual([409, 'CONTENT_WITHDRAWN']);
+    expect(await codeOfRefusal(handover())).toEqual([409, 'CONTENT_WITHDRAWN']);
+
+    await world.prisma.sighting.updateMany({
+      ...rows,
+      data: { status: 'ACTIVE', statusBeforeWithdrawal: null },
+    });
+    await world.prisma.sighting.updateMany({ ...rows, data: { status: 'ARCHIVED' } });
+    expect(await codeOfRefusal(close())).toEqual([409, 'SIGHTING_NOT_EDITABLE']);
+    expect(await codeOfRefusal(handover())).toEqual([409, 'SIGHTING_NOT_AVAILABLE']);
+    const unknown = lucia.post(`/shelters/${shelterId}/sightings/${randomUUID()}/close`);
+    expect(await codeOfRefusal(unknown)).toEqual([404, 'NOT_FOUND']);
+  });
+});
+
+describe('leaving with invitations out', () => {
+  it('should cancel them when the shelter freezes, and keep a deleted account out', async () => {
+    const eva = await world.person('eva2').signUp();
+    const leo = await world.person('leo').signUp();
+    const iris = await world.person('iris').signUp();
+    const other = (await foundShelter(world, admin, eva, { organisationName: 'Segunda' }))
+      .shelterId;
+    await reauthenticate(world, eva);
+    const invited = await eva
+      .post(`/shelters/${other}/members`)
+      .send({ email: leo.email })
+      .expect(201);
+    const { id } = dataOf<{ id: string }>(invited);
+    await eva.post(`/shelters/${other}/members`).send({ email: iris.email }).expect(201);
+    await world.deliver();
+    await leo.post(`/member-invitations/${id}/accept`).expect(200);
+    await leo.post(`/member-invitations/${id}/accept`).expect(200);
+
+    // Another member stays, so the shelter goes on without the one who left.
+    await reauthenticate(world, leo);
+    await leo.delete('/me').send({}).expect(204);
+    expect(await world.prisma.shelter.findUniqueOrThrow({ where: { id: other } })).toMatchObject({
+      status: 'ACTIVE',
+    });
+    expect(await world.prisma.shelterMember.count({ where: { id, userId: null } })).toBe(1);
+
+    const members = dataOf<{ id: string; you: boolean }[]>(
+      await eva.get(`/shelters/${other}/members`),
+    );
+    const mine = members.find((member) => member.you)!.id;
+    await eva
+      .delete(`/shelters/${other}/members/${mine}`)
+      .send({ confirmFreeze: true })
+      .expect(204);
+
+    expect(
+      await world.prisma.shelterMember.count({ where: { status: 'INVITED', shelterId: other } }),
+    ).toBe(0);
+    expect(dataOf<unknown[]>(await iris.get('/member-invitations'))).toEqual([]);
   });
 });
