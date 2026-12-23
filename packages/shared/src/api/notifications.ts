@@ -16,6 +16,8 @@ export const NOTIFICATION_STATES = [
   'CONFIRMED_ELSEWHERE',
   /** The pair has an answer already. */
   'DECIDED',
+  /** The confirmation that was announced has been taken back. */
+  'REVERTED',
   /** Not to be shown any more. */
   'UNAVAILABLE',
 ] as const;
@@ -30,6 +32,8 @@ export const notificationDestinationSchema = z.strictObject({
   reportCode: z.string().optional(),
   sightingId: z.uuid().optional(),
   matchId: z.uuid().optional(),
+  /** For the list of zone alerts: from when to show it. */
+  since: instant.optional(),
   /** For the screens of shelters and of the administration. */
   entity: z.strictObject({ type: z.enum(ENTITY_TYPES), id: z.uuid() }).optional(),
 });

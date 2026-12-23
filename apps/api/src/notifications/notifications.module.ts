@@ -6,6 +6,8 @@ import type { Env } from '../config/env.js';
 import { MailModule } from '../mail/mail.module.js';
 import { API_URL, Composer, WEB_URL } from './composer.js';
 import { NotificationDispatcher } from './dispatcher.js';
+import { DestinationsController } from './destinations.controller.js';
+import { Destinations } from './destinations.js';
 import { EmailChangeMail } from './email-change-notice.js';
 import { parseApiUrl, parseWebUrl } from './notifications.config.js';
 import { NotificationsErasureStep } from './notifications.erasure.js';
@@ -17,6 +19,7 @@ import { NotificationTracking } from './tracking.js';
 @Global()
 @Module({
   imports: [MailModule],
+  controllers: [DestinationsController],
   providers: [
     {
       provide: WEB_URL,
@@ -34,6 +37,7 @@ import { NotificationTracking } from './tracking.js';
     { provide: NOTIFICATION_PORT, useExisting: NotificationOutbox },
     NotificationDispatcher,
     NotificationTracking,
+    Destinations,
     NotificationsErasureStep,
     { provide: EMAIL_CHANGE_NOTICE, useClass: EmailChangeMail },
   ],
