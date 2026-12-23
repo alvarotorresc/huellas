@@ -1,4 +1,35 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { DirectoryController } from './directory.controller.js';
+import { DirectoryService } from './directory.service.js';
+import { MembersService } from './members.service.js';
+import { ProfileService } from './profile.service.js';
+import { ShelterAccess } from './shelter-access.js';
+import {
+  MembershipsErasureStep,
+  VerificationRequestsErasureStep,
+} from './shelters-erasure.steps.js';
+import { SheltersController } from './shelters.controller.js';
+import { AdminVerificationController, VerificationController } from './verification.controller.js';
+import { VerificationService } from './verification.service.js';
 
-@Module({})
+// Global: shelter sightings, transfers and adoption ask who may act for a shelter.
+@Global()
+@Module({
+  controllers: [
+    DirectoryController,
+    SheltersController,
+    VerificationController,
+    AdminVerificationController,
+  ],
+  providers: [
+    ShelterAccess,
+    DirectoryService,
+    MembersService,
+    ProfileService,
+    VerificationService,
+    MembershipsErasureStep,
+    VerificationRequestsErasureStep,
+  ],
+  exports: [ShelterAccess],
+})
 export class SheltersModule {}
