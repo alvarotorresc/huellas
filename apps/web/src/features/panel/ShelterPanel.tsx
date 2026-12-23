@@ -171,7 +171,7 @@ export function ShelterPanel({ shelterId, shelters }: Props) {
             );
           })}
         </nav>
-        <div className={styles.who} data-surface="block">
+        <div className={styles.who}>
           <p>
             <strong>{profile.data?.name ?? shelters.find((s) => s.id === shelterId)?.name}</strong>
           </p>

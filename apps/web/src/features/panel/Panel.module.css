@@ -122,6 +122,7 @@
   grid-row: 1;
   min-width: 0;
   padding: 0 var(--space-4);
+  color: var(--color-text-muted);
   font: var(--type-small);
   text-align: right;
 }
@@ -140,14 +141,6 @@
 
 .who a[data-wide] {
   display: none;
-}
-
-/* The salmon block belongs to the side menu; on a phone it is just the name. */
-@media (max-width: 899px) {
-  .side .who {
-    background: transparent;
-    color: var(--color-text-muted);
-  }
 }
 
 .main {
@@ -797,7 +790,11 @@ li[data-selected] .waiting {
     text-align: center;
   }
 
+  /* At the foot of the menu, on a salmon block with the cat. */
   .who {
+    --color-focus: var(--color-on-block);
+    background: var(--color-salmon);
+    color: var(--color-on-block);
     display: block;
     margin-top: auto;
     text-align: left;
