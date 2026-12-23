@@ -13,9 +13,11 @@ import styles from './Sighting.module.css';
 interface Props {
   onPhoto: (dataUrl: string, blob: Blob) => void;
   title?: string;
+  /** While it is true, what is sent would go without the photo. */
+  onPreparing?: (preparing: boolean) => void;
 }
 
-export function PhotoInput({ onPhoto, title }: Props) {
+export function PhotoInput({ onPhoto, title, onPreparing }: Props) {
   const t = useTranslations('sighting');
   const [preparing, setPreparing] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -27,6 +29,7 @@ export function PhotoInput({ onPhoto, title }: Props) {
     input.value = '';
     if (!file) return;
     setPreparing(true);
+    onPreparing?.(true);
     setFailed(false);
     try {
       const blob = await reducePhoto(file);
@@ -35,6 +38,7 @@ export function PhotoInput({ onPhoto, title }: Props) {
       setFailed(true);
     } finally {
       setPreparing(false);
+      onPreparing?.(false);
     }
   };
 

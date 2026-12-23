@@ -48,6 +48,22 @@ export function withPictures(options: { webp?: boolean; sizes?: number[] } = {})
   return encoded;
 }
 
+/** A phone that takes its time with a photo, until it is told to finish. */
+export function withSlowPictures(): () => void {
+  withPictures();
+  let finish = () => {};
+  vi.stubGlobal(
+    'createImageBitmap',
+    vi.fn(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ width: 4000, height: 3000, close: vi.fn() });
+        }),
+    ),
+  );
+  return () => finish();
+}
+
 /** jsdom has random numbers but no hashing. */
 export function withCrypto(): void {
   vi.stubGlobal('crypto', webcrypto);

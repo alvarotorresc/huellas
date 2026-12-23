@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyDraft, loadDraft, saveDraft } from '../../drafts/sighting-draft';
-import { setOnline, withGeolocation, withPictures } from '../../testing/browser';
+import { setOnline, withGeolocation, withPictures, withSlowPictures } from '../../testing/browser';
 import { dataOf, fakeApi } from '../../testing/fake-api';
 import { created, explanation, openReport, ownSighting } from '../../testing/fixtures';
 import { router, setQuery } from '../../testing/navigation';
@@ -134,6 +134,28 @@ describe('telling that an animal was seen', () => {
       areaLabel: 'Sevilla',
       occurredAt: new Date('2026-12-20T10:00').toISOString(),
     });
+  });
+
+  it('should wait for the photo before leaving its step', async () => {
+    const finish = withSlowPictures();
+    fakeApi({});
+    renderWithTexts(<SightingFlow />);
+    await userEvent.click(screen.getByRole('radio', { name: 'Perro' }));
+    await press(/No, lo he visto suelto/);
+    await press('Aquí: usar mi ubicación');
+    await press('Seguir');
+    await userEvent.upload(
+      screen.getByLabelText(/Hacer o elegir una foto/),
+      new File(['x'], 'dog.jpg', { type: 'image/jpeg' }),
+    );
+
+    await press('Seguir');
+    expect(screen.queryByRole('button', { name: 'Enviar el aviso' })).toBeNull();
+
+    act(() => finish());
+    await screen.findByRole('button', { name: 'Quitar la foto' });
+    await press('Seguir');
+    expect(screen.getByRole('button', { name: 'Enviar el aviso' })).toBeTruthy();
   });
 
   it('should ask whoever holds it for a way to reach them and where it is', async () => {

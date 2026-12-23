@@ -1,7 +1,7 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { withPictures } from '../../testing/browser';
+import { withPictures, withSlowPictures } from '../../testing/browser';
 import { fakeApi } from '../../testing/fake-api';
 import { animal, me, photo } from '../../testing/fixtures';
 import { router, setQuery } from '../../testing/navigation';
@@ -68,6 +68,31 @@ describe('my animals', () => {
     });
     const [upload] = api.of(`POST /api/v1/animals/${animal.id}/photos`);
     expect(upload!.headers.get('idempotency-key')).toBeTruthy();
+  });
+
+  it('should not save while the photo is still being prepared', async () => {
+    setQuery('new=1');
+    const finish = withSlowPictures();
+    const api = fakeApi({
+      [LIST]: { data: [] },
+      [ME]: { data: me },
+      'POST /api/v1/animals': { status: 201, data: animal },
+      [`POST /api/v1/animals/${animal.id}/photos`]: { status: 201, data: photo },
+    });
+    renderWithTexts(<AnimalsScreen />);
+    await userEvent.click(await screen.findByRole('radio', { name: 'Perro' }));
+    await userEvent.upload(
+      screen.getByLabelText(/Añadir una foto/),
+      new File(['x'], 'toby.jpg', { type: 'image/jpeg' }),
+    );
+
+    await press('Guardar la ficha');
+    expect(api.of('POST /api/v1/animals')).toHaveLength(0);
+
+    act(() => finish());
+    await screen.findByRole('button', { name: /Foto de/ });
+    await press('Guardar la ficha');
+    await waitFor(() => expect(api.of(`POST /api/v1/animals/${animal.id}/photos`)).toHaveLength(1));
   });
 
   it('should ask which animal it is', async () => {

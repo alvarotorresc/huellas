@@ -2,6 +2,7 @@
 
 import { Trash } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { chipOf, commentProblem } from '../../drafts/payload';
 import type { SightingDraft } from '../../drafts/sighting-draft';
 import { Block, Question, TopBar } from '../../ui/Block';
@@ -26,6 +27,7 @@ export function StepPhoto({ draft, update, onBack, onNext }: Props) {
   const { photo, comment, chipNumber } = draft;
   const badComment = commentProblem(comment);
   const badChip = chipNumber.trim() !== '' && !chipOf(chipNumber);
+  const [preparing, setPreparing] = useState(false);
 
   return (
     <>
@@ -60,6 +62,7 @@ export function StepPhoto({ draft, update, onBack, onNext }: Props) {
           </>
         ) : (
           <PhotoInput
+            onPreparing={setPreparing}
             onPhoto={(dataUrl) =>
               update({ photo: { dataUrl, focal: { x: 0.5, y: 0.5 }, sensitive: false } })
             }
@@ -88,6 +91,7 @@ export function StepPhoto({ draft, update, onBack, onNext }: Props) {
       </div>
       <div className={styles.bottom}>
         <Button
+          loading={preparing}
           onClick={() => {
             if (!badComment && !badChip) onNext();
           }}

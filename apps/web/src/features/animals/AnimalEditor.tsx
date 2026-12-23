@@ -45,6 +45,7 @@ export function AnimalEditor({ animal, onSaved, onDeleted, justCreated = false }
   );
   const [picture, setPicture] = useState<{ dataUrl: string; focal: { x: number; y: number } }>();
   const [saving, setSaving] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const [saved, setSaved] = useState(justCreated);
   const [problem, setProblem] = useState<string>();
   const [deleting, setDeleting] = useState(false);
@@ -139,6 +140,7 @@ export function AnimalEditor({ animal, onSaved, onDeleted, justCreated = false }
       ) : (
         <PhotoInput
           title={t('addPhoto')}
+          onPreparing={setPreparing}
           onPhoto={(dataUrl) => setPicture({ dataUrl, focal: { x: 0.5, y: 0.5 } })}
         />
       )}
@@ -148,7 +150,11 @@ export function AnimalEditor({ animal, onSaved, onDeleted, justCreated = false }
         <p role="alert" className={styles.error}>
           {problem}
         </p>
-        <Button type="submit" loading={saving} loadingLabel={t('saving')}>
+        <Button
+          type="submit"
+          loading={saving || preparing}
+          loadingLabel={saving ? t('saving') : t('save')}
+        >
           {t('save')}
         </Button>
         <p role="status" className={styles.hint}>
