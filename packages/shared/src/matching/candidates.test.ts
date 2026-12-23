@@ -11,6 +11,7 @@ function candidate(
 ): Candidate {
   const { score = 50, chip = null, ...rest } = overrides;
   return {
+    id: 'a',
     result: { ...scored, score, chip },
     inCustody: false,
     occurredAt: hoursAfter(0),
@@ -35,6 +36,18 @@ describe('compareCandidates', () => {
   it('should order by chip, score, custody, recency and distance', () => {
     expect([...ranked].reverse().sort(compareCandidates)).toEqual(ranked);
     expect([...ranked].sort(compareCandidates)).toEqual(ranked);
+  });
+
+  it('should order ties by identifier, whatever order they arrive in', () => {
+    const tied = ['b', 'c', 'a'].map((id) => candidate({ id }));
+
+    expect([...tied].sort(compareCandidates).map(({ id }) => id)).toEqual(['a', 'b', 'c']);
+    expect(
+      [...tied]
+        .reverse()
+        .sort(compareCandidates)
+        .map(({ id }) => id),
+    ).toEqual(['a', 'b', 'c']);
   });
 
   it('should treat identical candidates as equal', () => {

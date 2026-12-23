@@ -45,6 +45,7 @@ function asCandidate(match: MatchInContext) {
   const lost = reportSubject(match.lostReport);
   const seen = sightingSubject(match.sighting);
   return {
+    id: match.sighting.id,
     // Ordering only reads the number and the chip of a result.
     result: { score: match.score, chip: explanationOf(match)?.chip ?? null } as ScoreResult,
     inCustody: match.sighting.inCustody,
@@ -53,7 +54,7 @@ function asCandidate(match: MatchInContext) {
   };
 }
 
-/** Most alike first, then whoever has the animal, the latest and the nearest. */
+/** Most alike first, then whoever has the animal, the latest and the nearest, never at random. */
 export function byRelevance(a: MatchInContext, b: MatchInContext): number {
   return compareCandidates(asCandidate(a), asCandidate(b));
 }

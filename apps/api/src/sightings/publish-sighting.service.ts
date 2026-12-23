@@ -306,6 +306,7 @@ export class PublishSightingService {
           score: match.score,
           explanation,
           order: {
+            id: match.lostReport.id,
             result: { score: match.score, chip, explanation, pointsInPlay: 0 },
             inCustody: sighting.inCustody,
             occurredAt: sighting.occurredAt,

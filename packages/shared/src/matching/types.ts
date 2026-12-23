@@ -59,6 +59,8 @@ export interface ScoreResult {
 
 /** A scored pair, with what is needed to order it among others. */
 export interface Candidate {
+  /** Of what is listed. Settles ties, so that a list never changes order by itself. */
+  id: string;
   result: ScoreResult;
   /** Whoever published the sighting has the animal. */
   inCustody: boolean;

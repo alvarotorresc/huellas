@@ -92,7 +92,8 @@ describe('worked examples', () => {
   });
 
   it('should put Toby before Nala for whoever saw the dog', () => {
-    const candidates = [nala, toby].map((report) => ({
+    const candidates = [nala, toby].map((report, index) => ({
+      id: `${index}`,
       result: scoreMatch(report, betterLook),
       inCustody: false,
       occurredAt: betterLook.at,
