@@ -1,17 +1,17 @@
-// The frame of the main screens: the brand above on large screens, the three
-// places below on phones.
-import { Eye, House, MapTrifold } from '@phosphor-icons/react/dist/ssr';
+// The frame of the main screens: the brand above on large screens, the places
+// below on phones.
 import { appConfig } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Wordmark } from '../../ui/brand/Wordmark';
-import { NavBar } from '../../ui/NavBar';
 import { useRoutes } from './routes';
 import styles from './Shell.module.css';
+import { Tabs } from './Tabs';
+import type { Place } from './Tabs';
 
 interface Props {
-  current?: 'home' | 'explore' | 'mine';
+  current?: Place;
   /** The screen fills the window and scrolls inside, like a map. */
   fill?: boolean;
   /** The screen starts with a salmon block, which the header continues. */
@@ -22,11 +22,13 @@ interface Props {
 export function Shell({ current, fill = false, onBlock = false, children }: Props) {
   const t = useTranslations('shell');
   const routes = useRoutes();
-  const items = [
-    { key: 'home', label: t('home'), href: routes.home, icon: House },
-    { key: 'explore', label: t('map'), href: routes.explore, icon: MapTrifold },
-    { key: 'sighting', label: t('report'), href: routes.sighting, icon: Eye },
-  ].map((item) => ({ ...item, current: item.key === current }));
+  const links = [
+    { key: 'explore', label: t('map'), href: routes.explore },
+    { key: 'sighting', label: t('report'), href: routes.sighting },
+    { key: 'mine', label: t('myReport'), href: routes.mine },
+    { key: 'animals', label: t('animals'), href: routes.animals },
+    { key: 'account', label: t('account'), href: routes.account },
+  ];
 
   return (
     <div className={[styles.shell, fill && styles.fill].filter(Boolean).join(' ')}>
@@ -42,8 +44,12 @@ export function Shell({ current, fill = false, onBlock = false, children }: Prop
           <Wordmark />
         </Link>
         <nav className={styles.links}>
-          {items.slice(1).map((item) => (
-            <Link key={item.key} href={item.href} aria-current={item.current ? 'page' : undefined}>
+          {links.map((item) => (
+            <Link
+              key={item.key}
+              href={item.href}
+              aria-current={item.key === current ? 'page' : undefined}
+            >
               {item.label}
             </Link>
           ))}
@@ -53,7 +59,7 @@ export function Shell({ current, fill = false, onBlock = false, children }: Prop
         {children}
       </main>
       <div className={styles.tabs}>
-        <NavBar items={items} />
+        <Tabs current={current} />
       </div>
     </div>
   );

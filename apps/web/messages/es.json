@@ -153,7 +153,11 @@
     "map": "Mapa",
     "report": "Avisar",
     "toContent": "Saltar al contenido",
-    "homeLink": "{brand}, ir al inicio"
+    "homeLink": "{brand}, ir al inicio",
+    "mine": "Mi anuncio",
+    "myReport": "Mi anuncio",
+    "animals": "Mis animales",
+    "account": "Mi cuenta"
   },
   "home": {
     "title": "¿Se ha perdido?",
@@ -174,7 +178,16 @@
     "codeTitle": "¿Tienes el código de un cartel?",
     "free": "{brand} es gratis, no lleva publicidad y no vende tus datos.",
     "appTitle": "¿Qué ha pasado?",
-    "titleSeen": "¿Lo has visto?"
+    "titleSeen": "¿Lo has visto?",
+    "account": "Tu cuenta",
+    "mineLead": "{pending, plural, =0 {{total, plural, =0 {Todavía no hay avisos.} one {Has mirado el aviso que hay.} other {Has mirado los # avisos.}}} one {Hay un aviso por mirar.} other {Hay # avisos por mirar.}}",
+    "mineOpen": "Ver sus avisos",
+    "mineOthers": "{count, plural, one {Tienes otro anuncio abierto.} other {Tienes otros # anuncios abiertos.}}",
+    "draftTitle": "El anuncio de {name} está a medias",
+    "draftBody": "Lo que pusiste está guardado en este móvil.",
+    "draftGoOn": "Seguir donde lo dejé",
+    "yourAnimal": "tu animal",
+    "authError": "No hemos podido entrar con Google. Prueba otra vez o usa tu correo."
   },
   "sources": {
     "title": "Datos de",

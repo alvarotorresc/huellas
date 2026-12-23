@@ -7,7 +7,7 @@ import type { OwnerLostReport } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { OfflineBanner, ErrorState, LoadingList } from '../../ui/States';
 import { Block, Question } from '../../ui/Block';
 import { SignIn } from '../account/SignIn';
@@ -24,6 +24,7 @@ import { EditReport } from './EditReport';
 import { MatchScreen } from './MatchScreen';
 import styles from './Mine.module.css';
 import { Overview } from './Overview';
+import { keepMyReport, summaryOf } from './useMyReport';
 import { chosenReport, useMatches, useReports } from './useReports';
 
 export function MineScreen() {
@@ -37,6 +38,12 @@ export function MineScreen() {
   const list = useReports(Boolean(session));
   const report = list.data && chosenReport(list.data, params.get('report'));
   const matches = useMatches(report?.id);
+  // The tab and the home screen show what was last seen here.
+  useEffect(() => {
+    if (!list.data || !matches.data || report?.status !== 'OPEN') return;
+    const open = list.data.filter((each) => each.status === 'OPEN').length;
+    keepMyReport(summaryOf(report, matches.data, open));
+  }, [list.data, matches.data, report]);
   /** It has just been closed here: the moment to say so, once. */
   const [justClosed, setJustClosed] = useState<string>();
 
@@ -117,6 +124,7 @@ export function MineScreen() {
           onKeep={() => router.push(at(''))}
           onClosed={(closed) => {
             setJustClosed(closed.id);
+            keepMyReport(null);
             replaceReport(closed);
             router.replace(at(''));
           }}

@@ -1,5 +1,5 @@
 // The front door: what happened, the two answers and what is near.
-import { Eye, MapTrifold, Megaphone } from '@phosphor-icons/react/dist/ssr';
+import { Eye, MapTrifold, Megaphone, UserCircle } from '@phosphor-icons/react/dist/ssr';
 import { appConfig } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -10,6 +10,7 @@ import { CodeForm } from '../places/CodeForm';
 import { useRoutes } from '../shell/routes';
 import { Shell } from '../shell/Shell';
 import { Sources } from '../shell/Sources';
+import { Comeback } from './Comeback';
 import styles from './Home.module.css';
 import { NearbySection } from './NearbySection';
 
@@ -23,10 +24,16 @@ export function HomeView() {
       <div className={styles.hero} data-surface="block">
         <div className={styles.top}>
           <Wordmark className={styles.brand} />
-          <Link href={routes.explore} className={styles.mapLink} aria-label={t('seeMap')}>
-            <MapTrifold weight="bold" aria-hidden="true" />
-          </Link>
+          <span className={styles.links}>
+            <Link href={routes.explore} className={styles.mapLink} aria-label={t('seeMap')}>
+              <MapTrifold weight="bold" aria-hidden="true" />
+            </Link>
+            <Link href={routes.account} className={styles.mapLink} aria-label={t('account')}>
+              <UserCircle weight="bold" aria-hidden="true" />
+            </Link>
+          </span>
         </div>
+        <Comeback />
         <div className={styles.intro}>
           <h1>
             <span className={styles.short}>{t('appTitle')}</span>
