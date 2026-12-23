@@ -18,13 +18,17 @@
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@huellas/shared": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
+    "altcha-lib": "^2.10.0",
     "maplibre-gl": "^6.23.1",
     "next": "^16.5.3",
     "next-intl": "^4.17.4",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
