@@ -456,3 +456,9 @@
   font: var(--type-data);
   text-underline-offset: 4px;
 }
+
+.essentials {
+  display: grid;
+  gap: var(--space-5);
+  padding-bottom: var(--space-4);
+}

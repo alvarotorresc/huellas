@@ -1,5 +1,6 @@
 // Data as the API answers it. The fixtures test checks each one against its schema.
 import type {
+  AnimalDto,
   AuthorSighting,
   CreatedSighting,
   ExploreCard,
@@ -146,3 +147,17 @@ export const created = (changes: Partial<CreatedSighting> = {}): CreatedSighting
   bornLinked: false,
   ...changes,
 });
+
+export const me = { id: '01890000-0000-7000-8000-000000000002', email: 'marta@example.test' };
+
+export const animal: AnimalDto = {
+  id: '01890000-0000-7000-8000-000000000021',
+  code: 'H-3QW7K',
+  status: 'AT_HOME',
+  species: 'DOG',
+  name: 'Toby',
+  ...traits,
+  chipNumber: '941000000000001',
+  photos: [],
+  reports: [],
+};

@@ -22,6 +22,7 @@ import type {
 } from '@huellas/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { ChipGroup } from '../../ui/ChipGroup';
 import { ColorPicker } from '../../ui/ColorPicker';
 import { MarksPicker } from '../../ui/MarksPicker';
@@ -42,6 +43,11 @@ interface Props {
   value: TraitValues;
   onChange: (changes: Partial<TraitValues>) => void;
   startOpen?: boolean;
+  /** Colours and size are asked in sight, for whoever needs both to publish. */
+  essentials?: boolean;
+  moreLabel?: string;
+  /** Further questions, folded away with the rest. */
+  children?: ReactNode;
 }
 
 /** A question with its answers and the one for "I do not know". */
@@ -74,34 +80,48 @@ function Choice<Key extends string>({
   );
 }
 
-export function Traits({ value, onChange, startOpen = false }: Props) {
+export function Traits({
+  value,
+  onChange,
+  startOpen = false,
+  essentials = false,
+  moreLabel,
+  children,
+}: Props) {
   const t = useTranslations('sighting');
   const texts = CATALOG_TEXTS[useLocale() as Locale];
   const [open, setOpen] = useState(startOpen);
   const Caret = open ? CaretUp : CaretDown;
 
+  const basics = (
+    <>
+      <ColorPicker value={value.colors} onChange={(colors) => onChange({ colors })} />
+      <Choice
+        label={t('size')}
+        values={SIZES}
+        texts={texts.sizes.values}
+        absent={texts.sizes.absent}
+        value={value.size}
+        onChange={(size) => onChange({ size })}
+      />
+    </>
+  );
+
   return (
     <div className={styles.traits}>
+      {essentials && <div className={styles.essentials}>{basics}</div>}
       <button
         type="button"
         className={styles.more}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {t('more')}
+        {moreLabel ?? t('more')}
         <Caret weight="bold" aria-hidden="true" />
       </button>
       {open && (
         <div className={styles.traitList}>
-          <ColorPicker value={value.colors} onChange={(colors) => onChange({ colors })} />
-          <Choice
-            label={t('size')}
-            values={SIZES}
-            texts={texts.sizes.values}
-            absent={texts.sizes.absent}
-            value={value.size}
-            onChange={(size) => onChange({ size })}
-          />
+          {!essentials && basics}
           <Choice
             label={t('coat')}
             values={COAT_LENGTHS}
@@ -140,6 +160,7 @@ export function Traits({ value, onChange, startOpen = false }: Props) {
             value={{ marks: value.marks, noMarksSeen: value.noMarksSeen }}
             onChange={onChange}
           />
+          {children}
         </div>
       )}
     </div>
