@@ -26,7 +26,7 @@ export class ErrorFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const { status, code, details } = this.describe(exception);
-    const body = { error: { code, message: messageFor(code), details } };
+    const body = { error: { code, message: ERROR_MESSAGES[DEFAULT_LOCALE][code], details } };
 
     host.switchToHttp().getResponse<Response>().status(status).json(body);
   }
@@ -52,12 +52,6 @@ export class ErrorFilter implements ExceptionFilter {
     }
     return { status, code: CODE_BY_STATUS[status] ?? fallbackCode(status) };
   }
-}
-
-// Only the generic codes have a text here; the client translates the rest by code.
-function messageFor(code: ApiErrorCode): string {
-  const messages: Partial<Record<ApiErrorCode, string>> = ERROR_MESSAGES[DEFAULT_LOCALE];
-  return messages[code] ?? code;
 }
 
 function statusOf(exception: unknown): number {

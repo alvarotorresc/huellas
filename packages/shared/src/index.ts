@@ -1,4 +1,4 @@
-export * from './api.js';
+export * from './api/index.js';
 export * from './app-config.js';
 export * from './catalogs/index.js';
 export * from './domain/index.js';

@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import type { Type } from '@nestjs/common';
+import type { DynamicModule, Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module.js';
@@ -18,7 +18,7 @@ const logs: string[] = [];
 const sink = { write: (line: string) => logs.push(line) };
 
 export async function createTestApp(
-  options: { controllers?: Type[]; env?: Record<string, string> } = {},
+  options: { controllers?: Type[]; imports?: DynamicModule[]; env?: Record<string, string> } = {},
 ): Promise<TestApp> {
   const env = parseEnv({
     NODE_ENV: 'test',
@@ -29,7 +29,7 @@ export async function createTestApp(
   logs.length = 0;
 
   const module = await Test.createTestingModule({
-    imports: [AppModule.forRoot(env, sink)],
+    imports: [AppModule.forRoot(env, sink), ...(options.imports ?? [])],
     controllers: options.controllers ?? [],
   }).compile();
 

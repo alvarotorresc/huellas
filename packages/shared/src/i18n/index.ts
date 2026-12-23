@@ -1,3 +1,4 @@
+import type { ErrorCode } from '../api/errors.js';
 import type { DistanceBand, TimeBand } from '../geo/bands.js';
 import type { Attribute } from '../matching/constants.js';
 import type {
@@ -17,9 +18,9 @@ import type {
 } from '../domain/enums.js';
 import type { Locale } from '../locales.js';
 import esCatalogs from './es/catalogs.json' with { type: 'json' };
+import esErrors from './es/errors.json' with { type: 'json' };
 import esMatching from './es/matching.json' with { type: 'json' };
 import esNotifications from './es/notifications.json' with { type: 'json' };
-import esText from './es/text.json' with { type: 'json' };
 
 export { formatText } from './format.js';
 
@@ -110,5 +111,5 @@ export type NotificationTexts = Record<Exclude<NotificationKey, keyof MessageVar
 /** Fill their placeholders with `formatText`. */
 export const NOTIFICATION_TEXTS: Record<Locale, NotificationTexts> = { es: esNotifications };
 
-/** Texts about free text fields. */
-export const TEXT_FIELD_TEXTS: Record<Locale, { contactInText: string }> = { es: esText };
+/** What people read for each error code of the API. */
+export const ERROR_MESSAGES: Record<Locale, Record<ErrorCode, string>> = { es: esErrors };

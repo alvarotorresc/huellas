@@ -125,7 +125,10 @@ describe('constraint errors', () => {
     const response = await request(test.app.getHttpServer()).post('/api/samples').expect(400);
 
     expect(response.body).toEqual({
-      error: { code: 'CONTACT_REQUIRED', message: 'CONTACT_REQUIRED' },
+      error: {
+        code: 'CONTACT_REQUIRED',
+        message: 'Si tienes al animal contigo, deja un teléfono o un correo.',
+      },
     });
     expect(test.logs.join()).toContain('"constraint":"trg_custody_requires_contact"');
     expect(await prisma.sighting.count()).toBe(0);
