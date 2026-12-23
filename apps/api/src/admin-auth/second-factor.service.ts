@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { appConfig } from '@huellas/shared';
 import type { Request } from 'express';
 import { Secret, TOTP } from 'otpauth';
@@ -25,7 +25,8 @@ export class SecondFactorService {
     private readonly prisma: PrismaService,
     private readonly limiter: RateLimitService,
     private readonly logger: PinoLogger,
-    @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
+    // Without the crypto module the secret cannot be kept, and only this stops working.
+    @Optional() @Inject(CONTACT_CRYPTO) private readonly crypto?: ContactCrypto,
   ) {}
 
   /** The only time the secret and the recovery codes leave the server. */
@@ -40,7 +41,7 @@ export class SecondFactorService {
     const recoveryCodes = Array.from({ length: RECOVERY_CODES }, () =>
       randomBytes(10).toString('hex').match(/.{4}/g)!.join('-'),
     );
-    const { data, keyVersion } = this.crypto.encrypt(secret.base32, aad(userId));
+    const { data, keyVersion } = this.cipher().encrypt(secret.base32, aad(userId));
     const factor = {
       secretCiphertext: data,
       keyVersion,
@@ -104,7 +105,7 @@ export class SecondFactorService {
     { secretCiphertext, keyVersion }: { secretCiphertext: Uint8Array; keyVersion: number },
     code: string,
   ): Promise<boolean> {
-    const base32 = this.crypto.decrypt(secretCiphertext, keyVersion, aad(userId));
+    const base32 = this.cipher().decrypt(secretCiphertext, keyVersion, aad(userId));
     const totp = new TOTP({ secret: Secret.fromBase32(base32) });
     const delta = totp.validate({ token: code, window: 1 });
     if (delta === null) return false;
@@ -132,6 +133,11 @@ export class SecondFactorService {
       SET recovery_code_hashes = array_remove(recovery_code_hashes, ${hash})
       WHERE user_id = ${userId}::uuid AND ${hash} = ANY(recovery_code_hashes)`;
     return spent === 1;
+  }
+
+  private cipher(): ContactCrypto {
+    if (!this.crypto) throw new AppError('SERVICE_UNAVAILABLE', 503);
+    return this.crypto;
   }
 
   private async factor(userId: string) {

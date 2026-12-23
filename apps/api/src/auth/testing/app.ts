@@ -1,7 +1,7 @@
 // The application with the modules of others replaced by doubles, and the few
 // things every account test does: ask for a code, read it and sign in.
 import 'reflect-metadata';
-import { randomInt, randomUUID } from 'node:crypto';
+import { createCipheriv, createDecipheriv, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { Global, Module } from '@nestjs/common';
 import type { Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -10,9 +10,12 @@ import request from 'supertest';
 import { vi } from 'vitest';
 import { AppModule } from '../../app.module.js';
 import { CAPTCHA_CONFIG } from '../../captcha/captcha.service.js';
+import { CONTACT_CRYPTO } from '../../common/ports/contact-crypto.port.js';
+import type { ContactCrypto } from '../../common/ports/contact-crypto.port.js';
 import { NOTIFICATION_PORT } from '../../common/ports/notification.port.js';
 import type { NotificationRequest } from '../../common/ports/notification.port.js';
 import { parseEnv } from '../../config/env.js';
+import { CryptoModule } from '../../crypto/crypto.module.js';
 import { configureApp } from '../../create-app.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { AuthChallengeKind } from '../../generated/prisma/client.js';
@@ -35,6 +38,30 @@ export interface Session {
   token: string;
   userId: string;
   email: string;
+}
+
+/** Authenticated encryption with a throwaway key, bound to its place like the real one. */
+function fakeCrypto(): ContactCrypto {
+  const key = randomBytes(32);
+  return {
+    encrypt(plain, aad) {
+      const iv = randomBytes(12);
+      const cipher = createCipheriv('aes-256-gcm', key, iv).setAAD(Buffer.from(aad));
+      const data = Buffer.concat([cipher.update(plain), cipher.final()]);
+      return {
+        data: new Uint8Array(Buffer.concat([iv, cipher.getAuthTag(), data])),
+        keyVersion: 1,
+      };
+    },
+    decrypt(sealed, _keyVersion, aad) {
+      const data = Buffer.from(sealed);
+      const decipher = createDecipheriv('aes-256-gcm', key, data.subarray(0, 12))
+        .setAAD(Buffer.from(aad))
+        .setAuthTag(data.subarray(12, 28));
+      return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]).toString();
+    },
+    digest: (email) => email,
+  };
 }
 
 /** A visitor with an address of its own, so that limits do not mix between tests. */
@@ -145,6 +172,13 @@ export async function createHarness(
   })
   class Doubles {}
 
+  @Global()
+  @Module({
+    providers: [{ provide: CONTACT_CRYPTO, useFactory: fakeCrypto }],
+    exports: [CONTACT_CRYPTO],
+  })
+  class FakeCrypto {}
+
   const module = await Test.createTestingModule({
     imports: [
       AppModule.forRoot(env, { write: (line: string) => logs.push(line) }),
@@ -153,6 +187,8 @@ export async function createHarness(
   })
     .overrideModule(NotificationsModule)
     .useModule(Doubles)
+    .overrideModule(CryptoModule)
+    .useModule(FakeCrypto)
     .overrideProvider(AUTH_CONFIG)
     .useValue({ ...parseAuthConfig({}), ...options.auth })
     // A proof of work that takes no time.

@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { AuditService } from '../audit/audit.service.js';
 import { createHarness } from '../auth/testing/app.js';
 import type { Harness, Session } from '../auth/testing/app.js';
+import { SecondFactorService } from './second-factor.service.js';
 
 /** A route somebody adds later, without remembering to protect it. */
 @Controller('v1')
@@ -95,6 +96,14 @@ describe('administration', { timeout: 30_000 }, () => {
       expect(body(response).error.code).toBe('SECOND_FACTOR_REQUIRED');
     }
     await verify('123456').expect(400);
+  });
+
+  it('should say it cannot enrol while nothing can encrypt the secret', async () => {
+    const bare = new SecondFactorService(harness.prisma, undefined as never, undefined as never);
+
+    await expect(bare.enroll({ userId: admin.userId } as never)).rejects.toMatchObject({
+      code: 'SERVICE_UNAVAILABLE',
+    });
   });
 
   it('should enrol once the authenticator proves it works', async () => {
