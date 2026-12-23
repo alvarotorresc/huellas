@@ -142,6 +142,7 @@ export function EditReport({ report, onSaved, onBack }: Props) {
         choices={['now', 'hour', 'other']}
         mapLabel={t('placeMapLabel')}
         whenLabel={t('lostWhen')}
+        choiceLabels={{ other: t('otherTime') }}
         note={t('zoneNote')}
       />
       <div className={styles.body}>

@@ -150,7 +150,11 @@ describe('a sighting', () => {
 
     expect(await screen.findByRole('link', { name: 'Llamar' })).toBeTruthy();
     expect(screen.getByText(/nunca pide dinero/)).toBeTruthy();
-    expect(screen.getByText(/En un veterinario/)).toBeTruthy();
+    expect(screen.getByText(/Está en un veterinario/)).toBeTruthy();
+    // The contact comes first and takes the focus.
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { name: 'Ya puedes contactar' }),
+    );
     await press('Añadirlos al anuncio');
     expect(await screen.findByText('Añadido a tu anuncio.')).toBeTruthy();
   });

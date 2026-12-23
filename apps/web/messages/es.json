@@ -767,7 +767,15 @@
     "phoneRemoved": "Ya no se muestra. Quien lo pidió antes lo sigue teniendo.",
     "heldAt": "{time}, lo tiene alguien",
     "seenAt": "{time}",
-    "askedAt": "{time}, esperando permiso"
+    "askedAt": "{time}, esperando permiso",
+    "reachTitle": "Ya puedes contactar",
+    "told": "Le hemos escrito para que sepa que le vas a contactar.",
+    "where": {
+      "HOME": "Lo tiene en su casa",
+      "VET": "Está en un veterinario",
+      "SHELTER": "Está en una protectora"
+    },
+    "otherTime": "Otra hora"
   },
   "landing": {
     "title": "Un momento",

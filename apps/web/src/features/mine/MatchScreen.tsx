@@ -10,7 +10,7 @@ import type {
 } from '@huellas/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { applyMatchFields, decideMatch } from '../../api/owner';
 import { TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
@@ -20,6 +20,7 @@ import { ToastRegion } from '../../ui/Toast';
 import type { ToastMessage } from '../../ui/Toast';
 import { placeOf } from '../match/explain';
 import { MatchCard } from '../match/MatchCard';
+import { useWhen } from '../animal/describe';
 import { useErrorText } from '../shell/useErrorText';
 import { ContactSection } from './ContactSection';
 import styles from './Mine.module.css';
@@ -59,6 +60,15 @@ export function MatchScreen({
   const [result, setResult] = useState<MatchDecisionResult>();
   const match = matches?.find((each) => each.id === matchId);
   const name = report.name ?? t('yourAnimal');
+  const when = useWhen();
+  const accepted = match?.status === 'ACCEPTED';
+  const reachRef = useRef<HTMLHeadingElement>(null);
+  // The answer that was expected comes into sight, wherever the screen was.
+  useEffect(() => {
+    if (!accepted) return;
+    reachRef.current?.focus();
+    window.scrollTo(0, 0);
+  }, [accepted]);
 
   const replace = (next: OwnerMatch) =>
     onMatches(matches!.map((each) => (each.id === next.id ? next : each)));
@@ -125,44 +135,51 @@ export function MatchScreen({
         <p role="alert" className={styles.error}>
           {problem}
         </p>
+        {accepted && (
+          <section className={styles.reach} aria-labelledby="reach-title">
+            <h1 id="reach-title" ref={reachRef} tabIndex={-1}>
+              {t('reachTitle')}
+            </h1>
+            <ContactSection match={match} given={result?.contact} />
+            {result?.suggestedFields && (
+              <SuggestedFields matchId={match.id} fields={result.suggestedFields} />
+            )}
+            {similar.length > 0 && (
+              <section className={styles.similar}>
+                <h2>{t('similar')}</h2>
+                <ul>
+                  {similar.map((each) => (
+                    <li key={each.id}>
+                      <Link href={at(`&match=${each.id}`)}>
+                        {[
+                          placeOf(each, locale),
+                          when.short(each.sighting.occurredAt, each.sighting.location),
+                        ]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <Button variant="secondary" onClick={onClose}>
+              {t('alreadyHome', { name })}
+            </Button>
+            <Button variant="text" onClick={() => void decide('PENDING')}>
+              {t('notMine', { name })}
+            </Button>
+          </section>
+        )}
         <MatchCard
           report={report}
           match={match}
-          level="h1"
+          level={accepted ? 'h2' : 'h1'}
           canAccept={report.status === 'OPEN'}
           busy={busy}
           onDecide={(decision: Decision) => void decide(STATUS[decision])}
           onChange={() => void decide('PENDING')}
-        >
-          {match.status === 'ACCEPTED' && (
-            <>
-              <ContactSection match={match} given={result?.contact} />
-              {result?.suggestedFields && (
-                <SuggestedFields matchId={match.id} fields={result.suggestedFields} />
-              )}
-              {similar.length > 0 && (
-                <section className={styles.similar}>
-                  <h2>{t('similar')}</h2>
-                  <ul>
-                    {similar.map((each) => (
-                      <li key={each.id}>
-                        <Link href={at(`&match=${each.id}`)}>
-                          {placeOf(each, locale) ?? t('sighting')}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-              <Button variant="secondary" onClick={onClose}>
-                {t('alreadyHome', { name })}
-              </Button>
-              <Button variant="text" onClick={() => void decide('PENDING')}>
-                {t('notMine', { name })}
-              </Button>
-            </>
-          )}
-        </MatchCard>
+        />
       </div>
       <ToastRegion toast={toast} onDismiss={() => setToast(null)} />
     </>

@@ -1,9 +1,8 @@
 'use client';
 
 // How to reach whoever saw it, once confirmed.
-import { CATALOG_TEXTS } from '@huellas/shared';
 import type { OwnerMatch, RevealedContactDto } from '@huellas/shared';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { matchContact } from '../../api/owner';
@@ -21,7 +20,6 @@ interface Props {
 
 export function ContactSection({ match, given }: Props) {
   const t = useTranslations('mine');
-  const locale = useLocale();
   const errorText = useErrorText();
   const [read, setRead] = useState<RevealedContactDto | 'none'>();
   const [problem, setProblem] = useState<unknown>();
@@ -61,18 +59,25 @@ export function ContactSection({ match, given }: Props) {
   if (empty) return <p className={styles.waiting}>{t('noContact')}</p>;
 
   const { sighting } = match;
+  // Said to the owner: the catalogue words it as whoever has the animal would.
   const where =
     person.kind === 'PERSON' && person.currentLocation
-      ? CATALOG_TEXTS[locale].currentLocations[person.currentLocation]
+      ? t(`where.${person.currentLocation}`)
       : undefined;
 
   return (
-    <ContactCard
-      name={person.kind === 'SHELTER' ? person.name : t(sighting.inCustody ? 'holder' : 'witness')}
-      district={[sighting.areaLabel, where].filter(Boolean).join(' · ')}
-      phone={person.kind === 'SHELTER' ? person.publicPhone : person.phone}
-      email={person.kind === 'SHELTER' ? person.publicEmail : person.email}
-      photo={sighting.photo ? photoSource(sighting.photo, 'thumb') : undefined}
-    />
+    <>
+      {/* Whoever left an address has been written to about this. */}
+      {person.kind === 'PERSON' && person.email && <p>{t('told')}</p>}
+      <ContactCard
+        name={
+          person.kind === 'SHELTER' ? person.name : t(sighting.inCustody ? 'holder' : 'witness')
+        }
+        district={[sighting.areaLabel, where].filter(Boolean).join(' · ')}
+        phone={person.kind === 'SHELTER' ? person.publicPhone : person.phone}
+        email={person.kind === 'SHELTER' ? person.publicEmail : person.email}
+        photo={sighting.photo ? photoSource(sighting.photo, 'thumb') : undefined}
+      />
+    </>
   );
 }

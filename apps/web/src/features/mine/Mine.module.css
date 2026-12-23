@@ -224,3 +224,23 @@
   display: grid;
   gap: var(--space-3);
 }
+
+.reach {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.reach h1:focus {
+  outline: 0;
+}
+
+.header {
+  padding-inline: max(0px, calc((100% - 560px) / 2));
+}
+
+/* Room for the way out, on the right of the biggest words of the product. */
+.home h1 {
+  padding-inline: 52px;
+}

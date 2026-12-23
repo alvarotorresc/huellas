@@ -5,7 +5,6 @@
 import { CONTACT_REQUEST_TEXTS, MATCHING_TEXTS } from '@huellas/shared';
 import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 import { DecisionButtons } from '../../ui/DecisionButtons';
 import type { Decision } from '../../ui/DecisionButtons';
 import { MatchExplanation } from '../../ui/MatchExplanation';
@@ -35,8 +34,6 @@ interface Props {
   busy?: boolean;
   /** Heading level: the first thing on its own screen, or one of a list. */
   level?: 'h1' | 'h2';
-  /** Below the answers: the contact, once shown. */
-  children?: ReactNode;
 }
 
 export function useSightingTitle() {
@@ -62,7 +59,6 @@ export function MatchCard({
   canAccept = true,
   busy = false,
   level: Heading = 'h2',
-  children,
 }: Props) {
   const t = useTranslations('match');
   const locale = useLocale();
@@ -74,6 +70,10 @@ export function MatchCard({
   const [mine] = report.photos;
   const moment = when.short(sighting.occurredAt, sighting.location);
   const reasons = reasonsOf(match, { locale, name });
+  const summary = text.summary(sighting);
+  const details = text.details(sighting);
+  // "A dog." says nothing that the title has not.
+  const described = details.length > 0 || summary !== text.noun(sighting);
 
   return (
     <article className={styles.card}>
@@ -122,7 +122,7 @@ export function MatchCard({
         />
       )}
 
-      <p>{[`${text.summary(sighting)}.`, ...text.details(sighting)].join(' ')}</p>
+      {described && <p>{[`${summary}.`, ...details].join(' ')}</p>}
       {(sighting.comment || sighting.marksNote) && (
         <blockquote className={styles.quote}>
           {[sighting.marksNote, sighting.comment].filter(Boolean).map((words) => (
@@ -157,7 +157,6 @@ export function MatchCard({
           />
         </div>
       )}
-      {children}
     </article>
   );
 }
