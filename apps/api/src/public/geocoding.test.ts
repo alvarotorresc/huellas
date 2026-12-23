@@ -176,4 +176,14 @@ describe('a loss placed with the location of the phone', () => {
     expect(report.areaLabel).toBe('Triana, Sevilla');
     expect(requests.some((url) => url.pathname === '/reverseGeocode')).toBe(false);
   });
+
+  it('should leave the profile born with it with its photo', async () => {
+    const person = await newPerson(harness);
+
+    const report = await publishedReport(person);
+
+    const photos = await harness.prisma.photo.findMany({ where: { animalId: report.animalId } });
+    expect(photos).toHaveLength(report.photos.length);
+    expect(photos.length).toBeGreaterThan(0);
+  });
 });

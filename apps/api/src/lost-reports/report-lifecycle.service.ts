@@ -7,6 +7,7 @@ import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { takeAllowance } from '../common/allowance.js';
 import { AppError } from '../common/app-error.js';
+import { copyPhotos } from '../common/photos/photo-rows.js';
 import { ANIMAL_PORT } from '../common/ports/animal.port.js';
 import type { AnimalPort } from '../common/ports/animal.port.js';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
@@ -15,6 +16,7 @@ import { SHORT_CODE_PORT } from '../common/ports/short-code.port.js';
 import type { ShortCodePort } from '../common/ports/short-code.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
+import type { LostReport } from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
 import { GEOCODER } from '../public/geocoder.js';
 import type { Geocoder } from '../public/geocoder.js';
@@ -139,12 +141,23 @@ export class ReportLifecycleService {
         ...(!report.areaLabel && area && { areaLabel: area }),
       },
     });
+    await this.keepPhotos(tx, report);
     await this.codes.assign(tx, { lostReportId: reportId });
     const animal = await tx.animal.findUniqueOrThrow({ where: { id: report.animalId } });
     if (animal.status !== 'LOST') {
       await this.animals.setStatus(tx, report.animalId, 'LOST', 'OWNER');
     }
     return true;
+  }
+
+  /** A profile born with the report keeps its photos, for the next time. */
+  private async keepPhotos(tx: Tx, report: LostReport): Promise<void> {
+    const { id, animalId, animalBornWithReport } = report;
+    if (!animalBornWithReport || (await tx.photo.count({ where: { animalId } })) > 0) return;
+    const photos = await tx.photo.findMany({ where: { lostReportId: id } });
+    await tx.photo.createMany({
+      data: copyPhotos(photos).map((photo) => ({ ...photo, animalId })),
+    });
   }
 
   private async assertResolving(tx: Tx, reportId: string, matchId: string): Promise<void> {
