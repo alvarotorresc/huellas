@@ -96,7 +96,8 @@ export class Client {
   async signIn(email = uniqueEmail()): Promise<Session> {
     await this.harness.prisma.user.upsert({ where: { email }, create: { email }, update: {} });
     await this.requestCode(email).expect(202);
-    const code = await this.harness.secretFor(email, 'LOGIN_CODE');
+    // The one of this request: with the clock stopped, several are equally recent.
+    const code = await this.harness.secretFor(email, 'LOGIN_CODE', this.requestId(email));
     const response = await this.verifyCode(email, code).expect(200);
     const { data } = response.body as {
       data: { token: string; deviceKey: string; me: { id: string } };
@@ -132,7 +133,7 @@ export interface Harness {
   /** Previous addresses told about an email change. */
   notices: string[];
   /** The code or link token the email of the latest challenge would carry. */
-  secretFor(email: string, kind: AuthChallengeKind): Promise<string>;
+  secretFor(email: string, kind: AuthChallengeKind, requestId?: string): Promise<string>;
   client(address?: string): Client;
   close(): Promise<void>;
 }
@@ -226,9 +227,9 @@ export async function createHarness(
     outbox,
     notices,
     mails,
-    async secretFor(email, kind) {
+    async secretFor(email, kind, requestId) {
       const challenge = await prisma.authChallenge.findFirstOrThrow({
-        where: { email, kind },
+        where: { email, kind, id: requestId },
         orderBy: { createdAt: 'desc' },
       });
       return secrets.secretFor(challenge);
