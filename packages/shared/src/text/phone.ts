@@ -83,6 +83,9 @@ const NOT_PHONES = [
   // A microchip has fifteen digits and no international prefix.
   '(?<![\\d+])(?!00)\\d{15}(?!\\d)',
   '(?<![\\d+])(?<!\\d[ .-])(?!00)\\d{3}([ .-])\\d{3}\\3\\d{3}\\3\\d{3}\\3\\d{3}(?![ .-]?\\d)',
+  // The same, printed as country code and serial number, or grouped freely after "chip".
+  '(?<![\\d+])(?<!\\d[ .-])(?:9\\d\\d|724)[ .-]\\d{12}(?![ .-]?\\d)',
+  '(?<=\\b(?:micro)?chip\\b[^\\d|+]{0,20})(?!00)(?:\\d[ .-]?){14}\\d(?![ .-]?\\d)',
   // Older chips are shorter. Spanish phone numbers never start with 0 to 5.
   '(?<=\\b(?:micro)?chip\\b[^\\d|+]{0,20})(?!00)[0-5]\\d{8,13}(?!\\d)',
 ];
