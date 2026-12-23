@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Block, Question } from '../../ui/Block';
 import { Button } from '../../ui/Button';
+import { PushPrompt } from '../notifications/PushPrompt';
 import { Shell } from '../shell/Shell';
 import { useRoutes } from '../shell/routes';
 import { DeleteAccount } from './DeleteAccount';
@@ -32,6 +33,7 @@ export function AccountScreen() {
   } else if (session) {
     body = (
       <>
+        <PushPrompt reason="account" />
         <ChangeEmail email={session.email} />
         <Sessions />
         <section className={styles.section}>

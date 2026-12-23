@@ -846,5 +846,31 @@
     "inZone": "{zone, select, none {{when}} other {Zona {zone}, {when}}}",
     "ended": "Ya está en casa",
     "closed": "Ya cerrado"
+  },
+  "push": {
+    "title": "¿Te avisamos en este móvil?",
+    "onTitle": "Notificaciones en este móvil",
+    "offTitle": "Sin notificaciones en este móvil",
+    "why": {
+      "report": "Te llega al momento cuando alguien lo vea. Sin esto, te lo mandamos por correo.",
+      "zones": "Las alertas de tus zonas llegan como notificación.",
+      "account": "Para enterarte al momento de lo que pasa con tu animal y en tus zonas."
+    },
+    "enable": "Avisadme aquí",
+    "asking": "Activando…",
+    "on": "Activadas. Cada una abre justo lo que cuenta.",
+    "disable": "Desactivarlas en este móvil",
+    "denied": "Las tienes bloqueadas para esta web. Para activarlas, abre los ajustes del sitio, en el icono junto a la dirección, y permite las notificaciones.",
+    "unsupported": "Este navegador no puede recibir notificaciones.",
+    "fallback": {
+      "report": "Lo importante sobre tu animal te llega igual por correo.",
+      "zones": "Las alertas de zona solo llegan como notificación. Mientras tanto, las ves en esta pantalla.",
+      "account": "Lo importante sobre tu animal te llega igual por correo."
+    },
+    "install": "En iPhone, una web solo avisa si la pones en la pantalla de inicio. Desde Safari:",
+    "installShare": "Toca Compartir, abajo del todo.",
+    "installAdd": "Elige «Añadir a pantalla de inicio».",
+    "installOpen": "Abre {brand} desde su icono y activa los avisos.",
+    "failed": "No hemos podido activarlas. Vuelve a intentarlo."
   }
 }

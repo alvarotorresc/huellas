@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Wordmark } from '../../ui/brand/Wordmark';
+import { KeepSubscription } from '../notifications/KeepSubscription';
 import { useRoutes } from './routes';
 import styles from './Shell.module.css';
 import { Tabs } from './Tabs';
@@ -34,6 +35,7 @@ export function Shell({ current, fill = false, onBlock = false, children }: Prop
 
   return (
     <div className={[styles.shell, fill && styles.fill].filter(Boolean).join(' ')}>
+      <KeepSubscription />
       <a href="#content" className={styles.skip}>
         {t('toContent')}
       </a>

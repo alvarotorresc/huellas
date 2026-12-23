@@ -22,8 +22,28 @@ import styles from './Landing.module.css';
 
 const path = (id: string) => `/api/v1/notifications/${encodeURIComponent(id)}`;
 
+/** The part of the panel of a shelter each of its notices is about. */
+const PANEL_TABS: Partial<Record<string, string>> = {
+  SHELTER_PANEL: 'intakes',
+  SHELTER_SIGHTING: 'intakes',
+  SHELTER_TRANSFER: 'transfers',
+  SHELTER_MATCHES: 'owners',
+  SHELTER_ANIMAL: 'adoptions',
+  ADOPTION_ANIMAL: 'adoptions',
+  ADMIN_SHELTER: 'intakes',
+  VERIFICATION: 'intakes',
+};
+
 export function screenOf(
-  { destination, reportId, reportCode, sightingId, matchId }: NotificationDestination,
+  {
+    destination,
+    reportId,
+    reportCode,
+    sightingId,
+    matchId,
+    since,
+    entity,
+  }: NotificationDestination,
   routes: ReturnType<typeof useRoutes>,
 ): string | null {
   if (reportId && matchId) return `${routes.mine}?report=${reportId}&match=${matchId}`;
@@ -32,6 +52,15 @@ export function screenOf(
   if (destination === 'PUBLIC_SIGHTING' && sightingId) return routes.exploreSighting(sightingId);
   if (destination === 'OWN_SIGHTING' && sightingId) return routes.manage;
   if (destination === 'SESSION') return routes.account;
+  if (destination === 'ZONE_DIGEST') {
+    return since ? `${routes.zones}?since=${encodeURIComponent(since)}` : routes.zones;
+  }
+  const tab = PANEL_TABS[destination];
+  if (tab) return `${routes.panel}?tab=${tab}`;
+  if (destination === 'ANIMAL_TRANSFER') return routes.animals;
+  if (destination === 'REMOVED_CONTENT' && entity?.type === 'LOST_REPORT') {
+    return `${routes.mine}?report=${entity.id}`;
+  }
   return null;
 }
 

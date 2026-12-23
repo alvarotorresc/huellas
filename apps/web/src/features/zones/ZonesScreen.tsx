@@ -14,6 +14,7 @@ import { alertZones } from '../../api/zones';
 import { Block, Question } from '../../ui/Block';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { SignIn } from '../account/SignIn';
+import { PushPrompt } from '../notifications/PushPrompt';
 import { useSession } from '../account/useSession';
 import { FlowFrame } from '../shell/FlowFrame';
 import { useRoutes } from '../shell/routes';
@@ -112,6 +113,7 @@ export function ZonesScreen() {
             {done && t(done)}
           </p>
           <ZoneList zones={list.data} />
+          {list.data.length > 0 && <PushPrompt reason="zones" />}
           <p className={styles.private}>
             <LockSimple weight="bold" aria-hidden="true" />
             {t('private')}

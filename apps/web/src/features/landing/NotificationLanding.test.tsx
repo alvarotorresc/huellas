@@ -47,6 +47,19 @@ describe('the link of an email', () => {
     [{ destination: 'PUBLIC_SIGHTING', sightingId: reportId }, `/es/explore?sighting=${reportId}`],
     [{ destination: 'OWN_SIGHTING', sightingId: reportId }, '/e'],
     [{ destination: 'SESSION' }, '/es/account'],
+    [
+      { destination: 'ZONE_DIGEST', since: '2026-12-22T10:00:00.000Z' },
+      '/es/zones?since=2026-12-22T10%3A00%3A00.000Z',
+    ],
+    [{ destination: 'SHELTER_TRANSFER' }, '/es/panel?tab=transfers'],
+    [{ destination: 'SHELTER_MATCHES' }, '/es/panel?tab=owners'],
+    [{ destination: 'ADOPTION_ANIMAL' }, '/es/panel?tab=adoptions'],
+    [{ destination: 'VERIFICATION' }, '/es/panel?tab=intakes'],
+    [{ destination: 'ANIMAL_TRANSFER' }, '/es/animals'],
+    [
+      { destination: 'REMOVED_CONTENT', entity: { type: 'LOST_REPORT', id: reportId } },
+      `/es/mine?report=${reportId}`,
+    ],
   ])('should lead to %o', async (answer, to) => {
     fakeApi({
       [GET]: { data: { key: 'REPORT_REMINDER', state: 'CURRENT', ...answer } },

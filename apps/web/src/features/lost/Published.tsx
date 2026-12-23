@@ -11,6 +11,7 @@ import { Block, Question, TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
 import { PackCharacter } from '../../ui/pack/PackCharacter';
 import { ErrorState, LoadingList } from '../../ui/States';
+import { PushPrompt } from '../notifications/PushPrompt';
 import { whatsappUrl } from '../report/share';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
@@ -52,6 +53,9 @@ export function Published({ id, report }: { id: string; report?: OwnerLostReport
         </div>
       </Block>
       <Spread report={shown} />
+      <div className={styles.body}>
+        <PushPrompt reason="report" />
+      </div>
       <div className={styles.bottom}>
         <Link className={styles.secondary} href={`${routes.mine}?report=${shown.id}`}>
           {t('seeSightings', { name })}
