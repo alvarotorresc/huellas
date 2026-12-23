@@ -263,6 +263,15 @@ describe('one’s own sighting', () => {
     expect(loadPending()).toBeNull();
   });
 
+  it('should not take the link to answer about a contact for a sign-in', async () => {
+    at('#c.match.signature');
+    const api = fakeApi({});
+    renderWithTexts(<ManageSighting />);
+
+    expect(await screen.findByText(/todavía no se puede contestar/)).toBeTruthy();
+    expect(api.calls).toHaveLength(0);
+  });
+
   it('should offer to sign in again when the link is no longer good', async () => {
     at('#spent.signature');
     fakeApi({ 'POST /api/v1/auth/link/exchange': { error: 'LINK_EXPIRED', status: 400 } });

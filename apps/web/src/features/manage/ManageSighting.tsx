@@ -26,7 +26,7 @@ import styles from './Manage.module.css';
 type State =
   | { phase: 'opening' }
   | { phase: 'ready'; sighting: AuthorSighting; token: string }
-  | { phase: 'expired' | 'none' | 'entered' | 'staleSignIn' }
+  | { phase: 'expired' | 'none' | 'entered' | 'staleSignIn' | 'unsupported' }
   | { phase: 'failed'; error: unknown };
 
 /** The token of the email travels after the `#`, which no server ever sees. */
@@ -62,6 +62,8 @@ function signIn(token: string): Promise<State> {
 }
 
 async function open(fragment: string): Promise<State> {
+  // The answer to whoever asks for a contact has no screen here yet.
+  if (fragment.startsWith('c.')) return { phase: 'unsupported' };
   // Sign-in links use the same address; sighting links say what they are.
   if (fragment && !fragment.startsWith('s.')) return signIn(fragment);
   try {
@@ -163,6 +165,11 @@ export function ManageSighting() {
           <Link href={returnTo} className={styles.home}>
             {t('goOn')}
           </Link>
+        </div>
+      )}
+      {state.phase === 'unsupported' && (
+        <div className={styles.body}>
+          <p>{t('unsupported')}</p>
         </div>
       )}
       {state.phase === 'staleSignIn' && (
