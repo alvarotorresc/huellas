@@ -218,6 +218,18 @@ describe('exploreAround', () => {
     }),
   );
 
+  it(
+    'should list a report before the sightings published at the same point',
+    inDatabase(async (tx) => {
+      const seen = [await sighting(tx), await sighting(tx)];
+      const lost = await report(tx);
+
+      const { items } = await queries.exploreAround(tx, HERE, 1_000, {});
+
+      expect(ids(items)).toEqual([lost, ...seen.sort()]);
+    }),
+  );
+
   it.each([
     ['LOST', 'lost'],
     ['SEEN', 'seen'],
@@ -280,6 +292,7 @@ describe('exploreAround', () => {
     'not a cursor',
     Buffer.from('{}').toString('base64url'),
     Buffer.from('[1,"x"]').toString('base64url'),
+    Buffer.from('[1,2,"5eed0000-0000-4000-8000-000000000041"]').toString('base64url'),
   ])('should refuse the cursor %s', (cursor) =>
     rolledBack(prisma, async (tx) => {
       await expect(queries.exploreAround(tx, HERE, 1_000, {}, cursor)).rejects.toMatchObject({

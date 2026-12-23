@@ -32,13 +32,21 @@ const pointOf = ({ lat, lng }: LatLng) =>
 /** A sighting that others can see: its shelter, if it has one, is in order. */
 const PUBLIC_SHELTER = Prisma.sql`(s.shelter_id IS NULL OR shelter_can_operate(s.shelter_id))`;
 
+/**
+ * Everything of one cell is published at the same point, so ties are common: a
+ * report, which somebody is waiting on, goes before the sightings of its place.
+ */
+const REPORTS_FIRST = 0;
+const THEN_SIGHTINGS = 1;
+
 interface Cursor {
   distance: number;
+  rank: number;
   id: string;
 }
 
-const encodeCursor = ({ distance, id }: Cursor) =>
-  Buffer.from(JSON.stringify([distance, id])).toString('base64url');
+const encodeCursor = ({ distance, rank, id }: Cursor) =>
+  Buffer.from(JSON.stringify([distance, rank, id])).toString('base64url');
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
@@ -49,21 +57,25 @@ function decodeCursor(cursor: string): Cursor {
   } catch {
     value = null;
   }
-  const [distance, id] = Array.isArray(value) ? (value as unknown[]) : [];
-  if (typeof distance !== 'number' || typeof id !== 'string' || !UUID.test(id)) {
+  const [distance, rank, id] = Array.isArray(value) ? (value as unknown[]) : [];
+  const ranked = rank === REPORTS_FIRST || rank === THEN_SIGHTINGS;
+  if (typeof distance !== 'number' || !ranked || typeof id !== 'string' || !UUID.test(id)) {
     throw new AppError('VALIDATION_ERROR', 400, [{ field: 'cursor', code: 'invalid' }]);
   }
-  return { distance, id };
+  return { distance, rank, id };
 }
 
-function page<T extends { id: string; distanceMeters: number }>(rows: T[]): GeoPage<T> {
+function page<T extends { id: string; distanceMeters: number }>(
+  rows: T[],
+  rankOf: (row: T) => number = () => REPORTS_FIRST,
+): GeoPage<T> {
   const items = rows.slice(0, PAGE_SIZE);
   const last = items.at(-1);
   return {
     items,
     nextCursor:
       rows.length > PAGE_SIZE && last
-        ? encodeCursor({ distance: last.distanceMeters, id: last.id })
+        ? encodeCursor({ distance: last.distanceMeters, rank: rankOf(last), id: last.id })
         : null,
   };
 }
@@ -75,7 +87,7 @@ function page<T extends { id: string; distanceMeters: number }>(rows: T[]): GeoP
 function publicContent(
   center: Prisma.Sql,
   filters: PublicFilters,
-  within: (alias: Prisma.Sql) => Prisma.Sql,
+  within: (alias: Prisma.Sql, rank: number) => Prisma.Sql,
   limit: number,
 ): Prisma.Sql {
   const { species, kind, since } = filters;
@@ -91,7 +103,7 @@ function publicContent(
       FROM lost_reports r
       WHERE r.status = 'OPEN' AND r.public_geo IS NOT NULL ${ofSpecies(r)}
         ${since ? Prisma.sql`AND r.lost_at >= ${since}::timestamptz` : Prisma.empty}
-        AND ${within(r)}
+        AND ${within(r, REPORTS_FIRST)}
       ORDER BY r.public_geo <-> ${center}, r.id
       LIMIT ${limit}`);
   }
@@ -110,7 +122,7 @@ function publicContent(
         ${(kind && custody[kind]) ?? Prisma.empty}
         ${since ? Prisma.sql`AND s.occurred_at >= ${since}::timestamptz` : Prisma.empty}
         AND ${PUBLIC_SHELTER}
-        AND ${within(s)}
+        AND ${within(s, THEN_SIGHTINGS)}
       ORDER BY s.public_geo <-> ${center}, s.id
       LIMIT ${limit}`);
   }
@@ -120,7 +132,7 @@ function publicContent(
       sides.map((side) => Prisma.sql`(${side})`),
       ' UNION ALL ',
     )}) AS found
-    ORDER BY "distanceMeters", id
+    ORDER BY "distanceMeters", kind <> 'LOST', id
     LIMIT ${limit}`;
 }
 
@@ -211,19 +223,19 @@ export class PostgisGeoQueries implements GeoQueries {
   ): Promise<GeoPage<PublicPoint & { distanceMeters: number }>> {
     const from = pointOf(center);
     const after = cursor === undefined ? undefined : decodeCursor(cursor);
-    const within = (alias: Prisma.Sql) => Prisma.sql`
+    const within = (alias: Prisma.Sql, rank: number) => Prisma.sql`
       ST_DWithin(${alias}.public_geo, ${from}, ${radiusMeters}::float8, false)
       ${
         after
-          ? Prisma.sql`AND (${alias}.public_geo <-> ${from}, ${alias}.id)
-                           > (${after.distance}::float8, ${after.id}::uuid)`
+          ? Prisma.sql`AND (${alias}.public_geo <-> ${from}, ${rank}::int, ${alias}.id)
+                           > (${after.distance}::float8, ${after.rank}::int, ${after.id}::uuid)`
           : Prisma.empty
       }`;
 
     const rows = await tx.$queryRaw<(PublicPoint & { distanceMeters: number })[]>(
       publicContent(from, filters, within, PAGE_SIZE + 1),
     );
-    return page(rows);
+    return page(rows, (row) => (row.kind === 'LOST' ? REPORTS_FIRST : THEN_SIGHTINGS));
   }
 
   /** Points inside a map view, those nearest to its middle first. */

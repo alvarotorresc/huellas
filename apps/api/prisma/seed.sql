@@ -38,7 +38,7 @@ INSERT INTO lost_reports (id, animal_id, owner_user_id, status, species, name, b
    '5eed0000-0000-4000-8000-000000000001', 'OPEN', 'DOG', 'Toby', 'mixed', 'MEDIUM', 'MALE',
    '{BROWN,WHITE}', 'SHORT', 'YES', 'RED', '{LIMPS}', 'Cojea de la pata trasera izquierda.',
    '941000000000001', now() - interval '2 days', now() - interval '47 hours',
-   37.3836, -6.0021, 37.386570, -6.000225, 'ADDRESS', 'Triana', now())
+   37.3836, -6.0021, 37.38656955597359, -6.0002252701195475, 'ADDRESS', 'Triana', now())
 ON CONFLICT DO NOTHING;
 
 INSERT INTO short_codes (code, animal_id) VALUES
@@ -55,19 +55,19 @@ INSERT INTO sightings (id, in_custody, current_location, species, occurred_at, p
                        chip_number, updated_at) VALUES
   ('5eed0000-0000-4000-8000-000000000041', false, NULL, 'DOG',
    now() - interval '50 hours', now() - interval '49 hours', now() - interval '49 hours',
-   37.3790, -5.9985, 37.379965, -5.995137, 'DEVICE', 'Los Remedios',
+   37.3790, -5.9985, 37.3799645535186, -5.995137308873327, 'DEVICE', 'Los Remedios',
    '{BROWN}', 'MEDIUM', NULL, NULL, 'Perro marrón suelto junto al parque.', NULL, now()),
   ('5eed0000-0000-4000-8000-000000000042', false, NULL, 'DOG',
    now() - interval '49 hours', now() - interval '48 hours', now() - interval '48 hours',
-   37.3755, -6.0010, 37.373161, -5.999792, 'DEVICE', 'Los Remedios',
+   37.3755, -6.0010, 37.373160828569496, -5.99979173282415, 'DEVICE', 'Los Remedios',
    '{WHITE}', 'SMALL', 'NO', NULL, NULL, NULL, now()),
   ('5eed0000-0000-4000-8000-000000000043', false, NULL, 'DOG',
    now() - interval '46 hours', now() - interval '46 hours', now() - interval '46 hours',
-   37.3834, -5.9862, 37.380163, -5.985395, 'DEVICE', 'Puente de San Telmo',
+   37.3834, -5.9862, 37.380162676255914, -5.985394923773709, 'DEVICE', 'Puente de San Telmo',
    '{}', NULL, NULL, NULL, 'Llevaba un collar rojo.', NULL, now()),
   ('5eed0000-0000-4000-8000-000000000044', true, 'VET', 'DOG',
    now() - interval '3 hours', now() - interval '2 hours', now() - interval '2 hours',
-   37.3849, -6.0040, 37.386570, -6.000225, 'ADDRESS', 'Triana',
+   37.3849, -6.0040, 37.38656955597359, -6.0002252701195475, 'ADDRESS', 'Triana',
    '{BROWN,WHITE}', 'MEDIUM', 'YES', 'RED', 'Estaba en mi portal. En el veterinario han leído el chip.',
    '941000000000001', now())
 ON CONFLICT DO NOTHING;
