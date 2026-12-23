@@ -11,6 +11,7 @@ import { createPushApp } from '../push/testing/app.js';
 import type { Person, PushApp } from '../push/testing/app.js';
 import { alertsOf, north } from './testing/alerts.js';
 import type { Alerts, Point } from './testing/alerts.js';
+import { ZoneFanout } from '../zones/zone-fanout.js';
 import { ZoneAlertLoop } from './zone-alerts.loop.js';
 
 const MINUTE = 60_000;
@@ -387,5 +388,39 @@ describe('the list of what happened in one’s zones', () => {
     expect(second.meta.nextCursor).toBeNull();
     expect((await listOf(neighbour, `?since=${later(60).toISOString()}`)).data).toEqual([]);
     expect((await listOf(await world.person())).data).toEqual([]);
+  });
+});
+
+describe('the rounds of every few seconds', () => {
+  it('should do nothing for an account that is being deleted', async () => {
+    const place = somewhere();
+    const leaving = await alerts.listener(place);
+    await alerts.sighting(place);
+    await world.app.get(ZoneFanout).run();
+    await world.prisma.user.update({
+      where: { id: leaving.userId },
+      data: { status: 'DELETED', email: null, deletedAt: new Date() },
+    });
+
+    await alerts.run();
+
+    expect(alerts.heard(leaving)).toEqual([]);
+    expect(
+      await world.prisma.notification.count({ where: { recipientUserId: leaving.userId } }),
+    ).toBe(0);
+  });
+
+  it('should not overlap, and wait for the round in progress when stopping', async () => {
+    const place = somewhere();
+    const neighbour = await alerts.listener(place);
+    await alerts.sighting(place);
+    const loop = world.app.get(ZoneAlertLoop);
+
+    const first = loop.tick();
+    await loop.tick();
+    await loop.onModuleDestroy();
+    await first;
+
+    expect(await world.prisma.zoneAlert.count({ where: { userId: neighbour.userId } })).toBe(1);
   });
 });

@@ -88,8 +88,11 @@ export class ZoneDelivery {
     const [lock] = await tx.$queryRaw<[{ free: boolean }]>`
       SELECT pg_try_advisory_xact_lock(hashtextextended(${`zone-alerts:${userId}`}, 0)) AS free`;
     if (!lock.free) return;
-    const user = await tx.user.findFirst({ where: { id: userId, status: 'ACTIVE' } });
-    if (!user) return;
+    // An account being deleted is waited for, and then gets nothing.
+    const [active] = await tx.$queryRaw<unknown[]>`
+      SELECT 1 FROM users WHERE id = ${userId}::uuid AND status = 'ACTIVE' FOR SHARE`;
+    if (!active) return;
+    const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
 
     const pending = await tx.zoneAlert.findMany({
       where: { userId, handledAt: null, OR: [{ dueAt: null }, { dueAt: { lte: now } }] },
