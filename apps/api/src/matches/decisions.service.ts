@@ -11,6 +11,8 @@ import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
 import type { GeoQueries } from '../common/ports/geo-queries.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
+import { SHELTER_CUSTODY } from '../common/ports/shelter-custody.port.js';
+import type { ShelterCustody } from '../common/ports/shelter-custody.port.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
@@ -65,6 +67,7 @@ export class DecisionsService {
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
     @Inject(GEO_QUERIES) private readonly geo: GeoQueries,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
+    @Inject(SHELTER_CUSTODY) private readonly custody: ShelterCustody,
   ) {}
 
   decide(userId: string, matchId: string, decision: Decision): Promise<MatchDecisionResult> {
@@ -142,10 +145,17 @@ export class DecisionsService {
     });
     const decision = await logDecision(tx, match, 'ACCEPTED', userId);
     await this.records.block(tx, sightingId, id);
+    // A shelter that had made a profile of its own for the animal closes it.
+    const reclaimed =
+      sighting.shelterId !== null &&
+      (await this.custody.ownerAppeared(tx, sightingId, lostReport.animalId));
     await tx.sighting.update({
       where: { id: sightingId },
       // From now on the sighting is known to be of this animal.
-      data: { status: 'CONFIRMED', animalId: sighting.animalId ?? lostReport.animalId },
+      data: {
+        status: 'CONFIRMED',
+        animalId: reclaimed ? lostReport.animalId : (sighting.animalId ?? lostReport.animalId),
+      },
     });
     await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });
 

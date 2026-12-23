@@ -125,10 +125,15 @@ export class FinderContactService {
     return matchId;
   }
 
-  /** Gone once the sighting is anonymous: nobody is left to answer for it. */
+  /**
+   * Gone once the sighting is anonymous, or a shelter's: whoever brought the animal
+   * there no longer answers for it.
+   */
   private async find(tx: Tx, matchId: string) {
     const match = await tx.match.findUnique({ where: { id: matchId }, include: WITH_CONTEXT });
-    if (!match || match.sighting.anonymizedAt) throw new AppError('LINK_EXPIRED', 400);
+    if (!match || match.sighting.anonymizedAt || match.sighting.shelterId) {
+      throw new AppError('LINK_EXPIRED', 400);
+    }
     return match;
   }
 
