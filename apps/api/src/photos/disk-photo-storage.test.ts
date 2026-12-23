@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buffer } from 'node:stream/consumers';
@@ -100,13 +100,13 @@ describe('the stored keys', () => {
   });
 
   it('should pass on a folder that cannot be read', async () => {
-    const unreadable = join(parent, 'closed');
-    mkdirSync(unreadable, { mode: 0o000 });
+    // A link that points to itself can be listed by nobody, not even an administrator.
+    const looped = join(parent, 'looped');
+    symlinkSync(looped, looped);
 
-    await expect(keysOf(new DiskPhotoStorage(unreadable, 'secret'))).rejects.toMatchObject({
-      code: 'EACCES',
+    await expect(keysOf(new DiskPhotoStorage(looped, 'secret'))).rejects.toMatchObject({
+      code: 'ELOOP',
     });
-    rmSync(unreadable, { recursive: true, force: true });
   });
 });
 
