@@ -2,7 +2,7 @@
 // person linked to it follows, the animal changes state and whoever helped hears
 // about it, all in the transaction of the caller.
 import { canTransition, criticalDedupeKey, keepsSightingAlive, machines } from '@huellas/shared';
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ANIMAL_PORT } from '../common/ports/animal.port.js';
 import type { AnimalPort } from '../common/ports/animal.port.js';
 import { MATCH_PORT } from '../common/ports/match.port.js';
@@ -24,7 +24,7 @@ export class ReportEnding {
   constructor(
     @Inject(ANIMAL_PORT) private readonly animals: AnimalPort,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
-    @Optional() @Inject(MATCH_PORT) private readonly matches?: MatchPort,
+    @Inject(MATCH_PORT) private readonly matches: MatchPort,
   ) {}
 
   /** `report` is locked by the caller and is open. */
@@ -64,7 +64,7 @@ export class ReportEnding {
         matchingPendingAt: null,
       },
     });
-    if (matches.length > 0) await this.closeMatches(tx, report.id);
+    if (matches.length > 0) await this.matches.close(tx, report.id);
     await this.releaseAnimal(tx, report.animalId, reason, actor);
   }
 
@@ -116,12 +116,6 @@ export class ReportEnding {
       entity: { type: 'LOST_REPORT', id: report.id },
       params: { variant: reason === 'FOUND' ? 'found' : 'other' },
     });
-  }
-
-  private async closeMatches(tx: Tx, reportId: string): Promise<void> {
-    // Leaving them open would keep sightings tied to a report that is gone.
-    if (!this.matches) throw new Error('No MatchPort to close the matches of a report');
-    await this.matches.close(tx, reportId);
   }
 
   private async releaseAnimal(
