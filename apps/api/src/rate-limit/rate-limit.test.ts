@@ -8,6 +8,7 @@ import type { Harness } from '../auth/testing/app.js';
 import { clientAddress, originSubjects } from './origin.js';
 import { LIMITS, MEDIA_LIMIT } from './limits.js';
 import type { Rule } from './limits.js';
+import { parseTrustedHops } from './rate-limit.module.js';
 import { RateLimitService } from './rate-limit.service.js';
 import { appKey } from './secret.js';
 
@@ -204,6 +205,19 @@ describe('rate limits', { timeout: 30_000 }, () => {
       expect(subjects('abcdef12-3456')).toEqual(['ip:203.0.113.7', 'device:abcdef12-3456']);
       expect(subjects('x y')).toEqual(['ip:203.0.113.7']);
       expect(subjects('a'.repeat(65))).toEqual(['ip:203.0.113.7']);
+    });
+  });
+
+  describe('the number of proxies in front', () => {
+    it('should have to be said in production', () => {
+      for (const TRUSTED_PROXY_HOPS of [undefined, '']) {
+        expect(() => parseTrustedHops({ NODE_ENV: 'production', TRUSTED_PROXY_HOPS })).toThrow(
+          'TRUSTED_PROXY_HOPS',
+        );
+      }
+      expect(parseTrustedHops({ NODE_ENV: 'production', TRUSTED_PROXY_HOPS: '0' })).toBe(0);
+      expect(parseTrustedHops({ NODE_ENV: 'production', TRUSTED_PROXY_HOPS: '1' })).toBe(1);
+      expect(parseTrustedHops({})).toBe(0);
     });
   });
 
