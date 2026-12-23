@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { AppError } from '../common/app-error.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { Prisma } from '../generated/prisma/client.js';
 import { appKey } from '../rate-limit/index.js';
 
 const TTL_MS = 24 * 60 * 60 * 1000;
@@ -32,7 +33,13 @@ export interface Attempt {
   body: unknown;
 }
 
-/** Creates a resource once per key. Only its identifier is remembered, for 24 hours. */
+/** Keeps what a repetition has to answer as the first time did. Never personal data. */
+export type Keep = (outcome: Prisma.InputJsonObject) => void;
+
+/**
+ * Creates a resource once per key. For 24 hours it remembers its identifier and
+ * whatever its creator asked to keep with it.
+ */
 @Injectable()
 export class IdempotencyService {
   /** Bodies hold contact details: without a key they could be guessed from the hash. */
@@ -46,8 +53,8 @@ export class IdempotencyService {
    */
   once(
     { scope, key, body }: Attempt,
-    create: (tx: Tx) => Promise<string>,
-  ): Promise<{ resourceId: string; replayed: boolean }> {
+    create: (tx: Tx, keep: Keep) => Promise<string>,
+  ): Promise<{ resourceId: string; replayed: boolean; outcome?: Prisma.JsonValue }> {
     const requestHash = createHmac('sha256', this.fingerprintKey)
       .update(canonical(body))
       .digest('base64url');
@@ -64,17 +71,24 @@ export class IdempotencyService {
           if (previous.requestHash !== requestHash) {
             throw new AppError('IDEMPOTENCY_KEY_REUSED', 409);
           }
-          return { resourceId: previous.resourceId, replayed: true };
+          const outcome = previous.outcome ?? undefined;
+          return { resourceId: previous.resourceId, replayed: true, outcome };
         }
 
-        const resourceId = await create(tx);
-        const record = { requestHash, resourceId, expiresAt: new Date(Date.now() + TTL_MS) };
+        let outcome: Prisma.InputJsonObject | undefined;
+        const resourceId = await create(tx, (kept) => (outcome = kept));
+        const record = {
+          requestHash,
+          resourceId,
+          outcome: outcome ?? Prisma.DbNull,
+          expiresAt: new Date(Date.now() + TTL_MS),
+        };
         await tx.idempotencyKey.upsert({
           where,
           create: { scope, key, ...record },
           update: record,
         });
-        return { resourceId, replayed: false };
+        return { resourceId, replayed: false, outcome: outcome as Prisma.JsonValue };
       },
       { timeout: 20_000 },
     );

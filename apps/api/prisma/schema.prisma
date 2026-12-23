@@ -1077,6 +1077,8 @@ model IdempotencyKey {
   requestHash String   @map("request_hash")
   resourceId  String?  @map("resource_id") @db.Uuid
   statusCode  Int?     @map("status_code") @db.SmallInt
+  /// What the first answer said that reading the resource again would not tell.
+  outcome     Json?
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
 

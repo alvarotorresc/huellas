@@ -1,6 +1,9 @@
 // Publishing a sighting, with or without an account. Whoever writes may be in the
 // street with a bad connection, so sending the same request again answers with the
-// same sighting and costs no new captcha nor allowance.
+// same sighting and costs no new captcha nor allowance. What was said about the
+// reports is kept and repeated, never worked out again: somebody could move the
+// sighting and keep asking to learn where an owner lives. Nor does a repetition
+// open a new session: it gets the first one, which ends an hour after publishing.
 import { createHash } from 'node:crypto';
 import {
   appConfig,
@@ -9,7 +12,7 @@ import {
   parseCode,
   THRESHOLDS,
 } from '@huellas/shared';
-import type { CreatedSighting, CreateSighting, ScoreResult } from '@huellas/shared';
+import type { AuthorSighting, CreatedSighting, CreateSighting, ScoreResult } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';
@@ -33,6 +36,7 @@ import { publicPoint } from '../common/public-point.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Sighting } from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
+import type { Keep } from '../idempotency/index.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { AuthorSightings } from './author-sightings.js';
 import { judgeBornLink } from './born-link.js';
@@ -43,10 +47,20 @@ import { sealContact } from './sighting-contact.js';
 import { SightingPhotos } from './sighting-photos.js';
 import type { PhotoUpload, StoredPhoto } from './sighting-photos.js';
 import { assertNotInTheFuture } from './sighting-rules.js';
-import { SightingTokens } from './sighting-tokens.js';
+import { SIGHTING_SESSION_SECONDS, SightingTokens } from './sighting-tokens.js';
 
 /** What a match stores of its score besides the number. */
 type StoredExplanation = ScoreResult['explanation'] & { chip: ScoreResult['chip'] };
+
+/** What publishing said about the reports, kept to say it again. */
+type Outcome = {
+  bornLinked: boolean;
+  notLinkedReason?: NotLinkedReason;
+  /** "Is it any of these?", without the reports themselves, which are read again. */
+  candidates: (Pick<CreatedSighting['candidates'][number], 'score' | 'explanation'> & {
+    reportId: string;
+  })[];
+};
 
 /** How many captchas waiting for their retry are remembered. */
 const MAX_REMEMBERED = 1000;
@@ -98,18 +112,14 @@ export class PublishSightingService {
 
     this.inFlight.add(flight);
     try {
-      const id = await this.createOnce(scope, flight, publication);
-      return await this.answer(id, publication.data);
+      const { resourceId, outcome } = await this.createOnce(scope, flight, publication);
+      return await this.answer(resourceId, outcome, publication.userId);
     } finally {
       this.inFlight.delete(flight);
     }
   }
 
-  private async createOnce(
-    scope: string,
-    flight: string,
-    publication: Publication,
-  ): Promise<string> {
+  private async createOnce(scope: string, flight: string, publication: Publication) {
     const { idempotencyKey: key, data, upload, userId } = publication;
     // A retry may carry a freshly solved captcha: it is still the same request.
     const body = {
@@ -128,13 +138,13 @@ export class PublishSightingService {
         spent = await this.admit(publication, flight, asked);
         photo = upload && (await this.photos.store(upload));
       }
-      const { resourceId } = await this.idempotency.once({ scope, key, body }, (tx) => {
+      const done = await this.idempotency.once({ scope, key, body }, (tx, keep) => {
         // Only reached by a request that went through the checks above.
         if (published) throw new AppError('IDEMPOTENCY_KEY_REUSED', 409);
-        return this.insert(tx, userId, data, photo);
+        return this.insert(tx, keep, userId, data, photo);
       });
       this.solved.delete(flight);
-      return resourceId;
+      return done;
     } catch (error) {
       // Neither the allowance nor the captcha is spent by a failure of ours.
       if (isOurs(error)) await this.limits.forget({ ids: spent });
@@ -185,6 +195,7 @@ export class PublishSightingService {
 
   private async insert(
     tx: Tx,
+    keep: Keep,
     userId: string | null,
     data: CreateSighting,
     photo: StoredPhoto | undefined,
@@ -210,21 +221,29 @@ export class PublishSightingService {
     if (photo) await this.photos.attach(tx, id, photo);
 
     // Before the matching, so that the pair is announced as linked by a person.
-    if (data.fromReportCode) await this.linkFromPage(tx, sighting, data.fromReportCode);
+    const link = data.fromReportCode
+      ? await this.linkFromPage(tx, sighting, data.fromReportCode)
+      : { bornLinked: false };
     await this.matching.onSighting(tx, id);
+    // Whoever came from the page of a report already said which one it is.
+    keep({ ...link, candidates: link.bornLinked ? [] : await this.candidates(tx, sighting) });
 
     // With an account the sighting is edited from it, and needs no link.
     if (!userId && data.contact?.email) await this.magicLinks.issue(tx, id);
     return id;
   }
 
-  private async linkFromPage(tx: Tx, sighting: Sighting, code: string): Promise<void> {
+  private async linkFromPage(
+    tx: Tx,
+    sighting: Sighting,
+    code: string,
+  ): Promise<Pick<Outcome, 'bornLinked' | 'notLinkedReason'>> {
     const report = await this.openReport(tx, code);
     // A report of their own is never linked, and a closed one takes no sightings.
-    if (!report || report.ownerUserId === sighting.authorUserId) return;
+    if (!report || report.ownerUserId === sighting.authorUserId) return { bornLinked: false };
 
     const { result, notLinkedReason } = judgeBornLink(report, sighting);
-    if (notLinkedReason) return;
+    if (notLinkedReason) return { bornLinked: false, notLinkedReason };
 
     const { chip, score, pointsInPlay, explanation } = result;
     await tx.match.create({
@@ -238,6 +257,7 @@ export class PublishSightingService {
       },
     });
     await this.matches.endorse(tx, sighting.id, [report.id]);
+    return { bornLinked: true };
   }
 
   /** The open report with this code, as typed or as written on a poster. */
@@ -249,43 +269,46 @@ export class PublishSightingService {
     });
   }
 
-  /** Read again every time, so that a repeated request answers as of now. */
-  private async answer(id: string, data: CreateSighting): Promise<CreatedSighting> {
+  private async answer(
+    id: string,
+    stored: unknown,
+    userId: string | null,
+  ): Promise<CreatedSighting> {
+    const { bornLinked, notLinkedReason, candidates } = stored as Outcome;
     const sighting = await this.authored.get(id);
-    const link = data.fromReportCode && (await this.bornLink(id, data.fromReportCode));
+    const publishedAt = Date.parse(sighting.publishedAt);
+    const sessionOver = Date.now() >= publishedAt + SIGHTING_SESSION_SECONDS * 1000;
 
     return {
-      sighting,
-      sightingToken: this.tokens.session(id),
-      // Whoever came from the page of a report already said which one it is.
-      candidates: link && link.bornLinked ? [] : await this.candidates(id),
-      bornLinked: link ? link.bornLinked : false,
-      ...(link && link.notLinkedReason && { notLinkedReason: link.notLinkedReason }),
+      sighting: !userId && sessionOver ? withoutPrivateData(sighting) : sighting,
+      sightingToken: this.tokens.session(id, null, publishedAt),
+      candidates: await this.stillOpen(candidates),
+      bornLinked,
+      ...(notLinkedReason && { notLinkedReason }),
     };
   }
 
-  private async bornLink(
-    sightingId: string,
-    code: string,
-  ): Promise<{ bornLinked: boolean; notLinkedReason: NotLinkedReason | null }> {
-    const report = await this.openReport(this.prisma, code);
-    const sighting = await this.prisma.sighting.findUniqueOrThrow({ where: { id: sightingId } });
-    if (!report || report.ownerUserId === sighting.authorUserId) {
-      return { bornLinked: false, notLinkedReason: null };
-    }
-    const linked = await this.prisma.match.count({
-      where: { sightingId, lostReportId: report.id, origin: 'LINKED_FROM_PUBLIC_PAGE' },
+  /** The candidates whose report is still open, as it reads now. */
+  private async stillOpen(candidates: Outcome['candidates']) {
+    const reports = await this.prisma.lostReport.findMany({
+      where: {
+        id: { in: candidates.map((candidate) => candidate.reportId) },
+        status: 'OPEN',
+        anonymizedAt: null,
+      },
+      include: PUBLIC_REPORT,
     });
-    if (linked) return { bornLinked: true, notLinkedReason: null };
-    return { bornLinked: false, notLinkedReason: judgeBornLink(report, sighting).notLinkedReason };
+    return candidates.flatMap(({ reportId, score, explanation }) => {
+      const report = reports.find(({ id }) => id === reportId);
+      return report ? [{ report: openPublicReport(report, this.storage), score, explanation }] : [];
+    });
   }
 
   /** "Is it any of these?": what the matching suggests and nobody has linked yet. */
-  private async candidates(sightingId: string): Promise<CreatedSighting['candidates']> {
-    const sighting = await this.prisma.sighting.findUniqueOrThrow({ where: { id: sightingId } });
-    const matches = await this.prisma.match.findMany({
+  private async candidates(tx: Tx, sighting: Sighting): Promise<Outcome['candidates']> {
+    const matches = await tx.match.findMany({
       where: {
-        sightingId,
+        sightingId: sighting.id,
         status: 'PENDING',
         origin: 'SUGGESTED',
         endorsedBySighterAt: null,
@@ -293,7 +316,7 @@ export class PublishSightingService {
         score: { gte: THRESHOLDS.suggest },
         lostReport: { status: 'OPEN', anonymizedAt: null },
       },
-      include: { lostReport: { include: PUBLIC_REPORT } },
+      include: { lostReport: true },
     });
     const seenAt = { lat: sighting.exactLat!, lng: sighting.exactLng! };
 
@@ -302,11 +325,11 @@ export class PublishSightingService {
         // The rules also keep the chip verdict, which orders the list but is not shown.
         const { chip, ...explanation } = match.explanation as unknown as StoredExplanation;
         return {
-          report: match.lostReport,
+          reportId: match.lostReportId,
           score: match.score,
           explanation,
           order: {
-            id: match.lostReport.id,
+            id: match.lostReportId,
             result: { score: match.score, chip, explanation, pointsInPlay: 0 },
             inCustody: sighting.inCustody,
             occurredAt: sighting.occurredAt,
@@ -319,10 +342,11 @@ export class PublishSightingService {
       })
       .sort((a, b) => compareCandidates(a.order, b.order))
       .slice(0, THRESHOLDS.finderList)
-      .map(({ report, score, explanation }) => ({
-        report: openPublicReport(report, this.storage),
-        score,
-        explanation,
-      }));
+      .map(({ reportId, score, explanation }) => ({ reportId, score, explanation }));
   }
+}
+
+/** What anybody repeating an anonymous publication gets once its session is over. */
+function withoutPrivateData(sighting: AuthorSighting): AuthorSighting {
+  return { ...sighting, contact: null, exactLocation: null, chipNumber: null };
 }

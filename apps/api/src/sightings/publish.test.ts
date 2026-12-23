@@ -11,6 +11,7 @@ import {
   createWorld,
   created,
   errorOf,
+  HOUR,
   LIKE_TOBY,
   matchesOf,
   messagesAbout,
@@ -247,6 +248,84 @@ describe('a bad connection', () => {
     // Two more publications still fit in the hour.
     expect((await somebody.publish(seenDog(somewhere()))).status).toBe(201);
     expect((await somebody.publish(seenDog(somewhere()))).status).toBe(201);
+  });
+
+  it('should repeat what it said about the reports, however the sighting changed since', async () => {
+    const home = somewhere();
+    await createReport(world, home);
+    // Outside the grid of places, so that it is nobody else's neighbour.
+    const faraway = { lat: 37.45, lng: -4.55 };
+    const distant = await createReport(world, faraway);
+    const somebody = visitor();
+    const key = randomUUID();
+    const data = seenDog(north(600, home), { ...LIKE_TOBY });
+    const fromPage = seenDog(somewhere(), { colors: ['BLACK'], fromReportCode: distant.code });
+    const otherKey = randomUUID();
+    const first = created(await somebody.publish(data, { key }));
+    const loose = created(await somebody.publish(fromPage, { key: otherKey }));
+    // Asking again after moving the sighting would otherwise measure the distance again.
+    await somebody
+      .send('patch', `/sightings/${first.sighting.id}`)
+      .set('X-Sighting-Token', first.sightingToken)
+      .send({ location: { ...north(3_000, home), source: 'DEVICE' } })
+      .expect(200);
+    await somebody
+      .send('patch', `/sightings/${loose.sighting.id}`)
+      .set('X-Sighting-Token', loose.sightingToken)
+      .send({ location: { ...north(1_000, faraway), source: 'DEVICE' } })
+      .expect(200);
+
+    const again = created(await somebody.publish(data, { key }));
+    const looseAgain = created(await somebody.publish(fromPage, { key: otherKey }));
+
+    expect(first.candidates).toHaveLength(1);
+    expect(again.candidates).toEqual(first.candidates);
+    expect(loose.notLinkedReason).toBe('TOO_FAR');
+    expect([looseAgain.bornLinked, looseAgain.notLinkedReason]).toEqual([false, 'TOO_FAR']);
+  });
+
+  it('should leave out of a repeated answer the reports that have closed', async () => {
+    const home = somewhere();
+    const report = await createReport(world, home);
+    const somebody = visitor();
+    const key = randomUUID();
+    const data = seenDog(north(600, home), LIKE_TOBY);
+    await somebody.publish(data, { key });
+    await world.prisma.lostReport.update({
+      where: { id: report.id },
+      data: { status: 'ARCHIVED', archivedAt: new Date() },
+    });
+
+    const again = created(await somebody.publish(data, { key }));
+
+    expect(again.candidates).toEqual([]);
+  });
+
+  it('should open no new session for a repeated request, nor tell more once it ends', async () => {
+    const somebody = visitor();
+    const key = randomUUID();
+    const contact = { email: email() };
+    const data = seenDog(somewhere(), { contact, chipNumber: '941000000000077' });
+    const first = created(await somebody.publish(data, { key }));
+    const read = (token: string) =>
+      somebody.send('get', `/sightings/${first.sighting.id}`).set('X-Sighting-Token', token);
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + HOUR / 2 });
+
+    const soon = created(await somebody.publish(data, { key }));
+    vi.setSystemTime(Date.now() + HOUR);
+    const later = created(await somebody.publish(data, { key }));
+    const refused = await read(later.sightingToken);
+    vi.useRealTimers();
+
+    expect([soon.sightingToken, later.sightingToken]).toEqual(Array(2).fill(first.sightingToken));
+    expect(soon.sighting.contact).toEqual(contact);
+    expect(later.sighting).toMatchObject({
+      id: first.sighting.id,
+      contact: null,
+      exactLocation: null,
+      chipNumber: null,
+    });
+    expect(refused.status).toBe(401);
   });
 
   it('should spend neither allowance nor captcha when the fault is ours', async () => {

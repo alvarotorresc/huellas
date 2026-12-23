@@ -55,6 +55,18 @@ describe('idempotency', { timeout: 30_000 }, () => {
     expect(made).toHaveLength(1);
   });
 
+  it('should give back what was kept along with the resource', async () => {
+    const request = attempt();
+    await idempotency.once(request, (_tx, keep) => {
+      keep({ said: 'once' });
+      return Promise.resolve(randomUUID());
+    });
+
+    const again = await idempotency.once(request, creator().create);
+
+    expect(again).toMatchObject({ replayed: true, outcome: { said: 'once' } });
+  });
+
   it('should not keep a fingerprint that a copy of the database can guess', async () => {
     // A body holds a phone number: hashed without a key, every number can be tried.
     const request = attempt({ body: { phone: '+34600000000' } });
