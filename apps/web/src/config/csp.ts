@@ -21,7 +21,8 @@ export function contentSecurityPolicy(apiUrl: string, options: Options = {}): st
     'script-src': ["'self'", "'unsafe-inline'", ...(development ? ["'unsafe-eval'"] : [])],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', api],
-    'connect-src': ["'self'", api, MAP_ORIGIN, ...(development ? ['ws:'] : [])],
+    // What the page holds in memory can be read back: none of it leaves the device.
+    'connect-src': ["'self'", api, MAP_ORIGIN, 'data:', 'blob:', ...(development ? ['ws:'] : [])],
     // The map draws in a worker it builds itself.
     'worker-src': ["'self'", 'blob:'],
     'object-src': ["'none'"],
