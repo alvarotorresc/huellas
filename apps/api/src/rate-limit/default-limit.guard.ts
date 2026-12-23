@@ -2,9 +2,13 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AppError } from '../common/app-error.js';
-import { DEFAULT_LIMIT } from './limits.js';
+import { DEFAULT_LIMIT, MEDIA_LIMIT } from './limits.js';
 import { clientAddress } from './origin.js';
 import { TRUSTED_PROXY_HOPS } from './rate-limit.service.js';
+
+const isPhotoRequest = (request: Request) =>
+  (request.method === 'GET' || request.method === 'HEAD') &&
+  request.path.startsWith('/api/v1/media/');
 
 /** The limit every route has. Named limits are enforced by the services. */
 @Injectable()
@@ -20,14 +24,16 @@ export class DefaultLimitGuard implements CanActivate {
     // Monitoring asks often and must never be turned away.
     if (request.path === '/health') return true;
 
+    const rule = isPhotoRequest(request) ? MEDIA_LIMIT : DEFAULT_LIMIT;
     const now = Date.now();
-    const since = now - DEFAULT_LIMIT.windowSeconds * 1000;
+    // Both rules count over the same window, so one sweep serves them.
+    const since = now - rule.windowSeconds * 1000;
     this.sweep(now, since);
 
-    const address = clientAddress(request, this.trustedHops);
-    const recent = (this.hits.get(address) ?? []).filter((at) => at > since);
-    this.hits.set(address, recent);
-    if (recent.length >= DEFAULT_LIMIT.limit) {
+    const key = `${rule.bucket}:${clientAddress(request, this.trustedHops)}`;
+    const recent = (this.hits.get(key) ?? []).filter((at) => at > since);
+    this.hits.set(key, recent);
+    if (recent.length >= rule.limit) {
       const retryAfter = Math.ceil((recent[0]! - since) / 1000);
       http.getResponse<Response>().setHeader('Retry-After', Math.max(1, retryAfter));
       throw new AppError('TOO_MANY_REQUESTS', 429);
@@ -40,8 +46,8 @@ export class DefaultLimitGuard implements CanActivate {
   private sweep(now: number, since: number): void {
     if (this.sweptAt > since) return;
     this.sweptAt = now;
-    for (const [address, hits] of this.hits) {
-      if (hits.every((at) => at <= since)) this.hits.delete(address);
+    for (const [key, hits] of this.hits) {
+      if (hits.every((at) => at <= since)) this.hits.delete(key);
     }
   }
 }

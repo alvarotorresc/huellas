@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { createHarness } from '../auth/testing/app.js';
 import type { Harness } from '../auth/testing/app.js';
 import { clientAddress, originSubjects } from './origin.js';
-import { LIMITS } from './limits.js';
+import { LIMITS, MEDIA_LIMIT } from './limits.js';
 import type { Rule } from './limits.js';
 import { RateLimitService } from './rate-limit.service.js';
 import { appKey } from './secret.js';
@@ -151,6 +151,19 @@ describe('rate limits', { timeout: 30_000 }, () => {
     await client.get('/health').expect(200);
     await harness.client().get('/api/v1/me').expect(401);
     vi.setSystemTime(Date.now() + 61_000);
+    await client.get('/api/v1/me').expect(401);
+  });
+
+  it('should count thumbnails apart, with a much larger allowance', async () => {
+    const client = harness.client();
+    const photo = `/api/v1/media/${randomUUID()}/thumb`;
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });
+    for (let i = 0; i < 150; i++) await client.get(photo).expect(404);
+
+    // Neither allowance eats into the other one.
+    await client.get('/api/v1/me').expect(401);
+    for (let i = 150; i < MEDIA_LIMIT.limit; i++) await client.get(photo).expect(404);
+    await client.get(photo).expect(429);
     await client.get('/api/v1/me').expect(401);
   });
 

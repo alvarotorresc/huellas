@@ -41,3 +41,9 @@ export const LIMITS = {
 
 /** Everything else, per origin and minute. Kept in memory: there is one API process. */
 export const DEFAULT_LIMIT = rule('default', 120, MINUTE);
+
+/**
+ * Photos are counted apart: one page of a list asks for dozens of thumbnails, which
+ * would otherwise use up the allowance of the requests that matter.
+ */
+export const MEDIA_LIMIT = rule('media', 1200, MINUTE);
