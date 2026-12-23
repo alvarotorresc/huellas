@@ -1,0 +1,143 @@
+.pet {
+  display: block;
+  overflow: visible;
+  height: 100%;
+  width: auto;
+  flex: none;
+}
+
+.pet g {
+  transition:
+    transform var(--duration-mascot) var(--ease-out),
+    opacity 120ms linear;
+}
+
+/* Looking: every part shifts a little, the nose more than the head. */
+.eyes {
+  transform: translate(calc(var(--look-x) * 9px), calc(var(--look-y) * 6px));
+}
+
+.nose {
+  transform: translate(calc(var(--look-x) * 15px), calc(var(--look-y) * 9px));
+}
+
+.muzzle {
+  transform: translate(calc(var(--look-x) * 8px), calc(var(--look-y) * 3px));
+}
+
+.head {
+  transform: translate(calc(var(--look-x) * 5px), calc(var(--look-y) * 3px))
+    rotate(calc(var(--look-x) * 2.5deg));
+}
+
+.fringe {
+  transform: translate(calc(var(--look-x) * 8px), calc(var(--look-y) * 3px));
+}
+
+.earLeft,
+.earRight {
+  transform: rotate(calc(var(--look-x) * -3deg));
+}
+
+.smiling,
+.shut {
+  opacity: 0;
+}
+
+.pet[data-mood='happy'] .open,
+.pet[data-mood='asleep'] .open {
+  opacity: 0;
+}
+
+.pet[data-mood='happy'] .smiling,
+.pet[data-mood='asleep'] .shut {
+  opacity: 1;
+}
+
+.open {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pet[data-blinking] .open {
+  transform: scaleY(0.08);
+  transition-duration: 70ms;
+}
+
+.pet[data-mood='attentive'] .earLeft {
+  transform: rotate(5deg) translateY(-4px);
+}
+
+.pet[data-mood='attentive'] .earRight {
+  transform: rotate(-7deg) translateY(-2px);
+}
+
+.pet[data-mood='happy'] .tail {
+  transform: rotate(-10deg);
+}
+
+/* Each animal is pleased in its own way. */
+.pet[data-character='mongrel'][data-mood='happy'] .earLeft {
+  transform: none;
+}
+
+.pet[data-character='mongrel'][data-mood='happy'] .earRight {
+  transform: rotate(-16deg);
+}
+
+.pet[data-character='mongrel'][data-mood='attentive'] .earLeft {
+  transform: rotate(4deg);
+}
+
+.pet[data-character='podenco'][data-mood='happy'] .earLeft {
+  transform: rotate(-20deg);
+}
+
+.pet[data-character='podenco'][data-mood='happy'] .earRight {
+  transform: rotate(20deg);
+}
+
+.pet[data-character='dachshund'][data-mood='happy'] .earLeft,
+.pet[data-character='waterdog'][data-mood='happy'] .earLeft {
+  transform: rotate(14deg);
+}
+
+.pet[data-character='dachshund'][data-mood='happy'] .earRight,
+.pet[data-character='waterdog'][data-mood='happy'] .earRight {
+  transform: rotate(-14deg);
+}
+
+.pet[data-character='alleycat'][data-mood='happy'] .earLeft {
+  transform: rotate(-8deg);
+}
+
+.pet[data-character='alleycat'][data-mood='happy'] .earRight {
+  transform: rotate(8deg);
+}
+
+/* The water dog's eyes only show when something interests it. */
+.pet[data-character='waterdog'] .eyes {
+  opacity: 0;
+}
+
+.pet[data-character='waterdog'][data-mood='attentive'] .eyes,
+.pet[data-character='waterdog'][data-mood='happy'] .eyes {
+  opacity: 1;
+}
+
+.pet[data-character='waterdog'][data-mood='attentive'] .fringe {
+  transform: translate(calc(var(--look-x) * 8px), -20px) scaleY(0.92);
+}
+
+.pet[data-character='waterdog'][data-mood='happy'] .fringe {
+  transform: translate(calc(var(--look-x) * 8px), -17px) scaleY(0.94);
+}
+
+.pet[data-character='loafcat'] .head {
+  transform: translate(calc(var(--look-x) * 4px), calc(var(--look-y) * 2px))
+    rotate(calc(var(--look-x) * 1.5deg));
+}
+
+.pet[data-character='loafcat'] .earLeft {
+  transform: none;
+}

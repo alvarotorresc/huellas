@@ -8,5 +8,125 @@
   "home": {
     "status": "Estamos construyendo {appName}.",
     "build": "{target, select, static {Versión empaquetada para la app.} other {Versión servida en la web.}}"
+  },
+  "common": {
+    "back": "Volver",
+    "close": "Cerrar",
+    "step": "{step} de {total}",
+    "changeAnswer": "Cambiar: {answer}"
+  },
+  "pack": {
+    "mongrel": {
+      "name": "Hache"
+    },
+    "alleycat": {
+      "name": "Tizón"
+    },
+    "loafcat": {
+      "name": "Siesta"
+    },
+    "waterdog": {
+      "name": "Flequillo"
+    },
+    "podenco": {
+      "name": "Antena"
+    },
+    "dachshund": {
+      "name": "Metro"
+    }
+  },
+  "status": {
+    "lost": "{sex, select, female {Perdida} other {Perdido}}",
+    "seen": "{sex, select, female {Vista} other {Visto}}",
+    "inCustody": "{sex, select, female {Recogida} other {Recogido}}",
+    "home": "En casa",
+    "adoption": "En adopción",
+    "pending": "Por mirar",
+    "accepted": "Aplica",
+    "rejected": "No aplica",
+    "unsure": "No estoy seguro"
+  },
+  "choice": {
+    "colors": "Colores",
+    "maxColors": "Puedes elegir hasta {max}.",
+    "marks": "Señas"
+  },
+  "photo": {
+    "missing": "Sin foto",
+    "zoom": "Ampliar: {name}",
+    "pointLabel": "Foto de {name}. Toca su cara",
+    "pointKeyboard": "Con teclado, las flechas mueven el círculo.",
+    "pointMoved": "Círculo a {x} % de ancho y {y} % de alto.",
+    "preview": "Así se verá",
+    "compare": "Comparar las fotos",
+    "which": "Foto que se ve",
+    "sensitiveTitle": "El animal puede estar herido",
+    "sensitiveBody": "Quien avisó lo ha marcado así.",
+    "show": "Ver la foto",
+    "hide": "Tapar la foto"
+  },
+  "match": {
+    "score": "{score} % de parecido",
+    "of": "de parecido",
+    "high": "Se parece mucho.",
+    "medium": "Se parece bastante.",
+    "low": "Se parece poco.",
+    "chip": "El chip coincide entero.",
+    "hint": "Es una pista. Decides tú.",
+    "chipHint": "Aun así, compruébalo tú.",
+    "agrees": "Coincide",
+    "doubts": "No cuadra o no se sabe"
+  },
+  "decision": {
+    "group": "¿Es {name}?",
+    "accept": "Aplica",
+    "reject": "No aplica",
+    "unsure": "No estoy seguro",
+    "confirm": "Sí, es {name}",
+    "confirmContact": "Sí, es {name}: ver su teléfono",
+    "cancel": "Todavía no",
+    "change": "Cambiar",
+    "armed": "Toca otra vez para confirmar que es {name}."
+  },
+  "sheet": {
+    "handle": "Subir o bajar: {title}"
+  },
+  "nav": {
+    "label": "Principal",
+    "pending": "Hay avisos por mirar"
+  },
+  "radius": {
+    "label": "Avísame hasta",
+    "meters": "{value} m",
+    "kilometers": "{value} km"
+  },
+  "contact": {
+    "call": "Llamar",
+    "copy": "Copiar el correo",
+    "copied": "Correo copiado",
+    "scam": "{appName} nunca pide dinero. No pagues antes de ver al animal."
+  },
+  "states": {
+    "offline": "Sin conexión. Tu borrador está guardado.",
+    "offlinePlain": "Sin conexión."
+  },
+  "homecoming": {
+    "title": "{name} ya está en casa",
+    "photo": "{name}, en casa",
+    "share": "Compartir",
+    "save": "Guardar"
+  },
+  "map": {
+    "loading": "Cargando el mapa",
+    "failed": "El mapa no se puede cargar. Revisa la conexión.",
+    "retry": "Volver a intentarlo",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "spain": "Toda España",
+    "back": "Volver a mi zona",
+    "marker": "{kind, select, lost {Perdido} seen {Visto} other {Recogido}}: {name}. Zona aproximada",
+    "cluster": "{count, plural, one {# animal en esta zona. Acercar} other {# animales en esta zona. Acercar}}",
+    "canaries": "Canarias",
+    "canariesCount": "{count, plural, one {# animal. Ir a Canarias} other {# animales. Ir a Canarias}}"
   }
 }

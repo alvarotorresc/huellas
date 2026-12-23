@@ -1,0 +1,13 @@
+.short,
+.tall {
+  display: flex;
+  margin: 0 var(--space-5) -1px;
+}
+
+.short {
+  height: 58px;
+}
+
+.tall {
+  height: 132px;
+}
