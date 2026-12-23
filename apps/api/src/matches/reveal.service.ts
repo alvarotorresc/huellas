@@ -11,16 +11,15 @@ import type { RevealedContact, RevealPort } from '../common/ports/reveal.port.js
 import type { Tx } from '../common/ports/tx.js';
 import { contactAad } from '../crypto/encrypted-columns.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { madridDay } from '../common/days.js';
+import { ContactPermissions, ofViewer, quotaDay } from './contact-permissions.js';
+import type { Viewer } from './contact-permissions.js';
+import { flagAccount } from './flag-account.js';
 import { lockOwnMatch } from './match-access.js';
 import type { MatchInContext } from './match-access.js';
 
 type Disclosed = RevealedContact & { scamWarningKey: WarningKey };
 
 const SCAM_WARNING: WarningKey = 'SCAM_WARNING';
-
-/** The day a disclosure counts against, as the database stores a date. */
-const quotaDay = (now: Date) => new Date(`${madridDay(now)}T00:00:00Z`);
 
 /**
  * The only place where the contact of whoever saw an animal is decrypted for
@@ -30,6 +29,7 @@ const quotaDay = (now: Date) => new Date(`${madridDay(now)}T00:00:00Z`);
 export class RevealService implements RevealPort {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly permissions: ContactPermissions,
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
   ) {}
@@ -67,7 +67,12 @@ export class RevealService implements RevealPort {
     const contact = await tx.sightingContact.findUnique({ where: { sightingId: sighting.id } });
     if (!contact) return person;
 
-    await this.record(tx, match, viewerUserId);
+    // The one place a contact comes out of, so the one that checks who may read it.
+    const viewer = await this.permissions.hold(tx, viewerUserId);
+    if ((await this.permissions.standing(tx, match, viewer)) !== 'FREE') {
+      throw new AppError('CONTACT_PERMISSION_REQUIRED', 409);
+    }
+    await this.record(tx, match, viewer);
     const read = (data: Uint8Array | null, column: string) =>
       data
         ? this.crypto.decrypt(
@@ -100,14 +105,11 @@ export class RevealService implements RevealPort {
   }
 
   /** Every disclosure leaves a row; the first of a match takes one of the day's slots. */
-  private async record(tx: Tx, match: MatchInContext, viewerUserId: string): Promise<void> {
-    // One at a time per account, so that two acceptances never take the same slot.
-    await tx.$executeRaw`
-      SELECT pg_advisory_xact_lock(hashtextextended(${`reveal:${viewerUserId}`}, 0))`;
+  private async record(tx: Tx, match: MatchInContext, viewer: Viewer): Promise<void> {
     const counted = await tx.contactReveal.count({
       where: { matchId: match.id, countsTowardQuota: true },
     });
-    const quota = counted === 0 ? await this.takeSlot(tx, viewerUserId) : {};
+    const quota = counted === 0 ? await this.takeSlot(tx, viewer, match.id) : {};
 
     await tx.contactReveal.create({
       data: {
@@ -115,16 +117,19 @@ export class RevealService implements RevealPort {
         matchId: match.id,
         lostReportId: match.lostReportId,
         viewer: 'OWNER',
-        revealedByUserId: viewerUserId,
+        revealedByUserId: viewer.userId,
+        viewerDigest: viewer.digest,
+        phoneOnly: (await this.permissions.addressee(tx, match)) === null,
         ...quota,
       },
     });
   }
 
-  private async takeSlot(tx: Tx, viewerUserId: string) {
+  private async takeSlot(tx: Tx, viewer: Viewer, matchId: string) {
+    await this.permissions.assertRoomToday(tx, viewer, matchId);
     const day = quotaDay(new Date());
     const taken = await tx.contactReveal.findMany({
-      where: { revealedByUserId: viewerUserId, quotaDay: day, countsTowardQuota: true },
+      where: { ...ofViewer(viewer).reveals, quotaDay: day, countsTowardQuota: true },
       select: { quotaSlot: true },
     });
     const used = new Set(taken.map((reveal) => reveal.quotaSlot));
@@ -138,30 +143,7 @@ export class RevealService implements RevealPort {
   private async flag(userId: string): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       await holdActiveAccount(tx, userId);
-      // One complaint per account and day, however many times it keeps trying.
-      const [complaint] = await tx.complaint.createManyAndReturn({
-        data: [
-          {
-            accountUserId: userId,
-            origin: 'SYSTEM',
-            reason: 'DAILY_LIMIT_EXCEEDED',
-            systemDay: quotaDay(new Date()),
-          },
-        ],
-        skipDuplicates: true,
-      });
-      if (!complaint) return;
-
-      const admin = await tx.user.findFirst({
-        where: { isAdmin: true, status: 'ACTIVE' },
-        select: { id: true },
-      });
-      if (!admin) return;
-      await this.notifications.notify(tx, {
-        key: 'ADMIN_ACCOUNT_FLAGGED',
-        recipient: { userId: admin.id },
-        entity: { type: 'COMPLAINT', id: complaint.id },
-      });
+      await flagAccount(tx, this.notifications, userId, 'DAILY_LIMIT_EXCEEDED');
     });
   }
 }

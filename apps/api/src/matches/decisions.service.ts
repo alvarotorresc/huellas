@@ -17,6 +17,8 @@ import type { Tx } from '../common/ports/tx.js';
 import { PUBLIC_SIGHTING, toPublicSighting } from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { silenceAlert } from '../matching/match-alerts.js';
+import { ContactLinks } from './contact-links.js';
+import { ContactPermissions } from './contact-permissions.js';
 import { isVisibleSighting, lockOwnMatch } from './match-access.js';
 import type { MatchInContext } from './match-access.js';
 import { logDecision, MatchRecords } from './match-records.service.js';
@@ -48,7 +50,8 @@ function assertDecidable({ status, lostReport, sighting }: MatchInContext, decis
 
 /**
  * "It is mine", "it is not" and "I am not sure", always reversible. Accepting
- * takes the sighting away from every other report and shows its contact.
+ * takes the sighting away from every other report and shows its contact, unless
+ * whoever left it has to be asked first: then nothing changes until they say yes.
  */
 @Injectable()
 export class DecisionsService {
@@ -57,6 +60,8 @@ export class DecisionsService {
     private readonly records: MatchRecords,
     private readonly reveals: RevealService,
     private readonly matches: OwnerMatches,
+    private readonly permissions: ContactPermissions,
+    private readonly links: ContactLinks,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
     @Inject(GEO_QUERIES) private readonly geo: GeoQueries,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
@@ -68,6 +73,9 @@ export class DecisionsService {
         async (tx) => {
           const match = await lockOwnMatch(tx, userId, matchId);
           assertDecidable(match, decision);
+          if (decision === 'ACCEPTED' && !(await this.mayRead(tx, userId, match))) {
+            return { match: await this.matches.one(userId, matchId, tx) };
+          }
           // Repeating a decision changes nothing and writes to nobody.
           if (decision !== match.status) {
             if (decision === 'ACCEPTED') await this.accept(tx, userId, match);
@@ -84,11 +92,35 @@ export class DecisionsService {
     );
   }
 
+  /**
+   * Accepts for an owner whose question was answered with a yes, unless they have
+   * since changed their mind or the sighting is no longer free.
+   */
+  async acceptGranted(tx: Tx, userId: string, matchId: string): Promise<void> {
+    const match = await lockOwnMatch(tx, userId, matchId);
+    const { status, lostReport, sighting } = match;
+    const stillWanted = status === 'PENDING' || status === 'UNSURE';
+    if (stillWanted && lostReport.status === 'OPEN' && sighting.status === 'ACTIVE') {
+      await this.accept(tx, userId, match);
+    }
+  }
+
   /** Reads the contact again. Each reading is recorded; only the first one counts. */
   contact(userId: string, matchId: string): Promise<RevealedContactDto> {
     return this.reveals.flaggingExcess(userId, () =>
       this.prisma.$transaction((tx) => this.reveals.reveal(tx, matchId, userId)),
     );
+  }
+
+  /** Whether the contact can be read now; if not, asks for it. */
+  private async mayRead(tx: Tx, userId: string, match: MatchInContext): Promise<boolean> {
+    const viewer = await this.permissions.hold(tx, userId);
+    const standing = await this.permissions.standing(tx, match, viewer);
+    if (standing === 'FREE') return true;
+    if (standing !== 'DECLINED') await this.permissions.ask(tx, match, viewer, standing);
+    const { sightingId, lostReportId } = match;
+    await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });
+    return false;
   }
 
   /** The match first, then everything else: the order the database expects. */
@@ -104,6 +136,10 @@ export class DecisionsService {
     if (earlier >= ACCEPTS_PER_MATCH_PER_DAY) throw new AppError('TOO_MANY_REQUESTS', 429);
 
     await tx.match.update({ where: { id }, data: { status: 'ACCEPTED' } });
+    // A question still waiting for its answer has been overtaken.
+    await tx.contactRequest.deleteMany({
+      where: { matchId: id, status: { in: ['PENDING', 'REVIEW'] } },
+    });
     const decision = await logDecision(tx, match, 'ACCEPTED', userId);
     await this.records.block(tx, sightingId, id);
     await tx.sighting.update({
@@ -119,7 +155,8 @@ export class DecisionsService {
       recipient: sighting.shelterId ? { shelterId: sighting.shelterId } : { sightingId },
       entity: { type: 'SIGHTING', id: sightingId },
       occurrence: decision.id,
-      params: { lostReportId },
+      // Whoever saw the animal can take it back from the message.
+      params: { lostReportId, ...(!sighting.shelterId && { token: this.links.token(id) }) },
     });
   }
 

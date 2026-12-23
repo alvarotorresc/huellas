@@ -379,7 +379,11 @@ describe('deleting an account with a dog still lost', () => {
       species: 'CAT',
     });
     expect(stored.anonymizedAt).not.toBeNull();
-    expect(await world.prisma.contactReveal.count()).toBe(0);
+    // Who read what stays for two years, without the address or the account of
+    // whoever left.
+    const reveals = await world.prisma.contactReveal.findMany();
+    expect(reveals).toHaveLength(2);
+    expect(reveals.map((reveal) => reveal.revealedByUserId)).toContain(null);
     const again = dataOf(await carlos.get(`/matches/${carlosMatch}/contact`).expect(200));
     expect(again).toEqual({
       kind: 'PERSON',

@@ -257,6 +257,8 @@ enum NotificationKey {
   ADOPTION_TRANSFER_CODE
   ADMIN_ACCOUNT_FLAGGED
   CONTENT_REMOVED
+  CONTACT_PERMISSION_REQUESTED
+  CONTACT_PERMISSION_GRANTED
 }
 
 enum NotificationChannel {
@@ -299,6 +301,14 @@ enum ComplaintReason {
   ANIMAL_FOR_SALE
   OTHER
   DAILY_LIMIT_EXCEEDED
+  CONTACT_LIMIT_EXCEEDED
+}
+
+enum ContactRequestStatus {
+  PENDING
+  GRANTED
+  DECLINED
+  REVIEW
 }
 
 enum ComplaintStatus {
@@ -356,6 +366,7 @@ model User {
   savedReports      SavedReport[]
   suspensions       AnonymousPostingSuspension[]
   reveals           ContactReveal[]
+  contactRequests   ContactRequest[]
   matchDecisions    MatchDecision[]
   secondFactor      AdminSecondFactor?
 
@@ -684,9 +695,10 @@ model Match {
   createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  decisions  MatchDecision[]
-  reveals    ContactReveal[]
-  resolvedBy LostReport?     @relation("ResolvingMatch")
+  decisions      MatchDecision[]
+  reveals        ContactReveal[]
+  contactRequest ContactRequest?
+  resolvedBy     LostReport?     @relation("ResolvingMatch")
 
   @@unique([sightingId, lostReportId])
   @@index([lostReportId, status])
@@ -734,8 +746,13 @@ model ContactReveal {
   lostReportId      String?      @map("lost_report_id") @db.Uuid
   lostReport        LostReport?  @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
   viewer            RevealViewer
-  revealedByUserId  String       @map("revealed_by_user_id") @db.Uuid
-  revealedBy        User         @relation(fields: [revealedByUserId], references: [id], onDelete: Cascade)
+  /// `null` once the account is deleted: the digest still tells whose it was.
+  revealedByUserId  String?      @map("revealed_by_user_id") @db.Uuid
+  revealedBy        User?        @relation(fields: [revealedByUserId], references: [id], onDelete: SetNull)
+  /// Keyed hash of the address of the viewer, which outlives the account.
+  viewerDigest      String?      @map("viewer_digest")
+  /// Whoever was read had left no address, so could not be asked first.
+  phoneOnly         Boolean      @default(false) @map("phone_only")
   reason            String?
   countsTowardQuota Boolean      @default(false) @map("counts_toward_quota")
   quotaDay          DateTime?    @map("quota_day") @db.Date
@@ -743,10 +760,31 @@ model ContactReveal {
   revealedAt        DateTime     @default(now()) @map("revealed_at") @db.Timestamptz(3)
 
   @@index([revealedByUserId, quotaDay])
+  @@index([viewerDigest, revealedAt])
   @@index([matchId])
   @@index([sightingId])
   @@index([revealedAt])
   @@map("contact_reveals")
+}
+
+// The question put to whoever saw an animal, or left for the administration, before
+// the owner of a report gets their contact. A yes or a no is kept with the pair.
+model ContactRequest {
+  id                String               @id @default(uuid(7)) @db.Uuid
+  matchId           String               @unique @map("match_id") @db.Uuid
+  match             Match                @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  requestedByUserId String?              @map("requested_by_user_id") @db.Uuid
+  requestedBy       User?                @relation(fields: [requestedByUserId], references: [id], onDelete: SetNull)
+  requesterDigest   String               @map("requester_digest")
+  status            ContactRequestStatus @default(PENDING)
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt         DateTime             @map("expires_at") @db.Timestamptz(3)
+  answeredAt        DateTime?            @map("answered_at") @db.Timestamptz(3)
+
+  @@index([requestedByUserId, createdAt])
+  @@index([requesterDigest, createdAt])
+  @@index([createdAt])
+  @@map("contact_requests")
 }
 
 // ---------------------------------------------------------------- Shelter

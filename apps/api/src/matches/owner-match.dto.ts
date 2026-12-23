@@ -19,7 +19,17 @@ function fitOf({ lostReport, sighting }: MatchInContext): OwnerMatch['fit'] {
   };
 }
 
+/** Where the question about the contact stands. A yes leaves nothing to say. */
+function contactRequestOf({ contactRequest }: MatchInContext): OwnerMatch['contactRequest'] {
+  if (!contactRequest || contactRequest.status === 'GRANTED') return undefined;
+  if (contactRequest.status === 'DECLINED') return { state: 'DECLINED', expiresAt: null };
+  if (contactRequest.status === 'REVIEW') return { state: 'UNDER_REVIEW', expiresAt: null };
+  if (contactRequest.expiresAt <= new Date()) return { state: 'NO_ANSWER', expiresAt: null };
+  return { state: 'WAITING', expiresAt: contactRequest.expiresAt.toISOString() };
+}
+
 export function toOwnerMatch(match: MatchInContext, storage: PhotoStorage): OwnerMatch {
+  const contactRequest = contactRequestOf(match);
   const stored = explanationOf(match);
   let explanation: OwnerMatch['explanation'] = null;
   if (stored) {
@@ -38,6 +48,7 @@ export function toOwnerMatch(match: MatchInContext, storage: PhotoStorage): Owne
     createdAt: match.createdAt.toISOString(),
     sighting: toPublicSighting(match.sighting, storage),
     blockedByAnotherReport: match.status === 'BLOCKED',
+    ...(contactRequest && { contactRequest }),
   };
 }
 

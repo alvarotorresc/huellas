@@ -49,7 +49,7 @@ export function createNotifications(client: PrismaClient, { push }: { push?: Fak
   const mailer = new FakeMailer();
   const recipients = new Recipients(crypto, push);
   const outbox = new NotificationOutbox(recipients, crypto);
-  const composer = new Composer(WEB, {
+  const composer = new Composer(WEB, 'http://localhost:3101', {
     secretFor: ({ id, kind }) => (kind === 'LOGIN_LINK' ? `${id}.signature` : '123456'),
   });
   const dispatcherFor = (env: Env['NODE_ENV']) =>

@@ -103,6 +103,10 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   trg_matches_not_own: { status: 409, code: 'OWN_SIGHTING' },
   trg_matches_pair_immutable: null,
   trg_matches_same_species: { status: 409, code: 'SPECIES_MISMATCH' },
+  ck_contact_requests_answered: null,
+  ck_contact_requests_expires_later: null,
+  // Two questions about one pair at once: the second finds it already asked.
+  contact_requests_match_id_key: conflict,
   trg_reveals_first_takes_slot: null,
   trg_reveals_immutable: null,
   trg_reveals_requires_accepted_match: { status: 409, code: 'MATCH_NOT_ACCEPTED' },

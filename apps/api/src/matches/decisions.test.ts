@@ -95,12 +95,16 @@ async function twoOwners(sightingData: Parameters<World['sighting']>[0] = {}) {
   };
 }
 
-/** An owner with `count` suggested sightings, each with its own phone. */
+/**
+ * An owner with `count` suggested sightings, each with its own phone. All of them read
+ * the chip of the animal, so none needs permission and only the daily limit counts.
+ */
 async function manyMatches(count: number) {
-  const report = await world.report();
+  const chipNumber = '941000000012345';
+  const report = await world.report({ chipNumber });
   const matches: string[] = [];
   for (let index = 0; index < count; index += 1) {
-    const sighting = await world.sighting({ phone: `+3460000010${index}` });
+    const sighting = await world.sighting({ phone: `+3460000010${index}`, chipNumber });
     matches.push(await world.match(report.id, sighting));
   }
   return { report, matches };
@@ -955,36 +959,30 @@ describe('linking by whoever reported', () => {
 });
 
 describe('deleting an account', () => {
-  it('should forget what was read from a sighting left without an account at its address', async () => {
-    const step = test.app.get(MatchesErasureStep);
-    const email = `before-signing-up-${randomUUID()}@example.test`;
-    const finder = await world.user({ email, emailVerifiedAt: new Date() });
-    const { mine, sighting, myMatch } = await twoOwners({ email });
-    await accept(mine.ownerUserId, myMatch);
-    expect(await revealsOf(sighting)).toHaveLength(1);
-
-    await prisma.$transaction((tx) => step.erase(tx, finder));
-
-    expect(await revealsOf(sighting)).toEqual([]);
-  });
-
-  it('should forget the contacts it read, those read from it and its name in history', async () => {
+  it('should keep the record of what was read, also from the sighting of whoever leaves', async () => {
     const step = test.app.get(MatchesErasureStep);
     const finder = await world.user();
     const { mine, sighting, myMatch } = await twoOwners({ authorUserId: finder });
     await accept(mine.ownerUserId, myMatch);
-    const other = await twoOwners();
-    await accept(other.mine.ownerUserId, other.myMatch);
 
-    // The finder leaves: whoever read their number leaves no trace of it.
     await prisma.$transaction((tx) => step.erase(tx, finder));
-    expect(await revealsOf(sighting)).toEqual([]);
-    expect(await revealsOf(other.sighting)).toHaveLength(1);
 
-    await prisma.$transaction((tx) => step.erase(tx, other.mine.ownerUserId));
-    expect(await revealsOf(other.sighting)).toEqual([]);
-    expect(
-      await prisma.matchDecision.findMany({ where: { matchId: other.myMatch } }),
-    ).toMatchObject([{ actorUserId: null }]);
+    expect(await revealsOf(sighting)).toMatchObject([{ revealedByUserId: mine.ownerUserId }]);
+  });
+
+  it('should take the account off the records and its name off the history', async () => {
+    const step = test.app.get(MatchesErasureStep);
+    const { mine, sighting, myMatch } = await twoOwners();
+    await accept(mine.ownerUserId, myMatch);
+    const [before] = await revealsOf(sighting);
+
+    await prisma.$transaction((tx) => step.erase(tx, mine.ownerUserId));
+
+    // Only the keyed hash of the address is left to tell whose it was.
+    expect(await revealsOf(sighting)).toEqual([{ ...before, revealedByUserId: null }]);
+    expect(before!.viewerDigest).toEqual(expect.any(String));
+    expect(await prisma.matchDecision.findMany({ where: { matchId: myMatch } })).toMatchObject([
+      { actorUserId: null },
+    ]);
   });
 });

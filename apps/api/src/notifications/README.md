@@ -14,6 +14,8 @@ until then, so a row holds identifiers only.
 | `SIGHTING_MAGIC_LINK`                                        | `SIGHTING`       | `token`                                   |
 | `SIGHTING_CONFIRMATION_REVERTED`, `CUSTODY_CHECK`            | `SIGHTING`       | none                                      |
 | `SHELTER_SIGHTING_CONFIRMED`                                 | `SIGHTING`       | `lostReportId`                            |
+| `CONTACT_PERMISSION_REQUESTED`                               | `SIGHTING`       | `lostReportId`, `token`                   |
+| `CONTACT_PERMISSION_GRANTED`                                 | `SIGHTING`       | `lostReportId`                            |
 | `SHELTER_REPORT_MATCH`                                       | `SIGHTING`       | `count`, optional                         |
 | `ANIMAL_NOW_AT_SHELTER`                                      | `SIGHTING`       | `lostReportId`, `shelterId`               |
 | `REPORT_REMINDER`, `REPORT_ARCHIVED`, `REPORT_CLOSED_THANKS` | `LOST_REPORT`    | none                                      |

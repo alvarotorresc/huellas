@@ -17,6 +17,7 @@ const mirrors: Record<keyof typeof database, readonly string[]> = {
   ComplaintOrigin: shared.COMPLAINT_ORIGINS,
   ComplaintReason: shared.COMPLAINT_REASONS,
   ComplaintStatus: shared.COMPLAINT_STATUSES,
+  ContactRequestStatus: shared.CONTACT_REQUEST_STATUSES,
   CurrentLocation: shared.CURRENT_LOCATIONS,
   DevicePlatform: shared.DEVICE_PLATFORMS,
   DeviceStatus: shared.DEVICE_STATUSES,

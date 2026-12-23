@@ -180,11 +180,12 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
   }
 
   private async sendEmail(row: Notification, to: string[], composed: Composed): Promise<boolean> {
-    const { title, body, values, link, replyTo } = composed;
+    const { title, body, values, link, images, replyTo } = composed;
     const content = renderEmail({
       title,
       body,
       values,
+      images: images?.map((url) => ({ url, label: EMAIL_TEXTS.photo })),
       link: link ? { url: link, label: EMAIL_TEXTS.openLink } : undefined,
       footer: EMAIL_TEXTS.footer,
     });
@@ -199,7 +200,13 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
   ): Promise<boolean> {
     if (!userId) return false;
     const { title, body, values, link } = composed;
-    const rendered = renderEmail({ title, body, values, footer: '' });
+    // Tapping the push opens the link, so the text does not spell it out.
+    const rendered = renderEmail({
+      title,
+      body: body.replace(/:? *\{link\}/, '.'),
+      values,
+      footer: '',
+    });
     return this.push!.send(userId, {
       notificationId: row.id,
       title: rendered.subject,

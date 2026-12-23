@@ -11,9 +11,11 @@ import { CHALLENGE_SECRETS } from '../auth/index.js';
 import type { ChallengeSecrets } from '../auth/index.js';
 import type { Tx } from '../common/ports/tx.js';
 import type { Notification } from '../generated/prisma/client.js';
+import { mediaUrl } from '../photos/media-url.js';
 import { EMAIL_TEXTS } from './texts.es.js';
 
 export const WEB_URL = Symbol('WebUrl');
+export const API_URL = Symbol('ApiUrl');
 
 export interface Composed {
   /** Texts with `{placeholders}`, and the values that fill them. */
@@ -21,6 +23,8 @@ export interface Composed {
   body: string;
   values: Record<string, string | number>;
   link?: string;
+  /** Public photos shown in the email. */
+  images?: string[];
   replyTo?: string;
 }
 
@@ -40,6 +44,7 @@ function present<Value>(value: Value | null | undefined): Value {
 export class Composer {
   constructor(
     @Inject(WEB_URL) private readonly webUrl: string,
+    @Inject(API_URL) private readonly apiUrl: string,
     @Optional() @Inject(CHALLENGE_SECRETS) private readonly challenges?: ChallengeSecrets,
   ) {}
 
@@ -75,11 +80,25 @@ export class Composer {
         }
         values[name] = await this.valueFor(tx, name, row, params);
       }
-      return { title: message.title, body: message.body, values, link, replyTo };
+      const images = await this.imagesFor(tx, row, params);
+      return { title: message.title, body: message.body, values, link, images, replyTo };
     } catch (error) {
       if (error instanceof Gone) return null;
       throw error;
     }
+  }
+
+  /** Whoever is asked for their contact sees the photos of the report asking. */
+  private async imagesFor(tx: Tx, row: Notification, params: Record<string, string>) {
+    if (row.key !== 'CONTACT_PERMISSION_REQUESTED') return undefined;
+    const photos = await tx.photo.findMany({
+      where: { lostReportId: this.reportId(row, params), lostReport: { status: 'OPEN' } },
+      orderBy: { position: 'asc' },
+      select: { id: true },
+    });
+    // Nothing to judge by means the report is gone, and with it the question.
+    if (photos.length === 0) throw new Gone();
+    return photos.map(({ id }) => `${this.apiUrl}${mediaUrl('', id, 'medium', { signed: false })}`);
   }
 
   private async linkFor(tx: Tx, row: Notification, params: Record<string, string>) {

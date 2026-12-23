@@ -19,6 +19,8 @@ export interface EmailParts {
   /** Values for the placeholders. Anything typed by a person is escaped. */
   values: Record<string, string | number>;
   link?: EmailLink;
+  /** Our own photos, after the body. */
+  images?: EmailLink[];
   footer: string;
 }
 
@@ -51,7 +53,14 @@ const anchor = (url: string) => `<a href="${escapeHtml(url)}">${escapeHtml(url)}
  * Plain text and the simplest HTML; the visual design comes later. A `link` value
  * fills the `{link}` of a text; otherwise the link follows the body.
  */
-export function renderEmail({ title, body, values, link, footer }: EmailParts): EmailContent {
+export function renderEmail({
+  title,
+  body,
+  values,
+  link,
+  images = [],
+  footer,
+}: EmailParts): EmailContent {
   const inline = body.includes('{link}');
   const plain: Record<string, string> = {};
   const markup: Record<string, string> = {};
@@ -69,11 +78,16 @@ export function renderEmail({ title, body, values, link, footer }: EmailParts): 
   const text = [
     capitalize(formatText(body, plain)),
     after && `${after.label}: ${after.url}`,
+    ...images.map(({ url, label }) => `${label}: ${url}`),
     formatText(footer, plain),
   ];
   const paragraphs = [
     capitalize(formatText(escapeHtml(body), markup)),
     after && `<a href="${escapeHtml(after.url)}">${escapeHtml(after.label)}</a>`,
+    ...images.map(
+      ({ url, label }) =>
+        `<img src="${escapeHtml(url)}" alt="${escapeHtml(label)}" style="max-width:100%">`,
+    ),
     formatText(escapeHtml(footer), markup),
   ];
 

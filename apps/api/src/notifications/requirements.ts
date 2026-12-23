@@ -36,6 +36,8 @@ export const REQUIREMENTS: Record<NotificationKey, { entity?: EntityType; params
   ADOPTION_TRANSFER_CODE: { entity: 'TRANSFER', params: ['token'] },
   ADMIN_ACCOUNT_FLAGGED: { entity: 'COMPLAINT' },
   CONTENT_REMOVED: { entity: 'COMPLAINT' },
+  CONTACT_PERMISSION_REQUESTED: { entity: 'SIGHTING', params: ['lostReportId', 'token'] },
+  CONTACT_PERMISSION_GRANTED: { entity: 'SIGHTING', params: ['lostReportId'] },
 };
 
 /** The ways a key can be worded, or nothing when it has a single text. */

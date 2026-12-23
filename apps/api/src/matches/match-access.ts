@@ -11,6 +11,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 export const MATCH_WITH_CONTEXT = {
   lostReport: true,
   sighting: { include: PUBLIC_SIGHTING },
+  contactRequest: true,
 } as const satisfies Prisma.MatchInclude;
 
 export type MatchInContext = Prisma.MatchGetPayload<{ include: typeof MATCH_WITH_CONTEXT }>;

@@ -4,10 +4,10 @@ import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import { ENV } from '../config/env.js';
 import type { Env } from '../config/env.js';
 import { MailModule } from '../mail/mail.module.js';
-import { Composer, WEB_URL } from './composer.js';
+import { API_URL, Composer, WEB_URL } from './composer.js';
 import { NotificationDispatcher } from './dispatcher.js';
 import { EmailChangeMail } from './email-change-notice.js';
-import { parseWebUrl } from './notifications.config.js';
+import { parseApiUrl, parseWebUrl } from './notifications.config.js';
 import { NotificationsErasureStep } from './notifications.erasure.js';
 import { NotificationOutbox } from './outbox.js';
 import { Recipients } from './recipients.js';
@@ -22,6 +22,11 @@ import { NotificationTracking } from './tracking.js';
       provide: WEB_URL,
       inject: [ENV],
       useFactory: (env: Env) => parseWebUrl(process.env, env.NODE_ENV),
+    },
+    {
+      provide: API_URL,
+      inject: [ENV],
+      useFactory: (env: Env) => parseApiUrl(process.env, env.NODE_ENV),
     },
     Recipients,
     Composer,

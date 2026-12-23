@@ -167,6 +167,23 @@ async function revokedShelter(people: Cast): Promise<QueuedRequest> {
   return about('shelter', 'VERIFICATION_RESOLVED', 'VERIFICATION', worded('revoked'))(people);
 }
 
+/** The question about a contact shows the photos of the report that asks. */
+const withPhoto =
+  (request: (people: Cast) => QueuedRequest) =>
+  async (people: Cast): Promise<QueuedRequest> => {
+    await database.prisma.photo.create({
+      data: {
+        lostReportId: people.report.id,
+        storageKey: randomUUID().replaceAll('-', ''),
+        position: 1,
+        width: 800,
+        height: 600,
+        byteSize: 1,
+      },
+    });
+    return request(people);
+  };
+
 const CASES: Record<string, Case> = {
   LOGIN_CODE: { request: () => signIn('LOGIN_CODE'), says: () => ['123456', 'Tu código'] },
   LOGIN_LINK: {
@@ -220,7 +237,22 @@ const CASES: Record<string, Case> = {
   SIGHTING_CONFIRMED: {
     request: about('sighter', 'SIGHTING_CONFIRMED', 'SIGHTING', pair),
     to: sighter,
-    says: (people) => ['Toby', `H-${people.code}`],
+    says: (people) => ['Toby', `H-${people.code}`, 'deshazlo', screen],
+  },
+  CONTACT_PERMISSION_REQUESTED: {
+    request: withPhoto(
+      about('sighter', 'CONTACT_PERMISSION_REQUESTED', 'SIGHTING', (people) => ({
+        ...pair(people),
+        token: 'contact-token',
+      })),
+    ),
+    to: sighter,
+    says: (people) => ['Toby', `H-${people.code}`, `${WEB}/e#contact-token`, '/api/v1/media/'],
+  },
+  CONTACT_PERMISSION_GRANTED: {
+    request: about('owner', 'CONTACT_PERMISSION_GRANTED', 'SIGHTING', pair),
+    to: owner,
+    says: () => ['ha dicho que sí', 'Toby', screen],
   },
   SIGHTING_CONFIRMATION_REVERTED: {
     request: about('sighter', 'SIGHTING_CONFIRMATION_REVERTED', 'SIGHTING'),
