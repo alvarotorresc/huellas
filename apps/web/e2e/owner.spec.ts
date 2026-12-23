@@ -6,6 +6,9 @@ import { bigPhoto, codeSentTo, expect, isolate, linkSentTo, placeAndTime, test }
 
 test.use({ geolocation: TRIANA, permissions: ['geolocation'] });
 
+/** Not Toby, whom the seeded database already has lost. */
+const PET = 'Bruno';
+
 const email = () => `marta-${Date.now()}-${Math.floor(Math.random() * 1e4)}@example.test`;
 
 /** Somebody else, on their own phone. */
@@ -32,7 +35,7 @@ async function tellTheLoss(page: Page) {
   await page.getByRole('button', { name: 'Un perro' }).click();
   await page.locator('input[type=file]').setInputFiles(await photoOf(page));
   await page.getByRole('button', { name: 'Seguir' }).click();
-  await page.getByRole('textbox', { name: 'Nombre' }).fill('Toby');
+  await page.getByRole('textbox', { name: 'Nombre' }).fill(PET);
   await page.getByRole('button', { name: 'Marrón' }).click();
   await page.getByText('Mediano', { exact: true }).click();
   await page.getByRole('button', { name: 'Seguir' }).click();
@@ -80,7 +83,7 @@ async function sighting(
   const { context, page } = await anotherPhone(browser);
   await page.goto(`/${code}`);
   await page.getByRole('link', { name: 'Lo he visto' }).click();
-  await expect(page.getByText('Sobre Toby')).toBeVisible();
+  await expect(page.getByText(`Sobre ${PET}`)).toBeVisible();
   await page
     .getByRole('button', { name: custody ? /Sí, está conmigo/ : /No, lo he visto/ })
     .click();
@@ -90,7 +93,7 @@ async function sighting(
   if (custody) await page.getByText('En mi casa', { exact: true }).click();
   if (contact) await page.getByRole('textbox', { name: /Correo/ }).fill(contact);
   await page.getByRole('button', { name: 'Enviar el aviso' }).click();
-  const pick = page.getByRole('button', { name: 'Creo que es Toby' });
+  const pick = page.getByRole('button', { name: `Creo que es ${PET}` });
   const thanks = page.getByRole('heading', { name: 'Gracias' });
   await expect(pick.or(thanks)).toBeVisible();
   if (await pick.isVisible()) {
@@ -101,7 +104,7 @@ async function sighting(
   await context.close();
 }
 
-test('Marta loses Toby, two people see him and he comes home', async ({ page, browser }) => {
+test('Marta loses her dog, two people see him and he comes home', async ({ page, browser }) => {
   const marta = email();
   const lucia = `lucia-${Date.now()}@example.test`;
   let code = '';
@@ -124,8 +127,8 @@ test('Marta loses Toby, two people see him and he comes home', async ({ page, br
 
   await test.step('back on the home screen she finds what is waiting', async () => {
     await page.goto('/es');
-    await expect(page.getByRole('heading', { name: 'Toby' })).toBeVisible();
-    await expect(page.getByText(/avisos? por mirar/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: PET })).toBeVisible();
+    await expect(page.getByText(/avisos? por mirar\./)).toBeVisible();
     await page.getByRole('link', { name: /Ver sus avisos/ }).click();
   });
 
@@ -149,22 +152,22 @@ test('Marta loses Toby, two people see him and he comes home', async ({ page, br
     await page.getByRole('button', { name: 'Aplica', exact: true }).click();
     // The same tap twice is not an answer.
     await page.waitForTimeout(500);
-    await page.getByRole('button', { name: /Sí, es Toby/ }).click();
+    await page.getByRole('button', { name: `Sí, es ${PET}: ver su contacto` }).click();
     await expect(page.getByText(/nunca pide dinero/)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Escribir un correo' })).toBeVisible();
     await expect(page.getByRole('button', { name: new RegExp(lucia) })).toBeVisible();
   });
 
-  await test.step('Toby is home', async () => {
-    await page.getByRole('button', { name: '¿Toby ya está en casa?' }).click();
+  await test.step('he is home', async () => {
+    await page.getByRole('button', { name: `¿${PET} ya está en casa?` }).click();
     await page.getByRole('button', { name: 'Sí, está en casa' }).click();
-    await expect(page.getByRole('heading', { name: 'Toby ya está en casa' })).toBeVisible();
-    await expect(page.getByRole('img', { name: 'Toby, en casa' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: `${PET} ya está en casa` })).toBeVisible();
+    await expect(page.getByRole('img', { name: `${PET}, en casa` })).toBeVisible();
   });
 
   await test.step('the public page says so to whoever opens the poster', async () => {
     await page.goto(`/${code}`);
-    await expect(page.getByRole('heading', { name: 'Toby ya está en casa' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: `${PET} ya está en casa` })).toBeVisible();
   });
 });
 
