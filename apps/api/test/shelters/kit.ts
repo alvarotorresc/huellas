@@ -132,7 +132,7 @@ export async function lose(
   animal: object,
   at: { lat: number; lng: number } = NEARBY,
   hours = 30,
-): Promise<OwnerLostReport> {
+): Promise<OwnerLostReport & { code: string }> {
   const draft = dataOf<OwnerLostReport>(
     await owner
       .post('/lost-reports')
@@ -153,7 +153,8 @@ export async function lose(
     .post(`/lost-reports/${draft.id}/publish`)
     .set('Idempotency-Key', randomUUID())
     .expect(200);
-  return dataOf<OwnerLostReport>(published);
+  // Publishing gives it its code.
+  return dataOf<OwnerLostReport & { code: string }>(published);
 }
 
 export const ALL_DOG = {

@@ -243,10 +243,10 @@ describe('the other two ways it can go', () => {
     await world.runClocks(new Date(Date.now() + 8 * DAY_MS));
 
     expect(summary(await world.deliver())).toEqual(['TRANSFER_RESOLVED → nora']);
-    const [{ status }] = await world.prisma.transfer.findMany({
+    const lapsed = await world.prisma.transfer.findFirstOrThrow({
       where: { sightingId: seen.sighting.id },
     });
-    expect(status).toBe('EXPIRED');
+    expect(lapsed.status).toBe('EXPIRED');
   });
 
   it('should let the shelter record a dog left by somebody it cannot write to', async () => {
