@@ -5,6 +5,8 @@ import type {
   CreatedSighting,
   ExploreCard,
   OpenPublicLostReport,
+  OwnerLostReport,
+  OwnerMatch,
   PhotoDto,
   PublicSighting,
 } from '@huellas/shared';
@@ -160,4 +162,46 @@ export const animal: AnimalDto = {
   chipNumber: '941000000000001',
   photos: [],
   reports: [],
+};
+
+export const reportId = '01890000-0000-7000-8000-000000000031';
+
+export const ownerReport: OwnerLostReport = {
+  id: reportId,
+  animalId: animal.id,
+  code: 'H-7K2QX',
+  status: 'OPEN',
+  name: 'Toby',
+  species: 'DOG',
+  ...traits,
+  chipNumber: '941000000000001',
+  photos: [photo],
+  lostAt: '2026-12-21T17:30:00.000Z',
+  areaLabel: 'Triana',
+  location: zone,
+  exactLocation: { lat: 37.3836, lng: -6.0021 },
+  locationSource: 'DEVICE',
+  hasPhone: false,
+  publishedAt: '2026-12-21T18:00:00.000Z',
+  publishedOn: '2026-12-21',
+  closedAt: null,
+  closeReason: null,
+  archivedAt: null,
+  reminderCount: 0,
+  matchCounts: { pending: 1, accepted: 0, unsure: 0 },
+};
+
+export const matchId = '01890000-0000-7000-8000-000000000051';
+
+export const ownerMatch: OwnerMatch = {
+  id: matchId,
+  origin: 'SUGGESTED',
+  status: 'PENDING',
+  score: 85,
+  explanation,
+  chip: null,
+  fit: { outOfTime: false, outOfRange: false },
+  createdAt: '2026-12-22T10:05:00.000Z',
+  sighting: publicSighting,
+  blockedByAnotherReport: false,
 };

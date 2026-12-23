@@ -58,6 +58,8 @@ interface Props {
   choices: readonly TimeChoice[];
   mapLabel: string;
   whenLabel: string;
+  /** Shorter words for some moments, where the usual ones do not fit a row. */
+  choiceLabels?: Partial<Record<TimeChoice, string>>;
   /** Said about the zone, under the place. */
   note: string;
   children?: ReactNode;
@@ -69,6 +71,7 @@ export function PlaceFields({
   choices,
   mapLabel,
   whenLabel,
+  choiceLabels,
   note,
   children,
 }: Props) {
@@ -148,7 +151,10 @@ export function PlaceFields({
           showLabel
           value={timeChoice}
           onChange={changeTime}
-          options={choices.map((choice) => ({ value: choice, label: t(`time.${choice}`) }))}
+          options={choices.map((choice) => ({
+            value: choice,
+            label: choiceLabels?.[choice] ?? t(`time.${choice}`),
+          }))}
         />
         {timeChoice === 'other' && (
           <TextField

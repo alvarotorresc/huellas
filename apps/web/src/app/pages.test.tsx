@@ -116,18 +116,12 @@ describe('pages', () => {
   });
 
   it('should render the screens that fill themselves in the browser', async () => {
+    expect(render(await LostPage({ params: params('es') }))).toBeDefined();
     expect(render(await ExplorePage({ params: params('es') }))).toBeDefined();
     expect(render(await SightingPage({ params: params('es') }))).toContain('activar JavaScript');
     expect(render(ManagePage())).toBeDefined();
     expect(render(await PackagedReportPage({ params: params('es') }))).toBeDefined();
     expect(render(await PackagedPosterPage({ params: params('es') }))).toBeDefined();
-  });
-
-  it('should say honestly that a loss cannot be published yet', async () => {
-    const html = render(await LostPage({ params: params('es') }));
-
-    expect(html).toContain('Todavía no se puede publicar');
-    expect(html).toContain('/es/explore?type=seen');
   });
 
   it('should render the page of a report and its poster on the server', async () => {

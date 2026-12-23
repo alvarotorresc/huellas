@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { LostView } from '../../../features/lost/LostView';
+import { Suspense } from 'react';
+import { LostPage } from '../../../features/lost/LostPage';
 import { screenMetadata } from '../../../i18n/metadata';
 import { localeFrom } from '../../locale';
 import type { LocaleProps } from '../../locale';
@@ -11,5 +12,9 @@ export async function generateMetadata(props: LocaleProps): Promise<Metadata> {
 export default async function Page(props: LocaleProps) {
   await localeFrom(props);
 
-  return <LostView />;
+  return (
+    <Suspense>
+      <LostPage />
+    </Suspense>
+  );
 }
