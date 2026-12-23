@@ -66,7 +66,9 @@ jobs:
           --health-timeout 3s
           --health-retries 30
     env:
-      DATABASE_URL: postgresql://huellas@localhost:5439/huellas
+      # The API connects with a role that owns nothing; the migrations create it.
+      DATABASE_URL: postgresql://huellas_app@localhost:5439/huellas
+      MIGRATION_DATABASE_URL: postgresql://huellas@localhost:5439/huellas
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,6 +78,8 @@ jobs:
           cache: true
           require-lockfile: true
       - run: pnpm db:migrate
+      - name: Check that the schema and the migrations agree
+        run: pnpm db:check-drift
       - run: pnpm test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

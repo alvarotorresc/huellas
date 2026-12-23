@@ -13,9 +13,9 @@ or found one. It is meant to be free, non-profit and open source, starting in Sp
 ## Status
 
 **Early development. There is nothing to use yet.** What exists is the foundation: the project
-layout, an API that reports its health, a placeholder page built for the web and for Android, a
-database with geographic support and the automated checks. There are no accounts, reports, maps or
-visual design.
+layout, an API that reports its health and has its modules still empty, a placeholder page built for
+the web and for Android, the data model with its rules enforced by the database, and the automated
+checks. There are no accounts, reports, maps or visual design.
 
 ## Tech stack
 
@@ -49,6 +49,7 @@ pnpm install        # also installs the git hooks and generates code
 cp .env.example .env
 pnpm db:up          # starts PostgreSQL with PostGIS and waits for it
 pnpm db:migrate     # applies the migrations
+pnpm db:seed        # optional: invented data to work with
 pnpm dev            # web on :3100, API on :3101
 ```
 
@@ -67,36 +68,49 @@ and open <http://localhost:3100>.
 
 They go in `.env`, at the root. The API refuses to start if one is missing or invalid.
 
-| Variable        | Required | Default       | Purpose                                               |
-| --------------- | -------- | ------------- | ----------------------------------------------------- |
-| `DATABASE_URL`  | Yes      |               | PostgreSQL connection string                          |
-| `NODE_ENV`      | No       | `development` | `development`, `test` or `production`                 |
-| `API_PORT`      | No       | `3101`        | Port of the API                                       |
-| `CORS_ORIGINS`  | No       | none          | Origins allowed to call the API, comma separated      |
-| `LOG_LEVEL`     | No       | `info`        | `fatal`, `error`, `warn`, `info`, `debug` or `silent` |
-| `POSTGRES_PORT` | No       | `5439`        | Local port of the database container                  |
+| Variable                 | Required   | Default       | Purpose                                                |
+| ------------------------ | ---------- | ------------- | ------------------------------------------------------ |
+| `DATABASE_URL`           | Yes        |               | Connection of the API, with the role that owns nothing |
+| `MIGRATION_DATABASE_URL` | To migrate |               | Connection of the owner, for migrations and tests      |
+| `NODE_ENV`               | No         | `development` | `development`, `test` or `production`                  |
+| `API_PORT`               | No         | `3101`        | Port of the API                                        |
+| `CORS_ORIGINS`           | No         | none          | Origins allowed to call the API, comma separated       |
+| `LOG_LEVEL`              | No         | `info`        | `fatal`, `error`, `warn`, `info`, `debug` or `silent`  |
+| `POSTGRES_PORT`          | No         | `5439`        | Local port of the database container                   |
 
 ## Scripts
 
-| Command           | What it does                                        |
-| ----------------- | --------------------------------------------------- |
-| `pnpm dev`        | Web and API, reloading on changes                   |
-| `pnpm build`      | Builds the API and both versions of the web         |
-| `pnpm lint`       | ESLint and Prettier                                 |
-| `pnpm typecheck`  | TypeScript, without emitting                        |
-| `pnpm test`       | All tests with coverage; needs the database running |
-| `pnpm format`     | Formats everything                                  |
-| `pnpm db:up`      | Starts the database                                 |
-| `pnpm db:down`    | Stops it, keeping the data                          |
-| `pnpm db:migrate` | Applies pending migrations                          |
+| Command               | What it does                                        |
+| --------------------- | --------------------------------------------------- |
+| `pnpm dev`            | Web and API, reloading on changes                   |
+| `pnpm build`          | Builds the API and both versions of the web         |
+| `pnpm lint`           | ESLint and Prettier                                 |
+| `pnpm typecheck`      | TypeScript, without emitting                        |
+| `pnpm test`           | All tests with coverage; needs the database running |
+| `pnpm db:seed`        | Loads invented data for local development           |
+| `pnpm db:check-drift` | Fails if the Prisma schema and the database differ  |
+| `pnpm format`         | Formats everything                                  |
+| `pnpm db:up`          | Starts the database                                 |
+| `pnpm db:down`        | Stops it, keeping the data                          |
+| `pnpm db:migrate`     | Applies pending migrations                          |
 
 After `pnpm build`, run the built applications with `pnpm --filter @huellas/api start` and
 `pnpm --filter @huellas/web start`. `pnpm --filter @huellas/web check:builds` verifies what both web
 builds produced.
 
-To create a migration after changing the Prisma schema, run
+## Database
+
+There are two roles. The owner of the tables runs the migrations. The API connects as `huellas_app`,
+which the migrations create and which owns nothing. The local database accepts both without a
+password; anywhere else, set one with `ALTER ROLE huellas_app PASSWORD '...'`.
+
+To change the schema, edit [`schema.prisma`](./apps/api/prisma/schema.prisma), run
 `pnpm --filter @huellas/api db:migrate:new --name <name>`, review the SQL and apply it with
-`pnpm db:migrate`.
+`pnpm db:migrate`. Check constraints, triggers and partial indexes are written by hand in the
+migration, with a test that tries to break them and a line in
+[`constraint-errors.ts`](./apps/api/src/common/constraint-errors.ts).
+
+The tests create their own databases next to the development one, so they do not touch your data.
 
 ## Android
 
@@ -117,7 +131,7 @@ The application identifier and the domain in
 ```
 apps/
   web/        Next.js application, built served and static
-  api/        NestJS API
+  api/        NestJS API, one folder per module; what modules offer each other is in src/common/ports
   android/    Capacitor wrapper
 packages/
   shared/     Configuration, types and catalogues used by the others
@@ -136,6 +150,7 @@ reasons behind each choice are in [`adr/`](./adr):
 4. [Our own PostgreSQL with PostGIS](./adr/0004-own-postgresql-with-postgis.md)
 5. [NestJS and Prisma for the API](./adr/0005-nestjs-and-prisma.md)
 6. [next-intl for texts](./adr/0006-next-intl-for-texts.md)
+7. [The database enforces the invariants](./adr/0007-database-enforced-invariants.md)
 
 ## Contributing
 

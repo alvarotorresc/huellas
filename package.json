@@ -19,6 +19,8 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @huellas/api db:migrate",
+    "db:check-drift": "pnpm --filter @huellas/api db:check-drift",
+    "db:seed": "pnpm --filter @huellas/api db:seed",
     "prepare": "lefthook install && pnpm codegen"
   },
   "devDependencies": {

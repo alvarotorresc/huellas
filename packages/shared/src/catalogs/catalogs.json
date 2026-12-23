@@ -1,0 +1,82 @@
+{
+  "colors": {
+    "max": 3,
+    "similarPairs": [["BROWN", "TAN"]],
+    "patterns": ["TABBY", "TRICOLOR"],
+    "wildcard": "MIXED"
+  },
+  "marks": {
+    "implies": {
+      "MISSING_LEG": "LIMPS"
+    }
+  },
+  "breeds": {
+    "ES": {
+      "DOG": {
+        "mixed": "mixed",
+        "keys": [
+          "american_staffordshire_terrier",
+          "beagle",
+          "bichon_maltes",
+          "bodeguero_andaluz",
+          "border_collie",
+          "boxer",
+          "braco",
+          "breton",
+          "bulldog_frances",
+          "bulldog_ingles",
+          "caniche",
+          "chihuahua",
+          "cocker_spaniel",
+          "dalmata",
+          "galgo_espanol",
+          "golden_retriever",
+          "husky_siberiano",
+          "jack_russell_terrier",
+          "labrador_retriever",
+          "mastin",
+          "pastor_aleman",
+          "pastor_belga",
+          "perro_de_agua",
+          "pit_bull",
+          "podenco",
+          "pointer",
+          "pomerania",
+          "presa_canario",
+          "rottweiler",
+          "schnauzer",
+          "setter",
+          "shih_tzu",
+          "teckel",
+          "west_highland_terrier",
+          "yorkshire_terrier"
+        ]
+      },
+      "CAT": {
+        "mixed": "european_shorthair",
+        "keys": [
+          "angora",
+          "azul_ruso",
+          "bengali",
+          "britanico_pelo_corto",
+          "maine_coon",
+          "persa",
+          "ragdoll",
+          "siames",
+          "sphynx"
+        ]
+      }
+    }
+  },
+  "limits": {
+    "photosPerAnimal": 3,
+    "photosPerReport": 3,
+    "photosPerSighting": 1,
+    "alertZonesPerUser": 3,
+    "alertZoneRadiusMeters": {
+      "min": 500,
+      "max": 10000
+    },
+    "acceptedMatchesPerDay": 5
+  }
+}

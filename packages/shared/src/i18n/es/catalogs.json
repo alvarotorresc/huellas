@@ -1,0 +1,173 @@
+{
+  "species": {
+    "DOG": "Perro",
+    "CAT": "Gato"
+  },
+  "sizes": {
+    "absent": "No me fijé",
+    "values": {
+      "SMALL": "Pequeño",
+      "MEDIUM": "Mediano",
+      "LARGE": "Grande"
+    },
+    "help": {
+      "DOG": {
+        "SMALL": "Menos de 10 kg: cabe en brazos, no llega a la rodilla",
+        "MEDIUM": "De 10 a 25 kg: por la rodilla",
+        "LARGE": "Más de 25 kg: por la cadera"
+      },
+      "CAT": {
+        "SMALL": "Menos de 3 kg: cachorro o gato muy menudo",
+        "MEDIUM": "De 3 a 6 kg: el gato adulto corriente",
+        "LARGE": "Más de 6 kg: visiblemente grande"
+      }
+    }
+  },
+  "sexes": {
+    "absent": "No lo sé",
+    "values": {
+      "MALE": "Macho",
+      "FEMALE": "Hembra"
+    }
+  },
+  "colors": {
+    "absent": "No sabría decir el color",
+    "values": {
+      "BLACK": "Negro",
+      "WHITE": "Blanco",
+      "GREY": "Gris",
+      "BROWN": "Marrón",
+      "TAN": "Canela",
+      "TABBY": "Atigrado",
+      "TRICOLOR": "Tricolor",
+      "MIXED": "Mezcla"
+    },
+    "help": {
+      "BROWN": "Del chocolate al pardo oscuro",
+      "TAN": "Tostado, dorado o rubio, siempre claro"
+    }
+  },
+  "collarColors": {
+    "absent": "No me fijé",
+    "values": {
+      "BLACK": "Negro",
+      "WHITE": "Blanco",
+      "GREY": "Gris",
+      "BROWN": "Marrón",
+      "TAN": "Canela",
+      "TABBY": "Atigrado",
+      "TRICOLOR": "Tricolor",
+      "MIXED": "Mezcla",
+      "OTHER": "Otro color"
+    }
+  },
+  "coatLengths": {
+    "absent": "No me fijé",
+    "values": {
+      "SHORT": "Corto",
+      "MEDIUM": "Medio",
+      "LONG": "Largo"
+    }
+  },
+  "collar": {
+    "absent": "No lo sé",
+    "values": {
+      "YES": "Sí",
+      "NO": "No llevaba collar"
+    }
+  },
+  "marks": {
+    "absent": "No me fijé",
+    "none": "Ninguna que viera",
+    "values": {
+      "LIMPS": "Cojea",
+      "MISSING_EYE": "Le falta un ojo",
+      "MISSING_LEG": "Le falta una pata",
+      "FACE_PATCH": "Mancha en la cara",
+      "TORN_EAR": "Oreja partida",
+      "VISIBLE_SCAR": "Cicatriz visible",
+      "VERY_THIN": "Muy delgado",
+      "OTHER": "Otra"
+    }
+  },
+  "breeds": {
+    "absent": "No lo sé",
+    "DOG": {
+      "mixed": "Mestizo",
+      "american_staffordshire_terrier": "American staffordshire terrier",
+      "beagle": "Beagle",
+      "bichon_maltes": "Bichón maltés",
+      "bodeguero_andaluz": "Bodeguero andaluz",
+      "border_collie": "Border collie",
+      "boxer": "Bóxer",
+      "braco": "Braco",
+      "breton": "Bretón",
+      "bulldog_frances": "Bulldog francés",
+      "bulldog_ingles": "Bulldog inglés",
+      "caniche": "Caniche",
+      "chihuahua": "Chihuahua",
+      "cocker_spaniel": "Cocker spaniel",
+      "dalmata": "Dálmata",
+      "galgo_espanol": "Galgo español",
+      "golden_retriever": "Golden retriever",
+      "husky_siberiano": "Husky siberiano",
+      "jack_russell_terrier": "Jack russell terrier",
+      "labrador_retriever": "Labrador retriever",
+      "mastin": "Mastín",
+      "pastor_aleman": "Pastor alemán",
+      "pastor_belga": "Pastor belga",
+      "perro_de_agua": "Perro de agua",
+      "pit_bull": "Pit bull",
+      "podenco": "Podenco",
+      "pointer": "Pointer",
+      "pomerania": "Pomerania o spitz",
+      "presa_canario": "Presa canario",
+      "rottweiler": "Rottweiler",
+      "schnauzer": "Schnauzer",
+      "setter": "Setter",
+      "shih_tzu": "Shih tzu",
+      "teckel": "Teckel (salchicha)",
+      "west_highland_terrier": "West highland white terrier",
+      "yorkshire_terrier": "Yorkshire terrier"
+    },
+    "CAT": {
+      "european_shorthair": "Común europeo",
+      "angora": "Angora",
+      "azul_ruso": "Azul ruso",
+      "bengali": "Bengalí",
+      "britanico_pelo_corto": "Británico de pelo corto",
+      "maine_coon": "Maine coon",
+      "persa": "Persa",
+      "ragdoll": "Ragdoll",
+      "siames": "Siamés",
+      "sphynx": "Sphynx (sin pelo)"
+    }
+  },
+  "currentLocations": {
+    "HOME": "En mi casa",
+    "VET": "En un veterinario",
+    "SHELTER": "En una protectora"
+  },
+  "closeReasons": {
+    "FOUND": "Encontrado",
+    "OTHER": "Otro"
+  },
+  "shelterKinds": {
+    "RESCUE": "Protectora",
+    "SANCTUARY": "Refugio",
+    "ASSOCIATION": "Asociación"
+  },
+  "adoptionStatuses": {
+    "ADOPTION_AVAILABLE": "Disponible",
+    "ADOPTION_RESERVED": "Reservado",
+    "ADOPTED": "Adoptado"
+  },
+  "complaintReasons": {
+    "SPAM": "Spam",
+    "SCAM": "Estafa",
+    "INAPPROPRIATE": "Contenido inapropiado",
+    "ANIMAL_FOR_SALE": "Animal en venta",
+    "OTHER": "Otro",
+    "DAILY_LIMIT_EXCEEDED": "Límite diario superado"
+  }
+}

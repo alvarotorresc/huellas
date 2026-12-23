@@ -22,7 +22,7 @@ export async function createTestApp(
 ): Promise<TestApp> {
   const env = parseEnv({
     NODE_ENV: 'test',
-    DATABASE_URL: process.env.DATABASE_URL ?? 'postgresql://huellas@localhost:5439/huellas',
+    DATABASE_URL: process.env.DATABASE_URL ?? 'postgresql://huellas_app@localhost:5439/huellas',
     CORS_ORIGINS: 'http://localhost:3100',
     ...options.env,
   });

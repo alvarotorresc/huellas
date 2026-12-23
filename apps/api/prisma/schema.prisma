@@ -1,3 +1,7 @@
+// Data model: tables, enums, relations and plain indexes.
+// What Prisma cannot express (check constraints, partial indexes, triggers) is SQL
+// in prisma/migrations and must be kept there.
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -5,4 +9,1105 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- enums
+
+enum UserStatus {
+  ACTIVE
+  DELETED
+}
+
+enum DevicePlatform {
+  WEB
+  ANDROID
+}
+
+enum DeviceStatus {
+  ACTIVE
+  EXPIRED
+}
+
+enum PushChannel {
+  NONE
+  WEB_PUSH
+  FCM
+}
+
+enum AuthChallengeKind {
+  LOGIN_CODE
+  LOGIN_LINK
+  REAUTH_CODE
+  EMAIL_CHANGE_CODE
+}
+
+enum Species {
+  DOG
+  CAT
+}
+
+enum Size {
+  SMALL
+  MEDIUM
+  LARGE
+}
+
+enum Sex {
+  MALE
+  FEMALE
+}
+
+enum Color {
+  BLACK
+  WHITE
+  GREY
+  BROWN
+  TAN
+  TABBY
+  TRICOLOR
+  MIXED
+}
+
+enum CollarColor {
+  BLACK
+  WHITE
+  GREY
+  BROWN
+  TAN
+  TABBY
+  TRICOLOR
+  MIXED
+  OTHER
+}
+
+enum CoatLength {
+  SHORT
+  MEDIUM
+  LONG
+}
+
+enum CollarStatus {
+  YES
+  NO
+}
+
+enum Mark {
+  LIMPS
+  MISSING_EYE
+  MISSING_LEG
+  FACE_PATCH
+  TORN_EAR
+  VISIBLE_SCAR
+  VERY_THIN
+  OTHER
+}
+
+enum LocationSource {
+  DEVICE
+  ADDRESS
+}
+
+enum AnimalStatus {
+  AT_HOME
+  LOST
+  UNRESOLVED
+  AT_SHELTER
+  ADOPTION_AVAILABLE
+  ADOPTION_RESERVED
+  ADOPTED
+  RECLAIMED
+}
+
+enum ReportStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  ARCHIVED
+  WITHDRAWN
+}
+
+enum CloseReason {
+  FOUND
+  OTHER
+}
+
+enum SightingStatus {
+  ACTIVE
+  CONFIRMED
+  CLOSED
+  ARCHIVED
+  WITHDRAWN
+}
+
+enum CurrentLocation {
+  HOME
+  VET
+  SHELTER
+}
+
+enum SightingCloseCause {
+  AUTHOR
+  REPORT_CLOSED
+  ADOPTED
+  ADMIN
+}
+
+enum MatchOrigin {
+  SUGGESTED
+  PROPOSED_BY_SIGHTER
+  LINKED_FROM_PUBLIC_PAGE
+  PROPOSED_BY_OWNER
+}
+
+enum MatchStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  UNSURE
+  BLOCKED
+  CLOSED
+}
+
+enum ActorKind {
+  OWNER
+  SYSTEM
+}
+
+enum RevealViewer {
+  OWNER
+  ADMIN
+}
+
+enum ShelterKind {
+  RESCUE
+  SANCTUARY
+  ASSOCIATION
+}
+
+enum ShelterStatus {
+  ACTIVE
+  FROZEN
+}
+
+enum MemberStatus {
+  INVITED
+  ACTIVE
+  REMOVED
+}
+
+enum VerificationStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  REVOKED
+}
+
+enum TransferKind {
+  SIGHTING
+  ANIMAL
+}
+
+enum TransferStatus {
+  REQUESTED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum InterestStatus {
+  SENT
+}
+
+enum AlertZoneStatus {
+  ACTIVE
+  MUTED
+}
+
+enum NotificationKey {
+  LOGIN_CODE
+  LOGIN_LINK
+  ACCOUNT_DELETED_SUMMARY
+  SIGHTING_LINKED
+  STRONG_MATCH
+  REPORT_REMINDER
+  REPORT_ARCHIVED
+  LINKED_SIGHTING_UPDATED
+  SIGHTING_MAGIC_LINK
+  SIGHTING_CONFIRMED
+  SIGHTING_CONFIRMATION_REVERTED
+  REPORT_CLOSED_THANKS
+  CUSTODY_CHECK
+  TRANSFER_RESOLVED
+  ANIMAL_NOW_AT_SHELTER
+  ZONE_NEW_REPORT
+  ZONE_NEW_SIGHTING
+  ZONE_QUIET_DIGEST
+  SHELTER_MEMBER_INVITE
+  TRANSFER_REQUESTED
+  SHELTER_SIGHTING_CONFIRMED
+  SHELTER_REPORT_MATCH
+  SHELTER_ANIMAL_RECLAIMED
+  SHELTER_ADOPTION_INTEREST
+  SHELTER_FROZEN
+  VERIFICATION_RESOLVED
+  ADOPTION_TRANSFER_CODE
+  ADMIN_ACCOUNT_FLAGGED
+  CONTENT_REMOVED
+}
+
+enum NotificationChannel {
+  PUSH
+  EMAIL
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  DELIVERED
+  OPENED
+  FAILED
+  CANCELLED
+}
+
+enum EntityType {
+  LOST_REPORT
+  SIGHTING
+  ANIMAL
+  SHELTER
+  VERIFICATION
+  TRANSFER
+  INTEREST
+  COMPLAINT
+  MEMBERSHIP
+  AUTH_CHALLENGE
+  ZONE_DIGEST
+}
+
+enum ComplaintOrigin {
+  PERSON
+  SYSTEM
+}
+
+enum ComplaintReason {
+  SPAM
+  SCAM
+  INAPPROPRIATE
+  ANIMAL_FOR_SALE
+  OTHER
+  DAILY_LIMIT_EXCEEDED
+}
+
+enum ComplaintStatus {
+  PENDING
+  IN_REVIEW
+  RESOLVED_REMOVED
+  RESOLVED_DISMISSED
+}
+
+enum SuspensionScope {
+  GLOBAL
+  AREA
+}
+
+enum SuspensionStatus {
+  ACTIVE
+  LIFTED
+}
+
+// ---------------------------------------------------------------- User
+
+model User {
+  id                     String     @id @default(uuid(7)) @db.Uuid
+  email                  String?    @unique
+  emailVerifiedAt        DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  googleSubject          String?    @unique @map("google_subject")
+  status                 UserStatus @default(ACTIVE)
+  isAdmin                Boolean    @default(false) @map("is_admin")
+  locale                 String     @default("es")
+  countryCode            String     @default("ES") @map("country_code") @db.Char(2)
+  emailOptIn             Boolean    @default(true) @map("email_opt_in")
+  quietHoursStartMinute  Int?       @map("quiet_hours_start_minute") @db.SmallInt
+  quietHoursEndMinute    Int?       @map("quiet_hours_end_minute") @db.SmallInt
+  zoneAlertDailyCap      Int        @default(3) @map("zone_alert_daily_cap") @db.SmallInt
+  reportUpdatesEnabled   Boolean    @default(true) @map("report_updates_enabled")
+  reportRemindersEnabled Boolean    @default(true) @map("report_reminders_enabled")
+  quietDigestEnabled     Boolean    @default(true) @map("quiet_digest_enabled")
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt              DateTime?  @map("deleted_at") @db.Timestamptz(3)
+
+  devices           DeviceSession[]
+  animals           AnimalOwner[]
+  lostReports       LostReport[]
+  sightings         Sighting[]
+  zones             AlertZone[]
+  memberships       ShelterMember[]              @relation("Membership")
+  sentInvitations   ShelterMember[]              @relation("Inviter")
+  verifications     VerificationRequest[]
+  transfersGiven    Transfer[]                   @relation("TransferFromUser")
+  transfersReceived Transfer[]                   @relation("TransferToUser")
+  interests         AdoptionInterest[]
+  notifications     Notification[]
+  complaintsMade    Complaint[]                  @relation("Reporter")
+  complaintsAgainst Complaint[]                  @relation("ReportedAccount")
+  savedReports      SavedReport[]
+  suspensions       AnonymousPostingSuspension[]
+  reveals           ContactReveal[]
+  matchDecisions    MatchDecision[]
+  secondFactor      AdminSecondFactor?
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------- Device or session
+
+model DeviceSession {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  userId            String         @map("user_id") @db.Uuid
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash         String         @unique @map("token_hash")
+  platform          DevicePlatform
+  status            DeviceStatus   @default(ACTIVE)
+  deviceLabel       String?        @map("device_label")
+  originLabel       String?        @map("origin_label")
+  locale            String         @default("es")
+  timeZone          String         @default("Europe/Madrid") @map("time_zone")
+  pushChannel       PushChannel    @default(NONE) @map("push_channel")
+  pushCredential    Json?          @map("push_credential")
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt        DateTime       @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  expiresAt         DateTime       @map("expires_at") @db.Timestamptz(3)
+  revokedAt         DateTime?      @map("revoked_at") @db.Timestamptz(3)
+  reauthenticatedAt DateTime?      @map("reauthenticated_at") @db.Timestamptz(3)
+  secondFactorAt    DateTime?      @map("second_factor_at") @db.Timestamptz(3)
+
+  @@index([userId, status])
+  @@index([expiresAt])
+  @@map("device_sessions")
+}
+
+model AuthChallenge {
+  id         String            @id @default(uuid(7)) @db.Uuid
+  email      String
+  kind       AuthChallengeKind
+  secretHash String            @map("secret_hash")
+  userId     String?           @map("user_id") @db.Uuid
+  newEmail   String?           @map("new_email")
+  attempts   Int               @default(0) @db.SmallInt
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt  DateTime          @map("expires_at") @db.Timestamptz(3)
+  consumedAt DateTime?         @map("consumed_at") @db.Timestamptz(3)
+
+  @@index([email, kind, createdAt])
+  @@index([expiresAt])
+  @@map("auth_challenges")
+}
+
+model AdminSecondFactor {
+  userId             String    @id @map("user_id") @db.Uuid
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secretCiphertext   Bytes     @map("secret_ciphertext")
+  keyVersion         Int       @map("key_version") @db.SmallInt
+  recoveryCodeHashes String[]  @default([]) @map("recovery_code_hashes")
+  confirmedAt        DateTime? @map("confirmed_at") @db.Timestamptz(3)
+
+  @@map("admin_second_factors")
+}
+
+// ---------------------------------------------------------------- Animal
+
+model Animal {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  species     Species
+  name        String?
+  breedKey    String?       @map("breed_key")
+  size        Size?
+  sex         Sex?
+  colors      Color[]       @default([])
+  coatLength  CoatLength?   @map("coat_length")
+  collar      CollarStatus?
+  collarColor CollarColor?  @map("collar_color")
+  marks       Mark[]        @default([])
+  marksNote   String?       @map("marks_note")
+  chipNumber  String?       @map("chip_number")
+  status      AnimalStatus  @default(AT_HOME)
+  shelterId   String?       @map("shelter_id") @db.Uuid
+  shelter     Shelter?      @relation(fields: [shelterId], references: [id], onDelete: Restrict)
+
+  approxAgeMonths      Int?     @map("approx_age_months") @db.SmallInt
+  neutered             Boolean?
+  temperament          String?
+  adoptionRequirements String?  @map("adoption_requirements")
+
+  anonymizedAt DateTime? @map("anonymized_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owners    AnimalOwner[]
+  reports   LostReport[]
+  sightings Sighting[]
+  photos    Photo[]
+  transfers Transfer[]
+  interests AdoptionInterest[]
+  shortCode ShortCode?
+
+  @@index([shelterId, status])
+  @@map("animals")
+}
+
+model AnimalOwner {
+  animalId  String   @map("animal_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  animal    Animal   @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([animalId, userId])
+  @@index([userId])
+  @@map("animal_owners")
+}
+
+// ---------------------------------------------------------------- Lost report
+
+model LostReport {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  animalId    String       @map("animal_id") @db.Uuid
+  animal      Animal       @relation(fields: [animalId], references: [id], onDelete: Restrict)
+  ownerUserId String?      @map("owner_user_id") @db.Uuid
+  owner       User?        @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  status      ReportStatus @default(DRAFT)
+
+  // Snapshot of the animal taken when the report is prepared.
+  species     Species
+  name        String?
+  breedKey    String?       @map("breed_key")
+  size        Size?
+  sex         Sex?
+  colors      Color[]       @default([])
+  coatLength  CoatLength?   @map("coat_length")
+  collar      CollarStatus?
+  collarColor CollarColor?  @map("collar_color")
+  marks       Mark[]        @default([])
+  marksNote   String?       @map("marks_note")
+  chipNumber  String?       @map("chip_number")
+
+  lostAt         DateTime?                              @map("lost_at") @db.Timestamptz(3)
+  exactLat       Float?                                 @map("exact_lat")
+  exactLng       Float?                                 @map("exact_lng")
+  publicLat      Float?                                 @map("public_lat")
+  publicLng      Float?                                 @map("public_lng")
+  exactGeo       Unsupported("geography(Point, 4326)")? @map("exact_geo")
+  publicGeo      Unsupported("geography(Point, 4326)")? @map("public_geo")
+  locationSource LocationSource?                        @map("location_source")
+  areaLabel      String?                                @map("area_label")
+  countryCode    String                                 @default("ES") @map("country_code") @db.Char(2)
+  language       String                                 @default("es")
+
+  ownerPhoneCiphertext Bytes? @map("owner_phone_ciphertext")
+  ownerPhoneKeyVersion Int?   @map("owner_phone_key_version") @db.SmallInt
+
+  publishedAt       DateTime?    @map("published_at") @db.Timestamptz(3)
+  renewedAt         DateTime?    @map("renewed_at") @db.Timestamptz(3)
+  reminderCount     Int          @default(0) @map("reminder_count") @db.SmallInt
+  closedAt          DateTime?    @map("closed_at") @db.Timestamptz(3)
+  closeReason       CloseReason? @map("close_reason")
+  resolvingMatchId  String?      @unique @map("resolving_match_id") @db.Uuid
+  resolvingMatch    Match?       @relation("ResolvingMatch", fields: [resolvingMatchId], references: [id], onDelete: SetNull)
+  archivedAt        DateTime?    @map("archived_at") @db.Timestamptz(3)
+  withdrawnAt       DateTime?    @map("withdrawn_at") @db.Timestamptz(3)
+  anonymizedAt      DateTime?    @map("anonymized_at") @db.Timestamptz(3)
+  // Set when scoring ran out of time; the clock task scores it later.
+  matchingPendingAt DateTime?    @map("matching_pending_at") @db.Timestamptz(3)
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  matches    Match[]
+  photos     Photo[]
+  shortCode  ShortCode?
+  complaints Complaint[]
+  savedBy    SavedReport[]
+  scoreLogs  MatchScoreLog[]
+  reveals    ContactReveal[]
+
+  @@index([animalId, status])
+  @@index([ownerUserId, status])
+  @@index([status, species, lostAt])
+  @@index([status, publishedAt])
+  @@index([exactGeo], type: Gist)
+  @@index([publicGeo], type: Gist)
+  @@map("lost_reports")
+}
+
+// ---------------------------------------------------------------- Sighting
+
+model Sighting {
+  id                     String          @id @default(uuid(7)) @db.Uuid
+  authorUserId           String?         @map("author_user_id") @db.Uuid
+  author                 User?           @relation(fields: [authorUserId], references: [id], onDelete: SetNull)
+  shelterId              String?         @map("shelter_id") @db.Uuid
+  shelter                Shelter?        @relation(fields: [shelterId], references: [id], onDelete: Restrict)
+  status                 SightingStatus  @default(ACTIVE)
+  statusBeforeWithdrawal SightingStatus? @map("status_before_withdrawal")
+
+  inCustody       Boolean          @map("in_custody")
+  currentLocation CurrentLocation? @map("current_location")
+  species         Species
+  occurredAt      DateTime         @map("occurred_at") @db.Timestamptz(3)
+
+  exactLat       Float?                                 @map("exact_lat")
+  exactLng       Float?                                 @map("exact_lng")
+  publicLat      Float?                                 @map("public_lat")
+  publicLng      Float?                                 @map("public_lng")
+  exactGeo       Unsupported("geography(Point, 4326)")? @map("exact_geo")
+  publicGeo      Unsupported("geography(Point, 4326)")? @map("public_geo")
+  locationSource LocationSource?                        @map("location_source")
+  areaLabel      String?                                @map("area_label")
+  countryCode    String                                 @default("ES") @map("country_code") @db.Char(2)
+  language       String                                 @default("es")
+
+  comment     String?
+  breedKey    String?       @map("breed_key")
+  size        Size?
+  sex         Sex?
+  colors      Color[]       @default([])
+  coatLength  CoatLength?   @map("coat_length")
+  collar      CollarStatus?
+  collarColor CollarColor?  @map("collar_color")
+  marks       Mark[]        @default([])
+  noMarksSeen Boolean       @default(false) @map("no_marks_seen")
+  marksNote   String?       @map("marks_note")
+  chipNumber  String?       @map("chip_number")
+
+  animalId String? @map("animal_id") @db.Uuid
+  animal   Animal? @relation(fields: [animalId], references: [id], onDelete: SetNull)
+
+  publishedAt        DateTime            @default(now()) @map("published_at") @db.Timestamptz(3)
+  expiryAnchorAt     DateTime            @default(now()) @map("expiry_anchor_at") @db.Timestamptz(3)
+  custodyCheckSentAt DateTime?           @map("custody_check_sent_at") @db.Timestamptz(3)
+  archivedAt         DateTime?           @map("archived_at") @db.Timestamptz(3)
+  closedAt           DateTime?           @map("closed_at") @db.Timestamptz(3)
+  closeCause         SightingCloseCause? @map("close_cause")
+  withdrawnAt        DateTime?           @map("withdrawn_at") @db.Timestamptz(3)
+  anonymizedAt       DateTime?           @map("anonymized_at") @db.Timestamptz(3)
+  matchingPendingAt  DateTime?           @map("matching_pending_at") @db.Timestamptz(3)
+  updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  contact       SightingContact?
+  magicLinks    MagicLink[]
+  matches       Match[]
+  photos        Photo[]
+  complaints    Complaint[]
+  transfers     Transfer[]
+  scoreLogs     MatchScoreLog[]
+  reveals       ContactReveal[]
+  notifications Notification[]
+
+  @@index([status, species, occurredAt])
+  @@index([status, inCustody, expiryAnchorAt])
+  @@index([authorUserId])
+  @@index([shelterId, status])
+  @@index([exactGeo], type: Gist)
+  @@index([publicGeo], type: Gist)
+  @@map("sightings")
+}
+
+// ---------------------------------------------------------------- Encrypted contact
+
+model SightingContact {
+  sightingId      String   @id @map("sighting_id") @db.Uuid
+  sighting        Sighting @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  phoneCiphertext Bytes?   @map("phone_ciphertext")
+  emailCiphertext Bytes?   @map("email_ciphertext")
+  emailDigest     String?  @map("email_digest")
+  keyVersion      Int      @map("key_version") @db.SmallInt
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([emailDigest])
+  @@index([keyVersion])
+  @@map("sighting_contacts")
+}
+
+// The token is HMAC(secret, id): nothing secret is stored.
+model MagicLink {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  sightingId  String    @map("sighting_id") @db.Uuid
+  sighting    Sighting  @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  firstUsedAt DateTime? @map("first_used_at") @db.Timestamptz(3)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  @@index([sightingId])
+  @@map("magic_links")
+}
+
+// ---------------------------------------------------------------- Match
+
+model Match {
+  id                  String       @id @default(uuid(7)) @db.Uuid
+  sightingId          String       @map("sighting_id") @db.Uuid
+  sighting            Sighting     @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  lostReportId        String       @map("lost_report_id") @db.Uuid
+  lostReport          LostReport   @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
+  origin              MatchOrigin
+  status              MatchStatus  @default(PENDING)
+  statusBeforeBlock   MatchStatus? @map("status_before_block")
+  score               Int?         @db.SmallInt
+  pointsInPlay        Int?         @map("points_in_play") @db.SmallInt
+  explanation         Json?
+  endorsedBySighterAt DateTime?    @map("endorsed_by_sighter_at") @db.Timestamptz(3)
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  decisions  MatchDecision[]
+  reveals    ContactReveal[]
+  resolvedBy LostReport?     @relation("ResolvingMatch")
+
+  @@unique([sightingId, lostReportId])
+  @@index([lostReportId, status])
+  @@map("matches")
+}
+
+model MatchDecision {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  matchId     String       @map("match_id") @db.Uuid
+  match       Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  fromStatus  MatchStatus? @map("from_status")
+  toStatus    MatchStatus  @map("to_status")
+  actorKind   ActorKind    @map("actor_kind")
+  actorUserId String?      @map("actor_user_id") @db.Uuid
+  actor       User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  decidedAt   DateTime     @default(now()) @map("decided_at") @db.Timestamptz(3)
+
+  @@index([matchId, decidedAt])
+  @@map("match_decisions")
+}
+
+// Every scored pair, also below the suggestion threshold, for tuning.
+model MatchScoreLog {
+  lostReportId String     @map("lost_report_id") @db.Uuid
+  sightingId   String     @map("sighting_id") @db.Uuid
+  lostReport   LostReport @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
+  sighting     Sighting   @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  score        Int        @db.SmallInt
+  pointsInPlay Int        @map("points_in_play") @db.SmallInt
+  details      Json
+  scoredAt     DateTime   @default(now()) @map("scored_at") @db.Timestamptz(3)
+
+  @@id([lostReportId, sightingId])
+  @@map("match_score_logs")
+}
+
+// ---------------------------------------------------------------- Contact reveal
+
+model ContactReveal {
+  id                String       @id @default(uuid(7)) @db.Uuid
+  sightingId        String       @map("sighting_id") @db.Uuid
+  sighting          Sighting     @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  matchId           String?      @map("match_id") @db.Uuid
+  match             Match?       @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  lostReportId      String?      @map("lost_report_id") @db.Uuid
+  lostReport        LostReport?  @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
+  viewer            RevealViewer
+  revealedByUserId  String       @map("revealed_by_user_id") @db.Uuid
+  revealedBy        User         @relation(fields: [revealedByUserId], references: [id], onDelete: Cascade)
+  reason            String?
+  countsTowardQuota Boolean      @default(false) @map("counts_toward_quota")
+  quotaDay          DateTime?    @map("quota_day") @db.Date
+  quotaSlot         Int?         @map("quota_slot") @db.SmallInt
+  revealedAt        DateTime     @default(now()) @map("revealed_at") @db.Timestamptz(3)
+
+  @@index([revealedByUserId, quotaDay])
+  @@index([matchId])
+  @@index([sightingId])
+  @@index([revealedAt])
+  @@map("contact_reveals")
+}
+
+// ---------------------------------------------------------------- Shelter
+
+model Shelter {
+  id                 String                                 @id @default(uuid(7)) @db.Uuid
+  name               String
+  kind               ShelterKind
+  status             ShelterStatus                          @default(ACTIVE)
+  address            String
+  lat                Float
+  lng                Float
+  geo                Unsupported("geography(Point, 4326)")?
+  openingHours       String?                                @map("opening_hours")
+  publicPhone        String?                                @map("public_phone")
+  publicEmail        String                                 @map("public_email")
+  description        String?
+  interestEmails     String[]                               @default([]) @map("interest_emails")
+  matchEmailsEnabled Boolean                                @default(true) @map("match_emails_enabled")
+  countryCode        String                                 @default("ES") @map("country_code") @db.Char(2)
+  language           String                                 @default("es")
+  createdAt          DateTime                               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                               @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  members           ShelterMember[]
+  verification      VerificationRequest?
+  animals           Animal[]
+  sightings         Sighting[]
+  transfersGiven    Transfer[]           @relation("TransferFromShelter")
+  transfersReceived Transfer[]           @relation("TransferToShelter")
+  interests         AdoptionInterest[]
+  notifications     Notification[]
+
+  @@index([status])
+  @@index([geo], type: Gist)
+  @@map("shelters")
+}
+
+// ---------------------------------------------------------------- Shelter member
+
+model ShelterMember {
+  id              String       @id @default(uuid(7)) @db.Uuid
+  shelterId       String       @map("shelter_id") @db.Uuid
+  shelter         Shelter      @relation(fields: [shelterId], references: [id], onDelete: Cascade)
+  userId          String?      @map("user_id") @db.Uuid
+  user            User?        @relation("Membership", fields: [userId], references: [id], onDelete: SetNull)
+  invitedEmail    String?      @map("invited_email")
+  status          MemberStatus @default(INVITED)
+  invitedByUserId String?      @map("invited_by_user_id") @db.Uuid
+  invitedBy       User?        @relation("Inviter", fields: [invitedByUserId], references: [id], onDelete: SetNull)
+  invitedAt       DateTime     @default(now()) @map("invited_at") @db.Timestamptz(3)
+  joinedAt        DateTime?    @map("joined_at") @db.Timestamptz(3)
+  removedAt       DateTime?    @map("removed_at") @db.Timestamptz(3)
+
+  @@index([shelterId, status])
+  @@index([userId, status])
+  @@map("shelter_members")
+}
+
+// ---------------------------------------------------------------- Verification request
+
+model VerificationRequest {
+  id               String             @id @default(uuid(7)) @db.Uuid
+  requesterUserId  String             @map("requester_user_id") @db.Uuid
+  requester        User               @relation(fields: [requesterUserId], references: [id], onDelete: Cascade)
+  shelterId        String?            @unique @map("shelter_id") @db.Uuid
+  shelter          Shelter?           @relation(fields: [shelterId], references: [id], onDelete: Restrict)
+  status           VerificationStatus @default(REQUESTED)
+  organisationName String             @map("organisation_name")
+  organisationKind ShelterKind        @map("organisation_kind")
+  taxId            String?            @map("tax_id")
+  address          String
+  lat              Float
+  lng              Float
+  contactEmail     String             @map("contact_email")
+  contactPhone     String?            @map("contact_phone")
+  website          String?
+  socialLinks      String[]           @default([]) @map("social_links")
+  rejectionReason  String?            @map("rejection_reason")
+  revocationReason String?            @map("revocation_reason")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt       DateTime?          @map("resolved_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([requesterUserId])
+  @@map("verification_requests")
+}
+
+// ---------------------------------------------------------------- Transfer
+
+model Transfer {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  kind          TransferKind
+  status        TransferStatus @default(REQUESTED)
+  sightingId    String?        @map("sighting_id") @db.Uuid
+  sighting      Sighting?      @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  animalId      String?        @map("animal_id") @db.Uuid
+  animal        Animal?        @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  fromUserId    String?        @map("from_user_id") @db.Uuid
+  fromUser      User?          @relation("TransferFromUser", fields: [fromUserId], references: [id], onDelete: SetNull)
+  fromShelterId String?        @map("from_shelter_id") @db.Uuid
+  fromShelter   Shelter?       @relation("TransferFromShelter", fields: [fromShelterId], references: [id], onDelete: Restrict)
+  toShelterId   String?        @map("to_shelter_id") @db.Uuid
+  toShelter     Shelter?       @relation("TransferToShelter", fields: [toShelterId], references: [id], onDelete: Restrict)
+  toUserId      String?        @map("to_user_id") @db.Uuid
+  toUser        User?          @relation("TransferToUser", fields: [toUserId], references: [id], onDelete: SetNull)
+
+  // Written by the shelter when it opens and accepts the transfer itself.
+  handedOverByNote String? @map("handed_over_by_note")
+  codeGeneration   Int     @default(0) @map("code_generation") @db.SmallInt
+  codeHash         String? @unique @map("code_hash")
+
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt DateTime? @map("resolved_at") @db.Timestamptz(3)
+
+  @@index([sightingId, status])
+  @@index([animalId, status])
+  @@index([toShelterId, status])
+  @@index([status, createdAt])
+  @@map("transfers")
+}
+
+// ---------------------------------------------------------------- Adoption interest
+
+model AdoptionInterest {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  animalId  String         @map("animal_id") @db.Uuid
+  animal    Animal         @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  shelterId String         @map("shelter_id") @db.Uuid
+  shelter   Shelter        @relation(fields: [shelterId], references: [id], onDelete: Cascade)
+  userId    String?        @map("user_id") @db.Uuid
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  email     String
+  phone     String?
+  message   String?
+  status    InterestStatus @default(SENT)
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([animalId, createdAt])
+  @@index([createdAt])
+  @@map("adoption_interests")
+}
+
+// ---------------------------------------------------------------- Alert zone
+
+model AlertZone {
+  id              String                                 @id @default(uuid(7)) @db.Uuid
+  userId          String                                 @map("user_id") @db.Uuid
+  user            User                                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slot            Int                                    @db.SmallInt
+  name            String
+  lat             Float
+  lng             Float
+  geo             Unsupported("geography(Point, 4326)")?
+  radiusMeters    Int                                    @map("radius_meters")
+  notifyReports   Boolean                                @default(true) @map("notify_reports")
+  notifySightings Boolean                                @default(true) @map("notify_sightings")
+  status          AlertZoneStatus                        @default(ACTIVE)
+  createdAt       DateTime                               @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([userId, slot])
+  @@index([geo], type: Gist)
+  @@map("alert_zones")
+}
+
+// ---------------------------------------------------------------- Notification (also the outbox)
+
+model Notification {
+  id                  String              @id @default(uuid(7)) @db.Uuid
+  key                 NotificationKey
+  critical            Boolean             @default(false)
+  channel             NotificationChannel
+  status              NotificationStatus  @default(PENDING)
+  recipientUserId     String?             @map("recipient_user_id") @db.Uuid
+  recipientUser       User?               @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+  recipientShelterId  String?             @map("recipient_shelter_id") @db.Uuid
+  recipientShelter    Shelter?            @relation(fields: [recipientShelterId], references: [id], onDelete: Cascade)
+  recipientSightingId String?             @map("recipient_sighting_id") @db.Uuid
+  recipientSighting   Sighting?           @relation(fields: [recipientSightingId], references: [id], onDelete: Cascade)
+  entityType          EntityType?         @map("entity_type")
+  entityId            String?             @map("entity_id") @db.Uuid
+  // Identifiers and enum values only. Never text, never personal data.
+  params              Json?
+  dedupeKey           String              @map("dedupe_key")
+  groupKey            String?             @map("group_key")
+  notBefore           DateTime            @default(now()) @map("not_before") @db.Timestamptz(3)
+  sentAt              DateTime?           @map("sent_at") @db.Timestamptz(3)
+  deliveredAt         DateTime?           @map("delivered_at") @db.Timestamptz(3)
+  openedAt            DateTime?           @map("opened_at") @db.Timestamptz(3)
+  failedAt            DateTime?           @map("failed_at") @db.Timestamptz(3)
+  fallbackDueAt       DateTime?           @map("fallback_due_at") @db.Timestamptz(3)
+  fallbackSentAt      DateTime?           @map("fallback_sent_at") @db.Timestamptz(3)
+  createdAt           DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([dedupeKey, channel])
+  @@index([status, notBefore])
+  @@index([recipientUserId, createdAt])
+  @@index([groupKey, status])
+  @@index([fallbackDueAt])
+  @@map("notifications")
+}
+
+// ---------------------------------------------------------------- Complaint
+
+model Complaint {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  lostReportId   String?         @map("lost_report_id") @db.Uuid
+  lostReport     LostReport?     @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
+  sightingId     String?         @map("sighting_id") @db.Uuid
+  sighting       Sighting?       @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  accountUserId  String?         @map("account_user_id") @db.Uuid
+  account        User?           @relation("ReportedAccount", fields: [accountUserId], references: [id], onDelete: Cascade)
+  origin         ComplaintOrigin @default(PERSON)
+  reporterUserId String?         @map("reporter_user_id") @db.Uuid
+  reporter       User?           @relation("Reporter", fields: [reporterUserId], references: [id], onDelete: SetNull)
+  reason         ComplaintReason
+  details        String?
+  priority       Int             @default(0) @db.SmallInt
+  status         ComplaintStatus @default(PENDING)
+  systemDay      DateTime?       @map("system_day") @db.Date
+  resolutionNote String?         @map("resolution_note")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt     DateTime?       @map("resolved_at") @db.Timestamptz(3)
+
+  @@index([status, priority, createdAt])
+  @@index([lostReportId])
+  @@index([sightingId])
+  @@map("complaints")
+}
+
+// ---------------------------------------------------------------- Short code
+
+// Stored without the display prefix, which comes from the app configuration.
+model ShortCode {
+  code         String      @id
+  animalId     String?     @unique @map("animal_id") @db.Uuid
+  animal       Animal?     @relation(fields: [animalId], references: [id], onDelete: SetNull)
+  lostReportId String?     @unique @map("lost_report_id") @db.Uuid
+  lostReport   LostReport? @relation(fields: [lostReportId], references: [id], onDelete: SetNull)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("short_codes")
+}
+
+// ---------------------------------------------------------------- Photo
+
+model Photo {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  animalId     String?     @map("animal_id") @db.Uuid
+  animal       Animal?     @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  lostReportId String?     @map("lost_report_id") @db.Uuid
+  lostReport   LostReport? @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
+  sightingId   String?     @map("sighting_id") @db.Uuid
+  sighting     Sighting?   @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  position     Int         @db.SmallInt
+  // Rows may share a storage key (snapshots). Delete files when no row references it.
+  storageKey   String      @map("storage_key")
+  width        Int
+  height       Int
+  byteSize     Int         @map("byte_size")
+  focalX       Float       @default(0.5) @map("focal_x")
+  focalY       Float       @default(0.5) @map("focal_y")
+  sensitive    Boolean     @default(false)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([animalId, position])
+  @@unique([lostReportId, position])
+  @@unique([sightingId, position])
+  @@index([storageKey])
+  @@map("photos")
+}
+
+// ---------------------------------------------------------------- Saved report
+
+model SavedReport {
+  userId       String     @map("user_id") @db.Uuid
+  lostReportId String     @map("lost_report_id") @db.Uuid
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lostReport   LostReport @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([userId, lostReportId])
+  @@map("saved_reports")
+}
+
+// ---------------------------------------------------------------- Anonymous posting suspension
+
+model AnonymousPostingSuspension {
+  id              String                                 @id @default(uuid(7)) @db.Uuid
+  scope           SuspensionScope
+  status          SuspensionStatus                       @default(ACTIVE)
+  lat             Float?
+  lng             Float?
+  geo             Unsupported("geography(Point, 4326)")?
+  radiusMeters    Int?                                   @map("radius_meters")
+  areaLabel       String?                                @map("area_label")
+  reason          String
+  startsAt        DateTime                               @default(now()) @map("starts_at") @db.Timestamptz(3)
+  endsAt          DateTime?                              @map("ends_at") @db.Timestamptz(3)
+  liftedAt        DateTime?                              @map("lifted_at") @db.Timestamptz(3)
+  createdByUserId String                                 @map("created_by_user_id") @db.Uuid
+  createdBy       User                                   @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+  @@map("anonymous_posting_suspensions")
+}
+
+// ---------------------------------------------------------------- operational tables (not domain entities)
+
+// Append-only: a database trigger forbids updates and early deletes.
+model AdminAuditLog {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  adminUserId String   @map("admin_user_id") @db.Uuid
+  action      String
+  targetType  String   @map("target_type")
+  targetId    String?  @map("target_id") @db.Uuid
+  reason      String?
+  details     Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
+  @@map("admin_audit_logs")
+}
+
+model IdempotencyKey {
+  scope       String
+  key         String
+  requestHash String   @map("request_hash")
+  resourceId  String?  @map("resource_id") @db.Uuid
+  statusCode  Int?     @map("status_code") @db.SmallInt
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@id([scope, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+// subjectHash = HMAC of IP or device id: still personal data, purged after 30 days.
+model RateLimitHit {
+  id          BigInt   @id @default(autoincrement())
+  bucket      String
+  subjectHash String   @map("subject_hash")
+  objectId    String?  @map("object_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([bucket, subjectHash, createdAt])
+  @@index([createdAt])
+  @@map("rate_limit_hits")
+}
+
+model ProductEvent {
+  id        BigInt   @id @default(autoincrement())
+  name      String
+  flowId    String?  @map("flow_id") @db.Uuid
+  props     Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([name, createdAt])
+  @@map("product_events")
+}
+
+model SystemFlag {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("system_flags")
+}
+
+model SignupWaitlistEntry {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  emailCiphertext Bytes     @map("email_ciphertext")
+  emailDigest     String    @unique @map("email_digest")
+  keyVersion      Int       @map("key_version") @db.SmallInt
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  notifiedAt      DateTime? @map("notified_at") @db.Timestamptz(3)
+
+  @@map("signup_waitlist_entries")
+}
+
+// Polygons of the countries where publishing is open.
+model CountryArea {
+  code   String                                        @id @db.Char(2)
+  active Boolean                                       @default(false)
+  area   Unsupported("geography(MultiPolygon, 4326)")?
+
+  @@map("country_areas")
 }
