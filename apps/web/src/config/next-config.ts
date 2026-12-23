@@ -16,7 +16,7 @@ const SHORT_LINK = `/:code(${appConfig.codePrefix}-[0-9A-Za-z]{5,8})`;
 export function nextConfig(
   target = 'server',
   showcase = false,
-  env: { API_URL?: string; WEB_URL?: string } = {},
+  env: { API_URL?: string; WEB_URL?: string; GOOGLE_SIGN_IN?: string } = {},
 ): NextConfig {
   if (target !== 'server' && target !== 'static') {
     throw new Error(`BUILD_TARGET must be "server" or "static", not "${target}"`);
@@ -25,7 +25,13 @@ export function nextConfig(
   const only = target === 'server' ? ['server.tsx', 'server.ts'] : ['static.tsx', 'static.ts'];
   const shared: NextConfig = {
     // Empty means the default of `api/config.ts`.
-    env: { BUILD_TARGET: target, API_URL: env.API_URL ?? '', WEB_URL: env.WEB_URL ?? '' },
+    env: {
+      BUILD_TARGET: target,
+      API_URL: env.API_URL ?? '',
+      WEB_URL: env.WEB_URL ?? '',
+      // `1` when the API has its Google keys: only then is the button offered.
+      GOOGLE_SIGN_IN: env.GOOGLE_SIGN_IN ?? '',
+    },
     poweredByHeader: false,
     pageExtensions: [...only, ...(showcase ? ['showcase.tsx'] : []), 'tsx', 'ts'],
     // Otherwise `next dev` creates files in the project on its first run.

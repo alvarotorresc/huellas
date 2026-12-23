@@ -4,10 +4,17 @@
 import type { AuthorSighting } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+import { exchangeLink } from '../../api/account';
 import { ApiError } from '../../api/client';
+import { keepCredentials } from '../../api/credentials';
+import { readStored } from '../../api/storage';
 import { exchangeSightingLink, ownSighting } from '../../api/sightings';
 import { ErrorState, LoadingList } from '../../ui/States';
+import { forgetPending, loadPending } from '../account/pending';
+import { SignIn } from '../account/SignIn';
+import { signedIn } from '../account/useSession';
 import { FlowFrame } from '../shell/FlowFrame';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
@@ -19,7 +26,7 @@ import styles from './Manage.module.css';
 type State =
   | { phase: 'opening' }
   | { phase: 'ready'; sighting: AuthorSighting; token: string }
-  | { phase: 'expired' | 'none' | 'other' }
+  | { phase: 'expired' | 'none' | 'entered' | 'staleSignIn' }
   | { phase: 'failed'; error: unknown };
 
 /** The token of the email travels after the `#`, which no server ever sees. */
@@ -27,9 +34,36 @@ export function readFragment(): string {
   return window.location.hash.slice(1);
 }
 
+/** A sign-in link works once, however many times the screen asks for it. */
+const exchanged = new Map<string, Promise<State>>();
+
+function signIn(token: string): Promise<State> {
+  let entry = exchanged.get(token);
+  if (!entry) {
+    entry = exchangeLink(token).then(
+      (result): State => {
+        keepCredentials(result);
+        signedIn(result.me);
+        return { phase: 'entered' };
+      },
+      (error: unknown): State => {
+        const expired = error instanceof ApiError && error.code === 'LINK_EXPIRED';
+        if (!expired) {
+          exchanged.delete(token);
+          return { phase: 'failed', error };
+        }
+        // Pressed a second time, by somebody who is already in.
+        return { phase: readStored('session') ? 'entered' : 'staleSignIn' };
+      },
+    );
+    exchanged.set(token, entry);
+  }
+  return entry;
+}
+
 async function open(fragment: string): Promise<State> {
   // Sign-in links use the same address; sighting links say what they are.
-  if (fragment && !fragment.startsWith('s.')) return { phase: 'other' };
+  if (fragment && !fragment.startsWith('s.')) return signIn(fragment);
   try {
     if (fragment) keepSession(await exchangeSightingLink(fragment));
     const session = keptSession();
@@ -44,11 +78,20 @@ async function open(fragment: string): Promise<State> {
   }
 }
 
+const TITLES = {
+  expired: 'expiredTitle',
+  entered: 'enteredTitle',
+  staleSignIn: 'expiredTitle',
+} as const;
+
 export function ManageSighting() {
   const t = useTranslations('manage');
   const shell = useTranslations('shell');
   const routes = useRoutes();
+  const router = useRouter();
   const errorText = useErrorText();
+  // Where the person was when they asked for the link.
+  const [returnTo] = useState(() => loadPending()?.returnTo ?? routes.mine);
   const [fragment] = useState(readFragment);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<State>({ phase: 'opening' });
@@ -58,13 +101,19 @@ export function ManageSighting() {
     void open(fragment).then((next) => {
       if (!current) return;
       // The token leaves the address bar as soon as it has been used.
-      if (next.phase === 'ready') window.history.replaceState(null, '', window.location.pathname);
+      if (next.phase === 'ready' || next.phase === 'entered') {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
       setState(next);
+      if (next.phase === 'entered') {
+        forgetPending();
+        router.replace(returnTo);
+      }
     });
     return () => {
       current = false;
     };
-  }, [fragment, attempt]);
+  }, [fragment, attempt, returnTo, router]);
 
   const update = useCallback(
     (sighting: AuthorSighting) =>
@@ -77,7 +126,15 @@ export function ManageSighting() {
   return (
     <FlowFrame>
       <div className={styles.head} data-surface="block">
-        <h1>{t(closed ? 'closedTitle' : state.phase === 'expired' ? 'expiredTitle' : 'title')}</h1>
+        <h1>
+          {t(
+            state.phase in TITLES
+              ? TITLES[state.phase as keyof typeof TITLES]
+              : closed
+                ? 'closedTitle'
+                : 'title',
+          )}
+        </h1>
       </div>
       {state.phase === 'opening' && <LoadingList message={t('opening')} count={1} />}
       {state.phase === 'ready' &&
@@ -100,9 +157,18 @@ export function ManageSighting() {
           <AskLink />
         </div>
       )}
-      {state.phase === 'other' && (
+      {state.phase === 'entered' && (
         <div className={styles.body}>
-          <p>{t('other')}</p>
+          <p role="status">{t('entered')}</p>
+          <Link href={returnTo} className={styles.home}>
+            {t('goOn')}
+          </Link>
+        </div>
+      )}
+      {state.phase === 'staleSignIn' && (
+        <div className={styles.body}>
+          <p>{t('staleSignIn')}</p>
+          <SignIn returnTo={returnTo} onSignedIn={() => router.replace(returnTo)} />
         </div>
       )}
       {state.phase === 'failed' && (

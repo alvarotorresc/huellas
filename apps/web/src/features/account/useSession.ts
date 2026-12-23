@@ -1,0 +1,78 @@
+// Whether somebody is signed in here. The cookie cannot be read, so a mark is
+// kept beside it: every tab hears when it changes, and the API has the last word.
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { fetchMe, logout } from '../../api/account';
+import type { Me } from '../../api/account';
+import { forgetToken, SESSION_ENDED } from '../../api/credentials';
+import { readStored, removeStored, writeStored } from '../../api/storage';
+
+const MARK = 'session';
+const listeners = new Set<() => void>();
+const tell = () => listeners.forEach((changed) => changed());
+
+export function signedIn({ email }: Pick<Me, 'email'>): void {
+  writeStored(MARK, JSON.stringify({ email }));
+  tell();
+}
+
+export function signedOut(): void {
+  forgetToken();
+  removeStored(MARK);
+  tell();
+}
+
+export async function signOut(): Promise<void> {
+  await logout();
+  signedOut();
+}
+
+/** Asks the API. Without an answer, what was known stays. */
+export async function checkSession(): Promise<void> {
+  try {
+    signedIn(await fetchMe());
+  } catch {
+    // A 401 has already ended the session; anything else says nothing about it.
+  }
+}
+
+function subscribe(changed: () => void): () => void {
+  listeners.add(changed);
+  window.addEventListener('storage', changed);
+  // Coming back from the mail application: the link may have signed in elsewhere.
+  document.addEventListener('visibilitychange', changed);
+  window.addEventListener(SESSION_ENDED, signedOut);
+  return () => {
+    listeners.delete(changed);
+    window.removeEventListener('storage', changed);
+    document.removeEventListener('visibilitychange', changed);
+    window.removeEventListener(SESSION_ENDED, signedOut);
+  };
+}
+
+export interface Session {
+  email: string | null;
+}
+
+/** `undefined` while it cannot be known, `null` when signed out. */
+export function useSession(): Session | null | undefined {
+  const mark = useSyncExternalStore(
+    subscribe,
+    () => readStored(MARK),
+    () => undefined,
+  );
+  const session = useMemo(
+    () => (mark ? (JSON.parse(mark) as Session) : (mark as null | undefined)),
+    [mark],
+  );
+  useEffect(() => {
+    if (mark) void checkOnce();
+  }, [mark]);
+  return session;
+}
+
+let checked: Promise<void> | null = null;
+/** Once per visit is enough to find a session that ended while away. */
+const checkOnce = () => (checked ??= checkSession());
+export const forgetCheck = () => {
+  checked = null;
+};

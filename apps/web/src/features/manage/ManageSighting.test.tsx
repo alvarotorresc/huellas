@@ -4,12 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withPictures } from '../../testing/browser';
 import { fakeApi } from '../../testing/fake-api';
 import { ownSighting, sightingId } from '../../testing/fixtures';
+import { router } from '../../testing/navigation';
 import { renderWithTexts } from '../../testing/render';
+import { keepPending, loadPending } from '../account/pending';
 import { keepSession, keptSession } from '../sighting/session';
 import { changesOf, editOf } from './changes';
 import { ManageSighting } from './ManageSighting';
 
 const captcha = vi.hoisted(() => ({ prepare: vi.fn(), take: vi.fn() }));
+vi.mock('next/navigation', () => import('../../testing/navigation'));
 vi.mock('../../api/captcha', () => ({ captchaSource: () => captcha }));
 
 const EXCHANGE = 'POST /api/v1/auth/sighting-link/exchange';
@@ -233,16 +236,39 @@ describe('one’s own sighting', () => {
     });
   });
 
-  it.each([
-    ['', /Aquí no hay ningún aviso|Abre el enlace del correo/],
-    ['#sign-in-token', /para entrar en tu cuenta/],
-  ])('should explain an address without a sighting: "%s"', async (hash, text) => {
-    at(hash);
+  it('should explain an address without a sighting', async () => {
+    at('');
     const api = fakeApi({});
     renderWithTexts(<ManageSighting />);
 
-    expect(await screen.findByText(text)).toBeTruthy();
+    expect(
+      await screen.findByText(/Aquí no hay ningún aviso|Abre el enlace del correo/),
+    ).toBeTruthy();
     expect(api.calls).toHaveLength(0);
+  });
+
+  it('should sign in with the link of the email and go back where it was asked', async () => {
+    keepPending({ email: 'marta@example.test', sentAt: Date.now(), returnTo: '/es/lost' });
+    at('#challenge.signature');
+    const api = fakeApi({
+      'POST /api/v1/auth/link/exchange': {
+        data: { me: { id: '1', email: 'marta@example.test' }, isNewAccount: false },
+      },
+    });
+    renderWithTexts(<ManageSighting />);
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/es/lost'));
+    expect(api.calls[0]!.body).toMatchObject({ token: 'challenge.signature', platform: 'WEB' });
+    expect(window.location.hash).toBe('');
+    expect(loadPending()).toBeNull();
+  });
+
+  it('should offer to sign in again when the link is no longer good', async () => {
+    at('#spent.signature');
+    fakeApi({ 'POST /api/v1/auth/link/exchange': { error: 'LINK_EXPIRED', status: 400 } });
+    renderWithTexts(<ManageSighting />);
+
+    expect(await screen.findByRole('button', { name: 'Mandadme un código' })).toBeTruthy();
   });
 
   it('should treat a sighting that is gone as none', async () => {

@@ -8,5 +8,6 @@ export default createNextIntlPlugin('./src/i18n/request.ts')(
   nextConfig(process.env.BUILD_TARGET, showcase, {
     API_URL: process.env.API_URL,
     WEB_URL: process.env.WEB_URL,
+    GOOGLE_SIGN_IN: process.env.GOOGLE_SIGN_IN,
   }),
 );

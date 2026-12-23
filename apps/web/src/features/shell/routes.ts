@@ -13,6 +13,9 @@ export function routesFor(locale: string, target = process.env.BUILD_TARGET) {
     explore: `${base}/explore`,
     sighting: `${base}/sighting`,
     lost: `${base}/lost`,
+    account: `${base}/account`,
+    animals: `${base}/animals`,
+    mine: `${base}/mine`,
     /** The same in every language: it is where the links of the emails point. */
     manage: '/e',
     report: (code: string) => (packaged ? `${base}/report?code=${code}` : `${base}/${code}`),
