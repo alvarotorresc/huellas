@@ -1,0 +1,15 @@
+.body {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  color: inherit;
+  font: var(--type-data);
+  text-underline-offset: 4px;
+}

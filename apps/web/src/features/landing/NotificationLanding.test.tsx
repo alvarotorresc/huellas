@@ -1,0 +1,88 @@
+import { screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fakeApi } from '../../testing/fake-api';
+import { matchId, reportId } from '../../testing/fixtures';
+import { router } from '../../testing/navigation';
+import { renderWithTexts } from '../../testing/render';
+import { NotificationLanding } from './NotificationLanding';
+
+vi.mock('next/navigation', async () => ({
+  ...(await import('../../testing/navigation')),
+  useParams: () => ({ id: 'n1' }),
+}));
+
+const GET = 'GET /api/v1/notifications/n1';
+const OPENED = 'POST /api/v1/notifications/n1/opened';
+
+afterEach(() => {
+  localStorage.clear();
+  vi.clearAllMocks();
+});
+
+describe('the link of an email', () => {
+  it('should open the sighting it was about and count the tap', async () => {
+    const api = fakeApi({
+      [GET]: {
+        data: {
+          key: 'SIGHTING_LINKED',
+          destination: 'MATCHED_SIGHTING',
+          state: 'CURRENT',
+          reportId,
+          matchId,
+        },
+      },
+      [OPENED]: { status: 204 },
+    });
+    renderWithTexts(<NotificationLanding />);
+
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith(`/es/mine?report=${reportId}&match=${matchId}`),
+    );
+    expect(api.of(OPENED)).toHaveLength(1);
+  });
+
+  it.each([
+    [{ destination: 'OWN_REPORT', reportId }, `/es/mine?report=${reportId}`],
+    [{ destination: 'PUBLIC_REPORT', reportCode: 'H-7K2QX' }, '/es/H-7K2QX'],
+    [{ destination: 'PUBLIC_SIGHTING', sightingId: reportId }, `/es/explore?sighting=${reportId}`],
+    [{ destination: 'OWN_SIGHTING', sightingId: reportId }, '/e'],
+    [{ destination: 'SESSION' }, '/es/account'],
+  ])('should lead to %o', async (answer, to) => {
+    fakeApi({
+      [GET]: { data: { key: 'REPORT_REMINDER', state: 'CURRENT', ...answer } },
+      [OPENED]: { status: 204 },
+    });
+    renderWithTexts(<NotificationLanding />);
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(to));
+  });
+
+  it('should ask to sign in when it is for an account', async () => {
+    fakeApi({ [GET]: { error: 'UNAUTHORIZED', status: 401 } });
+    renderWithTexts(<NotificationLanding />);
+
+    expect(await screen.findByLabelText('Tu correo')).toBeTruthy();
+  });
+
+  it.each([
+    ['NOT_FOUND', 404],
+    ['UNAVAILABLE', 200],
+  ])('should say when there is nothing to open: %s', async (code, status) => {
+    fakeApi({
+      [GET]:
+        status === 404
+          ? { error: code, status }
+          : {
+              data: {
+                key: 'STRONG_MATCH',
+                destination: 'MATCHED_SIGHTING',
+                state: 'UNAVAILABLE',
+              },
+            },
+    });
+    renderWithTexts(<NotificationLanding />);
+
+    expect(await screen.findByText('Esto ya no está disponible.')).toBeTruthy();
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+});

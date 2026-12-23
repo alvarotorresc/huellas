@@ -768,5 +768,13 @@
     "heldAt": "{time}, lo tiene alguien",
     "seenAt": "{time}",
     "askedAt": "{time}, esperando permiso"
+  },
+  "landing": {
+    "title": "Un momento",
+    "opening": "Abriendo…",
+    "gone": "Esto ya no está disponible.",
+    "failed": "No hemos podido abrirlo",
+    "retry": "Volver a intentarlo",
+    "home": "Ir al inicio"
   }
 }
