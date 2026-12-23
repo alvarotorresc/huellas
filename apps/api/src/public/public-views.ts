@@ -2,7 +2,7 @@
 // field is listed one by one: nothing stored reaches a response by being added to
 // a table. Exact points, contacts, whole chip numbers and owners are not even read
 // into these shapes.
-import { appConfig, formatCode, PUBLIC_RADIUS_METERS } from '@huellas/shared';
+import { appConfig, formatCode, isShelterPublic, PUBLIC_RADIUS_METERS } from '@huellas/shared';
 import type {
   OpenPublicLostReport,
   PublicLostReport,
@@ -106,7 +106,9 @@ export function toPublicLostReport(
 /** For a sighting that `isSightingPublic` lets through. */
 export function toPublicSighting(sighting: SightingRow, storage: PhotoStorage): PublicSighting {
   const [photo] = sighting.photos;
-  const adopter = sighting.closeCause === 'ADOPTED' ? sighting.animal?.shelter : null;
+  // A shelter that is frozen or revoked gives no contact, not even for past adoptions.
+  const shelter = sighting.closeCause === 'ADOPTED' ? sighting.animal?.shelter : null;
+  const adopter = shelter && isShelterPublic(shelterInput(shelter)) ? shelter : null;
 
   return {
     id: sighting.id,

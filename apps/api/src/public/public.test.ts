@@ -204,9 +204,25 @@ describe('the page of a report', () => {
     });
     await harness.prisma.shortCode.create({ data: { code: 'ADPT2', animalId: id } });
 
+    const sighting = await seedSighting(harness, { animalId: id });
+    await harness.prisma.sighting.update({
+      where: { id: sighting },
+      data: { status: 'CLOSED', closedAt: new Date(), closeCause: 'ADOPTED' },
+    });
+    const page = () => get(`/public/sightings/${sighting}`).expect(200);
+
     const offered = await get('/public/codes/ADPT2').expect(200);
+    const adopted = await page();
     await harness.prisma.shelter.update({ where: { id: shelter.id }, data: { status: 'FROZEN' } });
     await get('/public/codes/ADPT2').expect(404);
+    const frozen = await page();
+
+    expect(dataOf<PublicSighting>(adopted).adoptedVia).toEqual({
+      shelterName: 'Refugio Triana',
+      publicPhone: null,
+      publicEmail: 'refugio@example.test',
+    });
+    expect(dataOf<PublicSighting>(frozen).adoptedVia).toBeNull();
 
     expect(dataOf<CodeLookup>(offered)).toMatchObject({
       kind: 'adoption',
