@@ -132,9 +132,14 @@ export class FinderContactService {
     return match;
   }
 
-  /** The report and then the sighting, the order every decision locks them in. */
+  /**
+   * The account of the owner, the report and the sighting, the order every decision
+   * and every account deletion lock them in. One being deleted is waited for, and
+   * then its report reads as closed.
+   */
   private async lock(tx: Tx, matchId: string): Promise<void> {
-    const { lostReportId, sightingId } = await this.find(tx, matchId);
+    const { lostReportId, sightingId, lostReport } = await this.find(tx, matchId);
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${lostReport.ownerUserId}::uuid FOR SHARE`;
     await tx.$queryRaw`SELECT id FROM lost_reports WHERE id = ${lostReportId}::uuid FOR SHARE`;
     await tx.$queryRaw`SELECT id FROM sightings WHERE id = ${sightingId}::uuid FOR UPDATE`;
   }
