@@ -29,6 +29,10 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   users_email_key: { status: 409, code: 'EMAIL_UNAVAILABLE' },
   users_google_subject_key: conflict,
   device_sessions_token_hash_key: null,
+  device_sessions_token_family_hash_key: null,
+  known_devices_token_hash_key: null,
+  device_sessions_token_family_hash_key: null,
+  known_devices_token_hash_key: null,
 
   // Animals.
   ck_animals_anonymized: null,
