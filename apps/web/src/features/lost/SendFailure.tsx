@@ -13,12 +13,13 @@ import { DraftCard } from '../../ui/DraftCard';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import styles from './Lost.module.css';
+import type { Sending } from './useLossSend';
 
 interface Props {
   error: ApiError;
   name: string;
   draft: LossDraft;
-  sending: boolean;
+  sending: Sending | null;
   onRetry: () => void;
   onReview: () => void;
 }
@@ -67,8 +68,8 @@ export function SendFailure({ error, name, draft, sending, onRetry, onReview }: 
       </div>
       <div className={styles.bottom}>
         <Button
-          loading={sending}
-          loadingLabel={t('sending.draft')}
+          loading={sending !== null}
+          loadingLabel={sending ? t(`sending.${sending}`) : undefined}
           icon={<ArrowCounterClockwise weight="bold" aria-hidden="true" />}
           onClick={onRetry}
         >

@@ -199,7 +199,7 @@ export function LossFlow() {
         error={error}
         name={name}
         draft={draft}
-        sending={sending !== null}
+        sending={sending}
         onRetry={() => void send()}
         onReview={() => {
           clear();

@@ -99,7 +99,7 @@ export function useLossSend({ draftRef, update, onDone, onRefused }: Options) {
       if (busyRef.current) return;
       busyRef.current = true;
       reviewedRef.current ||= reviewed;
-      setError(null);
+      // A failure stays on screen until the new attempt ends, so nothing flickers.
       const run = async (): Promise<Outcome> => {
         const { reportId } = draftRef.current;
         if (reviewedRef.current && reportId) return publish(reportId);
@@ -122,10 +122,11 @@ export function useLossSend({ draftRef, update, onDone, onRefused }: Options) {
           update({ reportId: undefined, photoSent: false, keys: newKeys() });
           outcome = await run();
         }
+        setError(null);
         onDone(outcome);
       } catch (failure) {
         const refusal = failure instanceof ApiError ? failure : new ApiError('INTERNAL_ERROR');
-        if (!onRefused(refusal)) setError(refusal);
+        setError(onRefused(refusal) ? null : refusal);
       } finally {
         busyRef.current = false;
         setSending(null);

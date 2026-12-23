@@ -147,6 +147,8 @@ describe('a loss told from a profile', () => {
 
     await heading('El anuncio no ha salido');
     await press('Volver a intentarlo');
+    // It does not go back to the suggestions while it sends.
+    expect(screen.queryByRole('heading', { name: 'Antes de publicar, mira esto' })).toBeNull();
 
     await waitFor(() => expect(router.replace).toHaveBeenCalled());
     expect(api.of(`GET /api/v1/lost-reports/${reportId}/matches`)).toHaveLength(1);
