@@ -6,7 +6,17 @@
 //
 // They publish sightings into that database, so it must hold invented data only.
 import { defineConfig } from '@playwright/test';
-import { API_PORT, API_URL, MAIL_DIR, PHOTO_DIR, WEB_PORT, WEB_URL } from './e2e/environment';
+import {
+  API_PORT,
+  API_URL,
+  GEOCODER_PORT,
+  GEOCODER_URL,
+  MAIL_DIR,
+  PHOTO_DIR,
+  PUSH_KEY,
+  WEB_PORT,
+  WEB_URL,
+} from './e2e/environment';
 
 export default defineConfig({
   testDir: './e2e',
@@ -33,6 +43,10 @@ export default defineConfig({
   },
   webServer: [
     {
+      command: `node e2e/geocoder.mjs ${GEOCODER_PORT}`,
+      url: GEOCODER_URL,
+    },
+    {
       command: 'pnpm run build && node dist/main.js',
       cwd: '../api',
       url: `${API_URL}/health`,
@@ -51,13 +65,19 @@ export default defineConfig({
         MAIL_TRANSPORT: 'sink',
         MAIL_SINK_DIR: MAIL_DIR,
         PHOTO_DIR,
+        GEOCODING_URL: GEOCODER_URL,
       },
     },
     {
       command: `pnpm run build:server && pnpm exec next start --port ${WEB_PORT}`,
       url: `${WEB_URL}/es`,
       timeout: 300_000,
-      env: { API_URL, WEB_URL, NEXT_TELEMETRY_DISABLED: '1' },
+      env: {
+        API_URL,
+        WEB_URL,
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: PUSH_KEY,
+        NEXT_TELEMETRY_DISABLED: '1',
+      },
     },
   ],
 });

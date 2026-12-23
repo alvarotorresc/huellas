@@ -120,6 +120,8 @@ test('Marta loses her dog, two people see him and he comes home', async ({ page,
     await enterWithCode(page, marta);
     await published(page);
     code = await codeOf(page);
+    // Placed with the location of the phone, the message still names the town.
+    await expect(page.getByText(`Se ha perdido ${PET} por Sevilla.`)).toBeVisible();
   });
 
   await test.step('Javi sees him loose, Lucía takes him in', async () => {

@@ -141,3 +141,22 @@ export async function codeSentTo(email: string, used?: string): Promise<string> 
     .toBe(true);
   return code!;
 }
+
+/** The newest code an address already has, left there by an earlier run. */
+async function codeAlreadySentTo(email: string): Promise<string | undefined> {
+  const files = await readdir(MAIL_DIR).catch(() => []);
+  for (const file of files.sort().reverse()) {
+    const text = (await readFile(join(MAIL_DIR, file), 'utf8')).replace(/=\r?\n/g, '');
+    const code = text.includes(email) && text.match(/entrar: (\d{6})/)?.[1];
+    if (code) return code;
+  }
+  return undefined;
+}
+
+/** Signs an address of the development data in, with the code sent now. */
+export async function signInByCode(page: Page, email: string): Promise<void> {
+  const before = await codeAlreadySentTo(email);
+  await page.getByLabel('Tu correo').fill(email);
+  await page.getByRole('button', { name: 'Mandadme un código' }).click();
+  await page.getByLabel('Código de 6 cifras').fill(await codeSentTo(email, before));
+}
