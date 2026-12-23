@@ -7,6 +7,8 @@ import { EnvelopeInterceptor } from './common/envelope.interceptor.js';
 import { ErrorFilter } from './common/error.filter.js';
 import { ENV } from './config/env.js';
 import type { Env } from './config/env.js';
+import { DatabaseModule } from './database/database.module.js';
+import { HealthModule } from './health/health.module.js';
 import { loggerParams } from './logging/logger.js';
 
 @Global()
@@ -15,7 +17,11 @@ export class AppModule {
   static forRoot(env: Env, logDestination?: DestinationStream): DynamicModule {
     return {
       module: AppModule,
-      imports: [LoggerModule.forRoot(loggerParams(env, logDestination))],
+      imports: [
+        LoggerModule.forRoot(loggerParams(env, logDestination)),
+        DatabaseModule,
+        HealthModule,
+      ],
       providers: [
         { provide: ENV, useValue: env },
         { provide: APP_INTERCEPTOR, useClass: EnvelopeInterceptor },

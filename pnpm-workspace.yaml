@@ -11,3 +11,10 @@ allowBuilds:
   prisma: true
   sharp: false
   unrs-resolver: false
+
+# Patched versions of transitive dependencies that their parents have not adopted
+# yet. Remove each one once the parent does.
+overrides:
+  # From the Prisma CLI.
+  effect: ^3.22.1
+  mysql2: ^3.25.0

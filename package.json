@@ -8,7 +8,7 @@
     "node": "^24.11.0"
   },
   "scripts": {
-    "codegen": "pnpm --filter @huellas/shared build",
+    "codegen": "pnpm --filter @huellas/shared build && pnpm --filter @huellas/api db:generate",
     "dev": "pnpm codegen && pnpm --parallel --filter @huellas/api dev",
     "build": "pnpm codegen && pnpm -r --workspace-concurrency=1 --filter !@huellas/shared build",
     "lint": "pnpm codegen && eslint . --max-warnings 0 && prettier --check .",
@@ -16,6 +16,9 @@
     "test": "pnpm codegen && vitest run --coverage",
     "test:watch": "pnpm codegen && vitest",
     "format": "prettier --write .",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @huellas/api db:migrate",
     "prepare": "lefthook install && pnpm codegen"
   },
   "devDependencies": {
