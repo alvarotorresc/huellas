@@ -14,6 +14,8 @@ export interface PhotoLimits {
   maxMemoryBytes: number;
   /** Images decoded at the same time; the rest wait. */
   concurrency: number;
+  /** Uploads held in memory until their turn; one more is refused. */
+  maxWaiting: number;
 }
 
 export const PHOTO_LIMITS: PhotoLimits = {
@@ -22,6 +24,7 @@ export const PHOTO_LIMITS: PhotoLimits = {
   timeoutMs: 10_000,
   maxMemoryBytes: 512 * 1024 * 1024,
   concurrency: 2,
+  maxWaiting: 16,
 };
 
 // The same extension as this file: `.js` once built, `.ts` when Node runs the
@@ -61,6 +64,9 @@ export class SandboxedPhotoProcessor implements PhotoProcessor {
     if (this.running < this.limits.concurrency) {
       this.running += 1;
       return;
+    }
+    if (this.waiting.length >= this.limits.maxWaiting) {
+      throw new AppError('SERVICE_UNAVAILABLE', 503);
     }
     // The one that finishes hands its place over.
     await new Promise<void>((resolve) => this.waiting.push(resolve));

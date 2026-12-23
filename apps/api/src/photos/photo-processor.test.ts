@@ -173,6 +173,17 @@ describe('SandboxedPhotoProcessor', () => {
     await expect(processor.process(upload)).resolves.toMatchObject({ width: 1600 });
   });
 
+  it('should refuse an upload when too many are waiting, and serve again afterwards', async () => {
+    const one = new SandboxedPhotoProcessor({ ...PHOTO_LIMITS, concurrency: 1, maxWaiting: 1 });
+    const photo = await canvas().jpeg().toBuffer();
+
+    const accepted = [one.process(photo), one.process(photo)];
+
+    await expect(one.process(photo)).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+    await expect(Promise.all(accepted)).resolves.toHaveLength(2);
+    await expect(one.process(photo)).resolves.toBeDefined();
+  });
+
   it('should decode a few at a time and finish them all', async () => {
     const one = new SandboxedPhotoProcessor({ ...PHOTO_LIMITS, concurrency: 1 });
     const upload = await canvas().jpeg().toBuffer();
