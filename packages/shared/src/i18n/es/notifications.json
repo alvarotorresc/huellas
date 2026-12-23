@@ -26,7 +26,7 @@
     },
     "second": {
       "title": "El anuncio de {name} sigue aquí",
-      "body": "Han pasado 60 días. No tienes que explicar nada: un toque y sigue publicado. Si no nos dices nada, dentro de un mes lo archivaremos; durante un año podrás recuperarlo."
+      "body": "Han pasado 60 días. No tienes que explicar nada: un toque y sigue publicado. Si no nos dices nada, a los 90 días lo archivaremos; durante un año podrás recuperarlo."
     }
   },
   "REPORT_ARCHIVED": {
