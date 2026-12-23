@@ -419,8 +419,7 @@
     "chipBody": "Un veterinario puede leerlo y el registro de animales de compañía localiza a su familia.",
     "chipLink": "Qué es el registro (REIAC)",
     "change": "Cambiar",
-    "needsScript": "Para avisar hace falta activar JavaScript en el navegador.",
-    "matchHint": "Con el color y el tamaño es más fácil avisar a su familia."
+    "needsScript": "Para avisar hace falta activar JavaScript en el navegador."
   },
   "manage": {
     "title": "Tu aviso",

@@ -74,8 +74,7 @@ export function StepPhoto({ draft, update, onBack, onNext }: Props) {
           error={badComment ? t('commentContact') : undefined}
           onChange={(event) => update({ comment: event.target.value })}
         />
-        {draft.fromReportCode && <p className={styles.hint}>{t('matchHint')}</p>}
-        <Traits value={draft} onChange={update} startOpen={Boolean(draft.fromReportCode)} />
+        <Traits value={draft} onChange={update} />
         {draft.inCustody && (
           <TextField
             label={t('chip')}

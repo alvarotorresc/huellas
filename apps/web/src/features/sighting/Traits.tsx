@@ -42,7 +42,6 @@ export interface TraitValues {
 interface Props {
   value: TraitValues;
   onChange: (changes: Partial<TraitValues>) => void;
-  startOpen?: boolean;
   /** Colours and size are asked in sight, for whoever needs both to publish. */
   essentials?: boolean;
   moreLabel?: string;
@@ -80,17 +79,10 @@ function Choice<Key extends string>({
   );
 }
 
-export function Traits({
-  value,
-  onChange,
-  startOpen = false,
-  essentials = false,
-  moreLabel,
-  children,
-}: Props) {
+export function Traits({ value, onChange, essentials = false, moreLabel, children }: Props) {
   const t = useTranslations('sighting');
   const texts = CATALOG_TEXTS[useLocale() as Locale];
-  const [open, setOpen] = useState(startOpen);
+  const [open, setOpen] = useState(false);
   const Caret = open ? CaretUp : CaretDown;
 
   const basics = (

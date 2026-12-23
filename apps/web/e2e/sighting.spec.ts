@@ -37,8 +37,6 @@ test('a family is told when a sighting looks like their dog', async ({ page }) =
   await expect(page.getByText(`Sobre ${SEEDED.name}`)).toBeVisible();
   await sawADog(page);
   await placeAndTime(page);
-  await page.getByRole('button', { name: 'Marrón' }).click();
-  await page.getByRole('radio', { name: 'Mediano' }).check({ force: true });
   await page.getByRole('button', { name: 'Seguir' }).click();
   await page.getByRole('button', { name: 'Enviar el aviso' }).click();
   await expect(thanked(page)).toBeVisible();
