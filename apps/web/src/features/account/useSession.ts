@@ -5,6 +5,9 @@ import { fetchMe, logout } from '../../api/account';
 import type { Me } from '../../api/account';
 import { forgetToken, SESSION_ENDED } from '../../api/credentials';
 import { readStored, removeStored, writeStored } from '../../api/storage';
+import { clearLoss } from '../../drafts/loss-draft';
+import { clearDraft } from '../../drafts/sighting-draft';
+import { forgetSession } from '../sighting/session';
 
 const MARK = 'session';
 const listeners = new Set<() => void>();
@@ -15,12 +18,22 @@ export function signedIn({ email }: Pick<Me, 'email'>): void {
   tell();
 }
 
-export function signedOut(): void {
+/** The session ended on its own: what was being written waits for coming back. */
+function sessionLost(): void {
   forgetToken();
   removeStored(MARK);
   // The next person on this device must not see the animal of the last one.
   removeStored('my-report');
   tell();
+}
+
+/** Signed out on purpose: nothing of this person is left on the device. */
+export function signedOut(): void {
+  // Drafts hold the home, the phone and the address of whoever wrote them.
+  clearLoss();
+  clearDraft();
+  forgetSession();
+  sessionLost();
 }
 
 export async function signOut(): Promise<void> {
@@ -42,12 +55,12 @@ function subscribe(changed: () => void): () => void {
   window.addEventListener('storage', changed);
   // Coming back from the mail application: the link may have signed in elsewhere.
   document.addEventListener('visibilitychange', changed);
-  window.addEventListener(SESSION_ENDED, signedOut);
+  window.addEventListener(SESSION_ENDED, sessionLost);
   return () => {
     listeners.delete(changed);
     window.removeEventListener('storage', changed);
     document.removeEventListener('visibilitychange', changed);
-    window.removeEventListener(SESSION_ENDED, signedOut);
+    window.removeEventListener(SESSION_ENDED, sessionLost);
   };
 }
 

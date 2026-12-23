@@ -16,6 +16,14 @@ export function keepSession({ sightingId, sightingToken }: SightingSession): voi
   }
 }
 
+export function forgetSession(): void {
+  try {
+    window.sessionStorage.removeItem(NAME);
+  } catch {
+    // Nothing was kept.
+  }
+}
+
 export function keptSession(): SightingSession | null {
   try {
     return sessionSchema.parse(JSON.parse(window.sessionStorage.getItem(NAME) ?? 'null'));
