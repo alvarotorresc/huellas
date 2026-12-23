@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ExpiredRecordsClock } from './expired-records.clock.js';
 
-@Module({})
+@Module({ providers: [ExpiredRecordsClock] })
 export class RetentionModule {}
