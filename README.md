@@ -12,10 +12,12 @@ or found one. It is meant to be free, non-profit and open source, starting in Sp
 
 ## Status
 
-**Early development. There is nothing to use yet.** What exists is the foundation: the project
-layout, an API that reports its health and has its modules still empty, a placeholder page built for
-the web and for Android, the data model with its rules enforced by the database, and the automated
-checks. There are no accounts, reports, maps or visual design.
+**Early development. There is nothing to use yet.** What exists is the foundation and the first part
+of the API: the data model with its rules enforced by the database, sign-in without passwords and
+account deletion, limits and protection against abuse, encrypted contacts, photo processing, email
+and an outbox of notifications, the geographic queries and the profiles of animals. The web and
+Android applications are still a placeholder page. There are no reports, sightings, maps or visual
+design.
 
 ## Tech stack
 
@@ -77,6 +79,27 @@ They go in `.env`, at the root. The API refuses to start if one is missing or in
 | `CORS_ORIGINS`           | No         | none          | Origins allowed to call the API, comma separated       |
 | `LOG_LEVEL`              | No         | `info`        | `fatal`, `error`, `warn`, `info`, `debug` or `silent`  |
 | `POSTGRES_PORT`          | No         | `5439`        | Local port of the database container                   |
+
+The rest have a local default. Production needs the ones marked, or the API does not start.
+
+| Variable               | In production | Purpose                                                      |
+| ---------------------- | ------------- | ------------------------------------------------------------ |
+| `APP_SECRET`           | Required      | At least 32 characters; keys for codes, limits and captcha   |
+| `CONTACT_KEYS_FILE`    | Required      | Keys that encrypt contacts, see [`crypto`][crypto]           |
+| `WEB_URL`, `API_URL`   | Required      | Origins of the web and of the API, for links and redirects   |
+| `PHOTO_DIR`            | Required      | Folder of the photos                                         |
+| `MEDIA_URL_SECRET`     | Required      | At least 32 characters; signs the addresses of photos        |
+| `MAIL_TRANSPORT`       | Required      | `brevo`, or `sink` to write messages to files                |
+| `BREVO_API_KEY`        | With `brevo`  | Sends the email                                              |
+| `MAIL_FROM`            | With `brevo`  | Address the email comes from                                 |
+| `MAIL_SINK_DIR`        | Optional      | Where `sink` writes                                          |
+| `GOOGLE_CLIENT_ID`     | Optional      | Turns on signing in with Google, with `GOOGLE_CLIENT_SECRET` |
+| `SESSION_DAYS`         | Optional      | Life of a session, 180 by default                            |
+| `SIGN_IN_CODE_MINUTES` | Optional      | Life of a sign-in code; also `SIGN_IN_LINK_MINUTES`          |
+| `SIGN_IN_ATTEMPTS`     | Optional      | Wrong codes before a pause of `SIGN_IN_LOCK_MINUTES`         |
+| `TRUSTED_PROXY_HOPS`   | Optional      | Reverse proxies in front, to read the address of the client  |
+
+[crypto]: ./apps/api/src/crypto/README.md
 
 ## Scripts
 
@@ -151,6 +174,11 @@ adr/          Architecture decision records
 ```
 
 ## Architecture
+
+Requests and responses of the API are checked against schemas in
+[`packages/shared/src/api`](./packages/shared/src/api), which the clients use too, and every error
+code has its Spanish text there. The helpers are in
+[`apps/api/src/common`](./apps/api/src/common).
 
 The same web code produces two builds: one served, for browsers and search engines, and one static
 that travels inside the Android application. Both will talk to one API, which owns the database. The
