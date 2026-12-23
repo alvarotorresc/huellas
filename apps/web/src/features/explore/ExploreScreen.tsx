@@ -26,6 +26,7 @@ import { PlaceSearch } from '../places/PlaceSearch';
 import { useErrorText } from '../shell/useErrorText';
 import { useMedia, useOnline, WIDE_SCREEN } from '../shell/useMedia';
 import { boxOf, radiusOf, SPAIN_VIEW, viewportAround, zoomFor } from './bounds';
+import { FiltersDialog } from './FiltersDialog';
 import styles from './Explore.module.css';
 import { markersOf, markersOfCards, pointKey } from './markers';
 import { Detail } from './SightingDetail';
@@ -194,7 +195,6 @@ export function ExploreScreen() {
         return (
           <ToggleChip
             key={value}
-            floating={!wide}
             icon={<Icon weight="bold" aria-hidden="true" />}
             pressed={type === value}
             onChange={(pressed) => setType(pressed ? value : undefined)}
@@ -206,7 +206,6 @@ export function ExploreScreen() {
       {SPECIES.map((value) => (
         <ToggleChip
           key={value}
-          floating={!wide}
           pressed={species === value}
           onChange={(pressed) => setSpecies(pressed ? value : undefined)}
         >
@@ -221,32 +220,45 @@ export function ExploreScreen() {
     : t('count', { count: cards.length });
   const title = !listed.cards ? t('searching') : count;
 
+  const narrowing = (
+    <div className={styles.more}>
+      <ChipGroup
+        label={t('since')}
+        showLabel={!wide}
+        value={since}
+        onChange={setSince}
+        options={SINCE.map((value) => ({
+          value,
+          label: t(value === 'any' ? 'sinceAny' : value === 'week' ? 'sinceWeek' : 'sinceMonth'),
+        }))}
+      />
+      {place && (
+        <ChipGroup
+          label={t('radius')}
+          showLabel={!wide}
+          value={radius}
+          onChange={changeRadius}
+          options={RADII.map((value) => ({
+            value,
+            label: value === 'view' ? t('radiusView') : t('radiusKm', { km: value }),
+          }))}
+        />
+      )}
+    </div>
+  );
+  const active = [type, species, since !== 'any', radius !== 'view'].filter(Boolean).length;
+  const clearFilters = () => {
+    setType(undefined);
+    setSpecies(undefined);
+    setSince('any');
+    setRadius('view');
+  };
+
   const list = selection ? (
     <Detail selection={selection} onBack={() => select(null)} />
   ) : (
     <>
-      <div className={styles.more}>
-        <ChipGroup
-          label={t('since')}
-          value={since}
-          onChange={setSince}
-          options={SINCE.map((value) => ({
-            value,
-            label: t(value === 'any' ? 'sinceAny' : value === 'week' ? 'sinceWeek' : 'sinceMonth'),
-          }))}
-        />
-        {place && (
-          <ChipGroup
-            label={t('radius')}
-            value={radius}
-            onChange={changeRadius}
-            options={RADII.map((value) => ({
-              value,
-              label: value === 'view' ? t('radiusView') : t('radiusKm', { km: value }),
-            }))}
-          />
-        )}
-      </div>
+      {wide && narrowing}
       {listed.error ? (
         <ErrorState
           title={t('errorTitle')}
@@ -342,7 +354,10 @@ export function ExploreScreen() {
             <p role="alert" className={styles.problem}>
               {locationProblem}
             </p>
-            {filters}
+            <FiltersDialog active={active} result={title} onClear={clearFilters}>
+              {filters}
+              {narrowing}
+            </FiltersDialog>
           </div>
           <BottomSheet title={title} snap={snap} onSnapChange={setSnap} onCoverChange={setCover}>
             {list}

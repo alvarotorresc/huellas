@@ -251,7 +251,10 @@
     "toList": "Volver a la lista",
     "toPage": "Ver su página",
     "zone": "Zona aproximada. No es el punto exacto.",
-    "distance": "{place}, {distance}"
+    "distance": "{place}, {distance}",
+    "filtersOn": "{count, plural, one {Filtros: # puesto} other {Filtros: # puestos}}",
+    "show": "Ver: {result}",
+    "clear": "Quitar los filtros"
   },
   "sightingView": {
     "seen": "Visto el {day} {oneOClock, select, one {a la} other {a las}} {time}.",

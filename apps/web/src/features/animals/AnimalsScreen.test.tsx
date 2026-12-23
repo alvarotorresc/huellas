@@ -66,7 +66,8 @@ describe('my animals', () => {
       species: 'DOG',
       name: 'Toby',
     });
-    expect(api.calls.at(-1)!.headers.get('idempotency-key')).toBeTruthy();
+    const [upload] = api.of(`POST /api/v1/animals/${animal.id}/photos`);
+    expect(upload!.headers.get('idempotency-key')).toBeTruthy();
   });
 
   it('should ask which animal it is', async () => {

@@ -33,6 +33,13 @@ const api = (routes: Parameters<typeof fakeApi>[0] = {}) =>
     ...routes,
   });
 
+/** The window of a phone: no query about a wide screen matches. */
+const onAPhone = () =>
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
 const press = (name: RegExp | string) => userEvent.click(screen.getByRole('button', { name }));
 const listed = () => screen.findByRole('heading', { name: '2 animales en esta zona' });
 
@@ -75,13 +82,16 @@ describe('the map and the list', () => {
     expect(calls.of(MAP).at(-1)!.query.get('bbox')).toBe('-6.03000,37.36000,-5.97000,37.40000');
   });
 
-  it('should filter by what and by since when', async () => {
+  it('should filter by what and by since when, from one button', async () => {
+    onAPhone();
     const calls = api();
     renderWithTexts(<ExploreScreen />);
     await listed();
 
+    await press('Filtros');
     await press('Vistos');
     await press('Gatos');
+    expect(screen.getByRole('button', { name: 'Filtros: 2 puestos' })).toBeTruthy();
     await waitFor(() => {
       expect(calls.of(LIST).at(-1)!.query.get('type')).toBe('seen');
       expect(calls.of(LIST).at(-1)!.query.get('species')).toBe('CAT');
@@ -91,14 +101,21 @@ describe('the map and the list', () => {
     await press('Vistos');
     await press('Gatos');
     await waitFor(() => expect(calls.of(LIST).at(-1)!.query.get('type')).toBeNull());
+    await press('Quitar los filtros');
+    await waitFor(() => expect(calls.of(LIST).at(-1)!.query.get('since')).toBeNull());
+    await press(/^Ver: /);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Filtros' })).toBeTruthy();
   });
 
   it('should start where it was left, with a choice of distance', async () => {
+    onAPhone();
     rememberArea(point);
     const calls = api();
     renderWithTexts(<ExploreScreen />);
     await listed();
 
+    await press('Filtros');
     await userEvent.click(screen.getByRole('radio', { name: '5 km' }));
     await waitFor(() => expect(calls.of(LIST).at(-1)!.query.get('radiusKm')).toBe('5'));
     expect(screen.getByRole('group', { name: 'Mapa de animales' }).dataset.area).toBe('5000');
