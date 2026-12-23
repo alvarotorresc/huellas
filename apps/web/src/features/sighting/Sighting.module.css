@@ -326,14 +326,17 @@
   color: var(--color-text-muted);
 }
 
-.candidates li > button {
-  margin-top: var(--space-2);
-  padding-inline: var(--space-2);
+/* Whatever the length of each description, the answers line up. */
+.candidates li > :nth-last-child(2) {
+  margin-bottom: var(--space-2);
 }
 
-.candidates li > p:last-child {
+.candidates li > :last-child {
   margin-top: auto;
-  padding-top: var(--space-2);
+}
+
+.candidates li > button {
+  padding-inline: var(--space-2);
 }
 
 /* With one candidate the photo must not push its button off the screen. */

@@ -30,6 +30,11 @@
   height: 250px;
 }
 
+/* An open doorway with the light on. */
+.door.closed .arch {
+  background: var(--pack-blush);
+}
+
 .door > div {
   position: absolute;
 }
