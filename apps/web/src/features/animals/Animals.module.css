@@ -152,3 +152,7 @@
   border-radius: var(--radius-control);
   background: var(--color-surface);
 }
+
+.header {
+  padding-inline: max(0px, calc((100% - 560px) / 2));
+}

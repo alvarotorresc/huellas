@@ -193,6 +193,10 @@
 }
 
 @media (min-width: 900px) {
+  .comeback {
+    max-width: 640px;
+  }
+
   .hero {
     padding: var(--space-2) max(var(--space-6), calc((100% - 1280px) / 2 + var(--space-4)))
       var(--space-7);

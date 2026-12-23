@@ -61,7 +61,7 @@ export function MineScreen() {
   if (session === null) {
     return frame(
       <>
-        <Block>
+        <Block className={styles.header}>
           <Question title={t('signInTitle')}>{t('signInLead')}</Question>
         </Block>
         <div className={styles.body}>
@@ -85,7 +85,7 @@ export function MineScreen() {
   if (!report) {
     return frame(
       <>
-        <Block>
+        <Block className={styles.header}>
           <Question title={t('noneTitle')}>{t('noneLead')}</Question>
         </Block>
         <div className={styles.body}>

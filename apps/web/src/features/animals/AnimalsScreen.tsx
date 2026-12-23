@@ -90,7 +90,7 @@ export function AnimalsScreen() {
 
   return (
     <Shell onBlock>
-      <Block>
+      <Block className={styles.header}>
         {inOne && <TopBar onBack={() => router.push(routes.animals)} />}
         <Question title={title}>{inOne ? undefined : t('why')}</Question>
       </Block>
