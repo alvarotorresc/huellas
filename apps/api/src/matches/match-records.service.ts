@@ -55,6 +55,12 @@ export class MatchRecords implements MatchPort {
       (sighting.status === 'ARCHIVED' && sighting.animalId === reportAnimalId) ||
       (sighting.status === 'CLOSED' && sighting.closeCause === 'REPORT_CLOSED');
     if (takenByAReport) {
+      // The contact of something that ended is deleted after a month, and nobody
+      // can be said to have an animal without a way of reaching them.
+      const unreachable =
+        sighting.inCustody &&
+        !sighting.shelterId &&
+        (await tx.sightingContact.count({ where: { sightingId } })) === 0;
       await tx.sighting.update({
         where: { id: sightingId },
         data: {
@@ -62,6 +68,7 @@ export class MatchRecords implements MatchPort {
           closedAt: null,
           closeCause: null,
           archivedAt: null,
+          ...(unreachable && { inCustody: false, currentLocation: null }),
           ...(sighting.animalId === reportAnimalId && { animalId: null }),
         },
       });

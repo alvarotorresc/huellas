@@ -3,6 +3,8 @@
 import { randomUUID } from 'node:crypto';
 import { publicPoint } from '@huellas/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { MATCH_PORT } from '../../src/common/ports/match.port.js';
+import type { MatchPort } from '../../src/common/ports/match.port.js';
 import { PHOTO_STORAGE } from '../../src/common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../../src/common/ports/photo-storage.port.js';
 import { DISK_PROBE } from '../../src/system-flags/spend.config.js';
@@ -144,6 +146,25 @@ describe('the contact left with a sighting', () => {
     await world.runClocks(now);
 
     expect(await contacts([reopenable, closedForGood])).toEqual([1, 0]);
+  });
+});
+
+describe('what comes back after its contact was deleted', () => {
+  it('should come back as only seen, since nobody can be reached', async () => {
+    const id = await sighting('CLOSED', daysAgo(40));
+    await world.prisma.sighting.update({
+      where: { id },
+      data: { inCustody: true, currentLocation: 'HOME', closeCause: 'REPORT_CLOSED' },
+    });
+    await world.runClocks(now);
+    const animal = await world.prisma.animal.create({ data: { species: 'DOG' } });
+
+    await world.prisma.$transaction((tx) =>
+      world.app.get<MatchPort>(MATCH_PORT).release(tx, id, animal.id),
+    );
+
+    const back = await world.prisma.sighting.findUniqueOrThrow({ where: { id } });
+    expect(back).toMatchObject({ status: 'ACTIVE', inCustody: false, currentLocation: null });
   });
 });
 
