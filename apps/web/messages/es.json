@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "description": "Ayuda a encontrar mascotas perdidas."
+  },
+  "notFound": {
+    "title": "No hemos encontrado esta página."
+  },
+  "home": {
+    "status": "Estamos construyendo {appName}.",
+    "build": "{target, select, static {Versión empaquetada para la app.} other {Versión servida en la web.}}"
+  }
+}
