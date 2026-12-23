@@ -2,7 +2,7 @@
 
 // One sighting beside the animal that was lost: the two photos, why it was put
 // here, what was said, and the three answers. Nothing here celebrates.
-import { MATCHING_TEXTS } from '@huellas/shared';
+import { CONTACT_REQUEST_TEXTS, MATCHING_TEXTS } from '@huellas/shared';
 import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -139,10 +139,16 @@ export function MatchCard({
         </p>
       ) : (
         <div className={styles.answers}>
+          {/* The contact may need a yes from whoever saw it, asked only once. */}
+          {match.contactRequest && (
+            <p className={styles.blocked} role="status">
+              {CONTACT_REQUEST_TEXTS[locale][match.contactRequest.state]}
+            </p>
+          )}
           <DecisionButtons
             key={match.id}
             name={name}
-            canAccept={canAccept}
+            canAccept={canAccept && !match.contactRequest}
             revealsContact={sighting.inCustody}
             decision={DECISIONS[match.status]}
             busy={busy}

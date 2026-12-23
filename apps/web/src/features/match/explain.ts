@@ -42,3 +42,14 @@ export function reasonsOf(
   (timeBand === 'BEFORE' ? doubts : agrees).push(capital(texts.time[timeBand]));
   return { agrees, doubts };
 }
+
+/** A sighting without a neighbourhood is placed by how far it was. */
+export function placeOf(
+  { sighting, explanation }: Pick<OwnerMatch, 'sighting' | 'explanation'>,
+  locale: Locale,
+): string | undefined {
+  if (sighting.areaLabel) return sighting.areaLabel;
+  return explanation
+    ? capital(MATCHING_TEXTS[locale].distance[explanation.distanceBand])
+    : undefined;
+}
