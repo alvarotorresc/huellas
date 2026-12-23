@@ -42,6 +42,15 @@ until then, so a row holds identifiers only.
 - `STRONG_MATCH` waits two minutes on its own. A `SIGHTING_LINKED` for the same pair
   replaces it.
 
+## Answering from the email
+
+A reminder, the archive notice and the question about an animal still held can wait for quiet hours
+or for the daily ration. Each is checked again when it is sent and dropped if it is no longer true.
+
+Their emails carry a link that acts without signing in, after `#`: `r.…` renews or reopens one
+report (`/api/v1/report-links`), and the live link of a sighting (`s.…`) answers for it. A push
+only opens the application.
+
 ## Delivery
 
 - Critical messages go first, then sign-in codes.

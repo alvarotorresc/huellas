@@ -20,3 +20,6 @@ All notable changes to this project are documented here. The format follows
   modules themselves still empty, and invented data for development.
 - Continuous integration: lint, types, tests with a coverage threshold, builds, secret scanning,
   dependency audit and a check that the schema and the migrations agree.
+- Deadlines: reminders for a report at thirty and sixty days and its archive at ninety, renewed or
+  reopened with one tap from the email; sightings that expire, with a question first to whoever has
+  the animal; and owners linking a sighting they recognise themselves.

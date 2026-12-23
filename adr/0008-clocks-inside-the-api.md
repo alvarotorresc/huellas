@@ -6,8 +6,9 @@
 ## Context
 
 Some things happen because time passes: a suggestion that could not be finished is retried, a photo
-file that no row uses is removed, and later reports will be reminded about and archived. None of them
-is urgent to the minute, and there is one small server to run everything on.
+file that no row uses is removed, a report nobody says anything about is reminded and then archived,
+and a sighting expires. None of them is urgent to the minute, and there is one small server to run
+everything on.
 
 ## Decision
 
@@ -19,6 +20,9 @@ is urgent to the minute, and there is one small server to run everything on.
   one at once. A process that dies lets go of the lock with its connection.
 - Every round is written to the log: the clock, whether it ran, was skipped or failed, and how long
   it took.
+- A deadline counts days of the calendar in `Europe/Madrid`, the only country open: the same time of
+  day some days later, also across a change of clocks. Each row that is due is locked and looked at
+  again in a transaction of its own.
 
 ## Consequences
 
