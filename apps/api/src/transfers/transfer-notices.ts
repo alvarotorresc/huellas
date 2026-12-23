@@ -7,12 +7,14 @@ export function tellHowItEnded(
   tx: Tx,
   notifications: NotificationPort,
   { id, fromUserId, sightingId }: Transfer,
-  variant: 'accepted' | 'rejected' | 'expired',
+  variant: 'accepted' | 'rejected' | 'expired' | 'returned',
 ): Promise<void> {
   return notifications.notify(tx, {
     key: 'TRANSFER_RESOLVED',
     recipient: fromUserId ? { userId: fromUserId } : { sightingId: sightingId! },
     entity: { type: 'TRANSFER', id },
+    // Said long after the transfer was accepted, which was a message of its own.
+    ...(variant === 'returned' && { occurrence: variant }),
     params: { variant },
   });
 }

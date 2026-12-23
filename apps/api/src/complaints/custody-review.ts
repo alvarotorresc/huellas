@@ -2,10 +2,13 @@
 // of a revoked shelter, one by one, and those a shelter recorded on its own for
 // whoever it could not reach. Nothing here happens by itself.
 import type { CaseAction } from '@huellas/shared';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
+import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
+import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import type { Sighting } from '../generated/prisma/client.js';
+import { tellHowItEnded } from '../transfers/transfer-notices.js';
 
 export type CustodyKind = 'HELD_SIGHTING' | 'HANDOVER';
 
@@ -13,6 +16,8 @@ const gone = () => new AppError('INVALID_TRANSITION', 409);
 
 @Injectable()
 export class CustodyReview {
+  constructor(@Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort) {}
+
   async resolve(tx: Tx, kind: CustodyKind, sightingId: string, action: CaseAction) {
     const sighting = await this.lock(tx, sightingId);
     const shelterId = sighting.shelterId!;
@@ -66,8 +71,18 @@ export class CustodyReview {
         authorUserId: transfer.fromUserId,
         currentLocation: 'HOME',
         expiryAnchorAt: new Date(),
+        custodyCheckSentAt: null,
       },
     });
+    // The link they had stopped working when the shelter took the animal in.
+    if (!transfer.fromUserId) {
+      await tx.magicLink.updateMany({
+        where: { sightingId: id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      await tx.magicLink.create({ data: { sightingId: id } });
+    }
+    await tellHowItEnded(tx, this.notifications, transfer, 'returned');
   }
 
   /** As a sighting of nobody in particular: the animal is still being looked for. */
