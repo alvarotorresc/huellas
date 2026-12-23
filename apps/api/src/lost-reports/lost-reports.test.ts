@@ -39,7 +39,7 @@ const patch = (person: Person, id: string, body: object) =>
 
 async function newAnimal(person: Person, fields: object = {}): Promise<AnimalDto> {
   const response = await person
-    .as(person.client.post('/api/animals'))
+    .as(person.client.post('/api/v1/animals'))
     .set('Idempotency-Key', randomUUID())
     .send({ species: 'DOG', name: 'Toby', chipNumber: '941000000000001', ...fields })
     .expect(201);
@@ -77,7 +77,7 @@ describe('drafts', () => {
     const person = await newPerson(harness);
     const animal = await newAnimal(person);
     await person
-      .as(person.client.post(`/api/animals/${animal.id}/photos`))
+      .as(person.client.post(`/api/v1/animals/${animal.id}/photos`))
       .set('Idempotency-Key', randomUUID())
       .attach('file', Buffer.from('image of Toby'), 'toby.jpg')
       .expect(201);

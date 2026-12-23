@@ -1,7 +1,7 @@
 // A double of the session port for the tests of signed-in routes:
 //
 //   createTestApp({ ...fakeSessions });
-//   request(server).get('/api/animals').set(TEST_USER_HEADER, userId);
+//   request(server).get('/api/v1/animals').set(TEST_USER_HEADER, userId);
 import type { TestAppOptions } from '../../../test/app.js';
 import { SESSION_PORT } from '../ports/session.port.js';
 import type { SessionPort } from '../ports/session.port.js';

@@ -36,7 +36,7 @@ import { OwnedAnimals } from './owned-animals.js';
 const id = new ZodPipe(z.uuid());
 
 /** The profiles of the signed-in person. Nobody sees or touches another's. */
-@Controller('animals')
+@Controller('v1/animals')
 @SignedIn()
 export class AnimalsController {
   constructor(

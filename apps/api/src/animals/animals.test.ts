@@ -31,7 +31,7 @@ type Method = 'get' | 'post' | 'patch' | 'delete';
 
 function call(userId: string, method: Method, path: string) {
   return request(test.app.getHttpServer())
-    [method](`/api/animals${path}`)
+    [method](`/api/v1/animals${path}`)
     .set(TEST_USER_HEADER, userId);
 }
 
@@ -162,7 +162,7 @@ describe('POST /animals', () => {
 
 describe('access', () => {
   it('should ask for a session', async () => {
-    const response = await request(test.app.getHttpServer()).get('/api/animals').expect(401);
+    const response = await request(test.app.getHttpServer()).get('/api/v1/animals').expect(401);
 
     expect(response.body).toMatchObject({ error: { code: 'UNAUTHORIZED' } });
   });
