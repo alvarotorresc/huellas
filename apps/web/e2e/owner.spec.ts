@@ -1,4 +1,4 @@
-// Marta loses Toby. Javi sees him loose from his bike, Lucía takes him in, and
+// Marta loses her dog. Javi sees him loose from his bike, Lucía takes him in, and
 // Marta follows it all the way home, through the screens only.
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { TRIANA } from './environment';
