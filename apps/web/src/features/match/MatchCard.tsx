@@ -138,7 +138,7 @@ export function MatchCard({
             : t('closed')}
         </p>
       ) : (
-        <div className={styles.answers}>
+        <div className={`${styles.answers} ${Heading === 'h1' ? styles.pinned : ''}`}>
           {/* The contact may need a yes from whoever saw it, asked only once. */}
           {match.contactRequest && (
             <p className={styles.blocked} role="status">
