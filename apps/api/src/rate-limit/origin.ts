@@ -34,6 +34,15 @@ export function clientAddress(request: Request, trustedHops: number): string {
 }
 
 /**
+ * The /48 an IPv6 address belongs to, `null` for IPv4. Whoever is given one holds
+ * thousands of /64 networks, so what matters is counted for the whole of it too.
+ */
+export function siteSubject(request: Request, trustedHops: number): string | null {
+  const address = clientAddress(request, trustedHops);
+  return address.includes(':') ? `site:${address.split(':').slice(0, 3).join(':')}` : null;
+}
+
+/**
  * Who a request comes from. The address and the device are limited separately:
  * a new device identifier must not give a new allowance.
  */

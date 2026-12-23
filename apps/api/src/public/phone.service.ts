@@ -15,6 +15,11 @@ import { codeFrom } from './public-pages.service.js';
 
 /** Requests for one report in a day from which somebody should have a look. */
 const MANY_REQUESTS = 100;
+/** How much of the daily ceiling is gone when the first alarm is raised. */
+const ALARM_AT = 0.8;
+
+/** How many phone numbers are given in a day, to everybody together. */
+export const PHONE_DAILY_REQUESTS = Symbol('PhoneDailyRequests');
 
 const notAvailable = () => new AppError('PHONE_NOT_AVAILABLE', 404);
 
@@ -25,6 +30,7 @@ export class PhoneService {
     private readonly rates: RateLimitService,
     private readonly logger: PinoLogger,
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
+    @Inject(PHONE_DAILY_REQUESTS) private readonly dailyRequests: number,
   ) {}
 
   async show(request: Request, input: string): Promise<LostReportPhone> {
@@ -39,13 +45,24 @@ export class PhoneService {
     const perReport = this.rates
       .forOrigin(request, LIMITS.phonePerReport)
       .map((check) => ({ ...check, subject: `${check.subject}:${id}` }));
+    const ceiling = { ...LIMITS.phonesEveryone, limit: this.dailyRequests };
+    // The ceiling goes last, to read what is left of it.
     const outcome = await this.rates.consume([
       ...perReport,
       ...this.rates.forOrigin(request, LIMITS.phoneDistinctReports, id),
+      ...this.rates.forSite(request, LIMITS.phoneDistinctReportsPerSite, id),
+      { rule: ceiling, subject: 'all' },
     ]);
     if (!outcome.ok) {
-      this.logger.warn({ bucket: outcome.bucket }, 'Rate limit reached');
+      if (outcome.bucket === ceiling.bucket) {
+        this.logger.error('Daily phone request limit reached');
+      } else {
+        this.logger.warn({ bucket: outcome.bucket }, 'Rate limit reached');
+      }
       throw notAvailable();
+    }
+    if (ceiling.limit - outcome.left.at(-1)! === Math.ceil(ceiling.limit * ALARM_AT)) {
+      this.logger.error('Daily phone request limit nearly reached');
     }
     await this.watch(id);
     return { phone: decryptOwnerPhone(this.crypto, report)!, scamWarningKey: 'SCAM_WARNING' };

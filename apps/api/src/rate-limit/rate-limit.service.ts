@@ -5,7 +5,7 @@ import { PinoLogger } from 'nestjs-pino';
 import { AppError } from '../common/app-error.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Rule } from './limits.js';
-import { originSubjects } from './origin.js';
+import { originSubjects, siteSubject } from './origin.js';
 import { appKey } from './secret.js';
 
 export const TRUSTED_PROXY_HOPS = Symbol('TrustedProxyHops');
@@ -46,6 +46,12 @@ export class RateLimitService {
       subject,
       objectId,
     }));
+  }
+
+  /** A check for the whole IPv6 site of the address. None for IPv4. */
+  forSite(request: Request, rule: Rule, objectId?: string): Check[] {
+    const subject = siteSubject(request, this.trustedHops);
+    return subject ? [{ rule, subject, objectId }] : [];
   }
 
   /** Records one hit for every check, or none at all if any of them is exhausted. */

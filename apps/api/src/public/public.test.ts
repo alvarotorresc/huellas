@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { ALPHABET } from '@huellas/shared';
 import type {
   CodeLookup,
   ExploreCard,
@@ -269,12 +270,13 @@ describe('the phone number', () => {
     await ask(report.code).expect(200);
   });
 
-  it('should stop at ten different reports a day from one origin', async () => {
+  /** Copies of the published report, with a code and a number of its own each. */
+  async function reportsWithPhone(prefix: string, count: number): Promise<string[]> {
     const crypto = harness.app.get<ContactCrypto>(CONTACT_CRYPTO);
-    const codes: string[] = [];
-    // Copies of the published one, which has its own code and number each.
     const source = await harness.prisma.lostReport.findUniqueOrThrow({ where: { id: report.id } });
-    for (let index = 0; index < 11; index += 1) {
+    const codes: string[] = [];
+    for (let index = 0; index < count; index += 1) {
+      const code = `${prefix}${ALPHABET[index]}`;
       const { id: animalId } = await harness.prisma.animal.create({ data: { species: 'DOG' } });
       const { id } = await harness.prisma.lostReport.create({
         data: {
@@ -288,15 +290,34 @@ describe('the phone number', () => {
           exactLng: source.exactLng,
           publicLat: source.publicLat,
           publicLng: source.publicLng,
-          shortCode: { create: { code: `PHNE${'23456789ABC'[index]}` } },
+          shortCode: { create: { code } },
         },
       });
       await harness.prisma.lostReport.update({
         where: { id },
         data: encryptOwnerPhone(crypto, id, PHONE),
       });
-      codes.push(`PHNE${'23456789ABC'[index]}`);
+      codes.push(code);
     }
+    return codes;
+  }
+
+  it('should count together the IPv6 networks of one /48', async () => {
+    const codes = await reportsWithPhone('PSTE', 31);
+    const network = (index: number) => harness.client(`2001:db8:77:${index}::1`);
+    const statuses: number[] = [];
+
+    for (const [index, code] of codes.entries()) {
+      statuses.push((await ask(code, network(index % 4))).status);
+    }
+
+    // No network asked for more than eight, and the site still stops at thirty.
+    expect(statuses).toEqual([...Array<number>(30).fill(200), 404]);
+    await ask(codes[30]!, harness.client('2001:db8:78::1')).expect(200);
+  });
+
+  it('should stop at ten different reports a day from one origin', async () => {
+    const codes = await reportsWithPhone('PHNE', 11);
     const client = visitor();
 
     for (const code of codes.slice(0, 10)) await ask(code, client).expect(200);
