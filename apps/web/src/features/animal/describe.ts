@@ -61,11 +61,12 @@ export function useAnimalText() {
     if (animal.collar === 'NO') sentences.push(t('noCollar'));
     if (animal.collar === 'YES') {
       const color = animal.collarColor;
-      sentences.push(
-        color && color !== 'OTHER'
-          ? t('collarOf', { color: t('color', { color, sex: 'other' }) })
-          : t('collar'),
-      );
+      if (!color || color === 'OTHER') sentences.push(t('collar'));
+      else if (color === 'MULTICOLOR') sentences.push(t('collarMany'));
+      else {
+        const word = catalog.collarColors.values[color].toLocaleLowerCase(locale);
+        sentences.push(t('collarOf', { color: word }));
+      }
     }
     const marks = (animal.marks ?? [])
       .filter((mark) => mark !== 'OTHER')

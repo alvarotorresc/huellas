@@ -249,7 +249,8 @@
     "collarOf": "Con collar {color}.",
     "noCollar": "Sin collar.",
     "marks": "Señas: {list}.",
-    "unnamed": "{kind, select, LOST {{noun} {sex, select, female {perdida} other {perdido}}} SEEN {{noun} {sex, select, female {vista} other {visto}}} other {{noun} {sex, select, female {recogida} other {recogido}}}}"
+    "unnamed": "{kind, select, LOST {{noun} {sex, select, female {perdida} other {perdido}}} SEEN {{noun} {sex, select, female {vista} other {visto}}} other {{noun} {sex, select, female {recogida} other {recogido}}}}",
+    "collarMany": "Con collar de varios colores."
   },
   "when": {
     "today": "Hoy, {time}",
