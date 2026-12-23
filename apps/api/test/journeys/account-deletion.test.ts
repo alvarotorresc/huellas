@@ -1,7 +1,8 @@
 // Marta cannot go on and deletes the account with the dog still lost. What other
 // people did stays, without anything that leads back to Marta: checked in every
-// column of every table. Alert zones do not exist yet, so none are deleted here.
-import { randomUUID } from 'node:crypto';
+// column of every table, with the alert zones, the saved reports and the push
+// subscription among what goes.
+import { createECDH, randomBytes, randomUUID } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import type {
   AnimalDto,
@@ -12,6 +13,7 @@ import type {
   PublicLostReport,
 } from '@huellas/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ZoneAlertLoop } from '../../src/digest/zone-alerts.loop.js';
 import {
   createWorld,
   codeIn,
@@ -37,6 +39,20 @@ const MARKS_NOTE = 'mancha con forma de estrella';
 const COMMENT = 'estaba subido a la tapia de mi patio';
 const AREA = 'Callejón del Olvido';
 const OTHER_AREA = 'Triana';
+// Far from everything else, so that nothing there looks like any animal here.
+const HIDEOUT = { lat: 39.472913, lng: -6.372418 };
+const HIDEOUT_NAME = 'Guarida secreta';
+const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/marta-browser-subscription';
+
+/** Keys as a browser makes them for its subscription. */
+function browserKeys() {
+  const pair = createECDH('prime256v1');
+  pair.generateKeys();
+  return {
+    p256dh: pair.getPublicKey().toString('base64url'),
+    auth: randomBytes(16).toString('base64url'),
+  };
+}
 
 let world: World;
 let marta: Person;
@@ -93,6 +109,8 @@ const personal = () => [
   String(HOME.lat),
   String(HOME.lng),
   String(MARTA_SAW_A_CAT.lat),
+  HIDEOUT_NAME,
+  ENDPOINT,
 ];
 
 async function publishedReport(person: Person, animalId: string, at: typeof HOME, area = AREA) {
@@ -221,6 +239,32 @@ beforeAll(async () => {
   const seen = dataOf<MatchDecisionResult>(await decide(carlos, carlosMatch, 'ACCEPTED'));
   expect(seen.contact).toMatchObject({ phone: SIGHTING_PHONE });
 
+  // Marta also keeps a zone, is pushed to, and keeps an eye on the cat.
+  await marta
+    .post('/alert-zones')
+    .set('Idempotency-Key', randomUUID())
+    .send({
+      name: HIDEOUT_NAME,
+      location: HIDEOUT,
+      radiusMeters: 700,
+      notifyReports: true,
+      notifySightings: true,
+    })
+    .expect(201);
+  await marta
+    .put('/me/push-subscription')
+    .send({ channel: 'WEB_PUSH', credential: { endpoint: ENDPOINT, keys: browserKeys() } })
+    .expect(204);
+  await marta.put(`/saved-reports/${carlosReport.code}`).expect(204);
+  await ana.report({
+    species: 'CAT',
+    inCustody: false,
+    location: { ...HIDEOUT, source: 'DEVICE' },
+    occurredAt: hoursAgo(1),
+  });
+  await world.app.get(ZoneAlertLoop).run();
+  expect(await world.prisma.zoneAlert.count()).toBeGreaterThan(0);
+
   // Everything queued so far is sent: what follows is only about the deletion.
   const sent = await world.deliver();
   const email = sent.find((mail) => mail.key === 'SIGHTING_MAGIC_LINK' && mail.to === 'javi')!;
@@ -273,7 +317,7 @@ describe('deleting an account with a dog still lost', () => {
       reports: 2,
       sightings: 1,
       animals: 1,
-      zones: 0,
+      zones: 1,
       sheltersLosingLastMember: [],
     });
   });
@@ -299,6 +343,17 @@ describe('deleting an account with a dog still lost', () => {
     const user = await world.prisma.user.findFirstOrThrow({ where: { status: 'DELETED' } });
     expect(user.email).toBeNull();
     await marta.get('/me').expect(401);
+  });
+
+  it('should take the zones, what they heard, the saved reports and the pushes', async () => {
+    const left = await Promise.all([
+      world.prisma.alertZone.count(),
+      world.prisma.zoneAlert.count(),
+      world.prisma.savedReport.count(),
+      world.prisma.deviceSession.count({ where: { pushChannel: { not: 'NONE' } } }),
+    ]);
+
+    expect(left).toEqual([0, 0, 0, 0]);
   });
 
   it('should leave an empty profile that nothing can change, with its code', async () => {
