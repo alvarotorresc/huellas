@@ -15,9 +15,9 @@ or found one. It is meant to be free, non-profit and open source, starting in Sp
 **Early development. There is nothing to use yet.** What exists is the foundation and the first part
 of the API: the data model with its rules enforced by the database, sign-in without passwords and
 account deletion, limits and protection against abuse, encrypted contacts, photo processing, email
-and an outbox of notifications, the geographic queries and the profiles of animals. The web and
-Android applications are still a placeholder page. There are no reports, sightings, maps or visual
-design.
+and an outbox of notifications, the geographic queries, the profiles of animals, lost reports, and
+their public pages with the list, the map and the address search. The web and Android applications
+have no screens for any of it yet.
 
 ## Tech stack
 
@@ -149,6 +149,10 @@ The outline covers the land and a strip of about 250 m around it, which reaches 
 across the land borders. Gibraltar, which the source includes, is left out. The
 [migration](./apps/api/prisma/migrations/20261223000400_add_spain_area/migration.sql) says how it
 was built.
+
+The address search asks [CartoCiudad](https://www.cartociudad.es), the geocoder of the Instituto
+Geográfico Nacional, whose data is also licensed CC BY 4.0. Clients that show its results have to
+say so.
 
 ## Android
 
