@@ -167,6 +167,24 @@ export class ChallengeService {
    * that works.
    */
   async redeemLink(token: string): Promise<AuthChallenge> {
+    const challenge = await this.linkOf(token);
+    if (!(await this.spend(challenge.id, this.liveLink()))) {
+      throw new AppError('LINK_EXPIRED', 400);
+    }
+    return challenge;
+  }
+
+  /** The challenge of a link that would still work, which stays unspent. */
+  async peekLink(token: string): Promise<AuthChallenge> {
+    const { id } = await this.linkOf(token);
+    const live = await this.prisma.authChallenge.findFirst({
+      where: { id, consumedAt: null, ...this.liveLink() },
+    });
+    if (!live) throw new AppError('LINK_EXPIRED', 400);
+    return live;
+  }
+
+  private async linkOf(token: string): Promise<AuthChallenge> {
     const [id, mac] = token.split('.');
     const challenge =
       z.uuid().safeParse(id).success && mac
@@ -178,14 +196,15 @@ export class ChallengeService {
     const expected = challenge && this.secrets.secretFor({ id: challenge.id, kind: 'LOGIN_LINK' });
     if (
       !challenge ||
-      !this.secrets.matches(challenge.id, token, this.secrets.hash(challenge.id, expected!)) ||
-      !(await this.spend(challenge.id, {
-        createdAt: { gt: new Date(Date.now() - this.config.linkSeconds * 1000) },
-      }))
+      !this.secrets.matches(challenge.id, token, this.secrets.hash(challenge.id, expected!))
     ) {
       throw new AppError('LINK_EXPIRED', 400);
     }
     return challenge;
+  }
+
+  private liveLink(): Prisma.AuthChallengeWhereInput {
+    return { createdAt: { gt: new Date(Date.now() - this.config.linkSeconds * 1000) } };
   }
 
   /**

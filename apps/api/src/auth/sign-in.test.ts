@@ -422,6 +422,20 @@ describe('sign in with a code or a link', { timeout: 30_000 }, () => {
       await exchange(late).expect(400);
     });
 
+    it('should say whose a link is without using it', async () => {
+      const email = uniqueEmail();
+      const token = await ask(email);
+      const view = () => harness.client().post('/api/v1/auth/link/view').send({ token });
+
+      expect(body(await view().expect(200)).data).toEqual({ email });
+      await view().expect(200);
+      await exchange(token).expect(200);
+
+      expect(body(await view().expect(400)).error.code).toBe('LINK_EXPIRED');
+      const forged = `${token.split('.')[0]}.forged`;
+      await harness.client().post('/api/v1/auth/link/view').send({ token: forged }).expect(400);
+    });
+
     it('should open one session when followed twice at once', async () => {
       const token = await ask(uniqueEmail());
 

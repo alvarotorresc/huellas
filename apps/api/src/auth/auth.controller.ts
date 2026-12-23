@@ -3,9 +3,16 @@ import {
   requestSignInSchema,
   verifyCodeSchema,
   verifyReauthSchema,
+  viewLinkSchema,
 } from '@huellas/shared';
-import type { ExchangeLink, RequestSignIn, VerifyCode, VerifyReauth } from '@huellas/shared';
-import { Body, Controller, HttpCode, Post, Req, Res } from '@nestjs/common';
+import type {
+  ExchangeLink,
+  RequestSignIn,
+  VerifyCode,
+  VerifyReauth,
+  ViewLink,
+} from '@huellas/shared';
+import { Body, Controller, Header, HttpCode, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { CurrentUser, SignedIn } from '../common/session.js';
 import { ZodPipe } from '../common/validation.js';
@@ -51,6 +58,13 @@ export class AuthController {
     const { email, captcha } = body;
     await this.auth.requestSignIn(request, 'LOGIN_LINK', email, captcha);
     return {};
+  }
+
+  @Post('link/view')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  viewLink(@Body(new ZodPipe(viewLinkSchema)) { token }: ViewLink): Promise<{ email: string }> {
+    return this.auth.viewLink(token);
   }
 
   @Post('link/exchange')

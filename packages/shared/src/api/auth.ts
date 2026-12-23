@@ -47,6 +47,10 @@ export type VerifyCode = z.infer<typeof verifyCodeSchema>;
 export const exchangeLinkSchema = z.strictObject({ token: z.string().max(200), ...device });
 export type ExchangeLink = z.infer<typeof exchangeLinkSchema>;
 
+/** Asking whose a link is, before anybody is signed in with it. */
+export const viewLinkSchema = z.strictObject({ token: z.string().max(200) });
+export type ViewLink = z.infer<typeof viewLinkSchema>;
+
 export const verifyReauthSchema = z.strictObject({ code: emailedCode });
 export type VerifyReauth = z.infer<typeof verifyReauthSchema>;
 

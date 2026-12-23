@@ -66,6 +66,12 @@ export class AuthService {
     return this.signIns.signIn(request, response, email, device);
   }
 
+  /** Whose a link is, so that a screen can say it before using it. */
+  async viewLink(token: string): Promise<{ email: string }> {
+    const { email } = await this.challenges.peekLink(token);
+    return { email };
+  }
+
   async exchangeLink(
     request: Request,
     response: Response,
