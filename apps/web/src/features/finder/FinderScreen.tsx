@@ -3,8 +3,8 @@
 // Whoever saw an animal answers a family from the link of an email, without an
 // account and maybe without knowing what this is: who asks and what each answer
 // does come before anything else, and the answers stay in reach.
-import { appConfig, FINDER_COMPLAINT_REASONS } from '@huellas/shared';
-import type { FinderContact, OpenPublicLostReport } from '@huellas/shared';
+import { appConfig } from '@huellas/shared';
+import type { ContactUndo, FinderContact, OpenPublicLostReport } from '@huellas/shared';
 import { Check, X } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -25,7 +25,9 @@ import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
 import styles from './Finder.module.css';
 
-type Reason = (typeof FINDER_COMPLAINT_REASONS)[number];
+type Reason = NonNullable<ContactUndo['reason']>;
+/** The likeliest first: it was simply not their animal. */
+const REASONS: readonly Reason[] = ['OTHER', 'SCAM', 'ANIMAL_FOR_SALE', 'INAPPROPRIATE', 'SPAM'];
 /** Where the link stands, read from what the API says can still be done. */
 type Stage = 'ask' | 'gave' | 'confirmed' | 'declined' | 'over' | 'undone';
 
@@ -258,7 +260,7 @@ function TakeBack({ busy, onConfirm }: { busy: boolean; onConfirm: (reason?: Rea
         showLabel
         value={reason}
         onChange={setReason}
-        options={FINDER_COMPLAINT_REASONS.map((value) => ({
+        options={REASONS.map((value) => ({
           value,
           label: t(`reasons.${value}`),
         }))}
