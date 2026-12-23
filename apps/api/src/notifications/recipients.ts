@@ -8,8 +8,8 @@ import type {
   NotificationChannel,
   NotificationKey,
 } from '../generated/prisma/client.js';
-import { PUSH_SENDER } from './push-sender.js';
-import type { PushSender } from './push-sender.js';
+import { PUSH_SENDER } from '../common/ports/push-sender.port.js';
+import type { PushSender } from '../common/ports/push-sender.port.js';
 
 /** Who a message is for. The same shape as the columns of its row. */
 export interface Target {

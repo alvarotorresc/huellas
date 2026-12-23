@@ -10,7 +10,7 @@ import type { Email, Mailer } from '../../mail/mailer.js';
 import { Composer } from '../composer.js';
 import { NotificationDispatcher } from '../dispatcher.js';
 import { NotificationOutbox } from '../outbox.js';
-import type { PushMessage, PushSender } from '../push-sender.js';
+import type { PushMessage, PushSender } from '../../common/ports/push-sender.port.js';
 import { Recipients } from '../recipients.js';
 import { NotificationTracking } from '../tracking.js';
 
