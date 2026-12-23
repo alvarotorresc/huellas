@@ -1,12 +1,8 @@
+import type { LatLng } from '@huellas/shared';
 import type { Species } from '../../generated/prisma/client.js';
 import type { Tx } from './tx.js';
 
 export const GEO_QUERIES = Symbol('GeoQueries');
-
-export interface LatLng {
-  lat: number;
-  lng: number;
-}
 
 export interface BoundingBox {
   south: number;
