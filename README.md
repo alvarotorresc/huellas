@@ -112,6 +112,18 @@ migration, with a test that tries to break them and a line in
 
 The tests create their own databases next to the development one, so they do not touch your data.
 
+## Data sources
+
+Publishing is open only inside Spain, checked against an outline loaded by a migration. It is a
+derived work of the administrative units of the Instituto Geográfico Nacional, licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+«Obra derivada de BDLJE 2026 CC-BY 4.0 [ign.es](https://www.ign.es)».
+
+The outline covers the land and a strip of about 250 m around it, which reaches into the sea and
+across the land borders. Gibraltar, which the source includes, is left out. The
+[migration](./apps/api/prisma/migrations/20261223000400_add_spain_area/migration.sql) says how it
+was built.
+
 ## Android
 
 The native project is generated, not committed. You need JDK 21 and the Android SDK, with
