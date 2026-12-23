@@ -13,15 +13,26 @@ export class NotificationTracking {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * A device acknowledged a push, which also stops the email that would follow.
-   * The caller checks the proof that comes with the acknowledgement.
+   * A device acknowledged a push, which also stops the email that would follow. An
+   * acknowledgement that comes after that wait is over counts for nothing. The
+   * caller checks the proof that comes with it.
    */
   async recordDelivery(notificationId: string, at = new Date()): Promise<boolean> {
-    const { count } = await this.prisma.notification.updateMany({
-      where: { id: notificationId, channel: 'PUSH', status: 'SENT' },
-      data: { status: 'DELIVERED', deliveredAt: at },
+    return this.prisma.$transaction(async (tx) => {
+      // A device can answer before the send is committed: wait for it.
+      await tx.$queryRaw`
+        SELECT id FROM notifications WHERE id = ${notificationId}::uuid FOR UPDATE`;
+      const { count } = await tx.notification.updateMany({
+        where: {
+          id: notificationId,
+          channel: 'PUSH',
+          status: 'SENT',
+          OR: [{ fallbackDueAt: null }, { fallbackDueAt: { gt: at } }],
+        },
+        data: { status: 'DELIVERED', deliveredAt: at },
+      });
+      return count > 0;
     });
-    return count > 0;
   }
 
   /** `false` when there is no such message for this reader. */
