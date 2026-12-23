@@ -8,6 +8,7 @@ import {
   EDITABLE_WHEN_CONFIRMED,
   keepsSightingAlive,
   parseCode,
+  publicPoint,
 } from '@huellas/shared';
 import type { AuthorSighting, CreateSighting, UpdateSighting } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
@@ -24,7 +25,6 @@ import type { MatchingPort } from '../common/ports/matching.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
-import { publicPoint } from '../common/public-point.js';
 import { parseInput } from '../common/validation.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { AuthorSightings } from './author-sightings.js';

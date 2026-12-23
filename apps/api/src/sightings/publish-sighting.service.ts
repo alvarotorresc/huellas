@@ -10,6 +10,7 @@ import {
   compareCandidates,
   distanceMeters,
   parseCode,
+  publicPoint,
   THRESHOLDS,
 } from '@huellas/shared';
 import type { AuthorSighting, CreatedSighting, CreateSighting, ScoreResult } from '@huellas/shared';
@@ -33,7 +34,6 @@ import type { Tx } from '../common/ports/tx.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import { openPublicReport, PUBLIC_REPORT } from '../common/views/public-report.js';
-import { publicPoint } from '../common/public-point.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Sighting } from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
@@ -176,7 +176,8 @@ export class PublishSightingService {
         { rule: LIMITS.sightingPerAccount, subject: userId },
       ]);
     }
-    if (await this.geo.suspensionCovering(this.prisma, data.location, new Date())) {
+    const zone = publicPoint(data.location);
+    if (await this.geo.suspensionCovering(this.prisma, zone, new Date())) {
       throw new AppError('ANONYMOUS_POSTING_SUSPENDED', 403);
     }
     await this.assertCaptcha(flight, asked, data.captcha);
@@ -320,7 +321,7 @@ export class PublishSightingService {
       },
       include: { lostReport: true },
     });
-    const seenAt = { lat: sighting.exactLat!, lng: sighting.exactLng! };
+    const seenAt = { lat: sighting.publicLat!, lng: sighting.publicLng! };
 
     return matches
       .map((match) => {
@@ -336,8 +337,8 @@ export class PublishSightingService {
             inCustody: sighting.inCustody,
             occurredAt: sighting.occurredAt,
             distanceMeters: distanceMeters(seenAt, {
-              lat: match.lostReport.exactLat!,
-              lng: match.lostReport.exactLng!,
+              lat: match.lostReport.publicLat!,
+              lng: match.lostReport.publicLng!,
             }),
           },
         };

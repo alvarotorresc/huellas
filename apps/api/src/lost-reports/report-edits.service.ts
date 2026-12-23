@@ -1,6 +1,7 @@
 // Editing a draft or an open report. An open one stays publishable after every
 // change.
 import { isDeepStrictEqual } from 'node:util';
+import { publicPoint } from '@huellas/shared';
 import type { UpdatedLostReport, UpdateLostReport } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
@@ -8,7 +9,6 @@ import { descriptionOf, editDescription } from '../common/description.js';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
 import type { GeoQueries } from '../common/ports/geo-queries.port.js';
 import type { Tx } from '../common/ports/tx.js';
-import { publicPoint } from '../common/public-point.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { LostReport } from '../generated/prisma/client.js';
 import { OwnedReports } from './owned-reports.js';

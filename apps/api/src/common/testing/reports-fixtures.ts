@@ -1,9 +1,9 @@
 // Reports and sightings as the tests need them: reports made through the API,
 // sightings written as their module would leave them.
 import { randomUUID } from 'node:crypto';
+import { publicPoint } from '@huellas/shared';
 import type { OwnerLostReport } from '@huellas/shared';
 import type { Prisma } from '../../generated/prisma/client.js';
-import { publicPoint } from '../public-point.js';
 import type { Person, ReportsApp } from './reports-app.js';
 
 // Away from the places other tests use: they share the database and count what is near.

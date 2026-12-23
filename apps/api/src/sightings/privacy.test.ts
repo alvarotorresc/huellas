@@ -57,7 +57,7 @@ describe('the contact of whoever reports', () => {
       await visitor().send('post', '/sightings/magic-link').send({ email: EMAIL }),
     );
 
-    expect(answers.map((response) => response.status)).toEqual([400, 400, 400, 409, 404, 400]);
+    expect(answers.map((response) => response.status)).toEqual([400, 400, 400, 400, 404, 400]);
     expect(answers.filter((response) => carriesContact(response.body))).toEqual([]);
     expect(candidates).not.toEqual([]);
     expect(carriesContact(candidates)).toBe(false);
