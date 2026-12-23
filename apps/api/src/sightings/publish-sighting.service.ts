@@ -1,0 +1,279 @@
+// Publishing a sighting, with or without an account. Whoever writes may be in the
+// street with a bad connection, so sending the same request again answers with the
+// same sighting and costs no new captcha nor allowance.
+import { createHash } from 'node:crypto';
+import {
+  appConfig,
+  compareCandidates,
+  distanceMeters,
+  parseCode,
+  THRESHOLDS,
+} from '@huellas/shared';
+import type { CreatedSighting, CreateSighting, ScoreResult } from '@huellas/shared';
+import { Inject, Injectable } from '@nestjs/common';
+import type { Request } from 'express';
+import { CaptchaService } from '../captcha/index.js';
+import { AppError } from '../common/app-error.js';
+import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
+import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
+import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
+import type { GeoQueries } from '../common/ports/geo-queries.port.js';
+import { MATCH_PORT } from '../common/ports/match.port.js';
+import type { MatchPort } from '../common/ports/match.port.js';
+import { MATCHING_PORT } from '../common/ports/matching.port.js';
+import type { MatchingPort } from '../common/ports/matching.port.js';
+import type { Tx } from '../common/ports/tx.js';
+import { publicPoint } from '../common/public-point.js';
+import { PrismaService } from '../database/prisma.service.js';
+import type { Sighting } from '../generated/prisma/client.js';
+import { IdempotencyService } from '../idempotency/index.js';
+import { LIMITS, RateLimitService } from '../rate-limit/index.js';
+import { AuthorSightings } from './author-sightings.js';
+import { judgeBornLink } from './born-link.js';
+import type { NotLinkedReason } from './born-link.js';
+import { MagicLinksService } from './magic-links.service.js';
+import { columnsOf } from './sighting-columns.js';
+import { sealContact } from './sighting-contact.js';
+import { SightingPhotos } from './sighting-photos.js';
+import type { PhotoUpload, StoredPhoto } from './sighting-photos.js';
+import { assertNotInTheFuture } from './sighting-rules.js';
+import { SightingTokens } from './sighting-tokens.js';
+import { candidateReportView, CANDIDATE_REPORT } from './sighting-views.js';
+
+/** What a match stores of its score besides the number. */
+type StoredExplanation = ScoreResult['explanation'] & { chip: ScoreResult['chip'] };
+
+export interface Publication {
+  /** `null` for whoever publishes without an account. */
+  userId: string | null;
+  request: Request;
+  idempotencyKey: string;
+  data: CreateSighting;
+  upload?: PhotoUpload;
+}
+
+@Injectable()
+export class PublishSightingService {
+  /** Keys being published right now. There is one API process. */
+  private readonly inFlight = new Set<string>();
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly idempotency: IdempotencyService,
+    private readonly captcha: CaptchaService,
+    private readonly limits: RateLimitService,
+    private readonly photos: SightingPhotos,
+    private readonly authored: AuthorSightings,
+    private readonly magicLinks: MagicLinksService,
+    private readonly tokens: SightingTokens,
+    @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
+    @Inject(GEO_QUERIES) private readonly geo: GeoQueries,
+    @Inject(MATCHING_PORT) private readonly matching: MatchingPort,
+    @Inject(MATCH_PORT) private readonly matches: MatchPort,
+  ) {}
+
+  async publish(publication: Publication): Promise<CreatedSighting> {
+    const scope = `POST /sightings:${publication.userId ?? 'anonymous'}`;
+    const flight = `${scope}:${publication.idempotencyKey}`;
+    if (this.inFlight.has(flight)) throw new AppError('REQUEST_IN_PROGRESS', 409);
+
+    this.inFlight.add(flight);
+    try {
+      const id = await this.createOnce(scope, publication);
+      return await this.answer(id, publication.data);
+    } finally {
+      this.inFlight.delete(flight);
+    }
+  }
+
+  private async createOnce(scope: string, publication: Publication): Promise<string> {
+    const { idempotencyKey: key, data, upload, userId } = publication;
+    // A retry may carry a freshly solved captcha: it is still the same request.
+    const body = {
+      data: { ...data, captcha: undefined },
+      photo: upload && createHash('sha256').update(upload.file).digest('hex'),
+    };
+    const published = await this.prisma.idempotencyKey.count({
+      where: { scope, key, resourceId: { not: null }, expiresAt: { gt: new Date() } },
+    });
+
+    let photo: StoredPhoto | undefined;
+    if (!published) {
+      await this.admit(publication);
+      photo = upload && (await this.photos.store(upload));
+    }
+    try {
+      const { resourceId } = await this.idempotency.once({ scope, key, body }, (tx) => {
+        // Only reached by a request that went through the checks above.
+        if (published) throw new AppError('IDEMPOTENCY_KEY_REUSED', 409);
+        return this.insert(tx, userId, data, photo);
+      });
+      return resourceId;
+    } finally {
+      // Removes the files only if no row came to use them.
+      if (photo) await this.photos.discard([photo.storageKey]);
+    }
+  }
+
+  /** What has to be true before anything is written, cheapest first. */
+  private async admit({ userId, request, data }: Publication): Promise<void> {
+    assertNotInTheFuture(data.occurredAt);
+    if (!(await this.geo.countryAt(this.prisma, data.location))) {
+      throw new AppError('OUTSIDE_ACTIVE_COUNTRY', 409);
+    }
+    if (userId) {
+      await this.limits.enforce(request, [{ rule: LIMITS.sightingPerAccount, subject: userId }]);
+      return;
+    }
+    if (await this.geo.suspensionCovering(this.prisma, data.location, new Date())) {
+      throw new AppError('ANONYMOUS_POSTING_SUSPENDED', 403);
+    }
+    await this.captcha.assert(data.captcha);
+    await this.limits.enforce(request, [
+      ...this.limits.forOrigin(request, LIMITS.anonymousSightingPerHour),
+      ...this.limits.forOrigin(request, LIMITS.anonymousSightingPerDay),
+    ]);
+  }
+
+  private async insert(
+    tx: Tx,
+    userId: string | null,
+    data: CreateSighting,
+    photo: StoredPhoto | undefined,
+  ): Promise<string> {
+    // The contact is encrypted for its row, so the identifier comes first.
+    const [{ id }] = await tx.$queryRaw<[{ id: string }]>`SELECT uuidv7()::text AS id`;
+    const zone = publicPoint(data.location);
+
+    const sighting = await tx.sighting.create({
+      data: {
+        ...columnsOf(data),
+        id,
+        authorUserId: userId,
+        publicLat: zone.lat,
+        publicLng: zone.lng,
+      },
+    });
+    if (data.contact) {
+      await tx.sightingContact.create({
+        data: { sightingId: id, ...sealContact(this.crypto, id, data.contact) },
+      });
+    }
+    if (photo) await this.photos.attach(tx, id, photo);
+
+    // Before the matching, so that the pair is announced as linked by a person.
+    if (data.fromReportCode) await this.linkFromPage(tx, sighting, data.fromReportCode);
+    await this.matching.onSighting(tx, id);
+
+    // With an account the sighting is edited from it, and needs no link.
+    if (!userId && data.contact?.email) await this.magicLinks.issue(tx, id);
+    return id;
+  }
+
+  private async linkFromPage(tx: Tx, sighting: Sighting, code: string): Promise<void> {
+    const report = await this.openReport(tx, code);
+    // A report of their own is never linked, and a closed one takes no sightings.
+    if (!report || report.ownerUserId === sighting.authorUserId) return;
+
+    const { result, notLinkedReason } = judgeBornLink(report, sighting);
+    if (notLinkedReason) return;
+
+    const { chip, score, pointsInPlay, explanation } = result;
+    await tx.match.create({
+      data: {
+        sightingId: sighting.id,
+        lostReportId: report.id,
+        origin: 'LINKED_FROM_PUBLIC_PAGE',
+        score,
+        pointsInPlay,
+        explanation: { ...explanation, chip },
+      },
+    });
+    await this.matches.endorse(tx, sighting.id, [report.id]);
+  }
+
+  /** The open report with this code, as typed or as written on a poster. */
+  private async openReport(tx: Tx, input: string) {
+    const code = parseCode(input, appConfig.codePrefix);
+    if (!code) return null;
+    return tx.lostReport.findFirst({
+      where: { status: 'OPEN', anonymizedAt: null, shortCode: { code } },
+    });
+  }
+
+  /** Read again every time, so that a repeated request answers as of now. */
+  private async answer(id: string, data: CreateSighting): Promise<CreatedSighting> {
+    const sighting = await this.authored.get(id);
+    const link = data.fromReportCode && (await this.bornLink(id, data.fromReportCode));
+
+    return {
+      sighting,
+      sightingToken: this.tokens.session(id),
+      // Whoever came from the page of a report already said which one it is.
+      candidates: link && link.bornLinked ? [] : await this.candidates(id),
+      bornLinked: link ? link.bornLinked : false,
+      ...(link && link.notLinkedReason && { notLinkedReason: link.notLinkedReason }),
+    };
+  }
+
+  private async bornLink(
+    sightingId: string,
+    code: string,
+  ): Promise<{ bornLinked: boolean; notLinkedReason: NotLinkedReason | null }> {
+    const report = await this.openReport(this.prisma, code);
+    const sighting = await this.prisma.sighting.findUniqueOrThrow({ where: { id: sightingId } });
+    if (!report || report.ownerUserId === sighting.authorUserId) {
+      return { bornLinked: false, notLinkedReason: null };
+    }
+    const linked = await this.prisma.match.count({
+      where: { sightingId, lostReportId: report.id, origin: 'LINKED_FROM_PUBLIC_PAGE' },
+    });
+    if (linked) return { bornLinked: true, notLinkedReason: null };
+    return { bornLinked: false, notLinkedReason: judgeBornLink(report, sighting).notLinkedReason };
+  }
+
+  /** "Is it any of these?": what the matching suggests and nobody has linked yet. */
+  private async candidates(sightingId: string): Promise<CreatedSighting['candidates']> {
+    const sighting = await this.prisma.sighting.findUniqueOrThrow({ where: { id: sightingId } });
+    const matches = await this.prisma.match.findMany({
+      where: {
+        sightingId,
+        status: 'PENDING',
+        origin: 'SUGGESTED',
+        endorsedBySighterAt: null,
+        // What can be linked: a different chip is listed for owners even below this.
+        score: { gte: THRESHOLDS.suggest },
+        lostReport: { status: 'OPEN', anonymizedAt: null },
+      },
+      include: { lostReport: { include: CANDIDATE_REPORT } },
+    });
+    const seenAt = { lat: sighting.exactLat!, lng: sighting.exactLng! };
+
+    return matches
+      .map((match) => {
+        // The rules also keep the chip verdict, which orders the list but is not shown.
+        const { chip, ...explanation } = match.explanation as unknown as StoredExplanation;
+        return {
+          report: match.lostReport,
+          score: match.score,
+          explanation,
+          order: {
+            result: { score: match.score, chip, explanation, pointsInPlay: 0 },
+            inCustody: sighting.inCustody,
+            occurredAt: sighting.occurredAt,
+            distanceMeters: distanceMeters(seenAt, {
+              lat: match.lostReport.exactLat!,
+              lng: match.lostReport.exactLng!,
+            }),
+          },
+        };
+      })
+      .sort((a, b) => compareCandidates(a.order, b.order))
+      .slice(0, THRESHOLDS.finderList)
+      .map(({ report, score, explanation }) => ({
+        report: candidateReportView(report, this.photos),
+        score,
+        explanation,
+      }));
+  }
+}
