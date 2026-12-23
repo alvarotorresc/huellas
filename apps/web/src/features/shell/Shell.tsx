@@ -27,6 +27,8 @@ export function Shell({ current, fill = false, onBlock = false, children }: Prop
     { key: 'sighting', label: t('report'), href: routes.sighting },
     { key: 'mine', label: t('myReport'), href: routes.mine },
     { key: 'animals', label: t('animals'), href: routes.animals },
+    { key: 'zones', label: t('zones'), href: routes.zones },
+    { key: 'shelters', label: t('shelters'), href: routes.shelters },
     { key: 'account', label: t('account'), href: routes.account },
   ];
 

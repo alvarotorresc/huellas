@@ -17,7 +17,17 @@ export async function homeMetadata(locale: Locale): Promise<Metadata> {
   };
 }
 
-type Screen = 'explore' | 'sighting' | 'lost' | 'manage' | 'account' | 'animals' | 'mine';
+type Screen =
+  | 'explore'
+  | 'sighting'
+  | 'lost'
+  | 'manage'
+  | 'account'
+  | 'animals'
+  | 'mine'
+  | 'zones'
+  | 'saved'
+  | 'panel';
 
 /** Screens that people use, and that search engines need not list. */
 export async function screenMetadata(locale: Locale, screen: Screen): Promise<Metadata> {

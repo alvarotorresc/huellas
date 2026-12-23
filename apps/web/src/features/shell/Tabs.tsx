@@ -2,13 +2,13 @@
 
 // The places of the bar at the bottom. Whoever has an animal missing gets a tab
 // with its name.
-import { Dog, Cat, Eye, House, MapTrifold } from '@phosphor-icons/react/dist/ssr';
+import { Bell, Dog, Cat, Eye, House, MapTrifold } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { NavBar } from '../../ui/NavBar';
 import { useMyReport } from '../mine/useMyReport';
 import { useRoutes } from './routes';
 
-export type Place = 'home' | 'explore' | 'mine';
+export type Place = 'home' | 'explore' | 'mine' | 'zones';
 
 export function Tabs({ current }: { current?: Place }) {
   const t = useTranslations('shell');
@@ -29,6 +29,7 @@ export function Tabs({ current }: { current?: Place }) {
         ]
       : []),
     { key: 'sighting', label: t('report'), href: routes.sighting, icon: Eye },
+    { key: 'zones', label: t('zones'), href: routes.zones, icon: Bell },
   ].map((item) => ({ ...item, current: item.key === current }));
 
   return <NavBar items={items} />;

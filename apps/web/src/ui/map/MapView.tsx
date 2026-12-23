@@ -72,7 +72,10 @@ interface Props {
   onSelect?: (id: string) => void;
   /** Several animals that no zoom can pull apart. */
   onSelectMany?: (ids: string[]) => void;
-  /** Draws a fixed zone in the middle and reports what is under it. */
+  /**
+   * Draws a fixed zone in the middle and reports what is under it: a published
+   * zone, or one of the size of `area`, which the map then moves under.
+   */
   onPick?: (center: LatLng, moved: { byPerson: boolean; zoom: number }) => void;
   /** An alert area: the whole of it is kept in sight. */
   area?: { center: LatLng; radiusMeters: number };
@@ -144,11 +147,14 @@ export function MapView({
   const stillRef = useRef(still);
   const focusedRef = useRef<string>(undefined);
   const paddedRef = useRef(0);
+  const areaRef = useRef(area);
+  const picking = onPick !== undefined;
 
   useEffect(() => {
     pickRef.current = onPick;
     viewRef.current = onView;
     focusRef.current = focus;
+    areaRef.current = area;
   });
 
   /** Places the markers, and the zones of those drawn as a photo. */
@@ -231,7 +237,7 @@ export function MapView({
       features: [
         ...zones.map((point) => ring(point, ZONE_RADIUS_METERS)),
         ...(selected ? [ring(selected, ZONE_RADIUS_METERS, true)] : []),
-        ...(area ? [ring(area.center, area.radiusMeters)] : []),
+        ...(area && !picking ? [ring(area.center, area.radiusMeters)] : []),
       ],
     });
     void view.getSource<GeoJSONSource>('spacers')?.setData({
@@ -242,7 +248,7 @@ export function MapView({
         geometry: { type: 'Point', coordinates },
       })),
     });
-  }, [items, byId, selectedId, area]);
+  }, [items, byId, selectedId, area, picking]);
 
   const arrangeRef = useRef(arrange);
   useEffect(() => {
@@ -254,7 +260,8 @@ export function MapView({
     const view = mapRef.current;
     const ring = ringRef.current;
     if (!view || !ring) return;
-    const size = (2 * ZONE_RADIUS_METERS) / metersPerPixel(view.getCenter().lat, view.getZoom());
+    const meters = areaRef.current?.radiusMeters ?? ZONE_RADIUS_METERS;
+    const size = (2 * meters) / metersPerPixel(view.getCenter().lat, view.getZoom());
     ring.style.width = ring.style.height = `${size}px`;
   }, []);
 
@@ -397,14 +404,21 @@ export function MapView({
     }
   }, [focusKey, state]);
 
+  // A zone being placed stays under the finger: only a new size moves the camera.
+  const fitKey =
+    area &&
+    (picking
+      ? `${area.radiusMeters}`
+      : `${area.center.lat},${area.center.lng},${area.radiusMeters}`);
   useEffect(() => {
-    if (state !== 'ready' || !area) return;
-    mapRef.current?.fitBounds(boundsAround(area.center, area.radiusMeters), {
-      padding: 24,
-      duration: duration(),
-    });
+    const view = mapRef.current;
+    const zone = areaRef.current;
+    if (state !== 'ready' || !view || !zone) return;
+    const center = picking ? view.getCenter() : zone.center;
+    view.fitBounds(boundsAround(center, zone.radiusMeters), { padding: 24, duration: duration() });
+    sizePicker();
     arrangeRef.current();
-  }, [area, state]);
+  }, [fitKey, picking, sizePicker, state]);
 
   const toggleSpain = () => {
     const view = mapRef.current;

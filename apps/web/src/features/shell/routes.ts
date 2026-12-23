@@ -16,6 +16,13 @@ export function routesFor(locale: string, target = process.env.BUILD_TARGET) {
     account: `${base}/account`,
     animals: `${base}/animals`,
     mine: `${base}/mine`,
+    zones: `${base}/zones`,
+    saved: `${base}/saved`,
+    shelters: `${base}/shelters`,
+    panel: `${base}/panel`,
+    /** Server rendered on the web, by query in the packaged app, like a report. */
+    shelter: (id: string) => (packaged ? `${base}/shelters?id=${id}` : `${base}/shelters/${id}`),
+    adoption: (code: string) => `${base}/shelters?animal=${code}`,
     /** The same in every language: it is where the links of the emails point. */
     manage: '/e',
     report: (code: string) => (packaged ? `${base}/report?code=${code}` : `${base}/${code}`),
