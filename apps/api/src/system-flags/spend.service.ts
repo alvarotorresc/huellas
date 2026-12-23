@@ -66,7 +66,7 @@ export class SpendService implements Spend {
   async gauges(now: Date): Promise<{ mail: Gauge; disk: Gauge }> {
     const { used, capacity } = await this.disk();
     return {
-      mail: gauge(await this.sentToday(now), this.mailCap),
+      mail: gauge(await this.countSent(now), this.mailCap),
       disk: gauge(used, capacity),
     };
   }
@@ -83,18 +83,25 @@ export class SpendService implements Spend {
     return held ? new Date(now.getTime() + HOLD_MS) : null;
   }
 
+  /** Asked for every message that may wait, so it is counted now and then. */
   private async sentToday(now: Date): Promise<number> {
     const day = madridDay(now);
     const cached = this.mailCache;
     if (cached && cached.day === day && Math.abs(now.getTime() - cached.at) < CACHE_MS) {
       return cached.sent;
     }
+    const sent = await this.countSent(now);
+    this.mailCache = { at: now.getTime(), day, sent };
+    return sent;
+  }
+
+  private async countSent(now: Date): Promise<number> {
+    const day = madridDay(now);
     const [{ sent }] = await this.prisma.$queryRaw<[{ sent: number }]>`
       SELECT count(*)::int AS sent FROM notifications
       WHERE channel = 'EMAIL'
         AND sent_at >= (${day}::date::timestamp AT TIME ZONE 'Europe/Madrid')
         AND sent_at <= ${now}::timestamptz`;
-    this.mailCache = { at: now.getTime(), day, sent };
     return sent;
   }
 }

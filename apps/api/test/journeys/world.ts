@@ -28,9 +28,9 @@ export const errorOf = (response: { body: unknown }) =>
   (response.body as { error: { code: string; details?: unknown } }).error;
 
 /** A real image, as a phone would send it. */
-export function picture(): Promise<Buffer> {
+export function picture(width = 900): Promise<Buffer> {
   const background = { r: randomInt(256), g: randomInt(256), b: randomInt(256) };
-  return sharp({ create: { width: 900, height: 600, channels: 3, background } })
+  return sharp({ create: { width, height: 600, channels: 3, background } })
     .jpeg()
     .toBuffer();
 }
