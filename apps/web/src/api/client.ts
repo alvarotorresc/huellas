@@ -4,7 +4,9 @@ import { SIGHTING_TOKEN_HEADER } from '@huellas/shared';
 import type { CursorMeta, ErrorCode, FieldError } from '@huellas/shared';
 import { z } from 'zod';
 import { API_URL } from './config';
+import { credentialHeaders, sessionEnded } from './credentials';
 import { deviceId } from './device';
+import { parseTolerant } from './tolerant';
 
 /** Failures that the API cannot report because the answer never arrived. */
 export type ClientErrorCode = 'OFFLINE' | 'TIMEOUT' | 'UNREACHABLE' | 'BAD_RESPONSE';
@@ -81,6 +83,7 @@ const failure = z.object({
 
 function headersOf(options: RequestOptions<z.ZodType>): Headers {
   const headers = new Headers(options.headers);
+  for (const [name, value] of credentialHeaders()) headers.set(name, value);
   const device = deviceId();
   if (device) headers.set('x-device-id', device);
   if (options.idempotencyKey) headers.set('Idempotency-Key', options.idempotencyKey);
@@ -133,11 +136,12 @@ async function attempt<Schema extends z.ZodType>(
       );
     }
     const { code, details } = parsed.data.error;
+    if (code === 'UNAUTHORIZED') sessionEnded();
     throw new ApiError(code as ErrorCode, response.status, details);
   }
 
   const wrapped = envelope.safeParse(response.status === 204 ? { data: undefined } : payload);
-  const data = wrapped.success ? schema.safeParse(wrapped.data.data) : wrapped;
+  const data = wrapped.success ? parseTolerant(schema, wrapped.data.data) : wrapped;
   if (!wrapped.success || !data.success) throw new ApiError('BAD_RESPONSE', response.status);
   return { data: data.data, meta: wrapped.data.meta };
 }
