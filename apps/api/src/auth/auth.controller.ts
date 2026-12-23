@@ -1,0 +1,109 @@
+import { Body, Controller, HttpCode, Post, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { CurrentUser, SignedIn } from '../common/session.js';
+import { ZodPipe } from '../common/validation.js';
+import { AuthService } from './auth.service.js';
+import { exchangeLink, requestSignIn, verifyCode, verifyReauth } from './schemas.js';
+import type { ExchangeLink, RequestSignIn, VerifyCode, VerifyReauth } from './schemas.js';
+import { SessionService } from './session.service.js';
+import type { SessionContext } from './session.service.js';
+import type { SignIn } from './sign-in.service.js';
+
+@Controller('v1/auth')
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly sessions: SessionService,
+  ) {}
+
+  @Post('code')
+  @HttpCode(202)
+  async code(
+    @Req() request: Request,
+    @Body(new ZodPipe(requestSignIn)) body: RequestSignIn,
+  ): Promise<object> {
+    const { email, captcha } = body;
+    await this.auth.requestSignIn(request, 'LOGIN_CODE', email, captcha);
+    return {};
+  }
+
+  @Post('code/verify')
+  @HttpCode(200)
+  verify(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+    @Body(new ZodPipe(verifyCode)) body: VerifyCode,
+  ): Promise<SignIn> {
+    const { email, code, ...device } = body;
+    return this.auth.verifyCode(request, response, email, code, device);
+  }
+
+  @Post('link')
+  @HttpCode(202)
+  async link(
+    @Req() request: Request,
+    @Body(new ZodPipe(requestSignIn)) body: RequestSignIn,
+  ): Promise<object> {
+    const { email, captcha } = body;
+    await this.auth.requestSignIn(request, 'LOGIN_LINK', email, captcha);
+    return {};
+  }
+
+  @Post('link/exchange')
+  @HttpCode(200)
+  exchange(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+    @Body(new ZodPipe(exchangeLink)) body: ExchangeLink,
+  ): Promise<SignIn> {
+    const { token, ...device } = body;
+    return this.auth.exchangeLink(request, response, token, device);
+  }
+
+  @Post('session/refresh')
+  @HttpCode(200)
+  @SignedIn()
+  async refresh(
+    @CurrentUser() session: SessionContext,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<{ token?: string }> {
+    const token = await this.sessions.rotate(session);
+    if (!token) return {};
+    if (!session.viaCookie) return { token };
+    this.sessions.setCookie(response, token);
+    return {};
+  }
+
+  @Post('logout')
+  @HttpCode(204)
+  @SignedIn()
+  async logout(
+    @CurrentUser() session: SessionContext,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    await this.sessions.revoke(session.userId, { id: session.sessionId });
+    this.sessions.clearCookie(response);
+  }
+
+  @Post('reauth/code')
+  @HttpCode(202)
+  @SignedIn()
+  async reauthCode(
+    @Req() request: Request,
+    @CurrentUser() session: SessionContext,
+  ): Promise<object> {
+    await this.auth.requestReauth(request, session);
+    return {};
+  }
+
+  @Post('reauth/verify')
+  @HttpCode(204)
+  @SignedIn()
+  async reauthVerify(
+    @Req() request: Request,
+    @CurrentUser() session: SessionContext,
+    @Body(new ZodPipe(verifyReauth)) body: VerifyReauth,
+  ): Promise<void> {
+    await this.auth.verifyReauth(request, session, body.code);
+  }
+}

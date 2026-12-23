@@ -1,0 +1,10 @@
+export * from './auth.module.js';
+export { CHALLENGE_SECRETS } from './challenge-secrets.js';
+export type { ChallengeSecrets } from './challenge-secrets.js';
+export { EMAIL_CHANGE_NOTICE, EmailChangeService } from './email-change.service.js';
+export type { EmailChangeNotice } from './email-change.service.js';
+export { RequireReauth } from './guards.js';
+export { MeView } from './me-view.js';
+export type { Me } from './me-view.js';
+export { SessionService } from './session.service.js';
+export type { SessionContext } from './session.service.js';

@@ -1,0 +1,107 @@
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Req } from '@nestjs/common';
+import type { Request } from 'express';
+import { z } from 'zod';
+import { EmailChangeService, MeView, RequireReauth, SessionService } from '../auth/index.js';
+import type { Me, SessionContext } from '../auth/index.js';
+import { AppError } from '../common/app-error.js';
+import { CurrentUser, SignedIn } from '../common/session.js';
+import { ZodPipe } from '../common/validation.js';
+import { PrismaService } from '../database/prisma.service.js';
+import { changeEmail, confirmEmail, updateMe } from './schemas.js';
+import type { ChangeEmail, ConfirmEmail, UpdateMe } from './schemas.js';
+
+@Controller('v1/me')
+export class MeController {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly view: MeView,
+    private readonly sessions: SessionService,
+    private readonly emails: EmailChangeService,
+  ) {}
+
+  @Get()
+  @SignedIn()
+  get(@CurrentUser() { userId }: SessionContext): Promise<Me> {
+    return this.view.of(userId);
+  }
+
+  @Patch()
+  @SignedIn()
+  async update(
+    @CurrentUser() { userId }: SessionContext,
+    @Body(new ZodPipe(updateMe)) body: UpdateMe,
+  ): Promise<Me> {
+    const { quietHours, preferences, ...fields } = body;
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        ...fields,
+        ...(quietHours !== undefined && {
+          quietHoursStartMinute: quietHours?.startMinute ?? null,
+          quietHoursEndMinute: quietHours?.endMinute ?? null,
+        }),
+        reportUpdatesEnabled: preferences?.reportUpdates,
+        reportRemindersEnabled: preferences?.reportReminders,
+        quietDigestEnabled: preferences?.quietDigest,
+      },
+    });
+    return this.view.of(userId);
+  }
+
+  @Post('email')
+  @HttpCode(202)
+  @RequireReauth()
+  async changeEmail(
+    @Req() request: Request,
+    @CurrentUser() session: SessionContext,
+    @Body(new ZodPipe(changeEmail)) body: ChangeEmail,
+  ): Promise<object> {
+    await this.emails.request(request, session, body.newEmail);
+    return {};
+  }
+
+  @Post('email/confirm')
+  @HttpCode(200)
+  @RequireReauth()
+  async confirmEmail(
+    @Req() request: Request,
+    @CurrentUser() session: SessionContext,
+    @Body(new ZodPipe(confirmEmail)) body: ConfirmEmail,
+  ): Promise<Me> {
+    await this.emails.confirm(request, session, body.code);
+    return this.view.of(session.userId);
+  }
+
+  @Get('sessions')
+  @SignedIn()
+  async list(@CurrentUser() { userId, sessionId }: SessionContext) {
+    const sessions = await this.sessions.list(userId);
+    return sessions.map((session) => ({
+      id: session.id,
+      platform: session.platform,
+      deviceLabel: session.deviceLabel,
+      originLabel: session.originLabel,
+      lastUsedAt: session.lastUsedAt.toISOString(),
+      current: session.id === sessionId,
+    }));
+  }
+
+  /** Closes every other session. */
+  @Delete('sessions')
+  @HttpCode(204)
+  @SignedIn()
+  async closeOthers(@CurrentUser() { userId, sessionId }: SessionContext): Promise<void> {
+    await this.sessions.revoke(userId, { except: sessionId });
+  }
+
+  @Delete('sessions/:id')
+  @HttpCode(204)
+  @SignedIn()
+  async close(@CurrentUser() { userId }: SessionContext, @Param('id') id: string): Promise<void> {
+    const valid = z.uuid().safeParse(id).success;
+    // Somebody else's session does not exist for whoever asks.
+    if (!valid || (await this.sessions.revoke(userId, { id })) === 0) {
+      throw new AppError('NOT_FOUND', 404);
+    }
+  }
+}
