@@ -69,12 +69,16 @@ export class ContactPermissions {
     const { sighting, lostReport, contactRequest } = match;
     // What a shelter publishes is nobody's secret.
     if (sighting.shelterId) return 'FREE';
-    if (contactRequest?.status === 'DECLINED') return 'DECLINED';
+    // What was answered to this account counts from whatever report it asks.
+    const answered = await this.asked(tx, sighting.id, viewer);
+    const said = (status: string) =>
+      contactRequest?.status === status || answered?.status === status;
+    if (said('DECLINED')) return 'DECLINED';
     if (!(await tx.sightingContact.count({ where: { sightingId: sighting.id } }))) return 'FREE';
     const read = await tx.contactReveal.count({
       where: { matchId: match.id, countsTowardQuota: true },
     });
-    if (read > 0 || contactRequest?.status === 'GRANTED') return 'FREE';
+    if (read > 0 || said('GRANTED')) return 'FREE';
 
     // Whoever knows the whole chip number has the animal's papers.
     const lost = reportSubject(lostReport);
@@ -123,12 +127,39 @@ export class ContactPermissions {
     return author?.email ? { userId: sighting.authorUserId } : null;
   }
 
+  /** The last answer, or silence, this account got about this sighting. */
+  private asked(tx: Tx, sightingId: string, viewer: Viewer) {
+    return tx.contactRequest.findFirst({
+      where: { ...ofViewer(viewer).requests, match: { sightingId } },
+      // A no outweighs whatever came after it.
+      orderBy: [{ answeredAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
+    });
+  }
+
   /**
-   * Puts the question, once per report and sighting: a silence or a no is not asked
-   * again. Nothing changes for the sighting meanwhile.
+   * Puts the question, once per account and sighting: a silence or a no is not
+   * asked again, nor from another report. Nothing changes for the sighting
+   * meanwhile.
    */
-  async ask(tx: Tx, match: MatchInContext, viewer: Viewer, standing: 'ASK' | 'REVIEW') {
+  async ask(tx: Tx, match: MatchInContext, viewer: Viewer, standing: Exclude<Standing, 'FREE'>) {
     if (match.contactRequest) return;
+    const before = await this.asked(tx, match.sightingId, viewer);
+    if (before) {
+      // The new report shows where that question stands, and nobody is written to.
+      const { status, createdAt, expiresAt, answeredAt } = before;
+      await tx.contactRequest.create({
+        data: {
+          matchId: match.id,
+          requestedByUserId: viewer.userId,
+          requesterDigest: viewer.digest,
+          status,
+          createdAt,
+          expiresAt,
+          answeredAt,
+        },
+      });
+      return;
+    }
     await this.assertRoomToday(tx, viewer, match.id);
 
     const { id } = await tx.contactRequest.create({

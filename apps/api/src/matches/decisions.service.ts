@@ -128,7 +128,8 @@ export class DecisionsService {
     const viewer = await this.permissions.hold(tx, userId);
     const standing = await this.permissions.standing(tx, match, viewer);
     if (standing === 'FREE') return true;
-    if (standing !== 'DECLINED') await this.permissions.ask(tx, match, viewer, standing);
+    // After a no nothing is asked, but the match says so.
+    await this.permissions.ask(tx, match, viewer, standing);
     const { sightingId, lostReportId } = match;
     await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });
     return false;
