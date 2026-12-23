@@ -1,5 +1,147 @@
 # Huellas
 
-App para encontrar mascotas perdidas.
+> Helping people find lost pets.
 
-Estado: fase de definición funcional. Todavía no hay código.
+[![CI](https://github.com/alvarotorresc/huellas/actions/workflows/ci.yml/badge.svg)](https://github.com/alvarotorresc/huellas/actions/workflows/ci.yml)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](./LICENSE)
+
+## What it is
+
+Huellas is a web and Android application for people who have lost a pet and for people who have seen
+or found one. It is meant to be free, non-profit and open source, starting in Spain and in Spanish.
+
+## Status
+
+**Early development. There is nothing to use yet.** What exists is the foundation: the project
+layout, an API that reports its health, a placeholder page built for the web and for Android, a
+database with geographic support and the automated checks. There are no accounts, reports, maps or
+visual design.
+
+## Tech stack
+
+| Part     | Technology                                          |
+| -------- | --------------------------------------------------- |
+| Language | TypeScript                                          |
+| Web      | Next.js and React, texts with next-intl             |
+| Android  | Capacitor, packaging the static export of the web   |
+| API      | NestJS                                              |
+| Database | PostgreSQL with PostGIS, through Prisma             |
+| Tooling  | pnpm workspaces, Vitest, ESLint, Prettier, lefthook |
+
+## Getting started
+
+### Requirements
+
+- [Node.js](https://nodejs.org/) 24 (see `.nvmrc`)
+- [pnpm](https://pnpm.io/installation) 10 or later; it switches to the version pinned in
+  `package.json` by itself
+- [Docker](https://docs.docker.com/get-docker/) with Compose
+- [gitleaks](https://github.com/gitleaks/gitleaks#installing), used by the pre-commit hook
+
+Ports 3100 (web), 3101 (API) and 5439 (database) must be free.
+
+### Setup
+
+```bash
+git clone https://github.com/alvarotorresc/huellas.git
+cd huellas
+pnpm install        # also installs the git hooks and generates code
+cp .env.example .env
+pnpm db:up          # starts PostgreSQL with PostGIS and waits for it
+pnpm db:migrate     # applies the migrations
+pnpm dev            # web on :3100, API on :3101
+```
+
+Check that it works:
+
+```bash
+curl http://localhost:3101/health
+# {"data":{"status":"ok","database":"up"}}
+```
+
+and open <http://localhost:3100>.
+
+`pnpm dev` does not rebuild `packages/shared` when you edit it: restart it after a change there.
+
+### Environment variables
+
+They go in `.env`, at the root. The API refuses to start if one is missing or invalid.
+
+| Variable        | Required | Default       | Purpose                                               |
+| --------------- | -------- | ------------- | ----------------------------------------------------- |
+| `DATABASE_URL`  | Yes      |               | PostgreSQL connection string                          |
+| `NODE_ENV`      | No       | `development` | `development`, `test` or `production`                 |
+| `API_PORT`      | No       | `3101`        | Port of the API                                       |
+| `CORS_ORIGINS`  | No       | none          | Origins allowed to call the API, comma separated      |
+| `LOG_LEVEL`     | No       | `info`        | `fatal`, `error`, `warn`, `info`, `debug` or `silent` |
+| `POSTGRES_PORT` | No       | `5439`        | Local port of the database container                  |
+
+## Scripts
+
+| Command           | What it does                                        |
+| ----------------- | --------------------------------------------------- |
+| `pnpm dev`        | Web and API, reloading on changes                   |
+| `pnpm build`      | Builds the API and both versions of the web         |
+| `pnpm lint`       | ESLint and Prettier                                 |
+| `pnpm typecheck`  | TypeScript, without emitting                        |
+| `pnpm test`       | All tests with coverage; needs the database running |
+| `pnpm format`     | Formats everything                                  |
+| `pnpm db:up`      | Starts the database                                 |
+| `pnpm db:down`    | Stops it, keeping the data                          |
+| `pnpm db:migrate` | Applies pending migrations                          |
+
+After `pnpm build`, run the built applications with `pnpm --filter @huellas/api start` and
+`pnpm --filter @huellas/web start`. `pnpm --filter @huellas/web check:builds` verifies what both web
+builds produced.
+
+To create a migration after changing the Prisma schema, run
+`pnpm --filter @huellas/api db:migrate:new --name <name>`, review the SQL and apply it with
+`pnpm db:migrate`.
+
+## Android
+
+The native project is generated, not committed. You need JDK 21 and the Android SDK, with
+`ANDROID_HOME` pointing to it.
+
+```bash
+pnpm --filter @huellas/android native:add   # first time only
+pnpm --filter @huellas/android sync         # builds the static web and copies it
+pnpm --filter @huellas/android apk:debug    # apps/android/android/app/build/outputs/apk/debug/
+```
+
+The application identifier and the domain in
+[`app-config.ts`](./packages/shared/src/app-config.ts) are placeholders until the real ones exist.
+
+## Layout
+
+```
+apps/
+  web/        Next.js application, built served and static
+  api/        NestJS API
+  android/    Capacitor wrapper
+packages/
+  shared/     Configuration, types and catalogues used by the others
+adr/          Architecture decision records
+```
+
+## Architecture
+
+The same web code produces two builds: one served, for browsers and search engines, and one static
+that travels inside the Android application. Both will talk to one API, which owns the database. The
+reasons behind each choice are in [`adr/`](./adr):
+
+1. [Monorepo with pnpm workspaces](./adr/0001-monorepo-with-pnpm-workspaces.md)
+2. [Next.js with two build targets](./adr/0002-nextjs-with-two-build-targets.md)
+3. [Android with Capacitor](./adr/0003-android-with-capacitor.md)
+4. [Our own PostgreSQL with PostGIS](./adr/0004-own-postgresql-with-postgis.md)
+5. [NestJS and Prisma for the API](./adr/0005-nestjs-and-prisma.md)
+6. [next-intl for texts](./adr/0006-next-intl-for-texts.md)
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md). To report a vulnerability, see
+[SECURITY.md](./SECURITY.md).
+
+## License
+
+[AGPL-3.0-or-later](./LICENSE).

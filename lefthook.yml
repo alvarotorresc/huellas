@@ -1,0 +1,20 @@
+# Fast checks only: types, tests and builds run in CI.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: lint
+      glob: '*.{js,mjs,ts,tsx}'
+      env:
+        ESLINT_TYPE_AWARE: 'off'
+      run: pnpm exec eslint --fix --max-warnings 0 {staged_files}
+      stage_fixed: true
+
+    - name: format
+      glob: '*.{js,mjs,ts,tsx,json,md,yml,yaml}'
+      exclude:
+        - pnpm-lock.yaml
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --redact --no-banner
