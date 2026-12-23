@@ -242,7 +242,7 @@ describe('deleting the account', () => {
     const [dump] = await harness.prisma.$queryRaw<{ text: string }[]>`
       SELECT coalesce(string_agg(row_to_json(r)::text, ' '), '') AS text
       FROM lost_reports r WHERE r.id = ${report.id}::uuid`;
-    for (const secret of [animalName, '941000000000009', '612000111', '37.38412']) {
+    for (const secret of [animalName, '941000000000009', '612000111', '38.91612']) {
       expect(dump!.text).not.toContain(secret);
     }
   });

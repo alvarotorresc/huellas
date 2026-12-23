@@ -15,13 +15,13 @@ export async function discardDraft(tx: Tx, report: LostReport): Promise<string[]
 
   const { animalId } = report;
   await lockAnimalRow(tx, animalId);
-  const uses = await Promise.all([
-    tx.lostReport.count({ where: { animalId } }),
-    tx.sighting.count({ where: { animalId } }),
-    tx.transfer.count({ where: { animalId } }),
-    tx.adoptionInterest.count({ where: { animalId } }),
-  ]);
-  if (uses.every((count) => count === 0)) {
+  // One at a time: a transaction is a single connection.
+  const unused =
+    (await tx.lostReport.count({ where: { animalId } })) === 0 &&
+    (await tx.sighting.count({ where: { animalId } })) === 0 &&
+    (await tx.transfer.count({ where: { animalId } })) === 0 &&
+    (await tx.adoptionInterest.count({ where: { animalId } })) === 0;
+  if (unused) {
     removed.push(...(await removePhotos(tx, { animalId })));
     await tx.animal.delete({ where: { id: animalId } });
   }

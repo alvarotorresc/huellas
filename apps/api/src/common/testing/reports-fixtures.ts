@@ -6,8 +6,9 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { publicPoint } from '../public-point.js';
 import type { Person, ReportsApp } from './reports-app.js';
 
-/** A street in Triana, and a point of Paris for what is outside the country. */
-export const HOME = { lat: 37.38412, lng: -6.00391 };
+// Away from the places other tests use: they share the database and count what is near.
+/** A street in Mérida, and a point of Paris for what is outside the country. */
+export const HOME = { lat: 38.91612, lng: -6.34366 };
 export const PARIS = { lat: 48.8566, lng: 2.3522 };
 
 export const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
