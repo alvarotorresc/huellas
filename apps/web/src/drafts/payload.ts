@@ -1,5 +1,5 @@
 // From what was answered to what the API takes.
-import { containsContact } from '@huellas/shared';
+import { containsContact, parseChipNumber } from '@huellas/shared';
 import type { SightingInput } from '../api/sightings';
 import type { SightingDraft, TimeChoice } from './sighting-draft';
 
@@ -23,10 +23,7 @@ export const emailOf = (input: string): string | undefined => {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? value : undefined;
 };
 
-export const chipOf = (input: string): string | undefined => {
-  const value = input.replace(/[\s.-]/g, '').toUpperCase();
-  return /^[0-9A-Z]{9,15}$/.test(value) ? value : undefined;
-};
+export const chipOf = (input: string): string | undefined => parseChipNumber(input) ?? undefined;
 
 export type ContactProblem = 'phone' | 'email' | 'required' | null;
 

@@ -13,6 +13,7 @@ import {
   SPECIES,
 } from '../domain/enums.js';
 import type { CollarColor, CollarStatus, Species } from '../domain/enums.js';
+import { parseChipNumber } from '../text/chip.js';
 import { optionalText } from './fields.js';
 import { photoSchema } from './photos.js';
 
@@ -20,10 +21,12 @@ import { photoSchema } from './photos.js';
 const BREED_COUNTRY = 'ES';
 
 /** A microchip number, written in any grouping. */
-export const chipNumber = z
-  .string()
-  .transform((value) => value.replace(/[\s.-]/g, '').toUpperCase())
-  .pipe(z.string().regex(/^[0-9A-Z]{9,15}$/));
+export const chipNumber = z.string().transform((value, context) => {
+  const number = parseChipNumber(value);
+  if (number) return number;
+  context.addIssue({ code: 'custom', message: 'invalid_chip' });
+  return z.NEVER;
+});
 
 const unique = <T>(values: T[]) => new Set(values).size === values.length;
 
