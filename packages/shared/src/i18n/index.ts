@@ -1,4 +1,5 @@
 import type { ErrorCode } from '../api/errors.js';
+import type { WarningKey } from '../api/warnings.js';
 import type { DistanceBand, TimeBand } from '../geo/bands.js';
 import type { Attribute } from '../matching/constants.js';
 import type {
@@ -21,6 +22,8 @@ import esCatalogs from './es/catalogs.json' with { type: 'json' };
 import esErrors from './es/errors.json' with { type: 'json' };
 import esMatching from './es/matching.json' with { type: 'json' };
 import esNotifications from './es/notifications.json' with { type: 'json' };
+import esPublic from './es/public.json' with { type: 'json' };
+import esWarnings from './es/warnings.json' with { type: 'json' };
 
 export { formatText } from './format.js';
 
@@ -113,3 +116,15 @@ export const NOTIFICATION_TEXTS: Record<Locale, NotificationTexts> = { es: esNot
 
 /** What people read for each error code of the API. */
 export const ERROR_MESSAGES: Record<Locale, Record<ErrorCode, string>> = { es: esErrors };
+
+/** Fill their placeholders with `formatText`. */
+export const WARNING_TEXTS: Record<Locale, Record<WarningKey, string>> = { es: esWarnings };
+
+/** What the page of a report that is no longer open says. */
+export interface PublicPageTexts {
+  closedFound: Message;
+  closedOther: Message;
+  notAvailable: Message;
+}
+
+export const PUBLIC_PAGE_TEXTS: Record<Locale, PublicPageTexts> = { es: esPublic };

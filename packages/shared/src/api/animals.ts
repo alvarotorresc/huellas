@@ -12,7 +12,8 @@ import {
   SIZES,
   SPECIES,
 } from '../domain/enums.js';
-import { publicText } from './fields.js';
+import type { CollarColor, CollarStatus, Species } from '../domain/enums.js';
+import { optionalText } from './fields.js';
 import { photoSchema } from './photos.js';
 
 /** Breeds are a list per country, and Spain is the only one open. */
@@ -24,15 +25,10 @@ export const chipNumber = z
   .transform((value) => value.replace(/[\s.-]/g, '').toUpperCase())
   .pipe(z.string().regex(/^[0-9A-Z]{9,15}$/));
 
-const optionalText = (maxLength: number) =>
-  publicText(maxLength)
-    .transform((text) => text || null)
-    .nullable();
-
 const unique = <T>(values: T[]) => new Set(values).size === values.length;
 
 /** The closed fields that describe an animal. `null` and `[]` mean "I do not know". */
-const animalShape = {
+export const animalShape = {
   species: z.enum(SPECIES),
   name: optionalText(50),
   breedKey: z.string().max(60).nullable(),
@@ -47,15 +43,26 @@ const animalShape = {
   chipNumber: chipNumber.nullable(),
 };
 
-/** The rules between fields, checked on a whole description. */
-export const animalDescription = z.strictObject(animalShape).superRefine((animal, context) => {
+/** The rules between fields: the breed is of the species and only a collar has a colour. */
+export function checkDescription(
+  animal: {
+    species: Species;
+    breedKey?: string | null;
+    collar?: CollarStatus | null;
+    collarColor?: CollarColor | null;
+  },
+  context: z.RefinementCtx,
+): void {
   if (animal.breedKey && !isValidBreed(BREED_COUNTRY, animal.species, animal.breedKey)) {
     context.addIssue({ code: 'custom', path: ['breedKey'], message: 'Unknown breed' });
   }
   if (animal.collarColor && animal.collar !== 'YES') {
     context.addIssue({ code: 'custom', path: ['collarColor'], message: 'There is no collar' });
   }
-});
+}
+
+/** A whole description, with the rules between its fields. */
+export const animalDescription = z.strictObject(animalShape).superRefine(checkDescription);
 export type AnimalDescription = z.infer<typeof animalDescription>;
 
 export const createAnimalSchema = z.strictObject(animalShape).partial().required({ species: true });
