@@ -13,6 +13,7 @@ import type { Tx } from '../common/ports/tx.js';
 import type { Notification } from '../generated/prisma/client.js';
 import { mediaUrl } from '../photos/media-url.js';
 import { EMAIL_TEXTS } from './texts.es.js';
+import { composeZoneMessage, isZoneKey } from './zone-messages.js';
 
 export const WEB_URL = Symbol('WebUrl');
 export const API_URL = Symbol('ApiUrl');
@@ -60,6 +61,12 @@ export class Composer {
 
     try {
       const values: Record<string, string | number> = { brand: appConfig.displayName };
+      if (isZoneKey(row.key)) {
+        const zone = await composeZoneMessage(tx, row, params);
+        if (!zone) return null;
+        const link = await this.linkFor(tx, row, params);
+        return { ...zone, values: { ...values, ...zone.values }, link };
+      }
       const needed = new Set(
         [...`${message.title} ${message.body}`.matchAll(/\{(\w+)\}/g)].map((match) => match[1]!),
       );
@@ -167,22 +174,6 @@ export class Composer {
       }
       case 'shelter':
         return this.shelterName(tx, row, params);
-      case 'zone':
-      case 'zones': {
-        const ids = (params.zoneIds ?? params.zoneId)!.split(',');
-        const zones = await tx.alertZone.findMany({
-          where: { id: { in: ids } },
-          orderBy: { slot: 'asc' },
-        });
-        if (zones.length === 0) throw new Gone();
-        return zones.map((zone) => zone.name).join(', ');
-      }
-      case 'species': {
-        const sighting = present(
-          await tx.sighting.findUnique({ where: { id: present(row.entityId) } }),
-        );
-        return CATALOG_TEXTS.es.species[sighting.species].toLowerCase();
-      }
       case 'reason':
         return this.reason(tx, row);
       case 'count':

@@ -15,6 +15,7 @@ import type { Mailer } from '../mail/mailer.js';
 import { renderEmail } from '../mail/template.js';
 import { Composer } from './composer.js';
 import type { Composed } from './composer.js';
+import { quietDelay } from './quiet-delay.js';
 import { PUSH_SENDER } from '../common/ports/push-sender.port.js';
 import type { PushSender } from '../common/ports/push-sender.port.js';
 import { Recipients } from './recipients.js';
@@ -131,6 +132,8 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
   }
 
   private async deliver(tx: Tx, row: Notification, now: Date): Promise<void> {
+    const quiet = await quietDelay(tx, row, now);
+    if (quiet) return this.hold(tx, row, quiet);
     const params = openParams(this.crypto, row.dedupeKey, paramsOf(row));
     const composed = await this.composer.compose(tx, row, params);
     if (!composed) return this.drop(tx, row);
@@ -213,6 +216,10 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
       body: rendered.text,
       url: link,
     });
+  }
+
+  private async hold(tx: Tx, row: Notification, until: Date): Promise<void> {
+    await tx.notification.update({ where: { id: row.id }, data: { notBefore: until } });
   }
 
   /** There is nobody to tell or nothing to say any more. */
