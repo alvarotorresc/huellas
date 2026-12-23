@@ -13,7 +13,7 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   SIGN_IN_CODE_MINUTES: z.coerce.number().int().min(1).max(60).default(10),
-  SIGN_IN_LINK_MINUTES: z.coerce.number().int().min(1).max(60).default(15),
+  SIGN_IN_LINK_MINUTES: z.coerce.number().int().min(1).max(1440).default(120),
   SIGN_IN_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(5),
   SIGN_IN_LOCK_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
   SESSION_DAYS: z.coerce.number().int().min(1).max(365).default(180),

@@ -9,7 +9,7 @@ import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
-import type { AuthChallenge, AuthChallengeKind } from '../generated/prisma/client.js';
+import type { AuthChallenge, AuthChallengeKind, Prisma } from '../generated/prisma/client.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import type { Check, Rule } from '../rate-limit/index.js';
 import { DerivedSecrets } from './challenge-secrets.js';
@@ -145,7 +145,7 @@ export class ChallengeService {
     const right =
       this.secrets.matches(challenge?.id ?? '', code, challenge?.secretHash ?? '') &&
       tried?.count === 1 &&
-      (await this.spend(challenge!.id));
+      (await this.spend(challenge!.id, { expiresAt: { gt: new Date() } }));
 
     if (!right) {
       this.logger.warn({ kind }, 'Sign-in code rejected');
@@ -160,7 +160,12 @@ export class ChallengeService {
     return challenge!;
   }
 
-  /** Spends a link token. Every way of failing looks the same. */
+  /**
+   * Spends a link token. Every way of failing looks the same. The link in an email
+   * with a code outlives the code, and lives longer than the hour it takes for
+   * another email to leave: an inbox somebody keeps asking for always holds one
+   * that works.
+   */
   async redeemLink(token: string): Promise<AuthChallenge> {
     const [id, mac] = token.split('.');
     const challenge =
@@ -174,7 +179,9 @@ export class ChallengeService {
     if (
       !challenge ||
       !this.secrets.matches(challenge.id, token, this.secrets.hash(challenge.id, expected!)) ||
-      !(await this.spend(challenge.id))
+      !(await this.spend(challenge.id, {
+        createdAt: { gt: new Date(Date.now() - this.config.linkSeconds * 1000) },
+      }))
     ) {
       throw new AppError('LINK_EXPIRED', 400);
     }
@@ -253,7 +260,7 @@ export class ChallengeService {
   private async warn(email: string): Promise<void> {
     const once = [{ rule: LIMITS.wrongCodesBeforeWarning, subject: email }];
     if (!(await this.limiter.consume(once)).ok) return;
-    const send = await this.mail.withinDay(await this.devices.hasAny(email));
+    const send = await this.mail.withinDay(false);
     await this.issue('LOGIN_LINK', email, { send });
   }
 
@@ -290,9 +297,9 @@ export class ChallengeService {
   }
 
   /** Only one of two requests with the same secret gets `true`. */
-  private async spend(id: string): Promise<boolean> {
+  private async spend(id: string, alive: Prisma.AuthChallengeWhereInput): Promise<boolean> {
     const { count } = await this.prisma.authChallenge.updateMany({
-      where: { id, consumedAt: null, expiresAt: { gt: new Date() } },
+      where: { id, consumedAt: null, ...alive },
       data: { consumedAt: new Date() },
     });
     return count === 1;

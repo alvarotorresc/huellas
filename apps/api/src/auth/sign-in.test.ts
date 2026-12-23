@@ -409,7 +409,7 @@ describe('sign in with a code or a link', { timeout: 30_000 }, () => {
         .post('/api/v1/auth/link/exchange')
         .send({ token, platform: 'ANDROID', timeZone: 'Europe/Madrid' });
 
-    it('should sign in once, for fifteen minutes', async () => {
+    it('should sign in once, for two hours', async () => {
       const email = uniqueEmail();
       const token = await ask(email);
       expect(harness.outbox.at(-1)?.key).toBe('LOGIN_LINK');
@@ -418,7 +418,7 @@ describe('sign in with a code or a link', { timeout: 30_000 }, () => {
       expect(body(await exchange(token).expect(400)).error.code).toBe('LINK_EXPIRED');
 
       const late = await ask(email);
-      vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 15 * 60_000 + 1000 });
+      vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 120 * 60_000 + 1000 });
       await exchange(late).expect(400);
     });
 

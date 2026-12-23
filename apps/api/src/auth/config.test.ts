@@ -8,7 +8,7 @@ describe('the configuration of accounts', () => {
       apiUrl: 'http://localhost:3101',
       google: null,
       codeSeconds: 600,
-      linkSeconds: 900,
+      linkSeconds: 7200,
       attempts: 5,
       lockSeconds: 900,
       sessionSeconds: 180 * 24 * 60 * 60,

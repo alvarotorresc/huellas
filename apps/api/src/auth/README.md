@@ -44,7 +44,7 @@ a year stays under 1 % for each account.
 | `TRUSTED_PROXY_HOPS`                                                                                       | yes                    | `1` behind one reverse proxy. At `0` every visitor behind it shares one limit.                   |
 | `SIGN_IN_DAILY_EMAILS`, `SIGN_IN_RESERVED_EMAILS`                                                          | no                     | Default to 200 and 50. Keep the first below what the mail provider allows.                       |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                                                                 | no                     | Without both, Google sign-in answers 503. Redirect URI: `<API_URL>/api/v1/auth/google/callback`. |
-| `SIGN_IN_CODE_MINUTES`, `SIGN_IN_LINK_MINUTES`, `SIGN_IN_ATTEMPTS`, `SIGN_IN_LOCK_MINUTES`, `SESSION_DAYS` | no                     | Default to 10, 15, 5, 15 and 180.                                                                |
+| `SIGN_IN_CODE_MINUTES`, `SIGN_IN_LINK_MINUTES`, `SIGN_IN_ATTEMPTS`, `SIGN_IN_LOCK_MINUTES`, `SESSION_DAYS` | no                     | Default to 10, 120, 5, 15 and 180.                                                               |
 
 ## What other modules use
 
