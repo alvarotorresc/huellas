@@ -829,11 +829,9 @@ li[data-selected] .waiting {
       minmax(0, 1.4fr);
   }
 
-  .row > * {
-    grid-area: auto;
-  }
-
+  .row > *,
   .row > .thumb {
+    grid-area: auto;
     align-self: center;
   }
 
