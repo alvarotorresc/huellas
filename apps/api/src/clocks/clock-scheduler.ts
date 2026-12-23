@@ -67,7 +67,7 @@ export class ClockScheduler implements OnApplicationBootstrap, OnModuleDestroy {
     const rounds: ClockRound[] = [];
     for (const provider of this.discovery.getProviders({ metadataKey: ClockProvider.KEY })) {
       if (this.stopping) break;
-      rounds.push(await this.run(provider.name, provider.instance as Clock, now));
+      rounds.push(await this.run(String(provider.name), provider.instance as Clock, now));
     }
     return rounds;
   }
