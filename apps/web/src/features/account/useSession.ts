@@ -18,6 +18,8 @@ export function signedIn({ email }: Pick<Me, 'email'>): void {
 export function signedOut(): void {
   forgetToken();
   removeStored(MARK);
+  // The next person on this device must not see the animal of the last one.
+  removeStored('my-report');
   tell();
 }
 
