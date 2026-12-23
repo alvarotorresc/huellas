@@ -207,7 +207,19 @@ describe('proving the email again, and changing it', { timeout: 30_000 }, () => 
           .client()
           .verifyCode(email, code)
           .then((response) => response.status);
-        await new Promise((resolve) => setTimeout(resolve, 500));
+        // Committing before the attempt reaches the row would test nothing.
+        await vi.waitFor(
+          async () => {
+            // Within a transaction the view is frozen at the first look.
+            await change.query('SELECT pg_stat_clear_snapshot()');
+            const { rows } = await change.query(`
+              SELECT 1 FROM pg_stat_activity
+              WHERE datname = current_database() AND wait_event_type = 'Lock'
+                AND query LIKE '%FOR SHARE%' AND pid <> pg_backend_pid()`);
+            expect(rows).toHaveLength(1);
+          },
+          { timeout: 15_000 },
+        );
         await change.query('COMMIT');
 
         expect(await attempt).toBe(409);

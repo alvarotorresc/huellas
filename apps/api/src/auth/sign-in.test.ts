@@ -179,6 +179,18 @@ describe('sign in with a code or a link', { timeout: 30_000 }, () => {
       }
     });
 
+    it.each([{ timeZone: 'Mars/Olympus' }, { platform: 'IOS' }, { deviceLabel: ' ' }])(
+      'should refuse to sign in a device that says %j',
+      async (device) => {
+        const email = uniqueEmail();
+        const code = await ask(email);
+
+        const response = await harness.client().verifyCode(email, code, device).expect(400);
+
+        expect(body(response).error.code).toBe('VALIDATION_ERROR');
+      },
+    );
+
     it('should accept a code only once', async () => {
       const email = uniqueEmail();
       const code = await ask(email);

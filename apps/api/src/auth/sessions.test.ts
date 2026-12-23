@@ -90,7 +90,7 @@ describe('sessions', { timeout: 30_000 }, () => {
       deviceLabel: 'Pixel',
       originLabel: 'Chrome · Android',
     });
-    expect(JSON.stringify(sessions)).not.toMatch(/token|hash|10\./i);
+    expect(JSON.stringify(sessions)).not.toMatch(/token|hash|\b10(\.\d+){3}/i);
   });
 
   it('should close one session on the server at once', async () => {

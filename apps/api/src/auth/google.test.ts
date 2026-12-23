@@ -144,6 +144,7 @@ describe('sign in with Google', { timeout: 30_000 }, () => {
     ['a hosted domain that is not the one of the email', { email: 'x@b.test', hd: 'a.test' }, {}],
     ['another nonce', { nonce: 'other' }, {}],
     ['no subject', { sub: undefined }, {}],
+    ['no email', { email: undefined }, {}],
     ['another audience', {}, { audience: 'other-client' }],
     ['another issuer', {}, { issuer: 'https://evil.example' }],
     ['an expired token', {}, { expiresAt: 1_700_000_000 }],
