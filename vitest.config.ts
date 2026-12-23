@@ -1,5 +1,10 @@
 import { defineConfig } from 'vitest/config';
 
+/** Coverage required of a set of files. */
+function minimum(percent: number) {
+  return { lines: percent, functions: percent, branches: percent, statements: percent };
+}
+
 export default defineConfig({
   test: {
     projects: ['packages/*', 'apps/api', 'apps/web'],
@@ -14,7 +19,14 @@ export default defineConfig({
         'apps/api/src/common/ports/**',
       ],
       reporter: ['text', 'lcov'],
-      thresholds: { lines: 85, functions: 85, branches: 85, statements: 85 },
+      thresholds: {
+        ...minimum(85),
+        // Where a mistake shows a contact, an exact point or somebody else's data.
+        'packages/shared/src/matching/**': minimum(95),
+        'packages/shared/src/geo/fuzz.ts': minimum(95),
+        'apps/api/src/auth/**': minimum(95),
+        'apps/api/src/crypto/**': minimum(95),
+      },
     },
   },
 });
