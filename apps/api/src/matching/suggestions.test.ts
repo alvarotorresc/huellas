@@ -7,6 +7,8 @@ import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
 import type { GeoQueries } from '../common/ports/geo-queries.port.js';
+import { MATCH_PORT } from '../common/ports/match.port.js';
+import type { MatchPort } from '../common/ports/match.port.js';
 import { MATCHING_PORT } from '../common/ports/matching.port.js';
 import type { MatchingPort } from '../common/ports/matching.port.js';
 import type { Tx } from '../common/ports/tx.js';
@@ -14,6 +16,7 @@ import { createIsolatedDatabase } from '../crypto/testing/isolated-database.js';
 import type { IsolatedDatabase } from '../crypto/testing/isolated-database.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { PostgisGeoQueries } from '../geo/postgis-geo-queries.js';
+import { ApplyFieldsService } from '../matches/apply-fields.service.js';
 import { PendingMatchingClock } from './pending-matching.clock.js';
 import { MATCHING_BUDGET_MS, MatchingOutOfTime } from './suggestions.service.js';
 import { ago, north, World } from './testing/world.js';
@@ -38,6 +41,7 @@ let database: IsolatedDatabase;
 let test: TestApp;
 let prisma: PrismaService;
 let matching: MatchingPort;
+let records: MatchPort;
 let world: World;
 
 beforeAll(async () => {
@@ -48,6 +52,7 @@ beforeAll(async () => {
   });
   prisma = test.app.get(PrismaService);
   matching = test.app.get<MatchingPort>(MATCHING_PORT);
+  records = test.app.get<MatchPort>(MATCH_PORT);
 });
 afterAll(async () => {
   await test.app.close();
@@ -257,6 +262,50 @@ describe('suggestions of a sighting', () => {
 
   it('should ignore a sighting that does not exist', async () => {
     await expect(onSighting(randomUUID())).resolves.toBeUndefined();
+  });
+
+  it('should say "linked" and not "it looks alike" when the pair is linked in time', async () => {
+    const report = await world.report();
+    const sighting = await world.sighting({ phone: '+34600000001' });
+    await onSighting(sighting);
+
+    await prisma.$transaction((tx) => records.endorse(tx, sighting, [report.id]));
+    await onSighting(sighting);
+
+    const match = (await matchOf(report.id, sighting))!;
+    // The suggestion keeps its origin, and now a person stands behind it.
+    expect(match.origin).toBe('SUGGESTED');
+    expect(keepsSightingAlive(match)).toBe(true);
+    expect(await world.messages(sighting)).toEqual([
+      { key: 'SIGHTING_LINKED', status: 'PENDING', to: report.ownerUserId },
+    ]);
+  });
+});
+
+describe('adding fields when matching is slow', () => {
+  it('should keep what the owner asked for and leave the scoring pending', async () => {
+    const report = await world.report();
+    const sighting = await world.sighting({ sex: 'MALE' });
+    const matchId = await world.match(report.id, sighting, { status: 'ACCEPTED' });
+    delay = () => new Promise((done) => setTimeout(done, MATCHING_BUDGET_MS + 100));
+
+    const answer = await test.app
+      .get(ApplyFieldsService)
+      .apply(report.ownerUserId, matchId, ['sex']);
+
+    expect(answer.sex).toBe('MALE');
+    const saved = await prisma.lostReport.findUniqueOrThrow({ where: { id: report.id } });
+    expect(saved.matchingPendingAt).not.toBeNull();
+  });
+
+  it('should not hide any other failure', async () => {
+    const report = await world.report();
+    const sighting = await world.sighting({ sex: 'MALE' });
+    const matchId = await world.match(report.id, sighting, { status: 'ACCEPTED' });
+    delay = () => Promise.reject(new Error('boom'));
+    const fields = test.app.get(ApplyFieldsService);
+
+    await expect(fields.apply(report.ownerUserId, matchId, ['sex'])).rejects.toThrow('boom');
   });
 });
 
