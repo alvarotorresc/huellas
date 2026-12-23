@@ -60,7 +60,7 @@
   gap: var(--space-4);
 }
 
-.comebackWho h2 {
+.comebackWho h1 {
   font: var(--type-title);
   overflow-wrap: anywhere;
 }

@@ -51,7 +51,7 @@ function Cards() {
             />
           )}
           <div>
-            <h2 id="comeback-title">{report.name ?? t('yourAnimal')}</h2>
+            <h1 id="comeback-title">{report.name ?? t('yourAnimal')}</h1>
             <p>{t('mineLead', { pending: report.pending, total: report.total })}</p>
             {report.others > 0 && <p>{t('mineOthers', { count: report.others })}</p>}
           </div>
@@ -81,9 +81,9 @@ function Cards() {
           />
         )}
         <div>
-          <h2 id="comeback-title">
+          <h1 id="comeback-title">
             {t('draftTitle', { name: draft.values.name.trim() || t('yourAnimal') })}
-          </h2>
+          </h1>
           <p>{t('draftBody')}</p>
         </div>
       </div>
