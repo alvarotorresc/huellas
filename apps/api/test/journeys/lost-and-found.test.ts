@@ -384,7 +384,7 @@ describe('a dog that is lost and comes home', () => {
 
     expect(dataOf<OwnerLostReport>(closed).status).toBe('CLOSED');
     expect(dataOf<AnimalDto>(await marta.get(`/animals/${animal.id}`)).status).toBe('AT_HOME');
-    expect(await statusOfSighting(luciaSighting.sighting.id)).toBe('CLOSED');
+    expect(await statusOfSighting(luciaSighting.sighting.id)).toBe('ARCHIVED');
     expect(await statusOfSighting(javiSighting.sighting.id)).toBe('ARCHIVED');
     const matches = await world.prisma.match.findMany({ where: { lostReportId: report.id } });
     expect(new Set(matches.map((match) => match.status))).toEqual(new Set(['CLOSED']));
@@ -412,7 +412,7 @@ describe('a dog that is lost and comes home', () => {
       name: 'Toby',
     });
     expect(errorOf(phone).code).toBe('PHONE_NOT_AVAILABLE');
-    expect(dataOf<AuthorSighting>(mine).status).toBe('CLOSED');
+    expect(dataOf<AuthorSighting>(mine).status).toBe('ARCHIVED');
   });
 
   it('should have kept contacts and exact points out of the logs', () => {

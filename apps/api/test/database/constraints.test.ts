@@ -457,6 +457,11 @@ VALUES (pg_temp.id(153), pg_temp.id(41), pg_temp.id(21), 'PROPOSED_BY_OWNER', no
     sql`UPDATE matches SET status = 'BLOCKED' WHERE id = pg_temp.id(51)`,
   );
   rejects(
+    'a sighting left as it was by a match that was not accepted',
+    'ck_matches_holds_sighting',
+    sql`UPDATE matches SET holds_sighting = false WHERE id = pg_temp.id(51)`,
+  );
+  rejects(
     'reveal before accepting',
     'trg_reveals_requires_accepted_match',
     sql`INSERT INTO contact_reveals (id, sighting_id, match_id, lost_report_id, viewer, revealed_by_user_id,

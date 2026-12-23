@@ -64,7 +64,7 @@ const accepted = async (report: OwnerLostReport) => {
 };
 
 describe('closing a report', () => {
-  it('should close what was found, archive what its finder linked and leave the rest', async () => {
+  it('should put away what was found and what its finder linked, and leave the rest', async () => {
     const owner = await newPerson(harness);
     const report = await publishedReport(owner);
     const elsewhere = await publishedReport(await newPerson(harness));
@@ -95,7 +95,7 @@ describe('closing a report', () => {
       status: 'CLOSED',
       closeReason: 'FOUND',
     });
-    expect(await statusOf(confirmed.id)).toBe('CLOSED');
+    expect(await statusOf(confirmed.id)).toBe('ARCHIVED');
     expect(await statusOf(bySighter)).toBe('ARCHIVED');
     // The doubt of the owner alone never takes a sighting away from the others.
     expect(await statusOf(unsure)).toBe('ACTIVE');

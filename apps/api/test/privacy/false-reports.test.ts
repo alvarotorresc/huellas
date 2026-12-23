@@ -1,5 +1,6 @@
 // A report made up to get the contact of whoever saw an animal must not be able to
 // destroy their sighting nor keep it from the real owner.
+import { randomUUID } from 'node:crypto';
 import type { CreatedSighting, LatLng, MatchDecisionResult, OwnerMatch } from '@huellas/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AccountService } from '../../src/account/account.service.js';
@@ -33,7 +34,8 @@ async function seen(at: LatLng, phone: string): Promise<string> {
     inCustody: false,
     location: { ...at, source: 'DEVICE' },
     occurredAt: ago(1),
-    contact: { phone },
+    // With an address: somebody who can be told, so that accepting takes the sighting.
+    contact: { phone, email: `${randomUUID()}@example.test` },
     ...DOG,
   });
   expect(response.status).toBe(201);
@@ -91,7 +93,7 @@ describe('a report made up to take a sighting', () => {
     expect(await sightingOf(victim)).toMatchObject({ status: 'ACTIVE' });
   });
 
-  it('should keep closing the sighting the animal was found through', async () => {
+  it('should put away the sighting the animal was found through', async () => {
     const at = somewhere();
     const found = await seen(at, '+34611000333');
     const owner = await person();
@@ -103,9 +105,6 @@ describe('a report made up to take a sighting', () => {
       .send({ reason: 'FOUND', resolvingMatchId: match.id })
       .expect(200);
 
-    expect(await sightingOf(found)).toMatchObject({
-      status: 'CLOSED',
-      closeCause: 'REPORT_CLOSED',
-    });
+    expect(await sightingOf(found)).toMatchObject({ status: 'ARCHIVED', closeCause: null });
   });
 });

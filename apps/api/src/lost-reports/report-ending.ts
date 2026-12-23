@@ -14,7 +14,7 @@ import type { NotificationPort, NotificationRecipient } from '../common/ports/no
 import type { Tx } from '../common/ports/tx.js';
 import type { CloseReason, LostReport, Sighting } from '../generated/prisma/client.js';
 
-type Ending = 'CLOSE' | 'RELEASE' | 'ARCHIVE' | 'KEEP';
+type Ending = 'RELEASE' | 'ARCHIVE' | 'KEEP';
 
 const recipientOf = (sighting: Sighting): NotificationRecipient => {
   if (sighting.shelterId) return { shelterId: sighting.shelterId };
@@ -32,8 +32,9 @@ export class ReportEnding {
 
   /**
    * `report` is locked by the caller and is open. `resolvingMatchId` names the
-   * sighting the animal was found through, and nothing else closes a sighting: a
-   * report that ends any other way gives it back to everybody.
+   * sighting the animal was found through, the only one that is put away for
+   * good, and even then its author can reopen it: a report that ends any other way
+   * gives it back to everybody.
    */
   async close(
     tx: Tx,
@@ -55,7 +56,7 @@ export class ReportEnding {
       else await this.end(tx, sighting.id, ending);
       // Whoever only got a suggestion from the system never spoke about this animal,
       // and what moderation withdrew gets no thanks.
-      if ((live || ending === 'CLOSE') && sighting.status !== 'WITHDRAWN') {
+      if (live && sighting.status !== 'WITHDRAWN') {
         const person = await this.personBehind(tx, sighting);
         if (!thanked.has(person)) await this.thank(tx, report, sighting, reason);
         thanked.add(person);
@@ -114,11 +115,10 @@ export class ReportEnding {
 
   private async end(tx: Tx, sightingId: string, ending: Exclude<Ending, 'RELEASE'>): Promise<void> {
     if (ending === 'KEEP') return;
-    const data =
-      ending === 'CLOSE'
-        ? { status: 'CLOSED' as const, closedAt: new Date(), closeCause: 'REPORT_CLOSED' as const }
-        : { status: 'ARCHIVED' as const, archivedAt: new Date() };
-    await tx.sighting.update({ where: { id: sightingId }, data });
+    await tx.sighting.update({
+      where: { id: sightingId },
+      data: { status: 'ARCHIVED', archivedAt: new Date() },
+    });
   }
 
   /**
@@ -172,19 +172,21 @@ export class ReportEnding {
 }
 
 /**
- * The sighting the animal was found through closes with the report; one accepted
- * otherwise goes back to everybody. A sighting its finder linked to the report is
- * archived, unless another open report or a shelter still holds it.
+ * The sighting the animal was found through is archived with the report; one
+ * accepted otherwise goes back to everybody. A sighting its finder linked to the
+ * report is archived, unless another open report or a shelter still holds it.
+ * Accepting one whose author cannot be told does not count.
  */
 function endingOf(
   match: Parameters<typeof keepsSightingAlive>[0] & {
+    holdsSighting: boolean;
     sighting: Sighting & { matches: Parameters<typeof keepsSightingAlive>[0][] };
   },
   resolving: boolean,
 ): Ending {
-  const { status, origin, endorsedBySighterAt, sighting } = match;
+  const { status, origin, endorsedBySighterAt, holdsSighting, sighting } = match;
   if (sighting.status !== 'ACTIVE' && sighting.status !== 'CONFIRMED') return 'KEEP';
-  if (status === 'ACCEPTED') return resolving ? 'CLOSE' : 'RELEASE';
+  if (status === 'ACCEPTED' && holdsSighting) return resolving ? 'ARCHIVE' : 'RELEASE';
   // What the owner alone thought of somebody else's sighting never removes it.
   const linkedByFinder =
     endorsedBySighterAt !== null ||

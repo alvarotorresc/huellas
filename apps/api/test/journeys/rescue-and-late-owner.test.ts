@@ -213,7 +213,7 @@ describe('from a doorway to a shelter, and then home', () => {
       .expect(200);
 
     expect(summary(await world.deliver())).toEqual(['REPORT_CLOSED_THANKS → hola@ribera.example']);
-    expect((await publicSighting(sighting.sighting.id)).status).toBe('CLOSED');
+    expect((await publicSighting(sighting.sighting.id)).status).toBe('ARCHIVED');
   });
 });
 

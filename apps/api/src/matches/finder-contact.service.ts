@@ -97,10 +97,13 @@ export class FinderContactService {
         }
 
         if (status === 'ACCEPTED') {
-          await tx.match.update({ where: { id: matchId }, data: { status: 'REJECTED' } });
+          await tx.match.update({
+            where: { id: matchId },
+            data: { status: 'REJECTED', holdsSighting: true },
+          });
           await logDecision(tx, match, 'REJECTED');
         }
-        if (status === 'ACCEPTED' || foundThrough(match)) {
+        if ((status === 'ACCEPTED' && match.holdsSighting) || foundThrough(match)) {
           await this.matches.release(tx, sighting.id, lostReport.animalId);
         }
         await this.decline(tx, match);
@@ -194,13 +197,15 @@ function canAnswer({ contactRequest, lostReport, sighting }: Found): boolean {
   );
 }
 
-/** Whether the report closed saying the animal was found through this sighting. */
-function foundThrough({ id, lostReport, sighting }: Found): boolean {
-  return (
-    lostReport.resolvingMatchId === id &&
-    sighting.status === 'CLOSED' &&
-    sighting.closeCause === 'REPORT_CLOSED'
-  );
+/**
+ * Whether the report closed saying the animal was found through this sighting,
+ * and put it away for it.
+ */
+function foundThrough({ id, holdsSighting, lostReport, sighting }: Found): boolean {
+  const putAway =
+    sighting.status === 'ARCHIVED' ||
+    (sighting.status === 'CLOSED' && sighting.closeCause === 'REPORT_CLOSED');
+  return lostReport.resolvingMatchId === id && holdsSighting && putAway;
 }
 
 /** A report that once had the sighting as its animal can be told it was wrong. */

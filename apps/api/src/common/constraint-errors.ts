@@ -88,6 +88,7 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
 
   // Matches and reveals.
   ck_matches_blocked: null,
+  ck_matches_holds_sighting: null,
   ck_matches_points: null,
   ck_matches_score: null,
   ck_reveals_admin_no_quota: null,

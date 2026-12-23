@@ -96,6 +96,14 @@ export class ContactPermissions {
   }
 
   /**
+   * Whether whoever saw the animal would find out that a report took their
+   * sighting, and could take it back. Without that, taking it changes nothing.
+   */
+  async canBeTold(tx: Tx, match: MatchInContext): Promise<boolean> {
+    return match.sighting.shelterId !== null || (await this.addressee(tx, match)) !== null;
+  }
+
+  /**
    * Who can be asked by email about a sighting: the address left with it, or the one
    * of the account that published it. `null` when there is neither.
    */
@@ -145,7 +153,10 @@ export class ContactPermissions {
     });
   }
 
-  /** The contacts read or asked for in a day are limited together. */
+  /**
+   * The sightings whose contact was read or asked for in a day, and those taken
+   * from everybody else with or without one, are limited together.
+   */
   async assertRoomToday(tx: Tx, viewer: Viewer, matchId: string): Promise<void> {
     const now = new Date();
     const reveals = await tx.contactReveal.findMany({
@@ -159,7 +170,19 @@ export class ContactPermissions {
       },
       select: { matchId: true, createdAt: true },
     });
-    const today = asked.filter(({ createdAt }) => madridDay(createdAt) === madridDay(now));
+    const accepted = await tx.matchDecision.findMany({
+      where: {
+        actorUserId: viewer.userId,
+        toStatus: 'ACCEPTED',
+        match: { holdsSighting: true },
+        decidedAt: { gt: new Date(now.getTime() - 2 * DAY_MS) },
+      },
+      select: { matchId: true, decidedAt: true },
+    });
+    const today = [
+      ...asked.map(({ matchId: id, createdAt }) => ({ matchId: id, at: createdAt })),
+      ...accepted.map(({ matchId: id, decidedAt }) => ({ matchId: id, at: decidedAt })),
+    ].filter(({ at }) => madridDay(at) === madridDay(now));
     const matches = new Set([...reveals, ...today].map((row) => row.matchId));
     if (!matches.has(matchId) && matches.size >= limits.acceptedMatchesPerDay) {
       throw new AppError('ACCEPT_LIMIT_REACHED', 429);

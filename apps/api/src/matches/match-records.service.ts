@@ -51,6 +51,8 @@ export class MatchRecords implements MatchPort {
     const sighting = await tx.sighting.findUniqueOrThrow({ where: { id: sightingId } });
     const takenByAReport =
       sighting.status === 'CONFIRMED' ||
+      // Put away as found through this report.
+      (sighting.status === 'ARCHIVED' && sighting.animalId === reportAnimalId) ||
       (sighting.status === 'CLOSED' && sighting.closeCause === 'REPORT_CLOSED');
     if (takenByAReport) {
       await tx.sighting.update({
@@ -59,6 +61,7 @@ export class MatchRecords implements MatchPort {
           status: 'ACTIVE',
           closedAt: null,
           closeCause: null,
+          archivedAt: null,
           ...(sighting.animalId === reportAnimalId && { animalId: null }),
         },
       });
@@ -98,13 +101,21 @@ export class MatchRecords implements MatchPort {
       where: {
         sightingId,
         id: { not: winnerMatchId },
-        status: { in: ['PENDING', 'REJECTED', 'UNSURE'] },
+        // An acceptance that never held the sighting gives way like any other.
+        OR: [
+          { status: { in: ['PENDING', 'REJECTED', 'UNSURE'] } },
+          { status: 'ACCEPTED', holdsSighting: false },
+        ],
       },
       include: WITH_OWNER,
       orderBy: { id: 'asc' },
     });
     for (const match of others) {
-      await this.move(tx, match, { status: 'BLOCKED', statusBeforeBlock: match.status });
+      await this.move(tx, match, {
+        status: 'BLOCKED',
+        statusBeforeBlock: match.status === 'ACCEPTED' ? 'UNSURE' : match.status,
+        holdsSighting: true,
+      });
       const { sightingId: id, lostReportId, lostReport } = match;
       const { ownerUserId } = lostReport;
       // Nothing to tell them about a sighting they can no longer decide on.
@@ -196,7 +207,7 @@ export class MatchRecords implements MatchPort {
   private async move(
     tx: Tx,
     match: Owned,
-    data: { status: MatchStatus; statusBeforeBlock: MatchStatus | null },
+    data: { status: MatchStatus; statusBeforeBlock: MatchStatus | null; holdsSighting?: boolean },
   ): Promise<void> {
     await tx.match.update({ where: { id: match.id }, data });
     await logDecision(tx, match, data.status);

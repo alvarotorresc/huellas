@@ -697,6 +697,8 @@ model Match {
   pointsInPlay        Int?         @map("points_in_play") @db.SmallInt
   explanation         Json?
   endorsedBySighterAt DateTime?    @map("endorsed_by_sighter_at") @db.Timestamptz(3)
+  /// False when accepting it left the sighting as it was: nobody could be told.
+  holdsSighting       Boolean      @default(true) @map("holds_sighting")
   createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 

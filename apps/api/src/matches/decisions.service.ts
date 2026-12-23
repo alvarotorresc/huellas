@@ -54,6 +54,8 @@ function assertDecidable({ status, lostReport, sighting }: MatchInContext, decis
  * "It is mine", "it is not" and "I am not sure", always reversible. Accepting
  * takes the sighting away from every other report and shows its contact, unless
  * whoever left it has to be asked first: then nothing changes until they say yes.
+ * When its author could never find out, it only shows the contact to this owner
+ * and the sighting stays as it was.
  */
 @Injectable()
 export class DecisionsService {
@@ -79,11 +81,16 @@ export class DecisionsService {
           if (decision === 'ACCEPTED' && !(await this.mayRead(tx, userId, match))) {
             return { match: await this.matches.one(userId, matchId, tx) };
           }
-          // Repeating a decision changes nothing and writes to nobody.
-          if (decision !== match.status) {
-            if (decision === 'ACCEPTED') await this.accept(tx, userId, match);
-            else if (match.status === 'ACCEPTED') await this.revert(tx, userId, match, decision);
-            else await this.change(tx, userId, match, decision);
+          const holds = decision === 'ACCEPTED' && (await this.permissions.canBeTold(tx, match));
+          // Repeating a decision changes nothing and writes to nobody, unless
+          // whoever could not be told about it can be now.
+          if (decision !== match.status || (holds && !match.holdsSighting)) {
+            if (decision === 'ACCEPTED') {
+              if (holds) await this.assertRoomToday(tx, userId, matchId);
+              await this.accept(tx, userId, match, holds);
+            } else if (match.status === 'ACCEPTED') {
+              await this.revert(tx, userId, match, decision);
+            } else await this.change(tx, userId, match, decision);
           }
 
           const afterAccepting =
@@ -102,9 +109,10 @@ export class DecisionsService {
   async acceptGranted(tx: Tx, userId: string, matchId: string): Promise<void> {
     const match = await lockOwnMatch(tx, userId, matchId);
     const { status, lostReport, sighting } = match;
-    const stillWanted = status === 'PENDING' || status === 'UNSURE';
+    const stillWanted = status === 'PENDING' || status === 'UNSURE' || !match.holdsSighting;
     if (stillWanted && lostReport.status === 'OPEN' && sighting.status === 'ACTIVE') {
-      await this.accept(tx, userId, match);
+      // Asked for already, so it has had its place in that day.
+      await this.accept(tx, userId, match, true);
     }
   }
 
@@ -126,8 +134,19 @@ export class DecisionsService {
     return false;
   }
 
+  /** A sighting without a contact leaves no record of a reading, and counts too. */
+  private async assertRoomToday(tx: Tx, userId: string, matchId: string): Promise<void> {
+    const viewer = await this.permissions.hold(tx, userId);
+    await this.permissions.assertRoomToday(tx, viewer, matchId);
+  }
+
   /** The match first, then everything else: the order the database expects. */
-  private async accept(tx: Tx, userId: string, match: MatchInContext): Promise<void> {
+  private async accept(
+    tx: Tx,
+    userId: string,
+    match: MatchInContext,
+    holds: boolean,
+  ): Promise<void> {
     const { id, sightingId, lostReportId, lostReport, sighting } = match;
     const earlier = await tx.matchDecision.count({
       where: {
@@ -138,12 +157,16 @@ export class DecisionsService {
     });
     if (earlier >= ACCEPTS_PER_MATCH_PER_DAY) throw new AppError('TOO_MANY_REQUESTS', 429);
 
-    await tx.match.update({ where: { id }, data: { status: 'ACCEPTED' } });
+    await tx.match.update({ where: { id }, data: { status: 'ACCEPTED', holdsSighting: holds } });
     // A question still waiting for its answer has been overtaken.
     await tx.contactRequest.deleteMany({
       where: { matchId: id, status: { in: ['PENDING', 'REVIEW'] } },
     });
     const decision = await logDecision(tx, match, 'ACCEPTED', userId);
+    if (!holds) {
+      await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });
+      return;
+    }
     await this.records.block(tx, sightingId, id);
     // A shelter that had made a profile of its own for the animal closes it.
     const reclaimed =
@@ -159,10 +182,13 @@ export class DecisionsService {
     });
     await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });
 
-    // A shelter is told at its addresses; a person, at the contact they left.
+    // A shelter is told at its addresses; a person, at the contact they left or,
+    // without one, at their account.
     await this.notifications.notify(tx, {
       key: sighting.shelterId ? 'SHELTER_SIGHTING_CONFIRMED' : 'SIGHTING_CONFIRMED',
-      recipient: sighting.shelterId ? { shelterId: sighting.shelterId } : { sightingId },
+      recipient: sighting.shelterId
+        ? { shelterId: sighting.shelterId }
+        : await this.authorOf(tx, match),
       entity: { type: 'SIGHTING', id: sightingId },
       occurrence: decision.id,
       // Whoever saw the animal can take it back from the message.
@@ -177,13 +203,14 @@ export class DecisionsService {
     decision: Exclude<Decision, 'ACCEPTED'>,
   ): Promise<void> {
     const { id, sightingId, lostReportId, lostReport, sighting } = match;
-    await tx.match.update({ where: { id }, data: { status: decision } });
+    await tx.match.update({ where: { id }, data: { status: decision, holdsSighting: true } });
     const logged = await logDecision(tx, match, decision, userId);
-    await this.records.release(tx, sightingId, lostReport.animalId);
-    if (!sighting.shelterId) {
+    // One that never held the sighting has nothing to give back nor to take back.
+    if (match.holdsSighting) await this.records.release(tx, sightingId, lostReport.animalId);
+    if (match.holdsSighting && !sighting.shelterId) {
       await this.notifications.notify(tx, {
         key: 'SIGHTING_CONFIRMATION_REVERTED',
-        recipient: { sightingId },
+        recipient: await this.authorOf(tx, match),
         entity: { type: 'SIGHTING', id: sightingId },
         occurrence: logged.id,
       });
@@ -197,6 +224,10 @@ export class DecisionsService {
     await logDecision(tx, match, decision, userId);
     // They have seen it: nothing left to announce.
     await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });
+  }
+
+  private async authorOf(tx: Tx, match: MatchInContext) {
+    return (await this.permissions.addressee(tx, match)) ?? { sightingId: match.sightingId };
   }
 
   /** The contact, and what else is worth doing now that the animal has been found. */
