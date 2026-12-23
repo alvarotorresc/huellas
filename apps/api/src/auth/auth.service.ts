@@ -41,13 +41,11 @@ export class AuthService {
     }
 
     await this.askCaptcha(request, captcha);
-    const origins = this.limiter.forOrigin(request, LIMITS.codePerOrigin);
     await this.limiter.enforce(request, [
-      ...origins,
-      ...origins.map(({ subject }) => ({
-        rule: LIMITS.codePerEmailAndOrigin,
-        subject: `${email} ${subject}`,
-      })),
+      ...this.limiter.forOrigin(request, LIMITS.codePerOrigin),
+      ...this.limiter
+        .forOrigin(request, LIMITS.codePerEmailAndOrigin)
+        .map((check) => ({ ...check, subject: `${email} ${check.subject}` })),
     ]);
     const send = await this.mail.toStranger(
       kind === 'LOGIN_CODE' ? 'code' : 'link',

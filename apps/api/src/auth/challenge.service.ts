@@ -214,7 +214,7 @@ export class ChallengeService {
     let holders: string[];
     if (device) holders = [`device:${device.id}`];
     else if (signedIn) holders = ['account'];
-    else holders = this.limiter.forOrigin(request, LIMITS.codePerOrigin).map((c) => c.subject);
+    else holders = this.limiter.ownSubjects(request);
     const own = holders.map((from) => ({
       rule: within('code-attempt', this.config.attempts),
       subject: `${kind} ${inbox} ${from}`,

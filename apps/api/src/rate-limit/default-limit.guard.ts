@@ -3,12 +3,18 @@ import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AppError } from '../common/app-error.js';
 import { DEFAULT_LIMIT, MEDIA_LIMIT } from './limits.js';
-import { clientAddress } from './origin.js';
+import { clientAddress, siteSubject } from './origin.js';
 import { TRUSTED_PROXY_HOPS } from './rate-limit.service.js';
 
 const isPhotoRequest = (request: Request) =>
   (request.method === 'GET' || request.method === 'HEAD') &&
   request.path.startsWith('/api/v1/media/');
+
+/**
+ * The general limit of a whole IPv6 site, as a multiple of the one of an address.
+ * Generous: a mobile carrier puts many people behind one /48.
+ */
+const SITE_REQUESTS_SHARE = 10;
 
 /** The limit every route has. Named limits are enforced by the services. */
 @Injectable()
@@ -30,15 +36,25 @@ export class DefaultLimitGuard implements CanActivate {
     const since = now - rule.windowSeconds * 1000;
     this.sweep(now, since);
 
-    const key = `${rule.bucket}:${clientAddress(request, this.trustedHops)}`;
-    const recent = (this.hits.get(key) ?? []).filter((at) => at > since);
-    this.hits.set(key, recent);
-    if (recent.length >= rule.limit) {
-      const retryAfter = Math.ceil((recent[0]! - since) / 1000);
+    const counted = [
+      { key: `${rule.bucket}:${clientAddress(request, this.trustedHops)}`, limit: rule.limit },
+    ];
+    const site = siteSubject(request, this.trustedHops);
+    if (site) {
+      counted.push({ key: `${rule.bucket}:${site}`, limit: rule.limit * SITE_REQUESTS_SHARE });
+    }
+    const windows = counted.map(({ key, limit }) => {
+      const recent = (this.hits.get(key) ?? []).filter((at) => at > since);
+      this.hits.set(key, recent);
+      return { recent, limit };
+    });
+    const full = windows.find(({ recent, limit }) => recent.length >= limit);
+    if (full) {
+      const retryAfter = Math.ceil((full.recent[0]! - since) / 1000);
       http.getResponse<Response>().setHeader('Retry-After', Math.max(1, retryAfter));
       throw new AppError('TOO_MANY_REQUESTS', 429);
     }
-    recent.push(now);
+    for (const { recent } of windows) recent.push(now);
     return true;
   }
 

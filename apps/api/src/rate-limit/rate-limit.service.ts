@@ -4,6 +4,7 @@ import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { AppError } from '../common/app-error.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { SITE_SHARE } from './limits.js';
 import type { Rule } from './limits.js';
 import { originSubjects, siteSubject } from './origin.js';
 import { appKey } from './secret.js';
@@ -39,19 +40,35 @@ export class RateLimitService {
     @Inject(TRUSTED_PROXY_HOPS) private readonly trustedHops: number,
   ) {}
 
-  /** The same check for the address and, when the client sends one, the device. */
+  /**
+   * The same check for the address and, when the client sends one, the device. An
+   * IPv6 address is also counted with the rest of its site, which gets more.
+   */
   forOrigin(request: Request, rule: Rule, objectId?: string): Check[] {
-    return originSubjects(request, this.trustedHops).map((subject) => ({
-      rule,
-      subject,
-      objectId,
-    }));
+    const checks = this.ownSubjects(request).map((subject) => ({ rule, subject, objectId }));
+    const site = siteSubject(request, this.trustedHops);
+    if (!site) return checks;
+    const shared = { ...rule, limit: rule.limit * SITE_SHARE };
+    return [...checks, { rule: shared, subject: site, objectId }];
   }
 
-  /** A check for the whole IPv6 site of the address. None for IPv4. */
-  forSite(request: Request, rule: Rule, objectId?: string): Check[] {
-    const subject = siteSubject(request, this.trustedHops);
-    return subject ? [{ rule, subject, objectId }] : [];
+  /** The address and the device of a request, without the site around them. */
+  ownSubjects(request: Request): string[] {
+    return originSubjects(request, this.trustedHops);
+  }
+
+  /** The limit of a rule for the whole connection of a request. */
+  widest(request: Request, rule: Rule): number {
+    return siteSubject(request, this.trustedHops) ? rule.limit * SITE_SHARE : rule.limit;
+  }
+
+  /**
+   * One name for the connection of a request, its site with IPv6 and its address
+   * otherwise, that says nothing about the address itself.
+   */
+  connectionOf(request: Request): string {
+    const [address] = this.ownSubjects(request);
+    return this.hash(siteSubject(request, this.trustedHops) ?? address!);
   }
 
   /** Records one hit for every check, or none at all if any of them is exhausted. */

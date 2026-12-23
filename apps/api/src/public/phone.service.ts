@@ -55,7 +55,6 @@ export class PhoneService {
     const outcome = await this.rates.consume([
       ...perReport,
       ...this.rates.forOrigin(request, LIMITS.phoneDistinctReports, id),
-      ...this.rates.forSite(request, LIMITS.phoneDistinctReportsPerSite, id),
       { rule: ceiling, subject: 'all' },
     ]);
     if (!outcome.ok) {

@@ -14,6 +14,12 @@ function rule(bucket: string, limit: number, windowSeconds: number, distinct?: b
   return { bucket, limit, windowSeconds, ...(distinct && { distinct }) };
 }
 
+/**
+ * What a whole IPv6 site gets, as a multiple of what one address does: a home
+ * holds thousands of /64 networks, and a mobile carrier shares a /48 among many.
+ */
+export const SITE_SHARE = 3;
+
 /** Sliding windows. The subject of each rule is named in the key. */
 export const LIMITS = {
   /** Asking for a code or a link. Per email and origin, so nobody spends another's. */
@@ -49,8 +55,6 @@ export const LIMITS = {
   reportPerAccount: rule('report-account', 3, DAY),
   phonePerReport: rule('phone-report', 3, DAY),
   phoneDistinctReports: rule('phone-reports', 10, DAY, true),
-  /** More than one network gets: homes and mobile carriers share a site. */
-  phoneDistinctReportsPerSite: rule('phone-reports-site', 30, DAY, true),
   /** Every phone number given in a day, whoever asks. The limit is configurable. */
   phonesEveryone: rule('phone-everyone', 500, DAY),
   interestPerOrigin: rule('interest-origin', 3, DAY),

@@ -16,6 +16,13 @@ export type QueuedRequest = Omit<NotificationRequest, 'entity'> & {
 };
 
 const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+
+/**
+ * Urgent messages about one report that leave at once in a day. Anybody can report
+ * a sighting from the page of a report, so past these they are grouped by the hour.
+ */
+const URGENT_AT_ONCE_PER_REPORT = 5;
 
 function targetOf({ recipient, entity }: QueuedRequest): Target {
   return {
@@ -53,8 +60,11 @@ export class NotificationOutbox implements NotificationPort {
   async notify(tx: Tx, request: QueuedRequest): Promise<void> {
     assertValidRequest(request);
     const { key, params = {} } = request;
-    const dedupe = dedupeKeyOf(request);
+    let dedupe = dedupeKeyOf(request);
     if (NOTIFICATIONS[key].critical && !(await this.claimPair(tx, key, dedupe))) return;
+    const nextHour = NOTIFICATIONS[key].critical ? await this.groupedUntil(tx, request) : null;
+    // One message for all the sightings of that hour.
+    if (nextHour) dedupe = `${dedupe.slice(0, dedupe.lastIndexOf(':'))}:${nextHour.getTime()}`;
 
     const target = targetOf(request);
     const channels = await this.recipients.channelsFor(tx, key, target, params.email);
@@ -63,7 +73,11 @@ export class NotificationOutbox implements NotificationPort {
     // Whoever reported has a moment to link the pair before the match says it.
     const delay = key === 'STRONG_MATCH' ? NOTIFICATION_TIMING.strongMatchDelayMinutes : 0;
     const notBefore = new Date(
-      Math.max(request.notBefore?.getTime() ?? 0, Date.now() + delay * MINUTE_MS),
+      Math.max(
+        request.notBefore?.getTime() ?? 0,
+        nextHour?.getTime() ?? 0,
+        Date.now() + delay * MINUTE_MS,
+      ),
     );
     const stored = JSON.stringify(sealParams(this.crypto, dedupe, params));
     for (const channel of channels) {
@@ -94,6 +108,20 @@ export class NotificationOutbox implements NotificationPort {
     if (rows.some((row) => row.status !== 'CANCELLED' && !replaces(row))) return false;
     if (rows.some(replaces)) await this.cancel(tx, dedupe);
     return true;
+  }
+
+  /** When the message has to wait to leave with others, or `null` to leave now. */
+  private async groupedUntil(tx: Tx, request: QueuedRequest): Promise<Date | null> {
+    const pair = dedupeKeyOf(request);
+    const ofReport = pair.slice(0, pair.lastIndexOf(':') + 1);
+    const [{ sent }] = await tx.$queryRaw<[{ sent: number }]>`
+      SELECT count(DISTINCT dedupe_key)::int AS sent FROM notifications
+      WHERE recipient_user_id = ${(request.recipient as { userId: string }).userId}::uuid
+        AND critical AND status <> 'CANCELLED'
+        AND starts_with(dedupe_key, ${ofReport})
+        AND created_at > now() - interval '24 hours'`;
+    if (sent < URGENT_AT_ONCE_PER_REPORT) return null;
+    return new Date((Math.floor(Date.now() / HOUR_MS) + 1) * HOUR_MS);
   }
 
   private async insert(
