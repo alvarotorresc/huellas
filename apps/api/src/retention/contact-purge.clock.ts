@@ -26,6 +26,8 @@ export class ContactPurgeClock implements Clock {
           AND NOT (s.status = 'ARCHIVED' AND EXISTS (
             SELECT 1 FROM matches m JOIN lost_reports r ON r.id = m.lost_report_id
             WHERE m.sighting_id = s.id AND r.status = 'ARCHIVED'
+              -- A report that was emptied with its account can never open again.
+              AND r.anonymized_at IS NULL
               AND r.archived_at > ${now}::timestamptz
                 - make_interval(months => ${reopeningMonths}::int, days => ${contactDays}::int)
               AND (m.status = 'ACCEPTED' OR m.status = 'UNSURE'

@@ -43,8 +43,19 @@ export class OldRecordsClock implements Clock {
     await prisma.verificationRequest.deleteMany({
       where: { status: 'REJECTED', resolvedAt: months(RETENTION.rejectedVerificationMonths) },
     });
+    // Nobody hears twice about a report, so who heard is kept while it can open again:
+    // until it is closed, or for as long as it can be brought back from the archive.
+    const gone = { lt: monthsBefore(now, RETENTION.reopeningMonths) };
     await prisma.zoneAlert.deleteMany({
-      where: { handledAt: { lt: days(RETENTION.zoneAlertDays) } },
+      where: {
+        handledAt: { lt: days(RETENTION.zoneAlertDays) },
+        OR: [
+          { lostReportId: null },
+          { lostReport: { status: 'CLOSED' } },
+          { lostReport: { anonymizedAt: { not: null } } },
+          { lostReport: { status: 'ARCHIVED', archivedAt: gone } },
+        ],
+      },
     });
     // Which report it was about stays, for the figures; the rest of it goes.
     await prisma.$executeRaw`
