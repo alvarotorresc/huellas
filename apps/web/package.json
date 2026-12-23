@@ -10,6 +10,7 @@
     "build:server": "next build",
     "build:static": "BUILD_TARGET=static next build",
     "check:builds": "node scripts/check-builds.mjs",
+    "e2e": "playwright test",
     "start": "next start --port 3100",
     "typecheck": "next typegen && tsc -p tsconfig.json --noEmit"
   },
