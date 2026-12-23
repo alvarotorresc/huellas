@@ -1,9 +1,11 @@
-import { LOCALES } from '@huellas/shared';
+// What the signed-in person changes about their account.
 import { z } from 'zod';
+import { LOCALES } from '../locales.js';
+import { accountEmail, emailedCode } from './auth.js';
 
 const minute = z.number().int().min(0).max(1439);
 
-export const updateMe = z.strictObject({
+export const updateMeSchema = z.strictObject({
   locale: z.enum(LOCALES).optional(),
   emailOptIn: z.boolean().optional(),
   quietHours: z
@@ -21,13 +23,10 @@ export const updateMe = z.strictObject({
     .partial()
     .optional(),
 });
+export type UpdateMe = z.infer<typeof updateMeSchema>;
 
-export const changeEmail = z.strictObject({
-  newEmail: z.string().trim().toLowerCase().max(254).pipe(z.email()),
-});
+export const changeEmailSchema = z.strictObject({ newEmail: accountEmail });
+export type ChangeEmail = z.infer<typeof changeEmailSchema>;
 
-export const confirmEmail = z.strictObject({ code: z.string().regex(/^\d{6}$/) });
-
-export type UpdateMe = z.output<typeof updateMe>;
-export type ChangeEmail = z.output<typeof changeEmail>;
-export type ConfirmEmail = z.output<typeof confirmEmail>;
+export const confirmEmailSchema = z.strictObject({ code: emailedCode });
+export type ConfirmEmail = z.infer<typeof confirmEmailSchema>;

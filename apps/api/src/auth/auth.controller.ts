@@ -1,10 +1,15 @@
+import {
+  exchangeLinkSchema,
+  requestSignInSchema,
+  verifyCodeSchema,
+  verifyReauthSchema,
+} from '@huellas/shared';
+import type { ExchangeLink, RequestSignIn, VerifyCode, VerifyReauth } from '@huellas/shared';
 import { Body, Controller, HttpCode, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { CurrentUser, SignedIn } from '../common/session.js';
 import { ZodPipe } from '../common/validation.js';
 import { AuthService } from './auth.service.js';
-import { exchangeLink, requestSignIn, verifyCode, verifyReauth } from './schemas.js';
-import type { ExchangeLink, RequestSignIn, VerifyCode, VerifyReauth } from './schemas.js';
 import { SessionService } from './session.service.js';
 import type { SessionContext } from './session.service.js';
 import type { SignIn } from './sign-in.service.js';
@@ -20,7 +25,7 @@ export class AuthController {
   @HttpCode(202)
   async code(
     @Req() request: Request,
-    @Body(new ZodPipe(requestSignIn)) body: RequestSignIn,
+    @Body(new ZodPipe(requestSignInSchema)) body: RequestSignIn,
   ): Promise<{ requestId: string }> {
     const { email, captcha } = body;
     return { requestId: await this.auth.requestSignIn(request, 'LOGIN_CODE', email, captcha) };
@@ -31,7 +36,7 @@ export class AuthController {
   verify(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
-    @Body(new ZodPipe(verifyCode)) body: VerifyCode,
+    @Body(new ZodPipe(verifyCodeSchema)) body: VerifyCode,
   ): Promise<SignIn> {
     const { email, code, requestId, ...device } = body;
     return this.auth.verifyCode(request, response, { email, code, requestId }, device);
@@ -41,7 +46,7 @@ export class AuthController {
   @HttpCode(202)
   async link(
     @Req() request: Request,
-    @Body(new ZodPipe(requestSignIn)) body: RequestSignIn,
+    @Body(new ZodPipe(requestSignInSchema)) body: RequestSignIn,
   ): Promise<object> {
     const { email, captcha } = body;
     await this.auth.requestSignIn(request, 'LOGIN_LINK', email, captcha);
@@ -53,7 +58,7 @@ export class AuthController {
   exchange(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
-    @Body(new ZodPipe(exchangeLink)) body: ExchangeLink,
+    @Body(new ZodPipe(exchangeLinkSchema)) body: ExchangeLink,
   ): Promise<SignIn> {
     const { token, ...device } = body;
     return this.auth.exchangeLink(request, response, token, device);
@@ -101,7 +106,7 @@ export class AuthController {
   async reauthVerify(
     @Req() request: Request,
     @CurrentUser() session: SessionContext,
-    @Body(new ZodPipe(verifyReauth)) body: VerifyReauth,
+    @Body(new ZodPipe(verifyReauthSchema)) body: VerifyReauth,
   ): Promise<void> {
     await this.auth.verifyReauth(request, session, body.code);
   }

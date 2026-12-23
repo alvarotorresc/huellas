@@ -1,3 +1,5 @@
+import { changeEmailSchema, confirmEmailSchema, updateMeSchema } from '@huellas/shared';
+import type { ChangeEmail, ConfirmEmail, UpdateMe } from '@huellas/shared';
 import {
   Body,
   Controller,
@@ -25,8 +27,6 @@ import { AppError } from '../common/app-error.js';
 import { CurrentUser, SignedIn } from '../common/session.js';
 import { ZodPipe } from '../common/validation.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { changeEmail, confirmEmail, updateMe } from './schemas.js';
-import type { ChangeEmail, ConfirmEmail, UpdateMe } from './schemas.js';
 
 @Controller('v1/me')
 export class MeController {
@@ -48,7 +48,7 @@ export class MeController {
   @SignedIn()
   async update(
     @CurrentUser() { userId }: SessionContext,
-    @Body(new ZodPipe(updateMe)) body: UpdateMe,
+    @Body(new ZodPipe(updateMeSchema)) body: UpdateMe,
   ): Promise<Me> {
     const { quietHours, preferences, ...fields } = body;
     // The row is written only while the account is still there.
@@ -76,7 +76,7 @@ export class MeController {
   async changeEmail(
     @Req() request: Request,
     @CurrentUser() session: SessionContext,
-    @Body(new ZodPipe(changeEmail)) body: ChangeEmail,
+    @Body(new ZodPipe(changeEmailSchema)) body: ChangeEmail,
   ): Promise<object> {
     await this.emails.request(request, session, body.newEmail);
     return {};
@@ -90,7 +90,7 @@ export class MeController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
     @CurrentUser() session: SessionContext,
-    @Body(new ZodPipe(confirmEmail)) body: ConfirmEmail,
+    @Body(new ZodPipe(confirmEmailSchema)) body: ConfirmEmail,
   ): Promise<Me> {
     const moved = await this.emails.confirm(request, session, body.code);
     // A browser keeps its key under a name that depends on the address.

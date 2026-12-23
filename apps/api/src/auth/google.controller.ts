@@ -1,15 +1,22 @@
+import { googleStartSchema } from '@huellas/shared';
+import type { GoogleStart } from '@huellas/shared';
 import { Controller, Get, Inject, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
+import { z } from 'zod';
 import { AppError } from '../common/app-error.js';
 import { parseInput, ZodPipe } from '../common/validation.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { AUTH_CONFIG } from './config.js';
 import type { AuthConfig } from './config.js';
 import { GoogleService } from './google.service.js';
-import { googleCallback, googleStart } from './schemas.js';
-import type { GoogleStart } from './schemas.js';
 import { SignInService } from './sign-in.service.js';
+
+/** What Google sends back, which may carry more than what is read here. */
+const googleCallback = z.object({
+  state: z.string().max(200),
+  code: z.string().max(2048).optional(),
+});
 
 /** `__Host-`: a sibling subdomain cannot plant the flow of somebody else. */
 const FLOW_COOKIE = '__Host-google-flow';
@@ -33,7 +40,10 @@ export class GoogleController {
   ) {}
 
   @Get()
-  start(@Query(new ZodPipe(googleStart)) query: GoogleStart, @Res() response: Response): void {
+  start(
+    @Query(new ZodPipe(googleStartSchema)) query: GoogleStart,
+    @Res() response: Response,
+  ): void {
     const { returnTo, timeZone } = query;
     const { url, cookie } = this.google.start(returnTo, timeZone);
     response.cookie(FLOW_COOKIE, cookie, { ...COOKIE, maxAge: 10 * 60 * 1000 });

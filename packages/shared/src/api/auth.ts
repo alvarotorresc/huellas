@@ -1,0 +1,58 @@
+// What the client sends to sign in, to prove who it is again and to start "Sign in
+// with Google".
+import { z } from 'zod';
+import { DEVICE_PLATFORMS } from '../domain/enums.js';
+
+/** An address as an account is known by. */
+export const accountEmail = z.string().trim().toLowerCase().max(254).pipe(z.email());
+
+/** The six digits of an emailed code. */
+export const emailedCode = z.string().regex(/^\d{6}$/);
+
+const timeZone = z
+  .string()
+  .max(64)
+  .refine((value) => {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: value });
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+/** What a client says about itself when it signs in. */
+const device = {
+  platform: z.enum(DEVICE_PLATFORMS),
+  deviceLabel: z.string().trim().min(1).max(60).optional(),
+  timeZone,
+};
+
+/** `POST /auth/code` and `/auth/link`. The captcha service has its own errors. */
+export const requestSignInSchema = z.strictObject({
+  email: accountEmail,
+  captcha: z.string().max(4096).optional(),
+});
+export type RequestSignIn = z.infer<typeof requestSignInSchema>;
+
+/** `requestId` is what asking for the code answered. */
+export const verifyCodeSchema = z.strictObject({
+  email: accountEmail,
+  code: emailedCode,
+  requestId: z.uuid(),
+  ...device,
+});
+export type VerifyCode = z.infer<typeof verifyCodeSchema>;
+
+export const exchangeLinkSchema = z.strictObject({ token: z.string().max(200), ...device });
+export type ExchangeLink = z.infer<typeof exchangeLinkSchema>;
+
+export const verifyReauthSchema = z.strictObject({ code: emailedCode });
+export type VerifyReauth = z.infer<typeof verifyReauthSchema>;
+
+/** The query of the address the browser goes to. */
+export const googleStartSchema = z.strictObject({
+  returnTo: z.string().max(512).optional(),
+  timeZone: timeZone.default('Europe/Madrid'),
+});
+export type GoogleStart = z.infer<typeof googleStartSchema>;
