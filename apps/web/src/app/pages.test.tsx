@@ -38,7 +38,7 @@ describe('pages', () => {
       }),
     );
 
-    expect(html).toContain('<html lang="es">');
+    expect(html).toContain('<html lang="es"');
     expect(html).toContain('<h1>Huellas</h1>');
     expect(html).toContain('Estamos construyendo Huellas.');
     expect(html).toContain('Versión servida en la web.');
@@ -51,7 +51,7 @@ describe('pages', () => {
       </DefaultLayout>,
     );
 
-    expect(html).toContain('<html lang="es">');
+    expect(html).toContain('<html lang="es"');
     expect(html).toContain('Estamos construyendo Huellas.');
   });
 
@@ -81,7 +81,7 @@ describe('pages', () => {
   it('should explain in the default language that a page does not exist', () => {
     const html = render(<GlobalNotFound />);
 
-    expect(html).toContain('<html lang="es">');
+    expect(html).toContain('<html lang="es"');
     expect(html).toContain('No hemos encontrado esta página.');
   });
 });

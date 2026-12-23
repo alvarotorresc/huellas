@@ -1,7 +1,10 @@
 import { LOCALES, isLocale } from '@huellas/shared';
+import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { Document } from '../document';
+
+export { viewport } from '../viewport';
 
 interface Props {
   children: ReactNode;
@@ -20,6 +23,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!isLocale(locale)) {
     notFound();
   }
+
+  setRequestLocale(locale);
 
   return <Document locale={locale}>{children}</Document>;
 }

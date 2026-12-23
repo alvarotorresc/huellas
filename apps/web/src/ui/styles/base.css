@@ -1,0 +1,125 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: var(--type-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+h1 {
+  font: var(--type-title);
+  letter-spacing: -0.012em;
+}
+
+h2,
+h3 {
+  font: var(--type-section);
+  letter-spacing: -0.005em;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Controls are not selectable text; content stays selectable. */
+button,
+a,
+label,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+button,
+[role='button'] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  -webkit-user-drag: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * A salmon block: the app speaks in large type on it and you answer below.
+ * Everything inside switches to dark-on-salmon.
+ */
+[data-surface='block'] {
+  --color-text: var(--color-on-block);
+  --color-text-muted: var(--color-on-block);
+  --color-action: var(--color-on-block);
+  --color-on-action: #ffffff;
+  --color-action-pressed: #5e1a30;
+  --color-focus: var(--color-on-block);
+  --color-line: rgb(67 10 29 / 0.35);
+  --color-border: var(--color-on-block);
+  background: var(--color-block);
+  color: var(--color-on-block);
+}
