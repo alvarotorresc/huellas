@@ -11,7 +11,10 @@ import { CHALLENGE_SECRETS } from '../auth/index.js';
 import type { ChallengeSecrets } from '../auth/index.js';
 import type { Tx } from '../common/ports/tx.js';
 import type { Notification } from '../generated/prisma/client.js';
+import { reportLinkToken } from '../lost-reports/report-link.js';
 import { mediaUrl } from '../photos/media-url.js';
+import { sightingLinkToken } from '../sightings/sighting-tokens.js';
+import { isOutdated } from './current-state.js';
 import { EMAIL_TEXTS } from './texts.es.js';
 import { composeZoneMessage, isZoneKey } from './zone-messages.js';
 
@@ -60,6 +63,7 @@ export class Composer {
       'title' in texts ? texts : (texts as Record<string, Message>)[params.variant!]!;
 
     try {
+      if (await isOutdated(tx, row)) return null;
       const values: Record<string, string | number> = { brand: appConfig.displayName };
       if (isZoneKey(row.key)) {
         const zone = await composeZoneMessage(tx, row, params);
@@ -118,9 +122,32 @@ export class Composer {
       );
       return `${this.webUrl}/e#${this.secretFor(challenge)}`;
     }
-    if (params.token) return `${this.webUrl}/e#${params.token}`;
+    const token = params.token ?? (await this.actionToken(tx, row, params));
+    if (token) return `${this.webUrl}/e#${token}`;
     // The web application opens the right screen and records the tap.
     return `${this.webUrl}/n/${row.id}`;
+  }
+
+  /**
+   * What lets somebody answer from the email without signing in. Only emails carry
+   * it: a push opens the application, where they already are.
+   */
+  private async actionToken(tx: Tx, row: Notification, params: Record<string, string>) {
+    const { key, channel, recipientUserId, recipientSightingId, entityId } = row;
+    if (channel !== 'EMAIL') return undefined;
+    if (key === 'REPORT_REMINDER' || key === 'REPORT_ARCHIVED') {
+      const user = await tx.user.findUnique({ where: { id: recipientUserId! } });
+      return user?.email ? reportLinkToken(entityId!, user.email) : undefined;
+    }
+    const answered =
+      key === 'CUSTODY_CHECK' || (key === 'TRANSFER_RESOLVED' && params.variant === 'returned');
+    if (!answered || !recipientSightingId) return undefined;
+    // The link they were given when they published, which has not been replaced.
+    const link = await tx.magicLink.findFirst({
+      where: { sightingId: recipientSightingId, revokedAt: null },
+      select: { id: true },
+    });
+    return link ? sightingLinkToken(link.id) : undefined;
   }
 
   /**

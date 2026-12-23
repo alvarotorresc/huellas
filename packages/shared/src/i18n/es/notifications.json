@@ -21,17 +21,17 @@
   },
   "REPORT_REMINDER": {
     "first": {
-      "title": "¿Sigues buscando a {name}?",
-      "body": "Han pasado 30 días. Un toque y su anuncio sigue activo."
+      "title": "Seguimos buscando a {name}",
+      "body": "Han pasado 30 días y su anuncio sigue a la vista. Si quieres que siga así, confírmalo con un toque. Y si ya está en casa, cuánto nos alegramos: puedes cerrarlo cuando quieras."
     },
     "second": {
-      "title": "{name} sigue en búsqueda",
-      "body": "Van 60 días. Un toque y su anuncio sigue activo; si no respondes, a los 90 se archiva y sale del mapa."
+      "title": "El anuncio de {name} sigue aquí",
+      "body": "Han pasado 60 días. No tienes que explicar nada: un toque y sigue publicado. Si no nos dices nada, dentro de un mes lo archivaremos; durante un año podrás recuperarlo."
     }
   },
   "REPORT_ARCHIVED": {
-    "title": "El anuncio de {name} se ha archivado",
-    "body": "Ha salido del mapa y de las sugerencias. Un toque lo reabre: sus avisos vuelven con él."
+    "title": "Hemos archivado el anuncio de {name}",
+    "body": "Llevaba 90 días sin novedades y ha salido del mapa. No se ha perdido nada: durante un año, un toque vuelve a publicarlo, con sus avisos."
   },
   "LINKED_SIGHTING_UPDATED": {
     "title": "Han actualizado un aviso de {name}",
@@ -61,7 +61,7 @@
   },
   "CUSTODY_CHECK": {
     "title": "¿Sigue contigo?",
-    "body": "Han pasado 60 días. ¿El animal sigue contigo, o lo has llevado a una protectora? Si no respondes, el aviso se archiva."
+    "body": "Gracias por cuidar de este animal. Han pasado 60 días desde tu aviso: ¿sigue contigo o lo has llevado a una protectora? Tienes 7 días para contestar; si no llega respuesta, el aviso saldrá del mapa."
   },
   "TRANSFER_RESOLVED": {
     "accepted": {
@@ -75,6 +75,10 @@
     "expired": {
       "title": "La solicitud a {shelter} ha caducado",
       "body": "No han respondido en 7 días. El aviso sigue siendo tuyo; puedes intentarlo con otra protectora."
+    },
+    "returned": {
+      "title": "El aviso vuelve a ser tuyo",
+      "body": "{shelter} ya no puede encargarse del animal que les llevaste, así que su aviso vuelve a estar a tu nombre, con tu contacto. Habla con la protectora para saber dónde está ahora. Si no puedes hacerte cargo, cierra el aviso o llévalo a otra protectora."
     }
   },
   "ANIMAL_NOW_AT_SHELTER": {

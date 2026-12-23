@@ -18,6 +18,12 @@ export interface SightingSession {
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
+const linkToken = (key: Buffer, linkId: string) => `${LINK_PREFIX}.${linkId}.${sign(key, linkId)}`;
+
+/** The same token, for the messages that carry the live link of a sighting again. */
+export const sightingLinkToken = (linkId: string): string =>
+  linkToken(appKey('sighting-link'), linkId);
+
 @Injectable()
 export class SightingTokens {
   private readonly linkKey = appKey('sighting-link');
@@ -25,7 +31,7 @@ export class SightingTokens {
 
   /** What the email carries. It opens one sighting for as long as the link lives. */
   link(linkId: string): string {
-    return `${LINK_PREFIX}.${linkId}.${sign(this.linkKey, linkId)}`;
+    return linkToken(this.linkKey, linkId);
   }
 
   /** The identifier of the link, if the token is one of ours. */

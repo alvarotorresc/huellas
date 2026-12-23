@@ -357,7 +357,7 @@ describe('quiet hours', () => {
     expect(world.mails.filter((mail) => mail.to.includes(owner.email))).toEqual([]);
 
     await alerts.run(later(61, now));
-    expect(titles(alerts.heard(owner))).toContain('¿Sigues buscando a Toby?');
+    expect(titles(alerts.heard(owner))).toContain('Seguimos buscando a Toby');
   });
 });
 

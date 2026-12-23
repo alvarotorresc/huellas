@@ -119,7 +119,7 @@ export class NotificationOutbox implements NotificationPort {
       WHERE recipient_user_id = ${(request.recipient as { userId: string }).userId}::uuid
         AND critical AND status <> 'CANCELLED'
         AND starts_with(dedupe_key, ${ofReport})
-        AND created_at > now() - interval '24 hours'`;
+        AND created_at > ${new Date(Date.now() - 24 * HOUR_MS).toISOString()}::timestamptz`;
     if (sent < URGENT_AT_ONCE_PER_REPORT) return null;
     return new Date((Math.floor(Date.now() / HOUR_MS) + 1) * HOUR_MS);
   }
@@ -149,19 +149,21 @@ export class NotificationOutbox implements NotificationPort {
       INSERT INTO notifications AS existing (
         id, key, critical, channel, recipient_user_id, recipient_shelter_id,
         recipient_sighting_id, entity_type, entity_id, params, dedupe_key, not_before,
-        fallback_due_at)
+        fallback_due_at, created_at)
       VALUES (
         uuidv7(), ${key}::"NotificationKey", ${critical}, ${channel}::"NotificationChannel",
         ${target.recipientUserId}::uuid, ${target.recipientShelterId}::uuid,
         ${target.recipientSightingId}::uuid, ${target.entityType}::"EntityType",
         ${target.entityId}::uuid, ${params}::jsonb, ${dedupe},
         ${notBefore.toISOString()}::timestamptz,
-        ${fallbackDueAt?.toISOString() ?? null}::timestamptz)
+        ${fallbackDueAt?.toISOString() ?? null}::timestamptz,
+        ${new Date().toISOString()}::timestamptz)
       ON CONFLICT (dedupe_key, channel) DO UPDATE SET
         key = EXCLUDED.key, critical = EXCLUDED.critical, status = 'PENDING',
         entity_type = EXCLUDED.entity_type, entity_id = EXCLUDED.entity_id,
         params = EXCLUDED.params, not_before = EXCLUDED.not_before,
-        fallback_due_at = EXCLUDED.fallback_due_at, fallback_sent_at = NULL, failed_at = NULL
+        fallback_due_at = EXCLUDED.fallback_due_at, fallback_sent_at = NULL, failed_at = NULL,
+        created_at = EXCLUDED.created_at
       WHERE existing.status = 'CANCELLED'
          OR (existing.status = 'PENDING' AND existing.key = 'STRONG_MATCH'
              AND EXCLUDED.key = 'SIGHTING_LINKED')`;

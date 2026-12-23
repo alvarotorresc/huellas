@@ -213,7 +213,8 @@ const CASES: Record<string, Case> = {
   'REPORT_REMINDER first': {
     request: about('owner', 'REPORT_REMINDER', 'LOST_REPORT', worded('first')),
     to: owner,
-    says: () => ['30 días'],
+    // Answered from the email, without signing in.
+    says: () => ['30 días', `${WEB}/e#r.`],
   },
   'REPORT_REMINDER second': {
     request: about('owner', 'REPORT_REMINDER', 'LOST_REPORT', worded('second')),
@@ -223,7 +224,7 @@ const CASES: Record<string, Case> = {
   REPORT_ARCHIVED: {
     request: about('owner', 'REPORT_ARCHIVED', 'LOST_REPORT'),
     to: owner,
-    says: () => ['Toby'],
+    says: () => ['Toby', `${WEB}/e#r.`],
   },
   LINKED_SIGHTING_UPDATED: {
     request: about('owner', 'LINKED_SIGHTING_UPDATED', 'SIGHTING', pair),
@@ -288,6 +289,11 @@ const CASES: Record<string, Case> = {
     request: about('sighter', 'TRANSFER_RESOLVED', 'TRANSFER', worded('expired')),
     to: sighter,
     says: () => ['caducado'],
+  },
+  'TRANSFER_RESOLVED returned': {
+    request: about('sighter', 'TRANSFER_RESOLVED', 'TRANSFER', worded('returned')),
+    to: sighter,
+    says: () => ['vuelve a ser tuyo', 'Refugio Uno'],
   },
   ANIMAL_NOW_AT_SHELTER: {
     request: about('owner', 'ANIMAL_NOW_AT_SHELTER', 'SIGHTING', (people) => ({
