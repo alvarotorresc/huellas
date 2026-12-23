@@ -6,5 +6,6 @@ export * from './geo/index.js';
 export * from './i18n/index.js';
 export * from './locales.js';
 export * from './matching/index.js';
+export * from './notifications/index.js';
 export * from './short-code/index.js';
 export * from './text/index.js';

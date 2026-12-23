@@ -1,0 +1,180 @@
+{
+  "LOGIN_CODE": {
+    "title": "Tu código de {brand}",
+    "body": "Escribe este código para entrar: {code}. Caduca en unos minutos y solo vale una vez."
+  },
+  "LOGIN_LINK": {
+    "title": "Entra en {brand}",
+    "body": "Pulsa para entrar. El enlace vale una vez y caduca pronto. Si no lo has pedido tú, ignóralo."
+  },
+  "ACCOUNT_DELETED_SUMMARY": {
+    "title": "Tu cuenta de {brand} se ha borrado",
+    "body": "Hemos borrado tus zonas de alerta y tu contacto. Tus anuncios abiertos se han cerrado y retirado; las fichas de tus animales se conservan sin datos personales; los avisos que publicaste siguen ahí, anónimos y sin contacto."
+  },
+  "SIGHTING_LINKED": {
+    "title": "Alguien ha visto a {name}",
+    "body": "Han vinculado un aviso a tu anuncio. Míralo y dinos si es {name}."
+  },
+  "STRONG_MATCH": {
+    "title": "Un aviso se parece mucho a {name}",
+    "body": "{score} % de coincidencia. Míralo y dinos si es {name}."
+  },
+  "REPORT_REMINDER": {
+    "first": {
+      "title": "¿Sigues buscando a {name}?",
+      "body": "Han pasado 30 días. Un toque y su anuncio sigue activo."
+    },
+    "second": {
+      "title": "{name} sigue en búsqueda",
+      "body": "Van 60 días. Un toque y su anuncio sigue activo; si no respondes, a los 90 se archiva y sale del mapa."
+    }
+  },
+  "REPORT_ARCHIVED": {
+    "title": "El anuncio de {name} se ha archivado",
+    "body": "Ha salido del mapa y de las sugerencias. Un toque lo reabre: sus avisos vuelven con él."
+  },
+  "LINKED_SIGHTING_UPDATED": {
+    "title": "Han actualizado un aviso de {name}",
+    "body": "Quien lo publicó ha cambiado datos de un aviso vinculado a tu anuncio. Vuelve a mirarlo."
+  },
+  "SIGHTING_MAGIC_LINK": {
+    "title": "Tu aviso está publicado",
+    "body": "Guarda este correo: con este enlace puedes corregir tu aviso o cerrarlo cuando el animal ya no esté ahí. No necesitas cuenta: {link}"
+  },
+  "SIGHTING_CONFIRMED": {
+    "title": "Han confirmado tu aviso",
+    "body": "Quien busca a {name} ({code}) ha marcado tu aviso como suyo y va a ponerse en contacto contigo. {brand} nunca pide dinero: no pagues nada antes de ver al animal. Si no te encaja, denúncialo desde tu aviso."
+  },
+  "SIGHTING_CONFIRMATION_REVERTED": {
+    "title": "Ya no es su animal",
+    "body": "Quien había confirmado tu aviso ha rectificado: no era su animal. Tu aviso vuelve a estar visible para los demás."
+  },
+  "REPORT_CLOSED_THANKS": {
+    "found": {
+      "title": "{name} está en casa",
+      "body": "Gracias por avisar: {name} ya está con los suyos."
+    },
+    "other": {
+      "title": "El anuncio se ha cerrado",
+      "body": "Gracias por avisar. El anuncio ya no está activo."
+    }
+  },
+  "CUSTODY_CHECK": {
+    "title": "¿Sigue contigo?",
+    "body": "Han pasado 60 días. ¿El animal sigue contigo, o lo has llevado a una protectora? Si no respondes, el aviso se archiva."
+  },
+  "TRANSFER_RESOLVED": {
+    "accepted": {
+      "title": "{shelter} ha aceptado el traspaso",
+      "body": "El aviso pasa a ser suyo. Ya no tienes que responder por él."
+    },
+    "rejected": {
+      "title": "{shelter} no ha aceptado el traspaso",
+      "body": "El aviso sigue siendo tuyo, con tu contacto. Puedes intentarlo con otra protectora."
+    },
+    "expired": {
+      "title": "La solicitud a {shelter} ha caducado",
+      "body": "No han respondido en 7 días. El aviso sigue siendo tuyo; puedes intentarlo con otra protectora."
+    }
+  },
+  "ANIMAL_NOW_AT_SHELTER": {
+    "title": "{name} está ahora en {shelter}",
+    "body": "Quien tenía al animal lo ha llevado a esta protectora. El contacto que te dimos ya no vale: acordad la entrega con su contacto público."
+  },
+  "ZONE_NEW_REPORT": {
+    "title": "Perdido cerca de ti",
+    "body": "Se busca a {name}, cerca de tu zona «{zone}»."
+  },
+  "ZONE_NEW_SIGHTING": {
+    "seen": {
+      "title": "Han visto un {species} cerca de ti",
+      "body": "Visto cerca de tu zona «{zone}». ¿Lo reconoces?"
+    },
+    "inCustody": {
+      "title": "Alguien tiene un {species} cerca de ti",
+      "body": "Lo tiene consigo cerca de tu zona «{zone}». ¿Lo reconoces?"
+    }
+  },
+  "ZONE_QUIET_DIGEST": {
+    "title": "Novedades cerca de ti",
+    "body": "Mientras tenías las alertas en silencio. Perdidos: {lost}. Vistos: {seen}. En {zones}."
+  },
+  "SHELTER_MEMBER_INVITE": {
+    "title": "Te han invitado a {shelter}",
+    "body": "Entra con este correo para gestionar {shelter} en {brand} y tendrás acceso al panel."
+  },
+  "TRANSFER_REQUESTED": {
+    "title": "Alguien ha llevado un animal a tu protectora",
+    "body": "Revisad la solicitud y aceptadla o rechazadla desde el panel. Si no respondéis, caduca en 7 días."
+  },
+  "SHELTER_SIGHTING_CONFIRMED": {
+    "title": "Han reconocido a un animal vuestro",
+    "body": "La persona que busca a {name} dice que es el animal que tenéis. Se pondrá en contacto con vosotros para la entrega."
+  },
+  "SHELTER_REPORT_MATCH": {
+    "title": "Anuncios que coinciden con animales vuestros",
+    "body": "Anuncios de pérdida que se parecen a vuestros recogidos: {count}. Miradlos en el panel."
+  },
+  "SHELTER_ANIMAL_RECLAIMED": {
+    "title": "Ha aparecido el dueño de un animal vuestro",
+    "body": "La ficha que creasteis queda cerrada como reclamada: manda la ficha del dueño. Se pondrá en contacto con vosotros para la entrega."
+  },
+  "SHELTER_ADOPTION_INTEREST": {
+    "available": {
+      "title": "Alguien quiere adoptar a {name}",
+      "body": "Datos de la persona interesada: {details}. Responded directamente a este correo."
+    },
+    "reserved": {
+      "title": "Alguien quiere adoptar a {name}",
+      "body": "{name} tiene una reserva; esta persona se apunta por si se cae. Datos: {details}. Responded directamente a este correo."
+    }
+  },
+  "SHELTER_FROZEN": {
+    "admin": {
+      "title": "{shelter} se ha quedado sin miembros",
+      "body": "La protectora queda congelada: su página y sus animales han salido de público. Está en la cola para contactarla."
+    },
+    "shelter": {
+      "title": "Tu protectora ha quedado congelada en {brand}",
+      "body": "Ya no queda ninguna cuenta que la gestione, así que tu página y tus animales han dejado de ser públicos. Escríbenos y la reactivamos con una cuenta nueva."
+    }
+  },
+  "VERIFICATION_RESOLVED": {
+    "approved": {
+      "title": "{shelter} ya está verificada",
+      "body": "Ya podéis publicar recogidos y adopciones y tenéis vuestra página pública."
+    },
+    "rejected": {
+      "title": "No hemos podido verificar {shelter}",
+      "body": "Motivo: {reason}. Puedes corregir la solicitud y volver a enviarla, sin crear otra cuenta."
+    },
+    "revoked": {
+      "title": "Hemos revocado la verificación de {shelter}",
+      "body": "Motivo: {reason}. Vuestra página, vuestros animales en adopción y vuestros recogidos han dejado de ser públicos. Os contactaremos por vuestro correo público para ver los recogidos uno a uno."
+    }
+  },
+  "ADOPTION_TRANSFER_CODE": {
+    "shelter": {
+      "title": "El enlace de la ficha de {name}",
+      "body": "Entrega este código ({code}) o este enlace a quien adopta a {name}: con él recibe la ficha completa y su historial. Necesita una cuenta de {brand}. {link}"
+    },
+    "adopter": {
+      "title": "{name} ya está contigo",
+      "body": "Con este enlace recibes la ficha completa de {name}, con su historial: {link} Necesitas una cuenta de {brand}; si un día se pierde, el anuncio saldrá de esta misma ficha."
+    }
+  },
+  "ADMIN_ACCOUNT_FLAGGED": {
+    "title": "Una cuenta ha pasado del límite de «Aplica»",
+    "body": "Ha marcado cinco «Aplica» hoy y ha intentado uno más: no puede marcar más hoy. Está en la cola, priorizada, con los registros de revelación de contacto."
+  },
+  "CONTENT_REMOVED": {
+    "report": {
+      "title": "Hemos retirado tu anuncio",
+      "body": "Lo hemos retirado tras revisar una denuncia. Motivo: {reason}. Si crees que es un error, responde a este mensaje y lo revisamos otra vez."
+    },
+    "sighting": {
+      "title": "Hemos retirado tu aviso",
+      "body": "Lo hemos retirado tras revisar una denuncia. Motivo: {reason}. Si crees que es un error, responde a este mensaje y lo revisamos otra vez."
+    }
+  }
+}
