@@ -23,8 +23,9 @@
   min-height: 56px;
   border-radius: 10px;
   color: var(--color-text-muted);
-  /* Twice the text size must not push the names out of their places. */
-  font: 650 min(0.9375rem, 4.4vw) / 1 var(--font-body);
+  /* Twice the text size must not push the names out of their places. Android
+     enlarges what is measured by the screen too, so it is divided by as much. */
+  font: 650 min(0.9375rem, 4.4vw / var(--text-zoom, 1)) / 1 var(--font-body);
   text-align: center;
   text-decoration: none;
   user-select: none;

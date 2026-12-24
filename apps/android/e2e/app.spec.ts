@@ -133,6 +133,19 @@ test('gives the picture of a card its height in an older WebView', async ({ page
   await expect.poll(async () => (await picture.boundingBox())?.height).toBeGreaterThan(100);
 });
 
+// A WebView multiplies every font size by the text size of the phone, so the names
+// of the bar are asked for that much smaller: they end up as wide as the screen says.
+test('keeps the names of the bar in their places with large text', async ({ page }) => {
+  await page.goto(APP_URL);
+  const name = page.getByRole('navigation').last().getByRole('link', { name: 'Avisar' });
+  const size = () => name.evaluate((link) => Number.parseFloat(getComputedStyle(link).fontSize));
+  await expect.poll(() => callsTo(page, 'Shell.paint').then((c) => c.length)).toBeGreaterThan(0);
+
+  await page.evaluate(() => document.documentElement.style.setProperty('--text-zoom', '2'));
+
+  await expect.poll(size).toBeLessThanOrEqual((390 * 0.044) / 2 + 0.1);
+});
+
 test('refuses a script that was not packaged', async ({ page }) => {
   await page.goto(APP_URL);
   await page.evaluate(() => {
