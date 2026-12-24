@@ -38,6 +38,9 @@ load_env() {
 }
 
 load_env
+# Also names the images: two installations on one machine never share the web one,
+# which is built for its own addresses.
+export COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-huellas}
 export SECRETS_DIR=${SECRETS_DIR:-$HOME/.config/huellas/secrets}
 export DATA_DIR=${DATA_DIR:-$HOME/.local/share/huellas}
 export APP_UID=${APP_UID:-$(id -u)} APP_GID=${APP_GID:-$(id -g)}
@@ -168,7 +171,7 @@ checkout_tag() {
 # Keeps the images of the two releases that can run, and frees the rest.
 prune_images() {
   local repository tag
-  for repository in huellas-api huellas-web huellas-migrate huellas-backup; do
+  for repository in "$COMPOSE_PROJECT_NAME"-{api,web,migrate,backup}; do
     docker image ls "$repository" --format '{{.Tag}}' | while read -r tag; do
       [ "$tag" = "$(release 1)" ] || [ "$tag" = "$(release 2)" ] ||
         docker image rm "$repository:$tag" >/dev/null 2>&1 || true
@@ -208,8 +211,8 @@ rollback() {
   previous=$(release 2)
   [ -n "$previous" ] || die 'There is no release before this one.'
   for image in api web backup migrate; do
-    docker image inspect "huellas-$image:$previous" >/dev/null 2>&1 ||
-      die "The image huellas-$image:$previous is gone: check out that commit and run update."
+    docker image inspect "$COMPOSE_PROJECT_NAME-$image:$previous" >/dev/null 2>&1 ||
+      die "The $image image of $previous is gone: check out that commit and run update."
   done
 
   # Without the migrations: the schema is never taken back.
@@ -221,7 +224,7 @@ rollback() {
   newer=$(compose exec -T db psql -U huellas -d huellas -At \
     -c 'SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY 1' |
     grep -vxF -f <(docker run --rm --network none --entrypoint ls \
-      "huellas-migrate:$previous" prisma/migrations) || true)
+      "$COMPOSE_PROJECT_NAME-migrate:$previous" prisma/migrations) || true)
   if [ -n "$newer" ]; then
     say 'The database keeps these migrations, which that release does not know:'
     printf '  %s\n' "${newer//$'\n'/$'\n'  }"
@@ -248,7 +251,7 @@ restore() {
   report_missing
   # On a new machine there is nothing built yet. Running update first would instead
   # back up an empty database, which would then be the newest backup.
-  if ! docker image inspect "huellas-api:$IMAGE_TAG" >/dev/null 2>&1; then
+  if ! docker image inspect "$COMPOSE_PROJECT_NAME-api:$IMAGE_TAG" >/dev/null 2>&1; then
     IMAGE_TAG=$(checkout_tag)
     export IMAGE_TAG
     compose build

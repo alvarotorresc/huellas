@@ -65,7 +65,7 @@ does not mind. If it does, go forward again, or restore the backup `update` made
 what was written since.
 
 To build elsewhere, run `./deploy/stack compose build` there, copy the images with
-`docker save … | ssh … docker load` with the same `IMAGE_TAG`, and run
+`docker save … | ssh … docker load` with the same `IMAGE_TAG` and `COMPOSE_PROJECT_NAME`, and run
 `./deploy/stack update --no-build`. The web image only works for the addresses it was built with.
 
 ## Backups

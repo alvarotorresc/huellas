@@ -55,7 +55,7 @@ services:
 
   migrate:
     <<: *service
-    image: huellas-migrate:${IMAGE_TAG:-local}
+    image: ${COMPOSE_PROJECT_NAME:-huellas}-migrate:${IMAGE_TAG:-local}
     build:
       context: ..
       dockerfile: deploy/api.Dockerfile
@@ -72,7 +72,7 @@ services:
 
   api:
     <<: *service
-    image: huellas-api:${IMAGE_TAG:-local}
+    image: ${COMPOSE_PROJECT_NAME:-huellas}-api:${IMAGE_TAG:-local}
     build:
       context: ..
       dockerfile: deploy/api.Dockerfile
@@ -126,7 +126,7 @@ services:
 
   web:
     <<: *service
-    image: huellas-web:${IMAGE_TAG:-local}
+    image: ${COMPOSE_PROJECT_NAME:-huellas}-web:${IMAGE_TAG:-local}
     build:
       context: ..
       dockerfile: deploy/web.Dockerfile
@@ -152,7 +152,7 @@ services:
 
   backup:
     <<: *service
-    image: huellas-backup:${IMAGE_TAG:-local}
+    image: ${COMPOSE_PROJECT_NAME:-huellas}-backup:${IMAGE_TAG:-local}
     build:
       context: ..
       dockerfile: deploy/backup.Dockerfile
