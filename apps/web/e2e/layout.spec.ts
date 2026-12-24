@@ -1,7 +1,7 @@
 // What only a real browser can tell: that screens keep the width of a phone.
 import type { Page } from '@playwright/test';
 import { sql } from './database';
-import { SEEDED, TRIANA } from './environment';
+import { SEEDED, TRIANA, WEB_URL } from './environment';
 import { expect, sawADog, signInByCode, test } from './fixtures';
 
 test.use({ geolocation: TRIANA, permissions: ['geolocation'] });
@@ -91,6 +91,33 @@ test('what is brought into view stays clear of the bar at the bottom', async ({ 
   const button = (await code.boundingBox())!;
   const bar = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!;
   expect(button.y + button.height).toBeLessThanOrEqual(bar.y);
+});
+
+test('the addresses that are found show above the bar at the bottom', async ({ page }) => {
+  await page.route('**/api/v1/geocoding/suggestions*', (route) =>
+    route.fulfill({
+      json: { data: [{ label: 'CALLE BETIS', areaLabel: 'Sevilla', lat: 37.38, lng: -5.99 }] },
+      headers: {
+        'access-control-allow-origin': WEB_URL,
+        'access-control-allow-credentials': 'true',
+      },
+    }),
+  );
+  await page.goto('/es');
+  // As it is reached with a finger: the field in sight, and nothing below it.
+  const field = page.getByLabel('Buscar una dirección');
+  await field.evaluate((element) => element.scrollIntoView({ block: 'end' }));
+  await field.pressSequentially('Calle Betis');
+
+  const result = page.getByRole('button', { name: /CALLE BETIS/ });
+  await expect(result).toBeVisible();
+  const bar = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!;
+  await expect
+    .poll(async () => {
+      const box = (await result.boundingBox())!;
+      return box.y + box.height;
+    })
+    .toBeLessThanOrEqual(bar.y);
 });
 
 test.describe('with the text twice as big', () => {

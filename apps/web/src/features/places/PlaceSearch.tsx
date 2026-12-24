@@ -4,7 +4,7 @@
 // that a keyboard and a screen reader reach them like anything else.
 import type { GeocodingSuggestion } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { suggestPlaces } from '../../api/public';
 import { TextField } from '../../ui/TextField';
@@ -40,6 +40,12 @@ export function PlaceSearch({ onPick, label, placeholder, intercept, onEnter, cl
   const other = intercept?.(query);
   const searchable = !other && query.length >= MIN_LENGTH;
   const current = found?.text === query ? found : null;
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // On a phone they come out under the bar at the bottom, or under the keyboard.
+  useEffect(() => {
+    listRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [found]);
 
   useEffect(() => {
     if (!searchable) return;
@@ -92,7 +98,7 @@ export function PlaceSearch({ onPick, label, placeholder, intercept, onEnter, cl
           {current.places.length === 0 ? (
             <p className={styles.none}>{t('none')}</p>
           ) : (
-            <ul className={styles.list}>
+            <ul ref={listRef} className={styles.list}>
               {current.places.map((place) => (
                 <li key={`${place.label} ${place.lat} ${place.lng}`}>
                   <button type="button" onClick={() => pick(place)}>
