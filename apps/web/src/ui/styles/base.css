@@ -26,6 +26,9 @@ p,
 ul,
 ol,
 figure,
+blockquote,
+dl,
+dd,
 fieldset,
 legend {
   margin: 0;

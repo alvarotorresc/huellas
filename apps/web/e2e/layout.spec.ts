@@ -14,3 +14,12 @@ test('the row of moments scrolls inside the page and does not widen it', async (
 
   expect(await page.evaluate(widthOfPage)).toBe(390);
 });
+
+test('what a finder told lines up with the rest of the sighting', async ({ page }) => {
+  await page.goto('/es/explore?sighting=5eed0000-0000-4000-8000-000000000044');
+  const label = page.getByText('Lo que contó quien avisó');
+  const words = page.locator('blockquote');
+  await expect(words).toContainText('veterinario');
+
+  expect((await words.boundingBox())!.x).toBe((await label.boundingBox())!.x);
+});
