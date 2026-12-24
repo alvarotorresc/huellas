@@ -90,6 +90,7 @@
 }
 
 .foot {
+  margin-top: auto;
   --color-action: #ffffff;
   --color-on-action: #430a1d;
   --color-action-pressed: #ffd5ca;

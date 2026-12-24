@@ -170,6 +170,15 @@ test('Marta loses her dog, two people see him and he comes home', async ({ page,
     await page.getByRole('button', { name: 'Sí, está en casa' }).click();
     await expect(page.getByRole('heading', { name: `${PET} ya está en casa` })).toBeVisible();
     await expect(page.getByRole('img', { name: `${PET}, en casa` })).toBeVisible();
+    // What can be done sits at the very bottom, with no strip of colour under it.
+    const gap = await page
+      .locator('section', { has: page.getByRole('heading', { level: 1 }) })
+      .evaluate(
+        (section) =>
+          section.getBoundingClientRect().bottom -
+          section.lastElementChild!.getBoundingClientRect().bottom,
+      );
+    expect(gap).toBe(0);
   });
 
   await test.step('the public page says so to whoever opens the poster', async () => {
