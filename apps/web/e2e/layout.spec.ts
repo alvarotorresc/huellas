@@ -23,3 +23,12 @@ test('what a finder told lines up with the rest of the sighting', async ({ page 
 
   expect((await words.boundingBox())!.x).toBe((await label.boundingBox())!.x);
 });
+
+test('the credits of the data run on instead of taking a line each', async ({ page }) => {
+  await page.goto('/es/about');
+  const credits = page.getByRole('list', { name: 'Datos de' });
+  await expect(credits.getByRole('link')).toHaveCount(4);
+
+  // Four links stacked at the height of a finger would take 176 pixels.
+  expect((await credits.boundingBox())!.height).toBeLessThan(100);
+});

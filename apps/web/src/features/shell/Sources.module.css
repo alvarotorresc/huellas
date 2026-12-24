@@ -9,15 +9,34 @@
   font: var(--type-data);
 }
 
-.sources ul {
+.sources nav ul {
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--space-4);
 }
 
-.sources a {
+.sources nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   color: inherit;
+}
+
+/* The licences ask to be said, not to take the screen: one running line. */
+.data {
+  margin-top: var(--space-2);
+  line-height: 2;
+}
+
+.data li {
+  display: inline;
+}
+
+.data li + li::before {
+  content: ' · ';
+}
+
+.data a {
+  color: inherit;
+  text-underline-offset: 3px;
 }

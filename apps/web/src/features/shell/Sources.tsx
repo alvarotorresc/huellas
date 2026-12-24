@@ -32,8 +32,7 @@ export function Sources({ promise = false }: { promise?: boolean }) {
           ))}
         </ul>
       </nav>
-      <p>{t('title')}</p>
-      <ul>
+      <ul className={styles.data} aria-label={t('title')}>
         {SOURCES.map(({ key, href }) => (
           <li key={key}>
             <a href={href} rel="noreferrer">
