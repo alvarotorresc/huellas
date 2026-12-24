@@ -4,10 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rememberArea } from '../../geo/remembered';
 import { fakeApi } from '../../testing/fake-api';
 import { photo, publicSighting } from '../../testing/fixtures';
-import { setQuery } from '../../testing/navigation';
+import { router, setQuery } from '../../testing/navigation';
 import { renderWithTexts } from '../../testing/render';
 import { SheltersPage } from './SheltersPage';
 
+vi.mock('../../ui/map/MapView', () => import('../../testing/fake-map'));
 vi.mock('next/navigation', () => import('../../testing/navigation'));
 vi.mock('../../api/captcha', () => ({
   captchaSource: () => ({ prepare: () => undefined, take: () => Promise.resolve('solved') }),
@@ -71,26 +72,92 @@ beforeEach(() => setQuery(''));
 afterEach(() => localStorage.clear());
 
 describe('the directory of shelters', () => {
-  it('should ask for a place and list the shelters around it', async () => {
-    const api = fakeApi(routes());
-    renderWithTexts(<SheltersPage />);
-    expect(screen.getByText(/Tu ubicación solo se usa si la pides/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Usar mi ubicación' })).toBeTruthy();
+  const LIST = 'GET /api/v1/public/shelters';
+  const hogar = {
+    ...shelter,
+    id: '01890000-0000-7000-8000-000000000082',
+    name: 'Hogar Ángel',
+    kind: 'SANCTUARY' as const,
+    distanceBand: 'GT_10' as const,
+  };
 
-    rememberArea({ lat: 37.38, lng: -6, label: 'Sevilla' });
+  it('should list every shelter of Spain, and read all of the pages', async () => {
+    const api = fakeApi(
+      routes({
+        [LIST]: ({ query }) =>
+          query.get('cursor')
+            ? { data: [hogar], meta: { nextCursor: null, hasMore: false } }
+            : {
+                data: [{ ...shelter, distanceBand: 'GT_10' }],
+                meta: { nextCursor: 'next', hasMore: true },
+              },
+      }),
+    );
+    renderWithTexts(<SheltersPage />);
 
     const card = await screen.findByRole('link', { name: /Protectora de muestra/ });
     expect(card.getAttribute('href')).toBe(`/es/shelters/${SHELTER}`);
-    expect(card.textContent).toContain('1 y 3');
-    expect(api.of('GET /api/v1/public/shelters')[0]!.query.get('lat')).toBe('37.3800');
+    expect(screen.getByText('2 protectoras')).toBeTruthy();
+    expect(screen.getByText('Refugio verificado')).toBeTruthy();
+    // Nobody has said where they are, so there is nothing to be far from.
+    expect(card.textContent).not.toContain('km');
+    expect(api.of(LIST)).toHaveLength(2);
+    expect(screen.getByText('Tu ubicación solo se usa si la pides.')).toBeTruthy();
+    await press('marker Hogar Ángel');
+    expect(router.push).toHaveBeenCalledWith(`/es/shelters/${hogar.id}`);
   });
 
-  it('should say when there is none near', async () => {
-    fakeApi(routes({ 'GET /api/v1/public/shelters': { data: [] } }));
-    rememberArea({ lat: 37.38, lng: -6 });
+  it('should put the nearest first once there is a place, and go back to all', async () => {
+    const api = fakeApi(routes());
+    rememberArea({ lat: 37.38, lng: -6, label: 'Sevilla' });
     renderWithTexts(<SheltersPage />);
 
-    expect(await screen.findByText(/Todavía no hay protectoras verificadas/)).toBeTruthy();
+    const card = await screen.findByRole('link', { name: /Protectora de muestra/ });
+    expect(card.textContent).toContain('1 y 3');
+    expect(screen.getByText(/las más cercanas a Sevilla/)).toBeTruthy();
+    expect(api.of(LIST)[0]!.query.get('lat')).toBe('37.3800');
+
+    await press('Ver toda España');
+    await waitFor(() => expect(api.of(LIST).at(-1)!.query.get('lat')).toBe('40.1000'));
+  });
+
+  it('should look for a name while it is written, whatever the accents', async () => {
+    fakeApi(
+      routes({
+        [LIST]: { data: [{ ...shelter, distanceBand: 'GT_10' }, hogar] },
+        'GET /api/v1/geocoding/suggestions': { data: [] },
+      }),
+    );
+    renderWithTexts(<SheltersPage />);
+    await screen.findByText('2 protectoras');
+    const field = screen.getByLabelText('Busca por ciudad o por nombre');
+
+    await userEvent.type(field, 'angel');
+    expect(screen.getByRole('link', { name: /Hogar Ángel/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Protectora de muestra/ })).toBeNull();
+
+    await userEvent.type(field, 'x');
+    expect(screen.getByText(/Ninguna tiene «angelx»/)).toBeTruthy();
+  });
+
+  it('should say when there is none yet', async () => {
+    fakeApi(routes({ [LIST]: { data: [] } }));
+    renderWithTexts(<SheltersPage />);
+
+    expect(await screen.findByText('Todavía no hay ninguna protectora')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Apuntar mi protectora' }).getAttribute('href')).toBe(
+      '/es/panel',
+    );
+  });
+
+  it('should offer to try again', async () => {
+    fakeApi(routes({ [LIST]: [{ error: 'BAD_REQUEST' }, { data: [{ ...hogar }] }] }));
+    renderWithTexts(<SheltersPage />);
+    expect(await screen.findByText('No hemos podido buscar protectoras')).toBeTruthy();
+
+    await press('Volver a intentarlo');
+
+    expect(await screen.findByRole('link', { name: /Hogar Ángel/ })).toBeTruthy();
   });
 });
 
@@ -109,14 +176,39 @@ describe('the page of a shelter', () => {
     expect(card.textContent).toContain('3 años. Esterilizada');
     expect(card.textContent).toContain('Paseos largos.');
     const adopted = screen.getByRole('article', { name: 'Kira' });
-    expect(within(adopted).queryByRole('button', { name: 'Me interesa' })).toBeNull();
+    expect(within(adopted).queryByRole('button', { name: /Me interesa/ })).toBeNull();
     expect(screen.getByText('Aquí no se vende ningún animal.')).toBeTruthy();
+    expect(screen.getByText('hola@example.test')).toBeTruthy();
+    // Only those who can be adopted, and the one that waits, are on the cover.
+    expect(screen.getByRole('img', { name: 'Luna, en Protectora de muestra' })).toBeTruthy();
+    expect(screen.queryByRole('img', { name: 'Kira, en Protectora de muestra' })).toBeNull();
+  });
+
+  it('should tell dogs from cats when it has both', async () => {
+    const animals = [luna, { ...luna, code: 'H-44444', name: 'Simba', species: 'CAT' as const }];
+    fakeApi(routes({ [PAGE]: { data: { shelter, sightings: [], animals } } }));
+    renderWithTexts(<SheltersPage />);
+
+    await userEvent.click(await screen.findByRole('radio', { name: 'Gatos (1)' }));
+
+    expect(screen.getByRole('article', { name: 'Simba' })).toBeTruthy();
+    expect(screen.queryByRole('article', { name: 'Luna' })).toBeNull();
+  });
+
+  it('should have somebody of the pack where there is no photo to show', async () => {
+    const bare = { ...shelter, description: null, openingHours: null, publicPhone: null };
+    fakeApi(routes({ [PAGE]: { data: { shelter: bare, sightings: [], animals: [] } } }));
+    const { container } = renderWithTexts(<SheltersPage />);
+
+    expect(await screen.findByText(/No ha puesto horario/)).toBeTruthy();
+    expect(screen.getByText(/no tiene a nadie en adopción/)).toBeTruthy();
+    expect(container.querySelector('header [data-pack]')).not.toBeNull();
   });
 
   it('should send an interest once, with the proof of work', async () => {
     const api = fakeApi(routes());
     renderWithTexts(<SheltersPage />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Me interesa' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Me interesa Luna' }));
 
     await press('Enviar');
     expect(screen.getByText('Pon tu nombre.')).toBeTruthy();
@@ -139,7 +231,7 @@ describe('the page of a shelter', () => {
   it('should keep what was written when it fails', async () => {
     fakeApi(routes({ [INTEREST]: { error: 'ADOPTION_CLOSED', status: 409 } }));
     renderWithTexts(<SheltersPage />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Me interesa' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Me interesa Luna' }));
 
     await userEvent.type(screen.getByLabelText('Tu nombre'), 'Carmen');
     await userEvent.type(screen.getByLabelText('Tu correo'), 'carmen@example.test');

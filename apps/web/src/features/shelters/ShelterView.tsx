@@ -1,18 +1,23 @@
-// The public page of a shelter: how to reach it, the animals it has in adoption
-// and those waiting for their family. Its place is public on purpose.
+// The public page of a shelter: who they are, the animals it has in adoption, those
+// waiting for their family and how to reach it. Its place is public on purpose.
 import type { PublicShelterPage, PublicSighting } from '@huellas/shared';
 import { Clock, EnvelopeSimple, MapPin, Phone, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
+import { Breadcrumbs } from '../../ui/Breadcrumbs';
+import { ButtonLink } from '../../ui/Button';
+import { Card } from '../../ui/Card';
 import { MoneyNotice } from '../../ui/Notice';
-import { Photo } from '../../ui/Photo';
+import { PackCharacter } from '../../ui/pack/PackCharacter';
 import { spokenPhone } from '../../ui/phone';
+import { Photo } from '../../ui/Photo';
+import { ReportCard } from '../../ui/ReportCard';
 import { useAnimalText, useWhen } from '../animal/describe';
-import { Complain } from '../complaints/Complain';
 import { headFirst } from '../animal/photo';
+import { Complain } from '../complaints/Complain';
+import { PlaceMap } from '../places/PlaceMap';
 import { useRoutes } from '../shell/routes';
 import { Shell } from '../shell/Shell';
-import { AdoptionCard } from './AdoptionCard';
+import { AdoptionList } from './AdoptionList';
 import styles from './Shelters.module.css';
 
 export const mapsUrl = ({ lat, lng }: { lat: number; lng: number }): string =>
@@ -20,105 +25,197 @@ export const mapsUrl = ({ lat, lng }: { lat: number; lng: number }): string =>
 
 export function ShelterView({ page }: { page: PublicShelterPage }) {
   const t = useTranslations('shelters');
+  const routes = useRoutes();
   const { shelter, animals, sightings } = page;
 
   return (
     <Shell current="shelters">
       <div className={styles.page}>
+        <Breadcrumbs path={[{ label: t('all'), href: routes.shelters }]} />
         <header className={styles.hero} data-surface="warm">
-          <p className={styles.verified}>
-            <SealCheck weight="fill" aria-hidden="true" />
-            {t('verified', { kind: t(`kind.${shelter.kind}`) })}
-          </p>
-          <h1>{shelter.name}</h1>
-          {shelter.description && <p>{shelter.description}</p>}
+          <div className={styles.intro}>
+            <p className={styles.verified}>
+              <SealCheck weight="fill" aria-hidden="true" />
+              {t('verified', { kind: shelter.kind })}
+            </p>
+            <h1>{shelter.name}</h1>
+            <p className={styles.hint}>
+              <MapPin weight="bold" aria-hidden="true" />
+              <span>{shelter.address}</span>
+            </p>
+            <div className={styles.row}>
+              {animals.length > 0 && (
+                <ButtonLink inline href="#adoption">
+                  {t('seeAdoption')}
+                </ButtonLink>
+              )}
+              <ButtonLink
+                inline
+                variant={animals.length > 0 ? 'secondary' : 'primary'}
+                href="#contact"
+              >
+                {t('seeContact')}
+              </ButtonLink>
+            </div>
+          </div>
+          <Faces page={page} />
         </header>
 
-        <ul className={styles.contact}>
-          <li>
-            <MapPin weight="bold" aria-hidden="true" />
-            <a href={mapsUrl(shelter.location)} rel="noreferrer noopener" target="_blank">
-              {shelter.address}
-            </a>
-          </li>
-          {shelter.openingHours && (
-            <li>
-              <Clock weight="bold" aria-hidden="true" />
-              <span>{shelter.openingHours}</span>
-            </li>
-          )}
-          {shelter.publicPhone && (
-            <li>
-              <Phone weight="bold" aria-hidden="true" />
-              <a href={`tel:${shelter.publicPhone}`}>{spokenPhone(shelter.publicPhone)}</a>
-            </li>
-          )}
-          <li>
-            <EnvelopeSimple weight="bold" aria-hidden="true" />
-            <a href={`mailto:${shelter.publicEmail}`}>{shelter.publicEmail}</a>
-          </li>
-        </ul>
+        <div className={styles.body}>
+          <div className={styles.parts}>
+            {shelter.description && (
+              <section aria-labelledby="about-title">
+                <h2 id="about-title">{t('about')}</h2>
+                <p className={styles.about}>{shelter.description}</p>
+              </section>
+            )}
 
-        <section className={styles.section} aria-labelledby="adoption-title">
-          <h2 id="adoption-title">{t('adoption')}</h2>
-          {animals.length === 0 ? (
-            <p>{t('noAdoption')}</p>
-          ) : (
-            <>
-              <MoneyNotice>
-                <p>{t('free')}</p>
-              </MoneyNotice>
-              <ul className={styles.animals}>
-                {animals.map((animal) => (
-                  <li key={animal.code}>
-                    <AdoptionCard animal={animal} />
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
+            <section id="adoption" aria-labelledby="adoption-title">
+              <h2 id="adoption-title">{t('adoption')}</h2>
+              {animals.length === 0 ? (
+                <p>{t('noAdoption')}</p>
+              ) : (
+                <>
+                  <AdoptionList animals={animals} />
+                  <MoneyNotice>
+                    <p>{t('free')}</p>
+                  </MoneyNotice>
+                </>
+              )}
+            </section>
 
-        <section className={styles.section} aria-labelledby="waiting-title">
-          <h2 id="waiting-title">{t('waiting')}</h2>
-          {sightings.length === 0 ? (
-            <p>{t('noWaiting')}</p>
-          ) : (
-            <ul className={styles.waiting}>
-              {sightings.map((sighting) => (
-                <li key={sighting.id}>
-                  <Waiting sighting={sighting} />
+            <section aria-labelledby="waiting-title">
+              <h2 id="waiting-title">{t('waiting')}</h2>
+              {sightings.length === 0 ? (
+                <p>{t('noWaiting')}</p>
+              ) : (
+                <>
+                  <p className={styles.muted}>{t('waitingLead')}</p>
+                  <ul className={styles.waiting}>
+                    {sightings.map((sighting) => (
+                      <li key={sighting.id}>
+                        <Waiting sighting={sighting} />
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+
+            <section aria-labelledby="help-title">
+              <h2 id="help-title">{t('helpTitle')}</h2>
+              <p>{t('help')}</p>
+            </section>
+          </div>
+
+          <aside className={styles.aside} id="contact" aria-labelledby="contact-title">
+            <Card className={styles.contact}>
+              <h2 id="contact-title">{t('contact')}</h2>
+              <ul>
+                <li>
+                  <Clock weight="bold" aria-hidden="true" />
+                  <span>{shelter.openingHours ?? t('noHours')}</span>
                 </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <Complain target={{ shelterId: shelter.id }} />
+                {shelter.publicPhone && (
+                  <li>
+                    <Phone weight="bold" aria-hidden="true" />
+                    <a href={`tel:${shelter.publicPhone}`}>{spokenPhone(shelter.publicPhone)}</a>
+                  </li>
+                )}
+                <li>
+                  <EnvelopeSimple weight="bold" aria-hidden="true" />
+                  <span className={styles.address}>{shelter.publicEmail}</span>
+                </li>
+                <li>
+                  <MapPin weight="bold" aria-hidden="true" />
+                  <a href={mapsUrl(shelter.location)} rel="noreferrer noopener" target="_blank">
+                    {shelter.address}
+                  </a>
+                </li>
+              </ul>
+              <ButtonLink
+                variant="secondary"
+                icon={<EnvelopeSimple weight="bold" aria-hidden="true" />}
+                href={`mailto:${shelter.publicEmail}`}
+              >
+                {t('write')}
+              </ButtonLink>
+            </Card>
+            <PlaceMap
+              className={styles.place}
+              label={t('placeLabel', { name: shelter.name })}
+              center={shelter.location}
+              zoom={14}
+              items={[
+                {
+                  id: shelter.id,
+                  name: shelter.name,
+                  point: shelter.location,
+                  status: 'shelter',
+                },
+              ]}
+            />
+            <p className={styles.small}>{t('publicAddress')}</p>
+            <Complain target={{ shelterId: shelter.id }} />
+          </aside>
+        </div>
       </div>
     </Shell>
   );
 }
 
-function Waiting({ sighting }: { sighting: PublicSighting }) {
+const FACES = 3;
+
+/** A few of its own animals. Without a photo to show, somebody of the pack. */
+function Faces({ page: { shelter, animals, sightings } }: { page: PublicShelterPage }) {
   const t = useTranslations('shelters');
+  const text = useAnimalText();
+  const faces = [
+    ...animals
+      .filter((animal) => animal.status !== 'ADOPTED')
+      .map((animal) => ({ name: animal.name ?? text.noun(animal), photo: animal.photos[0] })),
+    ...sightings.map((sighting) => ({ name: text.summary(sighting), photo: sighting.photo })),
+  ]
+    .flatMap(({ name, photo }) => (photo && !photo.sensitive ? [{ name, photo }] : []))
+    .slice(0, FACES);
+
+  if (faces.length === 0) {
+    return (
+      <div className={styles.nobody} aria-hidden="true">
+        <PackCharacter character="mongrel" look={[-0.6, 0.2]} />
+      </div>
+    );
+  }
+  return (
+    <div className={styles.faces} data-count={faces.length}>
+      {faces.map(({ name, photo }) => (
+        <Photo
+          key={photo.id}
+          {...headFirst(photo, 'full')}
+          alt={t('photoOf', { name, shelter: shelter.name })}
+          priority
+        />
+      ))}
+    </div>
+  );
+}
+
+function Waiting({ sighting }: { sighting: PublicSighting }) {
   const routes = useRoutes();
   const text = useAnimalText();
   const when = useWhen();
 
   return (
-    <Link href={routes.exploreSighting(sighting.id)} className={styles.waitingCard}>
-      {sighting.photo && (
-        <Photo {...headFirst(sighting.photo, 'thumb')} alt="" className={styles.thumb} />
-      )}
-      <span>
-        <span className={styles.name}>{text.summary(sighting)}</span>
-        <span className={styles.hint}>
-          {t('foundAt', {
-            place: sighting.areaLabel ?? 'none',
-            when: when.inline(sighting.occurredAt, sighting.location),
-          })}
-        </span>
-      </span>
-    </Link>
+    <ReportCard
+      status="inCustody"
+      sex={sighting.sex}
+      name={text.titleOf({ species: sighting.species, sex: sighting.sex }, 'IN_CUSTODY')}
+      description={text.summary(sighting)}
+      place={sighting.areaLabel ?? ''}
+      time={when.short(sighting.occurredAt, sighting.location)}
+      photo={sighting.photo ? headFirst(sighting.photo, 'thumb') : undefined}
+      species={sighting.species}
+      href={routes.exploreSighting(sighting.id)}
+    />
   );
 }

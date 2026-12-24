@@ -1,20 +1,28 @@
 'use client';
 
-// The verified shelters around a place, nearest first.
+// Every verified shelter, on a list and on a map: the nearest first once a place is
+// known, and by name while it is being written.
 import { MATCHING_TEXTS } from '@huellas/shared';
-import type { ShelterCard } from '@huellas/shared';
-import { MapPin, SealCheck } from '@phosphor-icons/react/dist/ssr';
+import type { LatLng, ShelterCard } from '@huellas/shared';
+import { Clock, HouseLine, MapPin, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useCallback, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useMemo, useState } from 'react';
 import { shelterDirectory } from '../../api/directory';
 import { rememberArea } from '../../geo/remembered';
 import type { Area } from '../../geo/remembered';
 import { useArea } from '../../geo/useArea';
-import { Block, Question } from '../../ui/Block';
-import { Button } from '../../ui/Button';
-import { ErrorState, LoadingList } from '../../ui/States';
+import { Button, ButtonLink } from '../../ui/Button';
+import { Card } from '../../ui/Card';
+import { IconTile } from '../../ui/IconTile';
+import { SPAIN_BOUNDS } from '../../ui/map/geometry';
+import { NumberedSteps } from '../../ui/NumberedSteps';
+import { PageHead } from '../../ui/PageHead';
+import { Section } from '../../ui/Section';
+import { EmptyState, ErrorState, LoadingList } from '../../ui/States';
 import { LocationButton } from '../places/LocationButton';
+import { PlaceMap } from '../places/PlaceMap';
 import { PlaceSearch } from '../places/PlaceSearch';
 import { useRoutes } from '../shell/routes';
 import { Shell } from '../shell/Shell';
@@ -22,132 +30,233 @@ import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
 import styles from './Shelters.module.css';
 
+/** The list is by distance, so without a place it is read from the middle of Spain. */
+const MIDDLE: LatLng = { lat: 40.1, lng: -3.6 };
+/** Read one after another, so that a name is looked for among all of them. */
+const MOST_PAGES = 10;
+const NEAR_ZOOM = 9;
+
+/** Without accents or capitals, as somebody in a hurry writes. */
+const plain = (text: string) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es').trim();
+
 export function DirectoryScreen() {
   const t = useTranslations('shelters');
   const routes = useRoutes();
   const area = useArea();
-  const [searching, setSearching] = useState(false);
+  const [everywhere, setEverywhere] = useState(false);
+  const [text, setText] = useState('');
+  const near = everywhere ? null : area;
 
   const choose = (next: Area) => {
     rememberArea(next);
-    setSearching(false);
+    setEverywhere(false);
   };
 
   return (
     <Shell current="shelters">
-      <Block className={styles.header}>
-        <Question title={t('title')}>{t('why')}</Question>
-      </Block>
-      <div className={styles.body}>
-        {area && !searching && (
-          <div className={styles.near}>
-            <p>{area.label ? t('near', { place: area.label }) : t('nearYou')}</p>
-            <button type="button" className={styles.change} onClick={() => setSearching(true)}>
-              {t('change')}
-            </button>
-          </div>
+      <PageHead title={t('title')}>{t('why')}</PageHead>
+      <div className={styles.directory}>
+        <div className={styles.search}>
+          <PlaceSearch
+            label={t('search')}
+            placeholder={t('searchPlaceholder')}
+            onText={setText}
+            onPick={({ lat, lng, areaLabel, label }) =>
+              choose({ lat, lng, label: areaLabel ?? label })
+            }
+          />
+          <LocationButton variant="secondary" onLocated={choose} />
+          <p className={styles.small}>{t('private')}</p>
+        </div>
+        {/* Until the browser says which place it remembers, nothing is asked for. */}
+        {near !== undefined && (
+          <Results near={near} text={text} onEverywhere={() => setEverywhere(true)} />
         )}
-        {area !== undefined && (!area || searching) && (
-          <>
-            {!area && <p>{t('where')}</p>}
-            <LocationButton onLocated={choose} />
-            <PlaceSearch
-              onPick={({ lat, lng, areaLabel, label }) =>
-                choose({ lat, lng, label: areaLabel ?? label })
-              }
-            />
-          </>
-        )}
-        {area && <Results area={area} />}
-        <p className={styles.own}>
-          <Link href={routes.panel}>{t('own')}</Link>
-        </p>
       </div>
+
+      <Section surface="tint">
+        <div className={styles.explained}>
+          <div className={styles.means}>
+            <h2>
+              <SealCheck weight="fill" aria-hidden="true" />
+              {t('meansTitle')}
+            </h2>
+            <p>{t('meansWho')}</p>
+            <p>{t('meansEnd')}</p>
+          </div>
+          <Card className={styles.own}>
+            <h2>{t('ownTitle')}</h2>
+            <NumberedSteps
+              steps={[
+                { title: t('ownSteps.enter') },
+                { title: t('ownSteps.fill') },
+                { title: t('ownSteps.review') },
+              ]}
+            />
+            <div className={styles.row}>
+              <ButtonLink inline href={routes.panel}>
+                {t('own')}
+              </ButtonLink>
+              <Link href={routes.guide('shelters')}>{t('ownGuide')}</Link>
+            </div>
+          </Card>
+        </div>
+      </Section>
     </Shell>
   );
 }
 
-function Results({ area }: { area: Area }) {
+function Results({
+  near,
+  text,
+  onEverywhere,
+}: {
+  near: Area | null;
+  text: string;
+  onEverywhere: () => void;
+}) {
   const t = useTranslations('shelters');
+  const routes = useRoutes();
+  const router = useRouter();
   const errorText = useErrorText();
+  const lat = near?.lat ?? MIDDLE.lat;
+  const lng = near?.lng ?? MIDDLE.lng;
   const load = useCallback(
-    (signal: AbortSignal) => shelterDirectory(area, undefined, signal),
-    [area],
+    async (signal: AbortSignal) => {
+      const cards: ShelterCard[] = [];
+      let cursor: string | null | undefined;
+      for (let page = 0; page < MOST_PAGES && cursor !== null; page += 1) {
+        const { data, meta } = await shelterDirectory({ lat, lng }, cursor, signal);
+        cards.push(...data);
+        cursor = meta?.nextCursor ?? null;
+      }
+      return { cards, more: cursor !== null };
+    },
+    [lat, lng],
   );
-  const first = useLoad(load);
-  const [more, setMore] = useState<{ cards: ShelterCard[]; cursor: string | null }>();
-  const [loadingMore, setLoadingMore] = useState(false);
+  const { data, error, reload } = useLoad(load);
+  const cards = useMemo(() => {
+    const wanted = plain(text);
+    return (data?.cards ?? []).filter(({ name, address }) =>
+      plain(`${name} ${address}`).includes(wanted),
+    );
+  }, [data, text]);
+  const items = useMemo(
+    () =>
+      cards.map(({ id, name, location }) => ({
+        id,
+        name,
+        point: location,
+        status: 'shelter' as const,
+      })),
+    [cards],
+  );
 
-  if (!first.data) {
-    return first.error === undefined ? (
+  if (!data) {
+    return error === undefined ? (
       <LoadingList message={t('searching')} count={2} />
     ) : (
       <ErrorState
         title={t('directoryFailed')}
-        body={errorText(first.error)}
+        body={errorText(error)}
         retryLabel={t('retry')}
-        onRetry={first.reload}
+        onRetry={reload}
       />
     );
   }
+  if (data.cards.length === 0) {
+    return <EmptyState title={t('noneTitle')} body={t('noneBody')} companion />;
+  }
 
-  const cards = [...first.data.data, ...(more?.cards ?? [])];
-  const cursor = more ? more.cursor : (first.data.meta?.nextCursor ?? null);
-  if (cards.length === 0) return <p>{t('none')}</p>;
-
-  const next = async () => {
-    setLoadingMore(true);
-    try {
-      const page = await shelterDirectory(area, cursor!);
-      setMore({
-        cards: [...(more?.cards ?? []), ...page.data],
-        cursor: page.meta?.nextCursor ?? null,
-      });
-    } catch {
-      // The button stays, to press again.
-    } finally {
-      setLoadingMore(false);
-    }
-  };
+  const which = text
+    ? t('named', { text })
+    : !near
+      ? t('inSpain')
+      : near.label
+        ? t('near', { place: near.label })
+        : t('nearYou');
 
   return (
     <>
-      <ul className={styles.directory}>
-        {cards.map((shelter) => (
-          <li key={shelter.id}>
-            <Card shelter={shelter} />
-          </li>
-        ))}
-      </ul>
-      {cursor && (
-        <Button variant="secondary" loading={loadingMore} onClick={() => void next()}>
-          {t('more')}
-        </Button>
-      )}
+      <div className={styles.count}>
+        <p role="status">
+          {cards.length > 0 ? (
+            <>
+              <strong>
+                {t(data.more && !text ? 'moreThan' : 'found', { count: cards.length })}
+              </strong>
+              {near && !text ? ', ' : ' '}
+              {which}
+            </>
+          ) : (
+            t('noneNamed', { text })
+          )}
+        </p>
+        {near && (
+          <Button inline small variant="text" onClick={onEverywhere}>
+            {t('everywhere')}
+          </Button>
+        )}
+      </div>
+      <div className={styles.results}>
+        <ul className={styles.cards}>
+          {cards.map((shelter) => (
+            <li key={shelter.id}>
+              <DirectoryCard shelter={shelter} distance={near !== null} />
+            </li>
+          ))}
+        </ul>
+        <PlaceMap
+          className={styles.map}
+          label={t('mapLabel')}
+          items={items}
+          center={near ?? MIDDLE}
+          zoom={near ? NEAR_ZOOM : 5}
+          focus={
+            near
+              ? { key: `${lat},${lng}`, center: { lat, lng }, zoom: NEAR_ZOOM }
+              : { key: 'spain', bounds: SPAIN_BOUNDS }
+          }
+          onSelect={(id) => router.push(routes.shelter(id))}
+        />
+      </div>
     </>
   );
 }
 
-function Card({ shelter }: { shelter: ShelterCard }) {
+function DirectoryCard({ shelter, distance }: { shelter: ShelterCard; distance: boolean }) {
   const t = useTranslations('shelters');
   const locale = useLocale();
   const routes = useRoutes();
 
   return (
     <Link href={routes.shelter(shelter.id)} className={styles.card}>
-      <span className={styles.name}>{shelter.name}</span>
-      <span className={styles.verified}>
-        <SealCheck weight="fill" aria-hidden="true" />
-        {t(`kind.${shelter.kind}`)}
-      </span>
-      <span className={styles.hint}>
-        <MapPin weight="bold" aria-hidden="true" />
-        <span>
-          {shelter.address}
-          <span className={styles.away}>
-            {MATCHING_TEXTS[locale].distance[shelter.distanceBand]}
+      <IconTile icon={HouseLine} tone="blue" />
+      <span className={styles.words}>
+        <span className={styles.name}>{shelter.name}</span>
+        <span className={styles.verified}>
+          <SealCheck weight="fill" aria-hidden="true" />
+          {t('verified', { kind: shelter.kind })}
+        </span>
+        {shelter.description && <span className={styles.brief}>{shelter.description}</span>}
+        <span className={styles.hint}>
+          <MapPin weight="bold" aria-hidden="true" />
+          <span>
+            {shelter.address}
+            {distance && (
+              <span className={styles.away}>
+                {MATCHING_TEXTS[locale].distance[shelter.distanceBand]}
+              </span>
+            )}
           </span>
         </span>
+        {shelter.openingHours && (
+          <span className={styles.hint}>
+            <Clock weight="bold" aria-hidden="true" />
+            <span>{shelter.openingHours}</span>
+          </span>
+        )}
       </span>
     </Link>
   );

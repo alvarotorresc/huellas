@@ -22,6 +22,8 @@ interface Props {
   intercept?: (text: string) => ReactNode;
   /** Called when Enter is pressed on what `intercept` took. */
   onEnter?: (text: string) => void;
+  /** What is written, for a screen that also looks for it in what it shows. */
+  onText?: (text: string) => void;
   className?: string;
 }
 
@@ -31,7 +33,15 @@ interface Found {
   failure?: unknown;
 }
 
-export function PlaceSearch({ onPick, label, placeholder, intercept, onEnter, className }: Props) {
+export function PlaceSearch({
+  onPick,
+  label,
+  placeholder,
+  intercept,
+  onEnter,
+  onText,
+  className,
+}: Props) {
   const t = useTranslations('place');
   const errorText = useErrorText();
   const [text, setText] = useState('');
@@ -64,8 +74,13 @@ export function PlaceSearch({ onPick, label, placeholder, intercept, onEnter, cl
     };
   }, [query, searchable]);
 
+  const write = (next: string) => {
+    setText(next);
+    onText?.(next.trim());
+  };
+
   const pick = (place: GeocodingSuggestion) => {
-    setText('');
+    write('');
     setFound(null);
     onPick(place);
   };
@@ -79,7 +94,7 @@ export function PlaceSearch({ onPick, label, placeholder, intercept, onEnter, cl
         value={text}
         autoComplete="off"
         enterKeyHint="search"
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => write(event.target.value)}
         onKeyDown={(event) => {
           if (event.key !== 'Enter') return;
           event.preventDefault();
