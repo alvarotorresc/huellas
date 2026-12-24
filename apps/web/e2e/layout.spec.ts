@@ -1,0 +1,16 @@
+// What only a real browser can tell: that screens keep the width of a phone.
+import { TRIANA } from './environment';
+import { expect, sawADog, test } from './fixtures';
+
+test.use({ geolocation: TRIANA, permissions: ['geolocation'] });
+
+/** The width the page really takes: a phone zooms out to fit anything wider. */
+const widthOfPage = () => document.documentElement.scrollWidth;
+
+test('the row of moments scrolls inside the page and does not widen it', async ({ page }) => {
+  await page.goto('/es/sighting');
+  await sawADog(page);
+  await expect(page.getByRole('radio', { name: 'Ahora mismo' })).toBeAttached();
+
+  expect(await page.evaluate(widthOfPage)).toBe(390);
+});

@@ -122,6 +122,14 @@ img {
 }
 
 /*
+ * A hidden radio or file input stays inside its label. Without this it escapes a
+ * row that scrolls sideways and widens the whole page on a phone.
+ */
+label:has(> .visually-hidden) {
+  position: relative;
+}
+
+/*
  * A salmon block: the app speaks in large type on it and you answer below.
  * Everything inside switches to dark-on-salmon.
  */
