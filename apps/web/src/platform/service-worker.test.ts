@@ -1,7 +1,7 @@
 // @vitest-environment node
 // The service worker is a plain file outside the bundle: it is run here against a
 // browser made of spies.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const code = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8');
@@ -58,12 +58,67 @@ describe('the service worker', () => {
     expect(self.registration.showNotification).toHaveBeenCalledWith(message.title, {
       body: message.body,
       tag: 'n1',
-      data: { url: message.url },
       lang: 'es',
+      icon: '/notifications/icon.png',
+      badge: '/notifications/badge.png',
+      actions: [],
+      data: { url: message.url, actions: [] },
     });
+    for (const image of ['icon', 'badge']) {
+      expect(existsSync(new URL(`../../public/notifications/${image}.png`, import.meta.url))).toBe(
+        true,
+      );
+    }
     const [address, options] = fetch.mock.calls[0] as unknown as [URL, RequestInit];
     expect(address.href).toBe('https://api.test/api/v1/push-acks');
     expect(JSON.parse(options.body as string)).toEqual({ notificationId: 'n1', token: 't1' });
+  });
+
+  const buttons = [
+    { title: 'Ver el anuncio', url: message.url },
+    { title: 'Lo he visto', url: 'https://web.test/es/sighting?report=X-1' },
+  ];
+
+  it('should offer the buttons of a message, each with the screen it opens', async () => {
+    const { self, fire } = worker();
+
+    await fire('push', {
+      data: { json: () => ({ ...message, actions: JSON.stringify(buttons) }) },
+    });
+
+    expect(self.registration.showNotification).toHaveBeenCalledWith(
+      message.title,
+      expect.objectContaining({
+        actions: [
+          { action: '0', title: 'Ver el anuncio' },
+          { action: '1', title: 'Lo he visto' },
+        ],
+        data: { url: message.url, actions: buttons.map((button) => button.url) },
+      }),
+    );
+  });
+
+  it('should show a message whose buttons it cannot read', async () => {
+    const { self, fire } = worker();
+
+    await fire('push', { data: { json: () => ({ ...message, actions: 'not a list' }) } });
+
+    expect(self.registration.showNotification).toHaveBeenCalledWith(
+      message.title,
+      expect.objectContaining({ actions: [] }),
+    );
+  });
+
+  it('should open the screen of the button that was pressed, and only ours', async () => {
+    const { self, fire } = worker();
+    const data = { url: message.url, actions: [buttons[1]!.url, 'https://elsewhere.test/'] };
+    const press = (action: string) =>
+      fire('notificationclick', { action, notification: { close: vi.fn(), data } });
+
+    await press('0');
+    await press('1');
+
+    expect(self.clients.openWindow.mock.calls).toEqual([[buttons[1]!.url], ['https://web.test/']]);
   });
 
   it('should ignore a push it cannot read', async () => {
