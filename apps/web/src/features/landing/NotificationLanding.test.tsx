@@ -86,6 +86,7 @@ describe('the link of an email', () => {
     renderWithTexts(<NotificationLanding />);
 
     expect(await screen.findByText(/Lo hemos retirado tras revisar una denuncia/)).toBeTruthy();
+    expect(document.querySelector('[data-pack]')).toBeNull();
     expect(router.replace).not.toHaveBeenCalled();
   });
 
@@ -94,6 +95,15 @@ describe('the link of an email', () => {
     renderWithTexts(<NotificationLanding />);
 
     expect(await screen.findByLabelText('Tu correo')).toBeTruthy();
+  });
+
+  it('should send an invitation with no account to the panel', async () => {
+    fakeApi({ [GET]: { error: 'NOT_FOUND', status: 404 } });
+    renderWithTexts(<NotificationLanding />);
+
+    const panel = await screen.findByRole('link', { name: 'Ir al panel de protectora' });
+    expect(panel.getAttribute('href')).toBe('/es/panel');
+    expect(screen.getByRole('heading', { name: 'Esto ya no está disponible' })).toBeTruthy();
   });
 
   it.each([
@@ -114,7 +124,7 @@ describe('the link of an email', () => {
     });
     renderWithTexts(<NotificationLanding />);
 
-    expect(await screen.findByText('Esto ya no está disponible.')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Esto ya no está disponible' })).toBeTruthy();
     expect(router.replace).not.toHaveBeenCalled();
   });
 });

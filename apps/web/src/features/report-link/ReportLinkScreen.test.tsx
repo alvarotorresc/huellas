@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReportLinkView } from '@huellas/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi } from '../../testing/fake-api';
+import { openReport } from '../../testing/fixtures';
 import { renderWithTexts } from '../../testing/render';
 import { ReportLinkScreen } from './ReportLinkScreen';
 
@@ -39,6 +40,17 @@ describe('the reminder of a report, from its email', () => {
     expect(api.of(KEEP)[0]!.body).toEqual({ token: 'r.report.signature' });
   });
 
+  it('should show who is being looked for, with one of the pack beside', async () => {
+    fakeApi({
+      [VIEW]: { data: open },
+      'GET /api/v1/public/lost-reports/H-7K2QX': { data: openReport },
+    });
+    const { container } = show();
+
+    expect(await screen.findByRole('img', { name: 'Foto de Toby' })).toBeTruthy();
+    expect(container.querySelector('[data-pack]')).toBeTruthy();
+  });
+
   it('should publish again one that was put away', async () => {
     fakeApi({ [VIEW]: { data: archived }, [KEEP]: { data: open } });
     show();
@@ -67,6 +79,8 @@ describe('the reminder of a report, from its email', () => {
     show();
 
     await heading(title);
+    // The animal may not be back: nothing is drawn next to it.
+    expect(document.querySelector('[data-pack]')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByRole('link', { name: 'Ir a mi anuncio' })).toBeTruthy();
   });
@@ -98,6 +112,8 @@ describe('the reminder of a report, from its email', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     show();
 
+    await screen.findByRole('button', { name: 'Volver a intentarlo' });
+    expect(document.querySelector('[data-pack]')).toBeNull();
     await press('Volver a intentarlo');
 
     await heading('¿Sigues buscando a Toby?');

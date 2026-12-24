@@ -10,11 +10,12 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect } from 'react';
 import { z } from 'zod';
 import { ApiError, request } from '../../api/client';
-import { Block, Question } from '../../ui/Block';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
 import { FlowFrame } from '../shell/FlowFrame';
+import { LinkScreen } from '../shell/LinkScreen';
+import type { CastMember } from '../shell/LinkScreen';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
@@ -74,6 +75,8 @@ export function screenOf(found: Found, routes: Routes): string | null {
   return screen?.(found, routes) ?? null;
 }
 
+const ASLEEP: readonly CastMember[] = [{ character: 'loafcat' }];
+
 /** `given` is the id where the address cannot carry it as a path: in the packaged app. */
 export function NotificationLanding({ id: given }: { id?: string }) {
   const t = useTranslations('landing');
@@ -109,22 +112,24 @@ export function NotificationLanding({ id: given }: { id?: string }) {
   }, [screen, id, router]);
 
   const code = error instanceof ApiError ? error.code : undefined;
-  let body;
+  const removed = found?.data.destination === 'REMOVED_CONTENT' && !screen;
+  const missing = !found && code === 'NOT_FOUND';
+  const nothing = missing || removed || Boolean(found && !screen);
+
+  let lead;
+  let actions;
   if (!found && code === 'UNAUTHORIZED') {
-    body = <SignIn returnTo={`/n/${id}`} />;
-  } else if (!found && code === 'NOT_FOUND') {
-    body = (
-      <>
-        <p>{t('gone')}</p>
-        {/* An invitation to a shelter reaches addresses with no account yet. */}
-        <p>{t('invited')}</p>
-        <Link href={routes.panel} className={styles.home}>
-          {t('toPanel')}
-        </Link>
-      </>
+    actions = <SignIn returnTo={`/n/${id}`} />;
+  } else if (missing) {
+    // An invitation to a shelter reaches addresses with no account yet.
+    lead = <p>{t('invited')}</p>;
+    actions = (
+      <Link href={routes.panel} className={styles.main}>
+        {t('toPanel')}
+      </Link>
     );
   } else if (!found && error !== undefined) {
-    body = (
+    actions = (
       <ErrorState
         title={t('failed')}
         body={errorText(error)}
@@ -132,25 +137,22 @@ export function NotificationLanding({ id: given }: { id?: string }) {
         onRetry={reload}
       />
     );
-  } else if (found?.data.destination === 'REMOVED_CONTENT' && !screen) {
-    body = <p>{t('removed')}</p>;
-  } else if (found && !screen) {
-    body = <p>{t('gone')}</p>;
-  } else {
-    body = <LoadingList message={t('opening')} count={1} />;
+  } else if (removed) {
+    lead = <p>{t('removed')}</p>;
+  } else if (!nothing) {
+    actions = <LoadingList message={t('opening')} count={1} />;
   }
 
   return (
     <FlowFrame>
-      <Block>
-        <Question title={t('title')} />
-      </Block>
-      <div className={styles.body}>
-        {body}
-        <Link href={routes.home} className={styles.home}>
-          {t('home')}
-        </Link>
-      </div>
+      <LinkScreen
+        title={t(nothing ? 'goneTitle' : 'title')}
+        // Something taken down after a complaint is no moment for a drawing.
+        cast={nothing && !removed ? ASLEEP : undefined}
+        actions={actions}
+      >
+        {lead}
+      </LinkScreen>
     </FlowFrame>
   );
 }

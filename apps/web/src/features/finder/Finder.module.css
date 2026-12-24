@@ -4,6 +4,11 @@
   padding: var(--space-5) var(--space-5) var(--space-6);
 }
 
+.head > a {
+  justify-self: start;
+  margin: 0;
+}
+
 .head h1:focus-visible {
   outline: 3px solid var(--color-on-block);
   outline-offset: 4px;

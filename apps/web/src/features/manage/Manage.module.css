@@ -1,6 +1,14 @@
 .head {
-  padding: var(--space-6) var(--space-5) var(--space-5);
+  padding: 0 var(--space-5) var(--space-5);
   border-radius: 0 0 var(--radius-block) var(--radius-block);
+}
+
+.head > a {
+  margin-inline: 0;
+}
+
+.head h1 {
+  padding-top: var(--space-4);
 }
 
 .body {
@@ -67,17 +75,6 @@
 .ask {
   display: grid;
   gap: var(--space-3);
-}
-
-.home {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  margin-top: auto;
-  color: inherit;
-  font: var(--type-data);
-  text-underline-offset: 4px;
 }
 
 .quiet {

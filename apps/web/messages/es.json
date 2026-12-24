@@ -866,11 +866,10 @@
   },
   "landing": {
     "title": "Un momento",
+    "goneTitle": "Esto ya no está disponible",
     "opening": "Abriendo…",
-    "gone": "Esto ya no está disponible.",
     "failed": "No hemos podido abrirlo",
     "retry": "Volver a intentarlo",
-    "home": "Ir al inicio",
     "invited": "Si venías por una invitación a una protectora, entra con ese correo en el panel y la verás.",
     "toPanel": "Ir al panel de protectora",
     "removed": "Lo hemos retirado tras revisar una denuncia. Si crees que es un error, responde al correo en el que te lo contamos y lo miramos otra vez."

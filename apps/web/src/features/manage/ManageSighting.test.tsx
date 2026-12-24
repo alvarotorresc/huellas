@@ -98,6 +98,8 @@ describe('one’s own sighting', () => {
 
     expect(await screen.findByRole('heading', { name: '¿Es tu aviso?' })).toBeTruthy();
     expect(screen.getByText(/no escribas nada/)).toBeTruthy();
+    // Nobody can say whether it is theirs without seeing it.
+    expect(screen.getByRole('img', { name: 'Foto del animal del aviso' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Guardar los cambios' })).toBeNull();
     expect(keptSession()).toBeNull();
 

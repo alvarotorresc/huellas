@@ -20,6 +20,7 @@ import { ErrorState, LoadingList } from '../../ui/States';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
 import { FlowFrame } from '../shell/FlowFrame';
+import { BrandLink, LinkScreen } from '../shell/LinkScreen';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
@@ -95,9 +96,20 @@ export function FinderScreen({ token }: { token: string }) {
     }
   };
 
+  if (expired) {
+    return (
+      <FlowFrame>
+        <LinkScreen title={heading()} cast={[{ character: 'loafcat' }]}>
+          <p>{t('expiredBody')}</p>
+        </LinkScreen>
+      </FlowFrame>
+    );
+  }
+
   return (
     <FlowFrame>
       <Block className={styles.head}>
+        <BrandLink />
         <p className={styles.about}>{t('about', { brand: appConfig.displayName })}</p>
         <h1 ref={titleRef} tabIndex={-1}>
           {heading()}
@@ -120,7 +132,7 @@ export function FinderScreen({ token }: { token: string }) {
       </Block>
 
       {!data && !error && <LoadingList message={t('opening')} count={1} />}
-      {!data && error !== undefined && !expired && (
+      {!data && error !== undefined && (
         <ErrorState
           title={t('failed')}
           body={errorText(error)}
@@ -130,9 +142,8 @@ export function FinderScreen({ token }: { token: string }) {
       )}
 
       <div className={styles.body}>
-        {expired && <p>{t('expiredBody')}</p>}
         {stage && stage !== 'ask' && <p role="status">{t(`${stage}Body`)}</p>}
-        {!expired && open && stage !== 'undone' && stage !== 'declined' && <Animal report={open} />}
+        {open && stage !== 'undone' && stage !== 'declined' && <Animal report={open} />}
         {stage === 'ask' && data?.expiresAt && <Deadline at={data.expiresAt} />}
         {stage && stage !== 'undone' && data?.canUndo && (
           <TakeBack
@@ -148,12 +159,12 @@ export function FinderScreen({ token }: { token: string }) {
             {problem}
           </p>
         )}
-        {!expired && open && (
+        {open && (
           <Link href={routes.report(open.code)} className={styles.link}>
             {t('seeReport')}
           </Link>
         )}
-        {(expired || (stage && stage !== 'ask')) && (
+        {stage && stage !== 'ask' && (
           <Link href={routes.home} className={styles.link}>
             {shell('home')}
           </Link>

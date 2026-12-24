@@ -8,11 +8,13 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { exchangeLink, viewLink } from '../../api/account';
 import { ApiError } from '../../api/client';
 import { keepCredentials } from '../../api/credentials';
 import { readStored } from '../../api/storage';
 import { exchangeSightingLink, ownSighting } from '../../api/sightings';
+import { Photo } from '../../ui/Photo';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { forgetPending, loadPending, requestedHere } from '../account/pending';
 import { SignIn } from '../account/SignIn';
@@ -20,10 +22,13 @@ import { signedIn } from '../account/useSession';
 import { Waitlist } from '../account/Waitlist';
 import { AdoptionLinkScreen } from '../adoption-link/AdoptionLinkScreen';
 import { useWhen } from '../animal/describe';
+import { photoSource } from '../animal/photo';
 import { FinderScreen } from '../finder/FinderScreen';
 import { ReportLinkScreen } from '../report-link/ReportLinkScreen';
 import { Button } from '../../ui/Button';
 import { FlowFrame } from '../shell/FlowFrame';
+import { BrandLink, LinkScreen } from '../shell/LinkScreen';
+import type { CastMember } from '../shell/LinkScreen';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { isOwnSighting, rememberOwnSighting } from '../sighting/own';
@@ -145,6 +150,13 @@ const TITLES = {
   paused: 'pausedTitle',
 } as const;
 
+const ASLEEP: readonly CastMember[] = [{ character: 'loafcat' }];
+const GLAD: readonly CastMember[] = [{ character: 'mongrel', mood: 'happy', look: [0, 0.8] }];
+const ASKING: readonly CastMember[] = [{ character: 'podenco', mood: 'attentive', look: [0, 0.9] }];
+const CURIOUS: readonly CastMember[] = [
+  { character: 'waterdog', mood: 'attentive', look: [0, 0.9] },
+];
+
 export function ManageSighting() {
   const [link, setLink] = useState(() => ({ fragment: readFragment(), visit: 0 }));
   const { fragment, visit } = link;
@@ -179,7 +191,7 @@ export function ManageSighting() {
 
 function OwnLink({ fragment }: { fragment: string }) {
   const t = useTranslations('manage');
-  const shell = useTranslations('shell');
+  const view = useTranslations('sightingView');
   const routes = useRoutes();
   const router = useRouter();
   const errorText = useErrorText();
@@ -225,22 +237,20 @@ function OwnLink({ fragment }: { fragment: string }) {
     }
   };
 
-  return (
-    <FlowFrame>
-      <div className={styles.head} data-surface="block">
-        <h1>
-          {t(
-            state.phase in TITLES
-              ? TITLES[state.phase as keyof typeof TITLES]
-              : closed
-                ? 'closedTitle'
-                : 'title',
-          )}
-        </h1>
-      </div>
-      {state.phase === 'opening' && <LoadingList message={t('opening')} count={1} />}
-      {state.phase === 'ready' &&
-        (closed ? (
+  const home = (label: string) => (
+    <Link href={routes.home} onClick={releaseFragment} className={styles.link}>
+      {label}
+    </Link>
+  );
+
+  if (state.phase === 'ready') {
+    return (
+      <FlowFrame>
+        <div className={styles.head} data-surface="block">
+          <BrandLink />
+          <h1>{t(closed ? 'closedTitle' : 'title')}</h1>
+        </div>
+        {closed ? (
           <div className={styles.body}>
             <p>{t('closedBody')}</p>
           </div>
@@ -252,43 +262,72 @@ function OwnLink({ fragment }: { fragment: string }) {
             onChange={update}
             onExpired={() => setState({ phase: 'expired' })}
           />
-        ))}
-      {(state.phase === 'expired' || state.phase === 'none') && (
-        <div className={styles.body}>
-          <p>{t(state.phase === 'expired' ? 'expiredBody' : 'noneBody')}</p>
-          <AskLink />
-        </div>
-      )}
-      {state.phase === 'entered' && (
-        <div className={styles.body}>
-          <p role="status">{t('entered')}</p>
-          <Link href={returnTo} className={styles.home}>
-            {t('goOn')}
-          </Link>
-        </div>
-      )}
-      {state.phase === 'confirm' && (
-        <div className={styles.body}>
+        )}
+      </FlowFrame>
+    );
+  }
+
+  const title = t(state.phase in TITLES ? TITLES[state.phase as keyof typeof TITLES] : 'title');
+  let lead: ReactNode;
+  let actions: ReactNode;
+  let cast: readonly CastMember[] | undefined = ASLEEP;
+  let photo: ReactNode;
+
+  switch (state.phase) {
+    case 'opening':
+      cast = undefined;
+      actions = <LoadingList message={t('opening')} count={1} />;
+      break;
+    case 'expired':
+    case 'none':
+      lead = <p>{t(state.phase === 'expired' ? 'expiredBody' : 'noneBody')}</p>;
+      actions = <AskLink />;
+      break;
+    case 'entered':
+      cast = GLAD;
+      lead = <p role="status">{t('entered')}</p>;
+      actions = (
+        <Link href={returnTo} className={styles.main}>
+          {t('goOn')}
+        </Link>
+      );
+      break;
+    case 'confirm':
+      cast = ASKING;
+      lead = (
+        <>
           <p>{t('enterBody', { email: state.email })}</p>
           {state.current && <p>{t('enterSwitch', { email: state.current })}</p>}
+        </>
+      );
+      actions = (
+        <>
           <Button onClick={() => void enter()}>{t('enter')}</Button>
-          <Link href={routes.home} onClick={releaseFragment} className={styles.home}>
-            {t('enterCancel')}
-          </Link>
-        </div>
-      )}
-      {state.phase === 'theirs' && (
-        <div className={styles.body}>
+          {home(t('enterCancel'))}
+        </>
+      );
+      break;
+    case 'theirs': {
+      const { session, sighting } = state;
+      cast = CURIOUS;
+      photo = sighting.photo && !sighting.photo.sensitive && (
+        <Photo {...photoSource(sighting.photo)} alt={view('photo')} priority />
+      );
+      lead = (
+        <>
           <p>
-            {t(state.sighting.inCustody ? 'theirsHeld' : 'theirsSeen', {
-              species: state.sighting.species,
-              ...when.full(state.sighting.occurredAt, state.sighting.location),
+            {t(sighting.inCustody ? 'theirsHeld' : 'theirsSeen', {
+              species: sighting.species,
+              ...when.full(sighting.occurredAt, sighting.location),
             })}
           </p>
           <p>{t('theirsWarning')}</p>
+        </>
+      );
+      actions = (
+        <>
           <Button
             onClick={() => {
-              const { session, sighting } = state;
               keepSession(session);
               rememberOwnSighting(session.sightingId);
               releaseFragment();
@@ -297,23 +336,22 @@ function OwnLink({ fragment }: { fragment: string }) {
           >
             {t('theirsOpen')}
           </Button>
-          <Link href={routes.home} onClick={releaseFragment} className={styles.home}>
-            {t('theirsCancel')}
-          </Link>
-        </div>
-      )}
-      {state.phase === 'paused' && (
-        <div className={styles.body}>
-          <Waitlist />
-        </div>
-      )}
-      {state.phase === 'staleSignIn' && (
-        <div className={styles.body}>
-          <p>{t('staleSignIn')}</p>
-          <SignIn returnTo={returnTo} onSignedIn={() => router.replace(returnTo)} />
-        </div>
-      )}
-      {state.phase === 'failed' && (
+          {home(t('theirsCancel'))}
+        </>
+      );
+      break;
+    }
+    case 'paused':
+      actions = <Waitlist />;
+      break;
+    case 'staleSignIn':
+      lead = <p>{t('staleSignIn')}</p>;
+      actions = <SignIn returnTo={returnTo} onSignedIn={() => router.replace(returnTo)} />;
+      break;
+    case 'failed':
+      // Nobody is drawn next to a failure.
+      cast = undefined;
+      actions = (
         <ErrorState
           title={t('failed')}
           body={errorText(state.error)}
@@ -323,12 +361,15 @@ function OwnLink({ fragment }: { fragment: string }) {
             setAttempt((n) => n + 1);
           }}
         />
-      )}
-      {state.phase !== 'confirm' && state.phase !== 'theirs' && (
-        <Link href={routes.home} className={styles.home}>
-          {shell('home')}
-        </Link>
-      )}
+      );
+      break;
+  }
+
+  return (
+    <FlowFrame>
+      <LinkScreen title={title} photo={photo} cast={cast} actions={actions}>
+        {lead}
+      </LinkScreen>
     </FlowFrame>
   );
 }
