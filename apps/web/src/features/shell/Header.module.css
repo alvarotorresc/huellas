@@ -134,13 +134,14 @@
   border-top: 1px solid var(--color-line);
 }
 
-.urgent {
+/* Named inside the header to win over the button, whichever loads last. */
+.header .urgent {
   padding-inline: 1.35rem;
 }
 
 /* On a narrow phone the menu has it, first and as large as the screen. */
 @media (max-width: 620px) {
-  .urgent {
+  .header .urgent {
     display: none;
   }
 }

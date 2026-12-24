@@ -1,6 +1,6 @@
 // Javi, on a bicycle, sees a loose dog. No app, no account, half a minute.
 import { SEEDED, TRIANA } from './environment';
-import { bigPhoto, expect, placeAndTime, sawADog, test, thanked } from './fixtures';
+import { bigPhoto, choose, expect, placeAndTime, test, thanked } from './fixtures';
 
 test.use({ geolocation: TRIANA, permissions: ['geolocation'] });
 
@@ -10,7 +10,7 @@ test('somebody tells of a loose dog with a photo in under thirty seconds', async
   const started = Date.now();
 
   await page.getByRole('main').getByRole('link', { name: 'He visto un animal' }).click();
-  await sawADog(page);
+  await choose(page, 'Perro');
   await placeAndTime(page);
   await page.locator('input[type=file]').setInputFiles({
     name: 'dog.jpg',

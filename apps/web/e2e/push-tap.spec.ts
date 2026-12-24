@@ -100,7 +100,7 @@ async function claims(page: Page, sighting: string): Promise<void> {
     .getByRole('main')
     .getByRole('link', { name: /He perdido a mi animal/ })
     .click();
-  await page.getByText('Perro', { exact: true }).click();
+  await page.getByRole('radio', { name: 'Perro' }).check({ force: true });
   await page.getByLabel('¿Cómo se llama?').fill(PET);
   await page.getByRole('button', { name: 'Seguir' }).click();
   await page.locator('input[type=file]').setInputFiles({

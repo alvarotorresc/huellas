@@ -122,7 +122,8 @@ export async function holds(page: Page, species: 'Perro' | 'Gato'): Promise<void
   await choose(page, species);
 }
 
-async function choose(page: Page, species: 'Perro' | 'Gato'): Promise<void> {
+/** What animal it is, when the page already knows whether it is with them. */
+export async function choose(page: Page, species: 'Perro' | 'Gato'): Promise<void> {
   await page.getByRole('radio', { name: species }).check({ force: true });
   await page.getByRole('button', { name: 'Seguir' }).click();
 }
