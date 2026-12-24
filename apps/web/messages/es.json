@@ -502,7 +502,13 @@
     "enterBody": "Este enlace entra como {email}. Si no lo has pedido tú, no entres: lo que publicaras quedaría en esa cuenta.",
     "enterSwitch": "Ahora estás dentro como {email}.",
     "enter": "Entrar",
-    "enterCancel": "No entrar"
+    "enterCancel": "No entrar",
+    "theirsTitle": "¿Es tu aviso?",
+    "theirsSeen": "Aviso de {species, select, DOG {un perro} other {un gato}} visto el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
+    "theirsHeld": "Aviso de {species, select, DOG {un perro} other {un gato}} recogido el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
+    "theirsWarning": "No se ha publicado desde este dispositivo. Si no lo publicaste tú, no escribas nada: quien te haya mandado el enlace podría leerlo.",
+    "theirsOpen": "Sí, es mío",
+    "theirsCancel": "No es mío"
   },
   "errors": {
     "OFFLINE": "Sin conexión.",
@@ -812,7 +818,10 @@
     "gone": "Esto ya no está disponible.",
     "failed": "No hemos podido abrirlo",
     "retry": "Volver a intentarlo",
-    "home": "Ir al inicio"
+    "home": "Ir al inicio",
+    "invited": "Si venías por una invitación a una protectora, entra con ese correo en el panel y la verás.",
+    "toPanel": "Ir al panel de protectora",
+    "removed": "Lo hemos retirado tras revisar una denuncia. Si crees que es un error, responde al correo en el que te lo contamos y lo miramos otra vez."
   },
   "zones": {
     "title": "Mis zonas",
@@ -1271,5 +1280,47 @@
     "send": "Avisar a {name}",
     "told": "Se lo hemos dicho a {name}. Cuando confirmen que lo tienen, el aviso pasa a ser suyo y no tienes que hacer nada más.",
     "held": "Ahora lo tiene"
+  },
+  "reportLink": {
+    "opening": "Abriendo tu anuncio…",
+    "errorHeading": "Tu anuncio",
+    "failed": "No hemos podido abrirlo",
+    "retry": "Volver a intentarlo",
+    "renewTitle": "{named, select, yes {¿Sigues buscando a {name}?} other {{species, select, DOG {¿Sigues buscando a tu perro?} other {¿Sigues buscando a tu gato?}}}}",
+    "renewBody": "Si todavía no ha vuelto, con un toque sigue publicado.",
+    "renew": "Sí, sigo buscando",
+    "close": "Ya no: cerrar el anuncio",
+    "closeNeedsAccount": "Para cerrarlo entrarás con tu correo.",
+    "reopenTitle": "{named, select, yes {Archivamos el anuncio de {name}} other {Archivamos tu anuncio}}",
+    "reopenBody": "Llevaba tiempo sin novedades y salió del mapa. No se ha perdido nada.",
+    "reopen": "Volver a publicarlo",
+    "saving": "Guardando…",
+    "renewedTitle": "Sigue publicado",
+    "renewedBody": "Ya está. No tienes que hacer nada más.",
+    "reopenedTitle": "Vuelve a estar publicado",
+    "reopenedBody": "Ya sale en el mapa, con sus avisos.",
+    "closedTitle": "El anuncio ya está cerrado",
+    "closedBody": "No tienes que hacer nada. Si se vuelve a perder, publica uno nuevo desde su ficha.",
+    "overTitle": "Este anuncio ya no se puede publicar así",
+    "overBody": "Entra en tu cuenta para ver cómo está o publicar uno nuevo.",
+    "expiredTitle": "Este enlace ya no sirve",
+    "expiredBody": "Ha pasado demasiado tiempo, el anuncio ya no está o has cambiado de correo. Lo verás entrando en tu cuenta.",
+    "seeReport": "Ver el anuncio",
+    "toMine": "Ir a mi anuncio"
+  },
+  "adoptionLink": {
+    "title": "La ficha de tu animal adoptado",
+    "lead": "La protectora te pasa su ficha completa, con las fotos y su historial. Si un día se pierde, el anuncio saldrá de ella.",
+    "shelterNote": "¿Eres de la protectora? Este enlace es para quien adopta: reenvíaselo y no lo uses tú, porque solo vale una vez.",
+    "needsAccount": "Para recibirla hace falta tu cuenta.",
+    "into": "Se añadirá a la cuenta {email}.",
+    "add": "Añadir la ficha a mi cuenta",
+    "adding": "Añadiendo…",
+    "doneTitle": "{named, select, yes {La ficha de {name} ya es tuya} other {La ficha ya es tuya}}",
+    "doneBody": "La tienes en Mis animales.",
+    "seeAnimal": "Ver su ficha",
+    "spentTitle": "Este enlace ya no sirve",
+    "spentBody": "Pide a la protectora uno nuevo. Si ya usaste este, la ficha está en Mis animales.",
+    "myAnimals": "Ir a mis animales"
   }
 }

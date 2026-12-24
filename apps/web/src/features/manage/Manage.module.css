@@ -79,3 +79,43 @@
   font: var(--type-data);
   text-underline-offset: 4px;
 }
+
+.quiet {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+  text-align: center;
+}
+
+/* A way on that is as big as a button, for what the screen asks next. */
+.main,
+.other {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  font: var(--type-button);
+  text-align: center;
+  text-decoration: none;
+}
+
+.main {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.other {
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 2.5px var(--color-border);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  color: inherit;
+  font: var(--type-data);
+  text-underline-offset: 4px;
+}

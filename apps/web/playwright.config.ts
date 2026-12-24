@@ -9,10 +9,9 @@ import { defineConfig } from '@playwright/test';
 import {
   API_PORT,
   API_URL,
+  apiEnv,
   GEOCODER_PORT,
   GEOCODER_URL,
-  MAIL_DIR,
-  PHOTO_DIR,
   PUSH_KEY,
   WEB_PORT,
   WEB_URL,
@@ -51,22 +50,7 @@ export default defineConfig({
       cwd: '../api',
       url: `${API_URL}/health`,
       timeout: 180_000,
-      env: {
-        NODE_ENV: 'development',
-        API_PORT: String(API_PORT),
-        DATABASE_URL: process.env.DATABASE_URL ?? 'postgresql://huellas_app@localhost:5439/huellas',
-        CORS_ORIGINS: WEB_URL,
-        WEB_URL,
-        API_URL,
-        LOG_LEVEL: 'warn',
-        // Lets each journey come from its own address, so that none uses up the
-        // allowance of the others.
-        TRUSTED_PROXY_HOPS: '1',
-        MAIL_TRANSPORT: 'sink',
-        MAIL_SINK_DIR: MAIL_DIR,
-        PHOTO_DIR,
-        GEOCODING_URL: GEOCODER_URL,
-      },
+      env: apiEnv(API_PORT),
     },
     {
       command: `pnpm run build:server && pnpm exec next start --port ${WEB_PORT}`,

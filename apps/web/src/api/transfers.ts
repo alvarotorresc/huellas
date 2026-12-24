@@ -18,12 +18,15 @@ export async function requestTransfer(
   return data;
 }
 
-/** The profile of the animal of an adoption changes hands. */
-export async function acceptAnimal(code: string) {
+async function accept(body: { code: string } | { token: string }) {
   const { data } = await request('/api/v1/animal-transfers/accept', {
     method: 'POST',
-    body: { code },
+    body,
     schema: animalSchema,
   });
   return data;
 }
+
+/** The profile of the animal of an adoption changes hands, by code or by link. */
+export const acceptAnimal = (code: string) => accept({ code });
+export const acceptAnimalLink = (token: string) => accept({ token });

@@ -45,7 +45,9 @@ describe('the link of an email', () => {
     [{ destination: 'OWN_REPORT', reportId }, `/es/mine?report=${reportId}`],
     [{ destination: 'PUBLIC_REPORT', reportCode: 'H-7K2QX' }, '/es/H-7K2QX'],
     [{ destination: 'PUBLIC_SIGHTING', sightingId: reportId }, `/es/explore?sighting=${reportId}`],
-    [{ destination: 'OWN_SIGHTING', sightingId: reportId }, '/e'],
+    [{ destination: 'OWN_SIGHTING', sightingId: reportId }, `/e?sighting=${reportId}`],
+    [{ destination: 'ADMIN_SHELTER' }, '/es/admin'],
+    [{ destination: 'ADMIN_COMPLAINT' }, '/es/admin'],
     [{ destination: 'SESSION' }, '/es/account'],
     [
       { destination: 'ZONE_DIGEST', since: '2026-12-22T10:00:00.000Z' },
@@ -57,8 +59,8 @@ describe('the link of an email', () => {
     [{ destination: 'VERIFICATION' }, '/es/panel?tab=intakes'],
     [{ destination: 'ANIMAL_TRANSFER' }, '/es/animals'],
     [
-      { destination: 'REMOVED_CONTENT', entity: { type: 'LOST_REPORT', id: reportId } },
-      `/es/mine?report=${reportId}`,
+      { destination: 'REMOVED_CONTENT', entity: { type: 'ANIMAL', id: reportId } },
+      '/es/panel?tab=adoptions',
     ],
   ])('should lead to %o', async (answer, to) => {
     fakeApi({
@@ -68,6 +70,23 @@ describe('the link of an email', () => {
     renderWithTexts(<NotificationLanding />);
 
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith(to));
+  });
+
+  it.each(['LOST_REPORT', 'SIGHTING'])('should explain a removed %s right here', async (type) => {
+    fakeApi({
+      [GET]: {
+        data: {
+          key: 'CONTENT_REMOVED',
+          destination: 'REMOVED_CONTENT',
+          state: 'CURRENT',
+          entity: { type, id: reportId },
+        },
+      },
+    });
+    renderWithTexts(<NotificationLanding />);
+
+    expect(await screen.findByText(/Lo hemos retirado tras revisar una denuncia/)).toBeTruthy();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it('should ask to sign in when it is for an account', async () => {

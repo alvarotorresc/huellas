@@ -7,6 +7,7 @@ import { forgetToken, SESSION_ENDED } from '../../api/credentials';
 import { readStored, removeStored, writeStored } from '../../api/storage';
 import { clearLoss } from '../../drafts/loss-draft';
 import { clearDraft } from '../../drafts/sighting-draft';
+import { forgetOwnSightings } from '../sighting/own';
 import { forgetSession } from '../sighting/session';
 
 const MARK = 'session';
@@ -33,6 +34,7 @@ export function signedOut(): void {
   clearLoss();
   clearDraft();
   forgetSession();
+  forgetOwnSightings();
   sessionLost();
 }
 

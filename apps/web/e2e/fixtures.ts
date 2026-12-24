@@ -53,10 +53,14 @@ export const test = base.extend({
   },
 });
 
-/** The link of the newest message sent to an address, by default the one with a token. */
+/**
+ * The link of the newest message sent to an address, by default the one with a token.
+ * `containing` tells one message from an earlier one that carries the same link.
+ */
 export async function linkSentTo(
   email: string,
   pattern = /https?:\/\/\S+\/e#[\w.-]+/,
+  containing = '',
 ): Promise<string> {
   let link: string | undefined;
   await expect
@@ -67,7 +71,7 @@ export async function linkSentTo(
           const text = (await readFile(join(MAIL_DIR, file), 'utf8'))
             .replace(/=\r?\n/g, '')
             .replace(/=3D/g, '=');
-          if (!text.includes(email)) continue;
+          if (!text.includes(email) || !text.includes(containing)) continue;
           link = text.match(pattern)?.[0];
           if (link) return true;
         }

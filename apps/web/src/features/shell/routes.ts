@@ -20,6 +20,10 @@ export function routesFor(locale: string, target = process.env.BUILD_TARGET) {
     saved: `${base}/saved`,
     shelters: `${base}/shelters`,
     panel: `${base}/panel`,
+    admin: `${base}/admin`,
+    about: `${base}/about`,
+    privacy: `${base}/privacy`,
+    terms: `${base}/terms`,
     /** Server rendered on the web, by query in the packaged app, like a report. */
     shelter: (id: string) => (packaged ? `${base}/shelters?id=${id}` : `${base}/shelters/${id}`),
     adoption: (code: string) => `${base}/shelters?animal=${code}`,

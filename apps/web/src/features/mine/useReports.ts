@@ -13,12 +13,15 @@ export function useMatches(reportId: string | undefined) {
   return useLoad<OwnerMatch[]>(reportId ? load : null);
 }
 
-/** The report in the address, or else the one still open. */
+/** The report in the address, by id or by code, or else the one still open. */
 export function chosenReport(
   list: OwnerLostReport[],
   id: string | null,
+  code: string | null = null,
 ): OwnerLostReport | undefined {
-  return id ? list.find((report) => report.id === id) : list.find((r) => r.status === 'OPEN');
+  if (id) return list.find((report) => report.id === id);
+  if (code) return list.find((report) => report.code === code);
+  return list.find((report) => report.status === 'OPEN');
 }
 
 /** What still waits for an answer. */

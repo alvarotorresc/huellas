@@ -1,7 +1,8 @@
 'use client';
 
 // What the links of the emails open: one's own sighting (also right after sending
-// it), signing in, or the question of a family about the contact.
+// it), signing in, the question of a family about the contact, the reminder of a
+// report and the profile of an adopted animal.
 import type { AuthorSighting } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -16,15 +17,21 @@ import { ErrorState, LoadingList } from '../../ui/States';
 import { forgetPending, loadPending, requestedHere } from '../account/pending';
 import { SignIn } from '../account/SignIn';
 import { signedIn } from '../account/useSession';
+import { AdoptionLinkScreen } from '../adoption-link/AdoptionLinkScreen';
+import { useWhen } from '../animal/describe';
 import { FinderScreen } from '../finder/FinderScreen';
+import { ReportLinkScreen } from '../report-link/ReportLinkScreen';
 import { Button } from '../../ui/Button';
 import { FlowFrame } from '../shell/FlowFrame';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
+import { isOwnSighting, rememberOwnSighting } from '../sighting/own';
 import { keepSession, keptSession } from '../sighting/session';
+import type { SightingSession } from '../sighting/session';
 import { AskLink } from './AskLink';
 import { EditSighting } from './EditSighting';
 import { readFragment, releaseFragment } from './held-link';
+import { linkKindOf } from './link-kind';
 import styles from './Manage.module.css';
 
 type State =
@@ -33,6 +40,8 @@ type State =
   | { phase: 'expired' | 'none' | 'entered' | 'staleSignIn' }
   /** A sign-in link that this browser did not ask for: nothing without a tap. */
   | { phase: 'confirm'; email: string; current?: string }
+  /** The link of a sighting that was not published from here. */
+  | { phase: 'theirs'; sighting: AuthorSighting; session: SightingSession }
   | { phase: 'failed'; error: unknown };
 
 function signInFailed(error: unknown): State {
@@ -86,20 +95,42 @@ function signIn(token: string): Promise<State> {
   return entry;
 }
 
-async function open(fragment: string): Promise<State> {
-  // Sign-in links use the same address; sighting links say what they are.
-  if (fragment && !fragment.startsWith('s.')) return openSignIn(fragment);
+function failureOf(error: unknown): State {
+  const code = error instanceof ApiError ? error.code : undefined;
+  if (code === 'LINK_EXPIRED' || code === 'UNAUTHORIZED') return { phase: 'expired' };
+  if (code === 'NOT_FOUND') return { phase: 'none' };
+  return { phase: 'failed', error };
+}
+
+/**
+ * Whoever writes into a sighting can be read by whoever holds its link, so a link
+ * sent by somebody else must not pass for one's own: unless the sighting was
+ * published from this device, it is shown and asked about before it opens.
+ */
+async function openSighting(token: string): Promise<State> {
+  const session = await exchangeSightingLink(token);
+  const sighting = await ownSighting(session.sightingId, session.sightingToken);
+  const mine =
+    keptSession()?.sightingId === session.sightingId || isOwnSighting(session.sightingId);
+  if (!mine) return { phase: 'theirs', sighting, session };
+  keepSession(session);
+  return { phase: 'ready', sighting, token: session.sightingToken };
+}
+
+/** `asked` is the sighting a notification was about; an account reads its own. */
+async function open(fragment: string, asked: string | null): Promise<State> {
   try {
-    if (fragment) keepSession(await exchangeSightingLink(fragment));
-    const session = keptSession();
+    if (linkKindOf(fragment) === 'sighting' && fragment) return await openSighting(fragment);
+    // Sign-in links use the same address; the others say what they are.
+    if (fragment) return await openSignIn(fragment);
+    const kept = keptSession();
+    const session =
+      asked && kept?.sightingId !== asked ? { sightingId: asked, sightingToken: '' } : kept;
     if (!session) return { phase: 'none' };
     const sighting = await ownSighting(session.sightingId, session.sightingToken);
     return { phase: 'ready', sighting, token: session.sightingToken };
   } catch (error) {
-    const code = error instanceof ApiError ? error.code : undefined;
-    if (code === 'LINK_EXPIRED' || code === 'UNAUTHORIZED') return { phase: 'expired' };
-    if (code === 'NOT_FOUND') return { phase: 'none' };
-    return { phase: 'failed', error };
+    return failureOf(error);
   }
 }
 
@@ -108,13 +139,36 @@ const TITLES = {
   entered: 'enteredTitle',
   staleSignIn: 'expiredTitle',
   confirm: 'enterTitle',
+  theirs: 'theirsTitle',
 } as const;
 
 export function ManageSighting() {
-  const [fragment] = useState(readFragment);
-  // The link of whoever saw an animal, answered without an account.
-  if (fragment.startsWith('c.')) return <FinderScreen token={fragment} />;
-  return <OwnLink fragment={fragment} />;
+  const [link, setLink] = useState(() => ({ fragment: readFragment(), visit: 0 }));
+  const { fragment, visit } = link;
+
+  // Another link opened on this same page, as a tapped notification does, only
+  // changes what follows the `#`: nothing loads again. It may even be the same
+  // one, since the link of a report never changes.
+  useEffect(() => {
+    const again = () => {
+      if (window.location.hash) {
+        setLink((before) => ({ fragment: readFragment(), visit: before.visit + 1 }));
+      }
+    };
+    window.addEventListener('hashchange', again);
+    return () => window.removeEventListener('hashchange', again);
+  }, []);
+
+  switch (fragment ? linkKindOf(fragment) : null) {
+    case 'contact':
+      return <FinderScreen key={visit} token={fragment} />;
+    case 'report':
+      return <ReportLinkScreen key={visit} token={fragment} />;
+    case 'adoption':
+      return <AdoptionLinkScreen key={visit} token={fragment} />;
+    default:
+      return <OwnLink key={visit} fragment={fragment} />;
+  }
 }
 
 function OwnLink({ fragment }: { fragment: string }) {
@@ -125,14 +179,16 @@ function OwnLink({ fragment }: { fragment: string }) {
   const errorText = useErrorText();
   // Where the person was when they asked for the link.
   const [returnTo] = useState(() => loadPending()?.returnTo ?? routes.mine);
+  const [asked] = useState(() => new URLSearchParams(window.location.search).get('sighting'));
+  const when = useWhen();
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<State>({ phase: 'opening' });
 
   useEffect(() => {
     let current = true;
-    void open(fragment).then((next) => {
+    void open(fragment, asked).then((next) => {
       if (!current) return;
-      if (next.phase !== 'failed' && next.phase !== 'confirm') releaseFragment();
+      if (!['failed', 'confirm', 'theirs'].includes(next.phase)) releaseFragment();
       setState(next);
       if (next.phase === 'entered') {
         forgetPending();
@@ -142,7 +198,7 @@ function OwnLink({ fragment }: { fragment: string }) {
     return () => {
       current = false;
     };
-  }, [fragment, attempt, returnTo, router]);
+  }, [fragment, asked, attempt, returnTo, router]);
 
   const update = useCallback(
     (sighting: AuthorSighting) =>
@@ -215,6 +271,31 @@ function OwnLink({ fragment }: { fragment: string }) {
           </Link>
         </div>
       )}
+      {state.phase === 'theirs' && (
+        <div className={styles.body}>
+          <p>
+            {t(state.sighting.inCustody ? 'theirsHeld' : 'theirsSeen', {
+              species: state.sighting.species,
+              ...when.full(state.sighting.occurredAt, state.sighting.location),
+            })}
+          </p>
+          <p>{t('theirsWarning')}</p>
+          <Button
+            onClick={() => {
+              const { session, sighting } = state;
+              keepSession(session);
+              rememberOwnSighting(session.sightingId);
+              releaseFragment();
+              setState({ phase: 'ready', sighting, token: session.sightingToken });
+            }}
+          >
+            {t('theirsOpen')}
+          </Button>
+          <Link href={routes.home} onClick={releaseFragment} className={styles.home}>
+            {t('theirsCancel')}
+          </Link>
+        </div>
+      )}
       {state.phase === 'staleSignIn' && (
         <div className={styles.body}>
           <p>{t('staleSignIn')}</p>
@@ -232,7 +313,7 @@ function OwnLink({ fragment }: { fragment: string }) {
           }}
         />
       )}
-      {state.phase !== 'confirm' && (
+      {state.phase !== 'confirm' && state.phase !== 'theirs' && (
         <Link href={routes.home} className={styles.home}>
           {shell('home')}
         </Link>

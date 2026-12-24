@@ -3,7 +3,7 @@
 // Where the link of an email leads. The API says what it was about as things stand
 // now, and the screen of that opens.
 import { notificationDestinationSchema } from '@huellas/shared';
-import type { NotificationDestination } from '@huellas/shared';
+import type { NotificationDestination, NotificationRule } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -22,46 +22,54 @@ import styles from './Landing.module.css';
 
 const path = (id: string) => `/api/v1/notifications/${encodeURIComponent(id)}`;
 
-/** The part of the panel of a shelter each of its notices is about. */
-const PANEL_TABS: Partial<Record<string, string>> = {
-  SHELTER_PANEL: 'intakes',
-  SHELTER_SIGHTING: 'intakes',
-  SHELTER_TRANSFER: 'transfers',
-  SHELTER_MATCHES: 'owners',
-  SHELTER_ANIMAL: 'adoptions',
-  ADOPTION_ANIMAL: 'adoptions',
-  ADMIN_SHELTER: 'intakes',
-  VERIFICATION: 'intakes',
+type Found = NotificationDestination;
+type Routes = ReturnType<typeof useRoutes>;
+type Screen = (found: Found, routes: Routes) => string | null;
+
+const panel =
+  (tab: string): Screen =>
+  (_, routes) =>
+    `${routes.panel}?tab=${tab}`;
+
+/**
+ * The screen of each destination a notification can have. Every one of them is
+ * listed, so that a new one does not compile until it has a screen. `null` is
+ * said on this page instead: the thing is gone or there is nothing to open.
+ */
+export const SCREENS: Record<NotificationRule['destination'], Screen> = {
+  NONE: () => null,
+  SESSION: (_, routes) => routes.account,
+  OWN_REPORT: ({ reportId }, routes) => (reportId ? `${routes.mine}?report=${reportId}` : null),
+  OWN_SIGHTING: ({ sightingId }, routes) =>
+    sightingId ? `${routes.manage}?sighting=${sightingId}` : null,
+  MATCHED_SIGHTING: ({ reportId, matchId }, routes) =>
+    reportId ? `${routes.mine}?report=${reportId}${matchId ? `&match=${matchId}` : ''}` : null,
+  PUBLIC_REPORT: ({ reportCode }, routes) => (reportCode ? routes.report(reportCode) : null),
+  PUBLIC_SIGHTING: ({ sightingId }, routes) =>
+    sightingId ? routes.exploreSighting(sightingId) : null,
+  ZONE_DIGEST: ({ since }, routes) =>
+    since ? `${routes.zones}?since=${encodeURIComponent(since)}` : routes.zones,
+  SHELTER_PANEL: panel('intakes'),
+  SHELTER_SIGHTING: panel('intakes'),
+  SHELTER_TRANSFER: panel('transfers'),
+  SHELTER_MATCHES: panel('owners'),
+  SHELTER_ANIMAL: panel('adoptions'),
+  ADOPTION_ANIMAL: panel('adoptions'),
+  VERIFICATION: panel('intakes'),
+  ADMIN_SHELTER: (_, routes) => routes.admin,
+  ADMIN_COMPLAINT: (_, routes) => routes.admin,
+  ANIMAL_TRANSFER: (_, routes) => routes.animals,
+  // What was taken down has no page any more: a listing is still in the panel,
+  // and the rest is explained right here.
+  REMOVED_CONTENT: ({ entity }, routes) =>
+    entity?.type === 'ANIMAL' ? `${routes.panel}?tab=adoptions` : null,
 };
 
-export function screenOf(
-  {
-    destination,
-    reportId,
-    reportCode,
-    sightingId,
-    matchId,
-    since,
-    entity,
-  }: NotificationDestination,
-  routes: ReturnType<typeof useRoutes>,
-): string | null {
-  if (reportId && matchId) return `${routes.mine}?report=${reportId}&match=${matchId}`;
-  if (destination === 'OWN_REPORT' && reportId) return `${routes.mine}?report=${reportId}`;
-  if (destination === 'PUBLIC_REPORT' && reportCode) return routes.report(reportCode);
-  if (destination === 'PUBLIC_SIGHTING' && sightingId) return routes.exploreSighting(sightingId);
-  if (destination === 'OWN_SIGHTING' && sightingId) return routes.manage;
-  if (destination === 'SESSION') return routes.account;
-  if (destination === 'ZONE_DIGEST') {
-    return since ? `${routes.zones}?since=${encodeURIComponent(since)}` : routes.zones;
-  }
-  const tab = PANEL_TABS[destination];
-  if (tab) return `${routes.panel}?tab=${tab}`;
-  if (destination === 'ANIMAL_TRANSFER') return routes.animals;
-  if (destination === 'REMOVED_CONTENT' && entity?.type === 'LOST_REPORT') {
-    return `${routes.mine}?report=${entity.id}`;
-  }
-  return null;
+export function screenOf(found: Found, routes: Routes): string | null {
+  // A match says which report and sighting, whatever it was announced as.
+  if (found.reportId && found.matchId) return SCREENS.MATCHED_SIGHTING(found, routes);
+  const screen = SCREENS[found.destination as NotificationRule['destination']];
+  return screen?.(found, routes) ?? null;
 }
 
 export function NotificationLanding() {
@@ -101,7 +109,16 @@ export function NotificationLanding() {
   if (!found && code === 'UNAUTHORIZED') {
     body = <SignIn returnTo={`/n/${id}`} />;
   } else if (!found && code === 'NOT_FOUND') {
-    body = <p>{t('gone')}</p>;
+    body = (
+      <>
+        <p>{t('gone')}</p>
+        {/* An invitation to a shelter reaches addresses with no account yet. */}
+        <p>{t('invited')}</p>
+        <Link href={routes.panel} className={styles.home}>
+          {t('toPanel')}
+        </Link>
+      </>
+    );
   } else if (!found && error !== undefined) {
     body = (
       <ErrorState
@@ -111,6 +128,8 @@ export function NotificationLanding() {
         onRetry={reload}
       />
     );
+  } else if (found?.data.destination === 'REMOVED_CONTENT' && !screen) {
+    body = <p>{t('removed')}</p>;
   } else if (found && !screen) {
     body = <p>{t('gone')}</p>;
   } else {

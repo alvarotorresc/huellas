@@ -17,6 +17,7 @@ import { FlowFrame } from '../shell/FlowFrame';
 import { useRoutes } from '../shell/routes';
 import { Candidates } from './Candidates';
 import { SendFailure } from './SendFailure';
+import { rememberOwnSighting } from './own';
 import { keepSession } from './session';
 import styles from './Sighting.module.css';
 import { StepContact } from './StepContact';
@@ -56,6 +57,7 @@ export function SightingFlow() {
   const onSent = useCallback((created: CreatedSighting) => {
     clearDraft();
     keepSession({ sightingId: created.sighting.id, sightingToken: created.sightingToken });
+    rememberOwnSighting(created.sighting.id);
     setResult({ created, choosing: created.candidates.length > 0, linked: false });
   }, []);
   const { send, sending, error, clear } = useSend({ draftRef, update, captcha, onSent });

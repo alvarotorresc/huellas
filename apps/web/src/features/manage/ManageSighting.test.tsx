@@ -8,6 +8,7 @@ import { ownSighting, sightingId } from '../../testing/fixtures';
 import { router } from '../../testing/navigation';
 import { renderWithTexts } from '../../testing/render';
 import { keepPending, loadPending } from '../account/pending';
+import { isOwnSighting, rememberOwnSighting } from '../sighting/own';
 import { keepSession, keptSession } from '../sighting/session';
 import { changesOf, editOf } from './changes';
 import { ManageSighting } from './ManageSighting';
@@ -78,6 +79,7 @@ describe('changesOf', () => {
 
 describe('one’s own sighting', () => {
   it('should open from the link of the email and clean the address', async () => {
+    rememberOwnSighting(sightingId);
     at('#s.link.signature');
     const api = fakeApi({ [EXCHANGE]: session, [OWN]: { data: ownSighting } });
     renderWithTexts(<ManageSighting />);
@@ -87,6 +89,31 @@ describe('one’s own sighting', () => {
     expect(api.of(OWN)[0]!.headers.get('x-sighting-token')).toBe('from-link');
     expect(window.location.hash).toBe('');
     expect(keptSession()?.sightingToken).toBe('from-link');
+  });
+
+  it('should ask before opening a sighting published somewhere else', async () => {
+    at('#s.link.signature');
+    fakeApi({ [EXCHANGE]: session, [OWN]: { data: ownSighting } });
+    renderWithTexts(<ManageSighting />);
+
+    expect(await screen.findByRole('heading', { name: '¿Es tu aviso?' })).toBeTruthy();
+    expect(screen.getByText(/no escribas nada/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Guardar los cambios' })).toBeNull();
+    expect(keptSession()).toBeNull();
+
+    await press('Sí, es mío');
+    await form();
+    expect(keptSession()?.sightingToken).toBe('from-link');
+    expect(isOwnSighting(sightingId)).toBe(true);
+  });
+
+  it('should read with the account the sighting a notification was about', async () => {
+    window.history.replaceState(null, '', `/e?sighting=${sightingId}`);
+    const api = fakeApi({ [OWN]: { data: ownSighting } });
+    renderWithTexts(<ManageSighting />);
+
+    await form();
+    expect(api.of(OWN)[0]!.headers.get('x-sighting-token')).toBeNull();
   });
 
   it('should save what was corrected', async () => {

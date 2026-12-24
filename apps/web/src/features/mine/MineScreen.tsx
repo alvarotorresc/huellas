@@ -36,7 +36,7 @@ export function MineScreen() {
   const online = useOnline();
   const errorText = useErrorText();
   const list = useReports(Boolean(session));
-  const report = list.data && chosenReport(list.data, params.get('report'));
+  const report = list.data && chosenReport(list.data, params.get('report'), params.get('code'));
   const matches = useMatches(report?.id);
   // The tab and the home screen show what was last seen here.
   useEffect(() => {
@@ -65,7 +65,8 @@ export function MineScreen() {
           <Question title={t('signInTitle')}>{t('signInLead')}</Question>
         </Block>
         <div className={styles.body}>
-          <SignIn returnTo={routes.mine} />
+          {/* The link of the email comes back to the same report. */}
+          <SignIn returnTo={params.size ? `${routes.mine}?${params.toString()}` : routes.mine} />
         </div>
       </>,
     );
