@@ -35,7 +35,8 @@ beforeAll(async () => {
   world = await createWorld('limits_storage', [
     [
       DISK_PROBE,
-      async () => ({ used: measured ? bytesIn(world.photoFolder) : 0, capacity: CAPACITY }),
+      () =>
+        Promise.resolve({ used: measured ? bytesIn(world.photoFolder) : 0, capacity: CAPACITY }),
     ],
   ]);
 });
