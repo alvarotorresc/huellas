@@ -40,6 +40,17 @@ invent their address.
 machine, apart from the backups.** Without the first, no contact detail can ever be read again;
 without the second, no backup can be opened.
 
+## The administrator
+
+There is one, and it is made by hand. Sign in on the web with the address it will use, then:
+
+```bash
+./deploy/stack compose exec db psql -U huellas -d huellas \
+  -c "UPDATE users SET is_admin = true WHERE email = 'you@example.org'"
+```
+
+Open `/es/admin`, which asks for a second factor to be set up, and keep its recovery codes.
+
 ## Secrets and settings
 
 Secrets are files in `SECRETS_DIR`, mounted only into the containers that use them. `deploy/.env`
