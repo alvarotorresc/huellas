@@ -95,6 +95,14 @@
   z-index: 10;
 }
 
+/* With the keyboard open, or with the phone on its side, a bar stuck to the bottom
+   hides what is being typed: it stays at the end of the page. */
+@media (max-height: 560px) {
+  .tabs {
+    position: static;
+  }
+}
+
 @media (min-width: 900px) {
   .header {
     display: flex;
