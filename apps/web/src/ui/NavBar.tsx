@@ -27,7 +27,7 @@ export function NavBar({ items }: { items: NavItem[] }) {
             aria-current={current ? 'page' : undefined}
           >
             <Glyph weight={current ? 'fill' : 'bold'} aria-hidden="true" />
-            {label}
+            <span className={styles.label}>{label}</span>
             {badge && (
               <span className={styles.badge}>
                 <span className="visually-hidden">{t('pending')}</span>

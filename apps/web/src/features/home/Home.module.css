@@ -60,9 +60,18 @@
   gap: var(--space-4);
 }
 
+.comebackWho > div {
+  min-width: 0;
+}
+
 .comebackWho h1 {
+  display: -webkit-box;
+  overflow: hidden;
   font: var(--type-title);
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .comebackWho p {

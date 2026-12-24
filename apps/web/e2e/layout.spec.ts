@@ -1,6 +1,7 @@
 // What only a real browser can tell: that screens keep the width of a phone.
-import { TRIANA } from './environment';
-import { expect, sawADog, test } from './fixtures';
+import { sql } from './database';
+import { SEEDED, TRIANA } from './environment';
+import { expect, sawADog, signInByCode, test } from './fixtures';
 
 test.use({ geolocation: TRIANA, permissions: ['geolocation'] });
 
@@ -42,4 +43,24 @@ test('no link wears the blue of the browser', async ({ page }) => {
     .getByRole('link')
     .evaluateAll((links) => links.map((link) => getComputedStyle(link).color));
   expect(colors).not.toContain('rgb(0, 0, 238)');
+});
+
+test('a very long name does not push the other places out of the bar', async ({ page }) => {
+  const long = 'Maximiliano Bartolomé de la Santísima Trini';
+  const rename = (from: string, to: string) =>
+    sql(`UPDATE lost_reports SET name = '${to}' WHERE name = '${from}';`);
+  rename(SEEDED.name, long);
+  try {
+    await page.goto('/es/account');
+    await signInByCode(page, 'marta@example.test');
+    await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
+    await page.goto('/es');
+    const bar = page.getByRole('navigation', { name: 'Principal' });
+    await expect(bar.getByRole('link', { name: long })).toBeVisible();
+
+    expect((await bar.boundingBox())!.height).toBeLessThan(90);
+    expect(await page.evaluate(widthOfPage)).toBe(390);
+  } finally {
+    rename(long, SEEDED.name);
+  }
 });

@@ -77,7 +77,7 @@ export function Candidates({ created, onDone }: Props) {
                   loadingLabel={t('picking')}
                   onClick={() => void pick(report.code)}
                 >
-                  {t('pick', { name })}
+                  <span className={styles.pickLabel}>{t('pick', { name })}</span>
                 </Button>
               )}
             </li>
