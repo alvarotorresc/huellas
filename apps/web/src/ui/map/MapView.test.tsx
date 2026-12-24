@@ -272,6 +272,25 @@ describe('MapView', () => {
     expect(map.easeTo).toHaveBeenCalledTimes(2);
   });
 
+  it('should be put in its place before it loads anything', async () => {
+    const focus = { key: 'spain', bounds: SPAIN_BOUNDS };
+    renderWithTexts(
+      <MapView label="Cerca" center={triana} zoom={5} focus={focus} bottomInset={200} />,
+    );
+    await vi.waitFor(() => expect(fakeMaps).toHaveLength(1));
+    const map = fakeMaps[0]!;
+
+    // No `load` yet, so no tile has been asked for.
+    expect(map.easeTo).toHaveBeenCalledWith(
+      expect.objectContaining({ padding: { top: 0, right: 0, bottom: 200, left: 0 } }),
+    );
+    expect(map.fitBounds).toHaveBeenCalledWith(SPAIN_BOUNDS, { padding: 24, duration: 0 });
+
+    await loadedMap();
+    expect(map.fitBounds).toHaveBeenCalledTimes(1);
+    expect(map.easeTo).toHaveBeenCalledTimes(1);
+  });
+
   it('should frame the bounds it is asked for', async () => {
     renderWithTexts(
       <MapView

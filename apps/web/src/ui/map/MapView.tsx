@@ -110,6 +110,25 @@ interface Pin {
 
 type State = 'loading' | 'ready' | 'failed';
 
+const duration = () => (prefersReducedMotion() ? 0 : 500);
+
+/** Centres on what is left in sight above whatever covers the bottom. */
+function pad(view: MapLibreMap, bottom: number, padded: { current: number }) {
+  // With almost everything covered there is nothing to centre.
+  if (bottom === padded.current || bottom > view.getContainer().clientHeight * 0.7) return;
+  padded.current = bottom;
+  view.easeTo({ padding: { top: 0, right: 0, bottom, left: 0 }, duration: 0 });
+}
+
+function goTo(view: MapLibreMap, target: MapFocus, ms: number) {
+  if ('bounds' in target) {
+    view.fitBounds(target.bounds, { padding: 24, duration: ms });
+  } else {
+    const { center, zoom } = target;
+    view.easeTo({ center: [center.lng, center.lat], zoom, duration: ms });
+  }
+}
+
 export function MapView({
   label,
   items = [],
@@ -147,6 +166,7 @@ export function MapView({
   const stillRef = useRef(still);
   const focusedRef = useRef<string>(undefined);
   const paddedRef = useRef(0);
+  const insetRef = useRef(bottomInset);
   const areaRef = useRef(area);
   const picking = onPick !== undefined;
 
@@ -155,6 +175,7 @@ export function MapView({
     viewRef.current = onView;
     focusRef.current = focus;
     areaRef.current = area;
+    insetRef.current = bottomInset;
   });
 
   /** Places the markers, and the zones of those drawn as a photo. */
@@ -306,6 +327,14 @@ export function MapView({
         view.touchZoomRotate.disableRotation();
         view.keyboard.disableRotation();
         const created = view;
+        // Put where it belongs before any tile is asked for: tiles of a view that
+        // nobody is going to see are the dearest thing to download.
+        pad(created, insetRef.current, paddedRef);
+        const target = focusRef.current;
+        if (target && focusedRef.current !== target.key) {
+          focusedRef.current = target.key;
+          goTo(created, target, 0);
+        }
         createMarkerRef.current = (markerElement) =>
           new maplibre.Marker({ element: markerElement, anchor: 'center' });
         mapRef.current = created;
@@ -378,16 +407,10 @@ export function MapView({
     };
   }, [theme, attempt, label, sizePicker]);
 
-  const duration = () => (prefersReducedMotion() ? 0 : 500);
-
-  // What covers the bottom is not part of the view: centre on what is left in sight.
+  // What covers the bottom is not part of the view.
   useEffect(() => {
     const view = mapRef.current;
-    if (state !== 'ready' || !view || bottomInset === paddedRef.current) return;
-    // With almost everything covered there is nothing to centre.
-    if (bottomInset > view.getContainer().clientHeight * 0.7) return;
-    paddedRef.current = bottomInset;
-    view.easeTo({ padding: { top: 0, right: 0, bottom: bottomInset, left: 0 }, duration: 0 });
+    if (state === 'ready' && view) pad(view, bottomInset, paddedRef);
   }, [bottomInset, state]);
 
   const focusKey = focus?.key;
@@ -396,12 +419,7 @@ export function MapView({
     const target = focusRef.current;
     if (state !== 'ready' || !view || !target || focusedRef.current === target.key) return;
     focusedRef.current = target.key;
-    if ('bounds' in target) {
-      view.fitBounds(target.bounds, { padding: 24, duration: duration() });
-    } else {
-      const { center: to, zoom: level } = target;
-      view.easeTo({ center: [to.lng, to.lat], zoom: level, duration: duration() });
-    }
+    goTo(view, target, duration());
   }, [focusKey, state]);
 
   // A zone being placed stays under the finger: only a new size moves the camera.
