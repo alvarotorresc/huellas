@@ -28,6 +28,8 @@ export interface Described {
 
 export type SightingKind = 'SEEN' | 'IN_CUSTODY';
 
+export type Trait = 'what' | 'size' | 'color' | 'coat' | 'collar' | 'marks';
+
 export function useAnimalText() {
   const locale = useLocale();
   const t = useTranslations('animal');
@@ -54,6 +56,11 @@ export function useAnimalText() {
       : first;
   };
 
+  const marksOf = ({ marks = [] }: Described) =>
+    marks
+      .filter((mark) => mark !== 'OTHER')
+      .map((mark) => catalog.marks.values[mark].toLocaleLowerCase(locale));
+
   /** Coat, collar and marks, each as a sentence. */
   const details = (animal: Described): string[] => {
     const sentences: string[] = [];
@@ -68,13 +75,45 @@ export function useAnimalText() {
         sentences.push(t('collarOf', { color: word }));
       }
     }
-    const marks = (animal.marks ?? [])
-      .filter((mark) => mark !== 'OTHER')
-      .map((mark) => catalog.marks.values[mark].toLocaleLowerCase(locale));
+    const marks = marksOf(animal);
     if (marks.length) {
       sentences.push(t('marks', { list: new Intl.ListFormat(locale).format(marks) }));
     }
     return sentences;
+  };
+
+  /** What to look at to know it, one line each. Only what somebody wrote down. */
+  const traits = (animal: Described): { key: Trait; value: string }[] => {
+    const sex = sexOf(animal.sex);
+    const breed = animal.breedKey && catalog.breeds[animal.species][animal.breedKey];
+    const marks = marksOf(animal);
+    const { collar, collarColor } = animal;
+    const plain = !collarColor || collarColor === 'OTHER';
+    const rows: [Trait, string | null | undefined][] = [
+      ['what', breed && `${noun(animal)}, ${breed.toLocaleLowerCase(locale)}`],
+      ['size', animal.size && t('size', { size: animal.size, sex })],
+      [
+        'color',
+        new Intl.ListFormat(locale).format(
+          (animal.colors ?? []).map((color) => t('color', { color, sex })),
+        ),
+      ],
+      ['coat', animal.coatLength && catalog.coatLengths.values[animal.coatLength]],
+      [
+        'collar',
+        collar === 'NO'
+          ? t('trait.noCollar')
+          : collar === 'YES'
+            ? plain
+              ? t('trait.someCollar')
+              : catalog.collarColors.values[collarColor]
+            : null,
+      ],
+      ['marks', marks.length ? new Intl.ListFormat(locale).format(marks) : null],
+    ];
+    return rows.flatMap(([key, value]) =>
+      value ? [{ key, value: value.charAt(0).toLocaleUpperCase(locale) + value.slice(1) }] : [],
+    );
   };
 
   /** The name, or what it is and what happened to it. */
@@ -82,7 +121,7 @@ export function useAnimalText() {
     animal.name ??
     t('unnamed', { noun: noun(animal), kind: kind ?? 'LOST', sex: sexOf(animal.sex) });
 
-  return { noun, summary, details, titleOf, sexOf };
+  return { noun, summary, details, traits, titleOf, sexOf };
 }
 
 /** When something happened, as the lists and the pages say it. */

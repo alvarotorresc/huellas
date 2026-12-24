@@ -14,7 +14,7 @@
 
 @media (min-width: 621px) {
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min, 16rem)), 1fr));
     gap: 1.4rem 1.25rem;
   }
 }

@@ -2,23 +2,27 @@
 // the server rendering of the web and the client of the packaged app.
 import { PUBLIC_PAGE_TEXTS } from '@huellas/shared';
 import type { Locale, OpenPublicLostReport, PublicLostReport } from '@huellas/shared';
-import { Eye, Printer, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
+import { Eye, HandHeart, Printer } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { Breadcrumbs } from '../../ui/Breadcrumbs';
 import { ButtonLink } from '../../ui/Button';
+import { MoneyNotice } from '../../ui/Notice';
+import { NumberedSteps } from '../../ui/NumberedSteps';
 import { Homecoming } from '../../ui/pack/Homecoming';
-import { Photo } from '../../ui/Photo';
 import { StatusTag } from '../../ui/StatusTag';
 import { Complain } from '../complaints/Complain';
 import { SaveButton } from '../saved/SaveButton';
 import { useAnimalText, useWhen } from '../animal/describe';
-import { photoSource } from '../animal/photo';
+import { Traits } from '../animal/Traits';
 import { useRoutes } from '../shell/routes';
 import { Shell } from '../shell/Shell';
+import { Gallery } from './Gallery';
+import { NearbyReports } from './NearbyReports';
 import { PhoneReveal } from './PhoneReveal';
 import styles from './Report.module.css';
 import { useShareMessage } from './share';
-import { ShareActions, ShareButton, WhatsappLink } from './ShareActions';
+import { ShareButton, WhatsappLink } from './ShareActions';
 import { ZoneMap } from './ZoneMap';
 
 export function ReportView({ report }: { report: PublicLostReport }) {
@@ -48,15 +52,20 @@ function FoundReport({ report, name }: { report: PublicLostReport; name: string 
   return (
     <Shell>
       <div className={styles.homecoming}>
-        <Homecoming name={name}>
+        <Homecoming
+          name={name}
+          actions={
+            <>
+              <ButtonLink inline href={routes.explore}>
+                {t('back')}
+              </ButtonLink>
+              <WhatsappLink {...message} />
+              <ShareButton {...message} />
+            </>
+          }
+        >
           {body} {t('closedThanks')}
         </Homecoming>
-        <div className={styles.after}>
-          <ShareActions {...message} />
-          <Link href={routes.explore} className={styles.textLink}>
-            {t('back')}
-          </Link>
-        </div>
       </div>
     </Shell>
   );
@@ -87,49 +96,28 @@ export function NotAvailable() {
 
 function OpenReport({ report }: { report: OpenPublicLostReport }) {
   const t = useTranslations('report');
+  const labels = useTranslations('animal.trait');
   const routes = useRoutes();
   const animal = useAnimalText();
   const when = useWhen();
   const message = useShareMessage()(report);
   const name = report.name ?? animal.titleOf(report);
-  const [main, ...others] = report.photos;
   const moment = when.full(report.lostAt, report.location);
+  const sex = animal.sexOf(report.sex);
+  const traits = [
+    ...animal.traits(report).map(({ key, value }) => ({ label: labels(key), value })),
+    ...(report.chipLast4
+      ? [{ label: labels('chip'), value: t('chipValue', { digits: report.chipLast4 }) }]
+      : []),
+  ];
 
   return (
     <Shell>
       <article className={styles.report}>
-        {/* On a phone the two columns melt into one, in the order of `order`. */}
-        <div className={styles.column}>
-          <div className={styles.pictures}>
-            {main && (
-              <Photo
-                {...photoSource(main, 'full')}
-                alt={t('photoAlt', { name })}
-                className={styles.hero}
-                priority
-              />
-            )}
-            {others.length > 0 && (
-              <ul className={styles.others} aria-label={t('photos', { name })}>
-                {others.map((photo) => (
-                  <li key={photo.id}>
-                    <Photo {...photoSource(photo)} alt={t('photoAlt', { name })} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+        <Breadcrumbs path={[{ label: t('toMap'), href: routes.explore }]} />
+        <div className={styles.columns}>
+          <Gallery photos={report.photos} name={name} />
 
-          <div className={styles.place}>
-            <ZoneMap zone={report.location} label={t('mapLabel')} />
-            <p className={styles.zone}>
-              <ShieldCheck weight="bold" aria-hidden="true" />
-              {report.areaLabel ? t('zoneArea', { area: report.areaLabel }) : t('zone')}
-            </p>
-          </div>
-        </div>
-
-        <div className={styles.column}>
           <div className={styles.story}>
             <StatusTag status="lost" sex={report.sex} />
             <h1>
@@ -137,43 +125,85 @@ function OpenReport({ report }: { report: OpenPublicLostReport }) {
                 ? t('lostTitle', { name: report.name })
                 : t('lostTitleUnnamed', { species: report.species })}
             </h1>
-            <p>{[`${animal.summary(report)}.`, ...animal.details(report)].join(' ')}</p>
-            {report.marksNote && <p>{report.marksNote}</p>}
-            <p className={styles.when}>
+            <p className={styles.lead}>
               {report.areaLabel
                 ? t('lostLine', { ...moment, area: report.areaLabel })
                 : t('lostLineNoArea', { ...moment })}
             </p>
-            {report.chipLast4 && (
-              <p className={styles.quiet}>{t('chip', { digits: report.chipLast4 })}</p>
-            )}
-          </div>
-
-          <div className={styles.actions}>
-            <ButtonLink
-              icon={<Eye weight="bold" aria-hidden="true" />}
-              href={routes.seenReport(report.code)}
-            >
-              {t('seen')}
-            </ButtonLink>
-            <div className={styles.pair}>
-              <ShareButton {...message} />
-              <SaveButton code={report.code} />
+            <div className={styles.actions}>
+              <ButtonLink
+                inline
+                icon={<Eye weight="bold" aria-hidden="true" />}
+                href={routes.seenReport(report.code)}
+              >
+                {t('seen')}
+              </ButtonLink>
+              <ButtonLink
+                inline
+                variant="secondary"
+                icon={<HandHeart weight="bold" aria-hidden="true" />}
+                href={routes.seenReport(report.code)}
+              >
+                {t('holding', { sex })}
+              </ButtonLink>
+              {report.hasPhone && <PhoneReveal code={report.code} />}
             </div>
-            {report.hasPhone && <PhoneReveal code={report.code} />}
-            <p className={styles.quietCentre}>{t('noAccount')}</p>
-          </div>
+            <p className={styles.quiet}>{t('noAccount')}</p>
 
-          <div className={styles.spread}>
-            <WhatsappLink {...message} />
-            <Link href={routes.poster(report.code)} className={styles.textLink}>
-              <Printer weight="bold" aria-hidden="true" />
-              {t('poster')}
-            </Link>
-            <p className={styles.quiet}>{t('code', { code: report.code })}</p>
-            <Complain target={{ reportCode: report.code }} />
+            {(traits.length > 0 || report.marksNote) && (
+              <section className={styles.recognise}>
+                <h2>{t('recognise', { sex })}</h2>
+                <Traits rows={traits} />
+                {report.marksNote && <p>{report.marksNote}</p>}
+              </section>
+            )}
+            <MoneyNotice>
+              <p>
+                <Link href={routes.guide('scams')}>{t('scams')}</Link>
+              </p>
+            </MoneyNotice>
           </div>
         </div>
+
+        <div className={styles.columns}>
+          <section className={styles.part}>
+            <h2>{t('whereTitle')}</h2>
+            <p className={styles.muted}>{t('zone')}</p>
+            <ZoneMap zone={report.location} label={t('mapLabel')} />
+          </section>
+
+          <section className={styles.part}>
+            <h2>
+              {report.name ? t('ifSeenTitle', { name: report.name }) : t('ifSeenUnnamed', { sex })}
+            </h2>
+            <NumberedSteps
+              steps={[
+                { title: t('ifSeen.calm'), body: t('ifSeen.calmBody') },
+                { title: t('ifSeen.photo'), body: t('ifSeen.photoBody', { sex }) },
+                { title: t('ifSeen.tell'), body: t('ifSeen.tellBody') },
+              ]}
+            />
+            <h3>{t('passOn')}</h3>
+            <div className={styles.passOn}>
+              <WhatsappLink small {...message} />
+              <ShareButton small {...message} />
+              <ButtonLink
+                inline
+                small
+                variant="secondary"
+                icon={<Printer weight="bold" aria-hidden="true" />}
+                href={routes.poster(report.code)}
+              >
+                {t('poster')}
+              </ButtonLink>
+              <SaveButton small code={report.code} />
+            </div>
+            <p className={styles.quiet}>{t('code', { code: report.code })}</p>
+            <Complain target={{ reportCode: report.code }} />
+          </section>
+        </div>
+
+        <NearbyReports code={report.code} zone={report.location} />
       </article>
     </Shell>
   );

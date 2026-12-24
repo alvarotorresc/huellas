@@ -58,6 +58,7 @@ export function PhoneReveal({ code }: { code: string }) {
         </>
       ) : (
         <Button
+          inline
           variant="secondary"
           loading={asking}
           loadingLabel={t('phoneLoading')}

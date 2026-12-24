@@ -67,33 +67,6 @@
   font: var(--type-data);
 }
 
-.save {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 8px 18px;
-  border-radius: var(--radius-control);
-  font: var(--type-button);
-  text-decoration: none;
-  transition: transform var(--duration-press) var(--ease-out);
-}
-
-.save {
-  box-shadow: inset 0 0 0 2px var(--color-border);
-  color: var(--color-text);
-}
-
-.save svg {
-  width: 24px;
-  height: 24px;
-}
-
-.save:active {
-  transform: scale(var(--press-scale));
-}
-
 .error:empty {
   display: none;
 }
