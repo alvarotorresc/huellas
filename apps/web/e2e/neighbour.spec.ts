@@ -41,8 +41,23 @@ test('nothing asks for the location until it is wanted', async ({ page }) => {
 });
 
 test('no screen spills sideways, from a small phone to a desktop', async ({ page }) => {
-  const paths = ['/es', '/es/explore', '/es/sighting', `/${SEEDED.code}`, '/es/lost', '/e'];
-  for (const width of [360, 390, 768, 1440]) {
+  // One of the widest screens takes its time to draw.
+  test.slow();
+  const paths = [
+    '/es',
+    '/es/explore',
+    '/es/sighting',
+    `/${SEEDED.code}`,
+    '/es/lost',
+    '/e',
+    '/es/how-it-works',
+    '/es/help',
+    '/es/help/scams',
+    '/es/transparency',
+    '/es/privacy',
+    '/es/credits',
+  ];
+  for (const width of [360, 390, 768, 1440, 3440]) {
     await page.setViewportSize({ width, height: 844 });
     for (const path of paths) {
       await page.goto(path);
