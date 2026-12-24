@@ -98,7 +98,7 @@ export function AnimalForm({ values, onChange, fixedSpecies, missingSpecies }: P
         maxLength={50}
         onChange={(event) => set({ name: event.target.value })}
       />
-      <ColorPicker value={values.colors} onChange={(colors) => set({ colors })} />
+      <ColorPicker plain value={values.colors} onChange={(colors) => set({ colors })} />
       <ChipGroup
         label={t('size')}
         showLabel
@@ -106,7 +106,7 @@ export function AnimalForm({ values, onChange, fixedSpecies, missingSpecies }: P
         onChange={(size) => set({ size: size === '' ? undefined : size })}
         options={[
           ...SIZES.map((value) => ({ value, label: texts.sizes.values[value] })),
-          { value: '' as const, label: texts.sizes.absent },
+          { value: '' as const, label: t('unknown') },
         ]}
       />
       <ChipGroup
@@ -116,7 +116,7 @@ export function AnimalForm({ values, onChange, fixedSpecies, missingSpecies }: P
         onChange={(sex) => set({ sex: sex === '' ? undefined : sex })}
         options={[
           ...SEXES.map((value) => ({ value, label: texts.sexes.values[value] })),
-          { value: '' as const, label: texts.sexes.absent },
+          { value: '' as const, label: t('unknown') },
         ]}
       />
       <div className={styles.age}>
