@@ -22,16 +22,25 @@ const OWN_LIMITS: readonly NotificationKey[] = [
 export const isRationed = (row: Notification): boolean =>
   !OWN_LIMITS.includes(row.key) && row.recipientShelterId === null;
 
-/** Whose doing a message is: an account, a shelter or else what it is about. */
+/**
+ * Whose doing a message is: an account, a shelter or else what it is about. It is
+ * what a stranger must not be able to use up for somebody else.
+ */
 async function causeOf(tx: Tx, row: Notification, params: Record<string, string>): Promise<string> {
+  // Anybody who knows the address can ask for links, which must not hold back the
+  // question about the same sighting.
+  if (row.key === 'SIGHTING_MAGIC_LINK') return linkCause(row.entityId);
   if (params.lostReportId) {
     const report = await tx.lostReport.findUnique({
       where: { id: params.lostReportId },
       select: { ownerUserId: true },
     });
-    if (report?.ownerUserId) return `account:${report.ownerUserId}`;
+    // What the owner is told about their own report is somebody else's doing.
+    const owner = report?.ownerUserId;
+    if (owner && owner !== row.recipientUserId) return `account:${owner}`;
   }
-  if (row.entityType === 'TRANSFER') {
+  // The answer to a handover is for whoever asked for it, one for each.
+  if (row.entityType === 'TRANSFER' && row.key !== 'TRANSFER_RESOLVED') {
     const transfer = await tx.transfer.findUnique({ where: { id: row.entityId! } });
     const shelterId = transfer?.toShelterId ?? transfer?.fromShelterId;
     if (shelterId) return `shelter:${shelterId}`;
@@ -41,6 +50,28 @@ async function causeOf(tx: Tx, row: Notification, params: Record<string, string>
     if (member) return `shelter:${member.shelterId}`;
   }
   return `${row.entityType}:${row.entityId}`;
+}
+
+/** What an address got in the last day, and how much of it from one cause. */
+async function gotToday(tx: Tx, toDigest: string, causedBy: string, since: Date) {
+  const [counts] = await tx.$queryRaw<[{ sent: number; theirs: number }]>`
+    SELECT count(*)::int AS sent,
+           count(*) FILTER (WHERE caused_by = ${causedBy})::int AS theirs
+    FROM notifications
+    WHERE to_digest = ${toDigest} AND sent_at > ${since.toISOString()}::timestamptz`;
+  return counts;
+}
+
+const isFull = ({ sent, theirs }: { sent: number; theirs: number }) =>
+  theirs > 0 && sent >= QUOTAS.mailsPerAddressPerDay;
+
+const linkCause = (sightingId: string | null) => `link:${sightingId}`;
+
+const dayBefore = (now: Date) => new Date(now.getTime() - 24 * 60 * 60 * 1000);
+
+/** Whether an email with another link to this sighting would be held back now. */
+export async function linkWouldWait(tx: Tx, toDigest: string, sightingId: string) {
+  return isFull(await gotToday(tx, toDigest, linkCause(sightingId), dayBefore(new Date())));
 }
 
 /**
@@ -56,11 +87,6 @@ export async function rationOf(
 ): Promise<{ causedBy: string; full: boolean }> {
   const causedBy = await causeOf(tx, row, params);
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`mail:${toDigest}`}, 0))`;
-  const since = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-  const [{ sent, theirs }] = await tx.$queryRaw<[{ sent: number; theirs: number }]>`
-    SELECT count(*)::int AS sent,
-           count(*) FILTER (WHERE caused_by = ${causedBy})::int AS theirs
-    FROM notifications
-    WHERE to_digest = ${toDigest} AND sent_at > ${since.toISOString()}::timestamptz`;
-  return { causedBy, full: sent >= QUOTAS.mailsPerAddressPerDay && theirs > 0 };
+  const counts = await gotToday(tx, toDigest, causedBy, dayBefore(now));
+  return { causedBy, full: isFull(counts) };
 }
