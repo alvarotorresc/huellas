@@ -101,7 +101,9 @@ export function MatchSummary({ match, claim }: { match: ShelterMatch; claim: Cla
           </span>
         </p>
       </div>
-      {score !== null && <MatchExplanation score={score} hint={t('clue')} {...reasons} />}
+      {score !== null && (
+        <MatchExplanation score={score} hint={t(match.claim ? 'clueClaim' : 'clue')} {...reasons} />
+      )}
       {match.claim ? (
         <Answer match={match} claim={claim} name={name} />
       ) : (

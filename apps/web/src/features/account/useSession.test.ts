@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchMe } from '../../api/account';
-import { keepSecretsIn, sessionEnded } from '../../api/credentials';
+import { keepSecretsIn, SESSION_READ, sessionEnded } from '../../api/credentials';
 import { emptyLoss, loadLoss, saveLoss } from '../../drafts/loss-draft';
 import { loadDraft, saveDraft } from '../../drafts/sighting-draft';
 import { fakeApi } from '../../testing/fake-api';
@@ -82,6 +82,24 @@ describe('a session that the phone has not handed over', () => {
     });
 
     expect(result.current).toBeNull();
+  });
+
+  it('should show as signed in once the phone hands it over late', async () => {
+    let unanswered = true;
+    keepSecretsIn({ ...unread, unread: () => unanswered });
+    fakeApi({ 'GET /api/v1/me': { data: { id: '1', email: 'marta@example.test' } } });
+    signedIn({ email: 'marta@example.test' });
+    const { result } = renderHook(() => useSession());
+    // Whatever the first reading had to say has been said.
+    await act(() => Promise.resolve());
+    expect(result.current).toBeNull();
+
+    act(() => {
+      unanswered = false;
+      window.dispatchEvent(new Event(SESSION_READ));
+    });
+
+    expect(result.current).toEqual({ email: 'marta@example.test' });
   });
 
   it('should show as signed out without ending it', async () => {

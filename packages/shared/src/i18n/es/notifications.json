@@ -150,11 +150,11 @@
   "SHELTER_ADOPTION_INTEREST": {
     "available": {
       "title": "Alguien quiere adoptar a {name}",
-      "body": "Datos de la persona interesada: {details}. Responded directamente a este correo."
+      "body": "Responded directamente a este correo. Datos de la persona interesada: {details}"
     },
     "reserved": {
       "title": "Alguien quiere adoptar a {name}",
-      "body": "{name} tiene una reserva; esta persona se apunta por si se cae. Datos: {details}. Responded directamente a este correo."
+      "body": "{name} tiene una reserva; esta persona se apunta por si se cae. Responded directamente a este correo. Datos: {details}"
     }
   },
   "SHELTER_FROZEN": {

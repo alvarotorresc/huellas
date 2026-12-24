@@ -94,6 +94,7 @@
     "doubts": "No cuadra o no se sabe",
     "yourAnimal": "tu animal",
     "heldTitle": "Alguien tiene {sex, select, female {una} other {un}} {noun} que se parece a {name}",
+    "shelterTitle": "{shelter} tiene {sex, select, female {una} other {un}} {noun} que se parece a {name}",
     "seenTitle": "Han visto {sex, select, female {una} other {un}} {noun} en {place}",
     "seenTitleNowhere": "Han visto {sex, select, female {una} other {un}} {noun}",
     "held": "Lo tiene alguien",
@@ -279,6 +280,7 @@
   "sightingView": {
     "seen": "Visto el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
     "held": "Recogido el {day} {oneOClock, select, one {a la} other {a las}} {time}. Alguien lo tiene consigo.",
+    "heldBy": "Recogido el {day} {oneOClock, select, one {a la} other {a las}} {time}. Lo tiene <link>{name}</link>.",
     "comment": "Lo que contó quien avisó",
     "note": "Señas escritas",
     "loading": "Abriendo el aviso…",
@@ -588,7 +590,7 @@
     "delete": "Borrar mi cuenta",
     "deleteTitle": "Borrar tu cuenta",
     "deleteIntro": "Esto es lo que pasa. No se puede deshacer.",
-    "deleteReports": "{count, plural, one {Tu anuncio se cierra y deja de verse.} other {Tus # anuncios se cierran y dejan de verse.}}",
+    "deleteReports": "{count, plural, one {Tu anuncio deja de verse. Si sigue abierto, se cierra.} other {Tus # anuncios dejan de verse. Los que sigan abiertos se cierran.}}",
     "deleteSightings": "{count, plural, one {Tu aviso se queda, sin tu nombre ni tu contacto.} other {Tus # avisos se quedan, sin tu nombre ni tu contacto.}}",
     "deleteAnimals": "{count, plural, one {La ficha de tu animal se vacía.} other {Las fichas de tus # animales se vacían.}}",
     "deleteZones": "{count, plural, one {Tu zona de alerta se borra.} other {Tus # zonas de alerta se borran.}}",
@@ -839,6 +841,7 @@
     "phoneSaved": "Número guardado.",
     "phoneRemoved": "Ya no se muestra. Quien lo pidió antes lo sigue teniendo.",
     "heldAt": "{time}, lo tiene alguien",
+    "shelterAt": "{time}, lo tiene una protectora",
     "seenAt": "{time}",
     "askedAt": "{time}, esperando permiso",
     "reachTitle": "Ya puedes contactar",
@@ -873,6 +876,8 @@
   },
   "landing": {
     "title": "Un momento",
+    "signInTitle": "Entra para verlo",
+    "signInLead": "Usa el correo de tu cuenta.",
     "goneTitle": "Esto ya no está disponible",
     "opening": "Abriendo…",
     "failed": "No hemos podido abrirlo",
@@ -1238,6 +1243,7 @@
     "phoneInvalid": "Revisa el teléfono: nueve cifras, o con el prefijo del país.",
     "moreAbout": "Más datos",
     "clue": "Es una pista. Lo decide su familia.",
+    "clueClaim": "Es una pista. Compruébalo en persona.",
     "touchFace": "Toca su cara, para que no se corte",
     "thisAnimal": "este animal",
     "claim": {
@@ -1820,7 +1826,7 @@
       "of": "{count} de {total}",
       "hours": "{hours} h",
       "reports": "{count, plural, one {en # anuncio} other {en # anuncios}}",
-      "delivery": "{delivered} entregados, {opened} abiertos",
+      "delivery": "{delivered, plural, one {# entregado} other {# entregados}}, {opened, plural, one {# abierto} other {# abiertos}}",
       "active": "{count, plural, one {# activa} other {# activas}}",
       "names": {
         "reunions": "Animales que han vuelto a casa gracias a un aviso",

@@ -40,6 +40,7 @@ interface Props {
 function timeKey({ contactRequest, shelterClaim, sighting }: OwnerMatch) {
   if (shelterClaim) return `claimAt.${shelterClaim.state}` as const;
   if (contactRequest?.state === 'WAITING') return 'askedAt' as const;
+  if (sighting.shelter) return 'shelterAt' as const;
   return sighting.inCustody ? ('heldAt' as const) : ('seenAt' as const);
 }
 

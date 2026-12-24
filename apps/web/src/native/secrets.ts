@@ -1,7 +1,8 @@
 // The session token and the key of the device, held in memory and kept by the
 // phone. Nothing of it is written where a backup or a file browser reaches.
+import { SESSION_READ } from '../api/credentials';
 import type { SecretStore } from '../api/credentials';
-import { inTime, NoAnswer } from './answer';
+import { inTime } from './answer';
 import type { VaultPlugin } from './plugins';
 
 export const SECRET_NAMES = ['session-token', 'device-key'];
@@ -10,19 +11,19 @@ export function vaultSecrets(vault: VaultPlugin): SecretStore {
   const held = new Map<string, string>();
   /** Written or removed since the start: what is read late must not undo it. */
   const changed = new Set<string>();
-  /** Given up on without an answer: the phone may still keep it. */
-  const unanswered = new Set<string>();
+  /** Given up on, without an answer or with a failure: the phone may still keep it. */
+  const missed = new Set<string>();
 
   const readOne = (name: string) =>
     inTime(() =>
       vault.get({ name }).then(({ value }) => {
-        // Also when it arrives after it was given up.
-        unanswered.delete(name);
         if (value !== null && !changed.has(name)) held.set(name, value);
+        // It arrived after it was given up: the screens are told.
+        if (missed.delete(name)) window.dispatchEvent(new Event(SESSION_READ));
       }),
-    ).catch((error: unknown) => {
-      if (error instanceof NoAnswer) unanswered.add(name);
-      // A keystore that fails: the person signs in again; nothing else is lost.
+    ).catch(() => {
+      // The person is signed out for this visit, and nothing kept is erased.
+      missed.add(name);
     });
 
   const ready: Promise<void> = Promise.all(SECRET_NAMES.map(readOne)).then(() => undefined);
@@ -38,7 +39,7 @@ export function vaultSecrets(vault: VaultPlugin): SecretStore {
   return {
     ready,
     read: (name) => held.get(name) ?? null,
-    unread: (name) => unanswered.has(name) && !changed.has(name),
+    unread: (name) => missed.has(name) && !changed.has(name),
     write(name, value) {
       changed.add(name);
       held.set(name, value);

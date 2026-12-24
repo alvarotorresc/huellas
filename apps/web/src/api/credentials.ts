@@ -6,6 +6,8 @@ import { readStored, removeStored, writeStored } from './storage';
 const TOKEN = 'session-token';
 const DEVICE_KEY = 'device-key';
 export const SESSION_ENDED = 'session-ended';
+/** The phone handed over, late, a secret that had been given up on. */
+export const SESSION_READ = 'session-read';
 
 /** Where the two secrets live. The Android app puts the store of the phone here. */
 export interface SecretStore {

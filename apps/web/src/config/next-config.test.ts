@@ -20,6 +20,7 @@ describe('nextConfig', () => {
     it('should answer the short address of a poster with the page of the report', async () => {
       await expect(nextConfig('server').rewrites?.()).resolves.toEqual([
         { source: '/:code(H-[0-9A-Za-z]{5,8})', destination: '/es/:code' },
+        { source: '/:code(H-[0-9A-Za-z]{5,8})/poster', destination: '/es/:code/poster' },
       ]);
     });
 

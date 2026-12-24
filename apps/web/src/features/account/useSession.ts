@@ -4,7 +4,13 @@ import type { Me } from '@huellas/shared';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { fetchMe, logout } from '../../api/account';
 
-import { credentialsReady, forgetToken, SESSION_ENDED, sessionUnread } from '../../api/credentials';
+import {
+  credentialsReady,
+  forgetToken,
+  SESSION_ENDED,
+  SESSION_READ,
+  sessionUnread,
+} from '../../api/credentials';
 import { readStored, removeStored, writeStored } from '../../api/storage';
 import { clearLoss } from '../../drafts/loss-draft';
 import { clearDraft } from '../../drafts/sighting-draft';
@@ -61,11 +67,13 @@ function subscribe(changed: () => void): () => void {
   // Coming back from the mail application: the link may have signed in elsewhere.
   document.addEventListener('visibilitychange', changed);
   window.addEventListener(SESSION_ENDED, sessionLost);
+  window.addEventListener(SESSION_READ, changed);
   return () => {
     listeners.delete(changed);
     window.removeEventListener('storage', changed);
     document.removeEventListener('visibilitychange', changed);
     window.removeEventListener(SESSION_ENDED, sessionLost);
+    window.removeEventListener(SESSION_READ, changed);
   };
 }
 

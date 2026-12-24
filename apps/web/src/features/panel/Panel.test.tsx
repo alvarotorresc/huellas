@@ -577,6 +577,9 @@ describe('the small rules of the panel', () => {
     show('tab=owners');
 
     expect(await screen.findByText('Urgente: ha dado el número de chip entero.')).toBeTruthy();
+    // The shelter answers this one: nothing may say the family decides.
+    expect(screen.queryByText(/Lo decide su familia/)).toBeNull();
+    expect(screen.getByText('Es una pista. Compruébalo en persona.')).toBeTruthy();
     await press('Es suyo');
     expect(api.of(ACCEPT)).toHaveLength(0);
     expect(screen.getByText(/La ficha queda como reclamada/)).toBeTruthy();
