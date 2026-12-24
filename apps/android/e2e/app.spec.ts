@@ -106,7 +106,7 @@ test.describe('opened by a notification', () => {
 
     await expect(page).toHaveURL(`${APP_URL}/n?id=00000000-0000-4000-8000-000000000000`);
     // There is no such notification, which is what the page says.
-    await expect(page.getByText('Esto ya no está disponible.')).toBeVisible();
+    await expect(page.getByText('Esto ya no está disponible')).toBeVisible();
   });
 });
 
