@@ -22,11 +22,6 @@ import type { Check } from '../rate-limit/index.js';
 import { targetOf, WAITING } from './targets.js';
 import type { ContentKind } from './targets.js';
 
-const DAY_SECONDS = 24 * 60 * 60;
-/** An account has a ration of its own, so that a shared network cannot use it up. */
-const PER_ACCOUNT = { bucket: 'complaint-account', limit: 10, windowSeconds: DAY_SECONDS };
-/** The same person saying the same thing again adds nothing to the queue. */
-const PER_TARGET = { bucket: 'complaint-target', limit: 1, windowSeconds: 30 * DAY_SECONDS };
 /** Answered for a report that was already made, which is not told apart. */
 const NOTHING_NEW = '00000000-0000-0000-0000-000000000000';
 
@@ -110,18 +105,18 @@ export class ComplaintIntakeService {
     { id }: Target,
   ): Promise<bigint[] | null> {
     const again: Check[] = userId
-      ? [{ rule: PER_TARGET, subject: `account:${userId}:${id}` }]
+      ? [{ rule: LIMITS.complaintPerTarget, subject: `account:${userId}:${id}` }]
       : this.limits
-          .forOrigin(request, PER_TARGET)
+          .forOrigin(request, LIMITS.complaintPerTarget)
           .map((check) => ({ ...check, subject: `${check.subject}:${id}` }));
     if (await this.limits.isExhausted(again)) return null;
 
     const allowance: Check[] = userId
-      ? [{ rule: PER_ACCOUNT, subject: userId }]
+      ? [{ rule: LIMITS.complaintPerAccount, subject: userId }]
       : this.limits.forOrigin(request, LIMITS.complaintPerOrigin);
     const outcome = await this.limits.consume([...allowance, ...again]);
     if (outcome.ok) return outcome.ids;
-    if (outcome.bucket === PER_TARGET.bucket) return null;
+    if (outcome.bucket === LIMITS.complaintPerTarget.bucket) return null;
 
     this.logger.warn({ bucket: outcome.bucket }, 'Rate limit reached');
     request.res?.setHeader('Retry-After', outcome.retryAfterSeconds);

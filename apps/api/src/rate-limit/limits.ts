@@ -20,6 +20,18 @@ function rule(bucket: string, limit: number, windowSeconds: number, distinct?: b
  */
 export const SITE_SHARE = 3;
 
+/*
+ * Every allowance and quota of the API is defined in this file, and each one has
+ * to pass two questions before it is added: does it stop whoever abuses it, and
+ * can anybody use it up to leave an innocent person without the service?
+ *
+ * An allowance is counted for whoever spends it. Where others can spend it too
+ * (an address shared behind one connection, an inbox anybody can type, what
+ * everybody shares), running out has to degrade rather than refuse: something
+ * slower or later, or a part kept for whom it is meant for. `limits.test.ts`
+ * says, for each of them, whose it is and who else can spend it.
+ */
+
 /** Sliding windows. The subject of each rule is named in the key. */
 export const LIMITS = {
   /** Asking for a code or a link. Per email and origin, so nobody spends another's. */
@@ -75,6 +87,27 @@ export const LIMITS = {
   interestPerOrigin: rule('interest-origin', 3, DAY),
   interestPerAnimal: rule('interest-animal', 1, DAY),
   complaintPerOrigin: rule('complaint-origin', 5, DAY),
+  /** An account has a ration of its own, so that a shared network cannot use it up. */
+  complaintPerAccount: rule('complaint-account', 10, DAY),
+  /** The same person saying the same thing again adds nothing to the queue. */
+  complaintPerTarget: rule('complaint-target', 1, 30 * DAY),
+  waitlistPerOrigin: rule('waitlist-origin', 3, DAY),
+  /**
+   * What a shelter does that writes to somebody, all of it counted for the
+   * shelter: nobody outside it can use any of it up.
+   */
+  invitationPerShelter: rule('shelter-invite', 20, DAY),
+  handoverPerShelter: rule('shelter-handover', 5, DAY),
+  /** Guesses of the code of a profile, per account. */
+  animalCodePerAccount: rule('animal-code', 10, HOUR),
+  /**
+   * Wrong codes typed in a row, for one address from one place, and from a place
+   * whatever the addresses. The wait and the first figure are configurable.
+   */
+  codeAttempt: rule('code-attempt', 5, 15 * MINUTE),
+  codeAttemptPerOrigin: rule('code-attempt-origin', 20, 15 * MINUTE),
+  /** Emails with a code or a link a day, to everybody together. Configurable. */
+  signInMail: rule('sign-in-mail', 200, DAY),
   magicLinkPerSighting: rule('magic-sighting', 3, DAY),
   magicLinkPerOrigin: rule('magic-origin', 5, DAY),
   codeSearch: rule('code-search', 20, MINUTE),
@@ -96,3 +129,14 @@ export const DEFAULT_LIMIT = rule('default', 120, MINUTE);
  * would otherwise use up the allowance of the requests that matter.
  */
 export const MEDIA_LIMIT = rule('media', 1200, MINUTE);
+
+/** Quotas counted from the records themselves rather than from a window of hits. */
+export const QUOTAS = {
+  /** Going back and forth writes to whoever reported each time, so it has a bound. */
+  acceptsPerMatchPerDay: 3,
+  /**
+   * Urgent messages about one report that leave at once in a day. Anybody can report
+   * a sighting from the page of a report, so past these they are grouped by the hour.
+   */
+  urgentAtOncePerReport: 5,
+} as const;

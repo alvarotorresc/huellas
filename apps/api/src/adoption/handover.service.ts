@@ -19,16 +19,13 @@ import type { NotificationPort } from '../common/ports/notification.port.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { appKey, RateLimitService } from '../rate-limit/index.js';
+import { appKey, LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { ShelterAnimalsService } from './shelter-animals.service.js';
 
 export const WEB_ORIGIN = Symbol('WebOrigin');
 
 /** Tells the link apart from the others that share the same address. */
 const LINK_PREFIX = 'a.';
-
-/** Guesses, per account. */
-export const CODE_ATTEMPTS = { bucket: 'animal-code', limit: 10, windowSeconds: 3600 };
 
 const invalid = () => new AppError('TRANSFER_CODE_INVALID', 400);
 
@@ -120,7 +117,7 @@ export class HandoverService {
   /** The profile changes hands, whole and with its history. */
   async accept(request: Request, userId: string, input: AcceptAnimalTransfer): Promise<AnimalDto> {
     await takeAllowance(this.limits, this.logger, request, [
-      { rule: CODE_ATTEMPTS, subject: userId },
+      { rule: LIMITS.animalCodePerAccount, subject: userId },
     ]);
     const code = typed('code' in input ? input.code : input.token.replace(LINK_PREFIX, ''));
 

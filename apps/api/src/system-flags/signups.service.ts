@@ -15,10 +15,9 @@ import type { Spend } from '../common/ports/spend.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { contactAad } from '../crypto/encrypted-columns.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { RateLimitService } from '../rate-limit/index.js';
+import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 
 const STATE = 'signups.state';
-const WAITLIST_PER_ORIGIN = { bucket: 'waitlist-origin', limit: 3, windowSeconds: 24 * 60 * 60 };
 
 const stateSchema = z.object({
   by: z.enum(['ADMIN', 'SPEND']).nullable().default(null),
@@ -93,7 +92,7 @@ export class SignupsService {
    */
   async wait(request: Request, email: string, captcha?: string): Promise<void> {
     await this.captcha.assert(captcha);
-    await this.limits.enforce(request, this.limits.forOrigin(request, WAITLIST_PER_ORIGIN));
+    await this.limits.enforce(request, this.limits.forOrigin(request, LIMITS.waitlistPerOrigin));
     if (!(await this.paused())) return;
 
     await this.prisma.$transaction(async (tx) => {

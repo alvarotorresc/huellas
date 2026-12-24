@@ -12,7 +12,7 @@ import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { RateLimitService } from '../rate-limit/index.js';
+import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { freezeShelter } from './freeze.js';
 import { cutOff } from './mailboxes.js';
 import {
@@ -21,9 +21,6 @@ import {
   SHELTER_WITH_VERIFICATION,
   ShelterAccess,
 } from './shelter-access.js';
-
-/** An invitation is an email to any address, so a shelter sends a bounded number. */
-export const INVITATION_LIMIT = { bucket: 'shelter-invite', limit: 20, windowSeconds: 24 * 3600 };
 
 const WITH_ADDRESS = { user: { select: { email: true } } } as const;
 type MemberRow = Prisma.ShelterMemberGetPayload<{ include: typeof WITH_ADDRESS }>;
@@ -74,7 +71,7 @@ export class MembersService {
     // Nothing is spent by somebody who may not invite.
     await this.access.operatingMember(this.prisma, userId, shelterId);
     await takeAllowance(this.limits, this.logger, request, [
-      { rule: INVITATION_LIMIT, subject: shelterId },
+      { rule: LIMITS.invitationPerShelter, subject: shelterId },
     ]);
     const member = await this.prisma.$transaction(async (tx) => {
       await this.access.lockOperating(tx, userId, shelterId);

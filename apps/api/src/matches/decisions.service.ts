@@ -17,6 +17,7 @@ import type { Tx } from '../common/ports/tx.js';
 import { PUBLIC_SIGHTING, toPublicSighting } from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { silenceAlert } from '../matching/match-alerts.js';
+import { QUOTAS } from '../rate-limit/index.js';
 import { ContactLinks } from './contact-links.js';
 import { ContactPermissions } from './contact-permissions.js';
 import { isVisibleSighting, lockOwnMatch } from './match-access.js';
@@ -29,8 +30,6 @@ import { ShelterClaims } from './shelter-claims.js';
 
 type Decision = MatchDecisionInput['status'];
 
-/** Going back and forth writes to whoever reported each time, so it has a bound. */
-const ACCEPTS_PER_MATCH_PER_DAY = 3;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A decision that is undone also scores the sighting again. */
 const TIMEOUT_MS = 15_000;
@@ -158,7 +157,7 @@ export class DecisionsService {
     const earlier = await tx.matchDecision.count({
       where: { matchId, toStatus: 'ACCEPTED', decidedAt: { gt: new Date(Date.now() - DAY_MS) } },
     });
-    if (earlier >= ACCEPTS_PER_MATCH_PER_DAY) throw new AppError('TOO_MANY_REQUESTS', 429);
+    if (earlier >= QUOTAS.acceptsPerMatchPerDay) throw new AppError('TOO_MANY_REQUESTS', 429);
   }
 
   /** The match first, then everything else: the order the database expects. */

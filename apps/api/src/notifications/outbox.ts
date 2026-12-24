@@ -8,6 +8,7 @@ import type { NotificationChannel, NotificationKey } from '../generated/prisma/c
 import { Recipients } from './recipients.js';
 import type { Target } from './recipients.js';
 import { assertValidRequest } from './requirements.js';
+import { QUOTAS } from '../rate-limit/index.js';
 import { sealParams } from './sealed-params.js';
 
 /** The goodbye to a deleted account is about nothing that still exists. */
@@ -17,12 +18,6 @@ export type QueuedRequest = Omit<NotificationRequest, 'entity'> & {
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
-
-/**
- * Urgent messages about one report that leave at once in a day. Anybody can report
- * a sighting from the page of a report, so past these they are grouped by the hour.
- */
-const URGENT_AT_ONCE_PER_REPORT = 5;
 
 function targetOf({ recipient, entity }: QueuedRequest): Target {
   return {
@@ -120,7 +115,7 @@ export class NotificationOutbox implements NotificationPort {
         AND critical AND status <> 'CANCELLED'
         AND starts_with(dedupe_key, ${ofReport})
         AND created_at > ${new Date(Date.now() - 24 * HOUR_MS).toISOString()}::timestamptz`;
-    if (sent < URGENT_AT_ONCE_PER_REPORT) return null;
+    if (sent < QUOTAS.urgentAtOncePerReport) return null;
     return new Date((Math.floor(Date.now() / HOUR_MS) + 1) * HOUR_MS);
   }
 

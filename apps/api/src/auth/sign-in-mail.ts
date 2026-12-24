@@ -58,7 +58,7 @@ export class SignInMail {
     const { dailyEmails, reservedEmails } = this.config;
     const limit = Math.max(0, dailyEmails - (kept ? 0 : reservedEmails));
     const outcome = await this.limiter.consume([
-      { rule: { bucket: 'sign-in-mail', limit, windowSeconds: 24 * 60 * 60 }, subject: 'all' },
+      { rule: { ...LIMITS.signInMail, limit }, subject: 'all' },
     ]);
     if (!outcome.ok) {
       this.logger.error('Daily sign-in email limit reached');

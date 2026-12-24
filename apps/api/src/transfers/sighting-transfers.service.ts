@@ -13,7 +13,7 @@ import { PUBLIC_SIGHTING, toPublicSighting } from '../common/views/public-sighti
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma, Sighting } from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
-import { RateLimitService } from '../rate-limit/index.js';
+import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import {
   isOperating,
   lockShelter,
@@ -23,10 +23,6 @@ import {
 import { holdRecipients, lockSighting, lockTransfer } from './locks.js';
 import { TakeIn } from './take-in.js';
 import { tellHowItEnded } from './transfer-notices.js';
-
-/** Animals a shelter may record on its own in a day, for whoever it cannot reach. */
-export const HANDOVERS_PER_DAY = 5;
-const HANDOVERS = { bucket: 'shelter-handover', limit: HANDOVERS_PER_DAY, windowSeconds: 86_400 };
 
 /**
  * Farther than anybody carries a found animal. Between the published zone and the
@@ -214,7 +210,9 @@ export class SightingTransfersService {
         // They may name a shelter themselves, and their word goes first.
         await this.assertNoneRequested(tx, sightingId);
         assertWithinReach(sighting, shelter);
-        const allowed = await this.limits.consume([{ rule: HANDOVERS, subject: shelterId }]);
+        const allowed = await this.limits.consume([
+          { rule: LIMITS.handoverPerShelter, subject: shelterId },
+        ]);
         if (!allowed.ok) throw new AppError('TOO_MANY_REQUESTS', 429);
 
         const { id } = await tx.transfer.create({

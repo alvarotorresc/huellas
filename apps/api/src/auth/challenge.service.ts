@@ -31,8 +31,6 @@ export type Holder = { email: string; requestId: string } | { userId: string };
 const CODE_REPEATED_SECONDS = 60 * 60;
 /** How far back the code that is in an inbox is looked for when none is sent. */
 const CODE_IN_INBOX_SECONDS = 24 * 60 * 60;
-/** Wrong codes an origin may type within the wait, whatever addresses they are for. */
-const ORIGIN_ATTEMPTS = 20;
 
 /** One-use codes and links sent by email. */
 @Injectable()
@@ -227,14 +225,14 @@ export class ChallengeService {
       comparable: boolean;
     },
   ) {
-    const within = (bucket: string, limit: number): Rule => ({
-      bucket,
+    const within = (rule: Rule, limit = rule.limit): Rule => ({
+      ...rule,
       limit,
       windowSeconds: this.config.lockSeconds,
     });
     const origins = device
       ? []
-      : this.limiter.forOrigin(request, within('code-attempt-origin', ORIGIN_ATTEMPTS));
+      : this.limiter.forOrigin(request, within(LIMITS.codeAttemptPerOrigin));
     // A known device waits for itself. A signed-in account waits wherever it is
     // asked from, and anybody else for the origin they type from.
     let holders: string[];
@@ -242,11 +240,11 @@ export class ChallengeService {
     else if (signedIn) holders = ['account'];
     else holders = this.limiter.ownSubjects(request);
     const own = holders.map((from) => ({
-      rule: within('code-attempt', this.config.attempts),
+      rule: within(LIMITS.codeAttempt, this.config.attempts),
       subject: `${kind} ${inbox} ${from}`,
     }));
     const lockOf = ({ rule, subject }: Check): Check => ({
-      rule: within(`${rule.bucket}-lock`, 1),
+      rule: within({ ...rule, bucket: `${rule.bucket}-lock` }, 1),
       subject,
     });
     if (await this.limiter.isExhausted([...own, ...origins].map(lockOf))) {
