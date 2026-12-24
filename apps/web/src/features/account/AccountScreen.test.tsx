@@ -135,7 +135,9 @@ describe('the account', () => {
     renderWithTexts(<AccountScreen />);
 
     await press('Borrar mi cuenta');
-    expect(await screen.findByText('Tu anuncio se cierra y deja de verse.')).toBeTruthy();
+    expect(
+      await screen.findByText('Tu anuncio deja de verse. Si sigue abierto, se cierra.'),
+    ).toBeTruthy();
     expect(screen.getByText(/Tus 2 avisos se quedan/)).toBeTruthy();
     expect(api.of('DELETE /api/v1/me')).toHaveLength(0);
     await press('Seguir');

@@ -590,7 +590,7 @@
     "delete": "Borrar mi cuenta",
     "deleteTitle": "Borrar tu cuenta",
     "deleteIntro": "Esto es lo que pasa. No se puede deshacer.",
-    "deleteReports": "{count, plural, one {Tu anuncio se cierra y deja de verse.} other {Tus # anuncios se cierran y dejan de verse.}}",
+    "deleteReports": "{count, plural, one {Tu anuncio deja de verse. Si sigue abierto, se cierra.} other {Tus # anuncios dejan de verse. Los que sigan abiertos se cierran.}}",
     "deleteSightings": "{count, plural, one {Tu aviso se queda, sin tu nombre ni tu contacto.} other {Tus # avisos se quedan, sin tu nombre ni tu contacto.}}",
     "deleteAnimals": "{count, plural, one {La ficha de tu animal se vacía.} other {Las fichas de tus # animales se vacían.}}",
     "deleteZones": "{count, plural, one {Tu zona de alerta se borra.} other {Tus # zonas de alerta se borran.}}",
