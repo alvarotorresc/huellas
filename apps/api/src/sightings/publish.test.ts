@@ -524,7 +524,7 @@ describe('from the page of a report', () => {
     await createReport(world, north(100, home));
 
     const response = await visitor().publish(
-      seenDog(north(300, home), { ...LIKE_TOBY, fromReportCode: `h-${report.code.toLowerCase()}` }),
+      seenDog(north(300, home), { ...LIKE_TOBY, fromReportCode: `l-${report.code.toLowerCase()}` }),
     );
 
     const { sighting, bornLinked, notLinkedReason, candidates } = created(response);
