@@ -29,5 +29,8 @@ All notable changes to this project are documented here. The format follows
   reopened with one tap from the email; sightings that expire, with a question first to whoever has
   the animal; and owners linking a sighting they recognise themselves.
 - Invented data for development.
+- Production setup with Docker Compose: small images that run without root, secrets in files,
+  encrypted backups kept 35 days, restores that erase again what was erased since, and one command
+  to update or go back.
 - Continuous integration: lint, types, tests with a coverage threshold, builds, secret scanning,
   dependency audit and a check that the schema and the migrations agree.

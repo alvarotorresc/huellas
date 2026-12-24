@@ -12,9 +12,9 @@ or found one. It is meant to be free, non-profit and open source, starting in Sp
 
 ## Status
 
-**In development and not deployed.** There is no public instance, the repository has no deployment
-setup yet, and nobody has used it with real data. The name, the domain and the application
-identifier are placeholders.
+**In development and not deployed.** There is no public instance and nobody has used it with real
+data. The name, the domain and the application identifier are placeholders. To run an installation
+of your own, see [deploy/](./deploy/README.md).
 
 Running it on your own machine, you can:
 
@@ -213,6 +213,12 @@ How to build, sign and configure it: [apps/android](./apps/android/README.md). T
 identifier and the domain in [`app-config.ts`](./packages/shared/src/app-config.ts) are placeholders
 until the real ones exist.
 
+## Deployment
+
+[deploy/](./deploy/README.md) runs the database, the API, the web and daily encrypted backups with
+Docker Compose, behind a reverse proxy of yours: `./deploy/stack update` to start or update it and
+`./deploy/stack rollback` to go back.
+
 ## Layout
 
 ```
@@ -222,6 +228,7 @@ apps/
   android/    The Android app: Capacitor and its native code
 packages/
   shared/     Configuration, types and catalogues used by the others
+deploy/       Production: images, Compose, backups and the guide
 adr/          Architecture decision records
 ```
 
@@ -244,6 +251,7 @@ reasons behind each choice are in [`adr/`](./adr):
 6. [next-intl for texts](./adr/0006-next-intl-for-texts.md)
 7. [The database enforces the invariants](./adr/0007-database-enforced-invariants.md)
 8. [Scheduled rules run inside the API](./adr/0008-clocks-inside-the-api.md)
+9. [A restore repeats the erasures made since the backup](./adr/0009-restores-repeat-erasures.md)
 
 ## Contributing
 
