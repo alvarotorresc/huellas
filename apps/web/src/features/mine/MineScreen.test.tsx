@@ -342,4 +342,42 @@ describe('the reminder of a report', () => {
 
     expect(await screen.findByText(/vuelve a estar en marcha/)).toBeTruthy();
   });
+
+  it.each([
+    ['REQUESTED', 'Se lo hemos preguntado a la protectora'],
+    ['ACCEPTED', 'La protectora confirma que es Toby'],
+    ['REJECTED', 'La protectora dice que no es Toby'],
+  ] as const)('should say where a claim on a shelter animal stands: %s', async (state, title) => {
+    at(`&match=${matchId}`);
+    const claimed = { ...held, status: 'ACCEPTED' as const, shelterClaim: { state } };
+    fakeApi(
+      routes({
+        [MATCHES]: { data: [claimed] },
+        [CONTACT]: {
+          data: {
+            kind: 'SHELTER',
+            name: 'Protectora de muestra',
+            publicEmail: 'hola@example.test',
+            scamWarningKey: 'SCAM_WARNING',
+          },
+        },
+      }),
+    );
+    renderWithTexts(<MineScreen />);
+
+    expect(await heading(title)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /ya está en casa/ }) !== null).toBe(
+      state !== 'REJECTED',
+    );
+  });
+
+  it('should say before answering that a shelter holds the animal', async () => {
+    at(`&match=${matchId}`);
+    const shelter = { id: reportId, name: 'Protectora de muestra' };
+    const atShelter = { ...held, sighting: { ...held.sighting, shelter } };
+    fakeApi(routes({ [MATCHES]: { data: [atShelter] } }));
+    renderWithTexts(<MineScreen />);
+
+    expect(await screen.findByText(/Lo tiene Protectora de muestra/)).toBeTruthy();
+  });
 });

@@ -50,7 +50,9 @@ export const SCREENS: Record<NotificationRule['destination'], Screen> = {
   ZONE_DIGEST: ({ since }, routes) =>
     since ? `${routes.zones}?since=${encodeURIComponent(since)}` : routes.zones,
   SHELTER_PANEL: panel('intakes'),
-  SHELTER_SIGHTING: panel('intakes'),
+  // Somebody says an animal is theirs: straight to that one.
+  SHELTER_SIGHTING: ({ entity }, routes) =>
+    `${routes.panel}?tab=intakes${entity?.type === 'SIGHTING' ? `&intake=${entity.id}` : ''}`,
   SHELTER_TRANSFER: panel('transfers'),
   SHELTER_MATCHES: panel('owners'),
   SHELTER_ANIMAL: panel('adoptions'),

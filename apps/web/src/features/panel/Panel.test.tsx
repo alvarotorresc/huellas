@@ -460,4 +460,107 @@ describe('the small rules of the panel', () => {
     expect(emailList('nope')).toBeNull();
     expect(emailList('a@b.es '.repeat(6))).toBeNull();
   });
+
+  it('should answer "it is mine" in two steps and read the answer again', async () => {
+    const claimed = {
+      ...matched,
+      matches: [
+        {
+          ...matched.matches![0]!,
+          claim: { matchId: intake.id, state: 'REQUESTED' as const, chipMatch: true },
+        },
+      ],
+    };
+    const ACCEPT = `POST ${base}/sightings/${claimed.id}/claims/${intake.id}/accept`;
+    const api = fakeApi(
+      routes({ [INTAKES]: { data: [claimed] }, [ACCEPT]: { data: { ...claimed, matches: [] } } }),
+    );
+    show('tab=owners');
+
+    expect(await screen.findByText('Urgente: ha dado el número de chip entero.')).toBeTruthy();
+    await press('Es suyo');
+    expect(api.of(ACCEPT)).toHaveLength(0);
+    expect(screen.getByText(/La ficha queda como reclamada/)).toBeTruthy();
+    await press('Sí, es suyo');
+
+    await waitFor(() => expect(api.of(ACCEPT)).toHaveLength(1));
+    await waitFor(() => expect(api.of(INTAKES).length).toBeGreaterThan(1));
+  });
+
+  it('should offer to change an answer already given', async () => {
+    const answered = {
+      ...matched,
+      matches: [
+        {
+          ...matched.matches![0]!,
+          claim: { matchId: intake.id, state: 'ACCEPTED' as const, chipMatch: false },
+        },
+      ],
+    };
+    const REJECT = `POST ${base}/sightings/${answered.id}/claims/${intake.id}/reject`;
+    const api = fakeApi(
+      routes({
+        [INTAKES]: { data: [answered] },
+        [REJECT]: { error: 'CLAIM_WITHDRAWN', status: 409 },
+      }),
+    );
+    show('tab=owners');
+
+    expect(await screen.findByText(/Habéis confirmado que es Toby/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Es suyo' })).toBeNull();
+    await press('Corregir: no es suyo');
+    await press('Sí, no es suyo');
+
+    await waitFor(() => expect(api.of(REJECT)).toHaveLength(1));
+    await waitFor(() => expect(api.of(INTAKES).length).toBeGreaterThan(1));
+  });
+
+  it('should show what waits to be reviewed and let it be taken back', async () => {
+    const pending = {
+      ...shelter,
+      pendingChange: {
+        name: 'Protectora nueva',
+        kind: 'SANCTUARY' as const,
+        publicEmail: shelter.publicEmail,
+        publicPhone: null,
+        requestedAt: '2026-12-22T10:00:00.000Z',
+      },
+    };
+    const WITHDRAW = `DELETE ${base}/pending-change`;
+    const api = fakeApi(
+      routes({ [`GET ${base}`]: { data: pending }, [WITHDRAW]: { data: shelter } }),
+    );
+    show('tab=profile');
+
+    expect(await heading('Cambios pendientes de revisión')).toBeTruthy();
+    expect(screen.getByText('Protectora nueva (ahora: Protectora de muestra)')).toBeTruthy();
+    expect(screen.getByText('nada (ahora: +34600000000)')).toBeTruthy();
+    expect(screen.getByText('Refugio (ahora: Protectora)')).toBeTruthy();
+    expect(screen.getByDisplayValue('Protectora nueva')).toBeTruthy();
+    await press('Retirar la solicitud');
+
+    await waitFor(() => expect(screen.queryByText('Cambios pendientes de revisión')).toBeNull());
+    expect(api.of(WITHDRAW)).toHaveLength(1);
+    expect(screen.getByDisplayValue('Protectora de muestra')).toBeTruthy();
+  });
+
+  it('should say which addresses the API refuses for adopters', async () => {
+    const PATCH = `PATCH ${base}`;
+    fakeApi(routes({ [PATCH]: { error: 'VALIDATION_ERROR', status: 400 } }));
+    const fake = window.fetch.bind(window);
+    vi.stubGlobal('fetch', async (input: URL, init?: RequestInit) => {
+      if (init?.method !== 'PATCH') return fake(input, init);
+      const details = [{ field: 'interestEmails.0', code: 'not_a_member' }];
+      return new Response(
+        JSON.stringify({ error: { code: 'VALIDATION_ERROR', message: '', details } }),
+        { status: 400 },
+      );
+    });
+    show('tab=profile');
+
+    await userEvent.type(await screen.findByLabelText(/Correos para los/), 'otro@example.test');
+    await press('Guardar los cambios');
+
+    expect(await screen.findByText(/Solo correos de miembros o el correo público/)).toBeTruthy();
+  });
 });

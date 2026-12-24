@@ -893,3 +893,55 @@ li[data-selected] .waiting {
     background: var(--color-soft);
   }
 }
+
+/* "It is mine", and what the shelter says about it. */
+.answer {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.answers {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.urgent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-lost);
+  font: var(--type-data);
+  font-weight: 800;
+}
+
+.urgent svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.pending {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-soft);
+}
+
+.pending dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.pending dt {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.pending dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

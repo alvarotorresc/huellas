@@ -68,6 +68,8 @@ function answerFor(key: NotificationKey) {
     case 'OWN_SIGHTING':
     case 'PUBLIC_SIGHTING':
       return { ...base, sightingId };
+    case 'SHELTER_SIGHTING':
+      return { ...base, entity: { type: 'SIGHTING' as const, id: sightingId } };
     default:
       return { ...base, entity: { type: 'SHELTER' as const, id: reportId } };
   }

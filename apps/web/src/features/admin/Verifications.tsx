@@ -63,16 +63,47 @@ function Request({
 }) {
   const t = useTranslations('admin');
   const [chosen, setChosen] = useState<'approve' | 'reject'>();
-  const name = request.organisationName;
+  /** A change asked by a shelter already verified carries how it is today. */
+  const { current } = request;
+  const name = current?.name ?? request.organisationName;
   const links = [request.website, ...request.socialLinks].filter((each): each is string => !!each);
 
   return (
     <article className={styles.block} aria-label={name}>
       <h2>{name}</h2>
+      {current && <p className={styles.state}>{t('verifications.isChange')}</p>}
       <p className={styles.muted}>
         {t(`verifications.kind.${request.organisationKind}`)}.{' '}
         {t('queue.since', { date: dateTime(request.createdAt) })}
       </p>
+      {current && (
+        <dl className={styles.facts}>
+          {(
+            [
+              ['name', current.name, request.organisationName],
+              [
+                'kind',
+                t(`verifications.kind.${current.kind}`),
+                t(`verifications.kind.${request.organisationKind}`),
+              ],
+              ['publicEmail', current.publicEmail, request.contactEmail],
+              ['publicPhone', current.publicPhone, request.contactPhone],
+            ] as const
+          )
+            .filter(([, now, next]) => now !== next)
+            .map(([field, now, next]) => (
+              <div key={field}>
+                <dt>{t(`field.${field}`)}</dt>
+                <dd>
+                  {t('verifications.change', {
+                    now: now ?? t('verifications.none'),
+                    next: next ?? t('verifications.none'),
+                  })}
+                </dd>
+              </div>
+            ))}
+        </dl>
+      )}
       <dl className={styles.facts}>
         <div>
           <dt>{t('field.taxId')}</dt>
@@ -117,18 +148,18 @@ function Request({
       {chosen === 'approve' ? (
         <Confirm
           title={t('verifications.approveTitle', { name })}
-          effects={t('verifications.approveEffects')}
-          confirmLabel={t('verifications.approveConfirm')}
+          effects={t(current ? 'verifications.changeEffects' : 'verifications.approveEffects')}
+          confirmLabel={t(current ? 'verifications.changeConfirm' : 'verifications.approveConfirm')}
           onConfirm={async () => {
             await approveVerification(request.id);
-            onDone(t('verifications.approved', { name }));
+            onDone(t(current ? 'verifications.changed' : 'verifications.approved', { name }));
           }}
           onCancel={() => setChosen(undefined)}
         />
       ) : chosen === 'reject' ? (
         <Confirm
           title={t('verifications.rejectTitle', { name })}
-          effects={t('verifications.rejectEffects')}
+          effects={t(current ? 'verifications.keepEffects' : 'verifications.rejectEffects')}
           note={{ label: t('verifications.reason'), hint: t('verifications.reasonHint') }}
           confirmLabel={t('verifications.rejectConfirm')}
           onConfirm={async (reason) => {

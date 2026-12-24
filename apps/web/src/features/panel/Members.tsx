@@ -96,6 +96,7 @@ export function Members({ shelterId }: { shelterId: string }) {
       <header className={styles.head}>
         <h1>{t('tabs.members')}</h1>
       </header>
+      <p className={styles.muted}>{t('removeNote')}</p>
       <ul className={styles.history}>
         {list.data.map((member) => (
           <li key={member.id} className={styles.member}>

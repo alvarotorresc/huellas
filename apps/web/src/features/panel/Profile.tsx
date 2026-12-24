@@ -7,7 +7,8 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { updateShelter } from '../../api/panel';
+import { ApiError } from '../../api/client';
+import { updateShelter, withdrawShelterChange } from '../../api/panel';
 import { emailOf, phoneOf } from '../../drafts/payload';
 import { Button } from '../../ui/Button';
 import { Switch } from '../../ui/Switch';
@@ -28,12 +29,14 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
   const t = useTranslations('panel');
   const routes = useRoutes();
   const errorText = useErrorText();
+  const waiting = shelter.pendingChange;
+  // What was asked for, so that saving again does not undo the request.
   const [values, setValues] = useState({
-    name: shelter.name,
+    name: waiting?.name ?? shelter.name,
     address: shelter.address,
     openingHours: shelter.openingHours ?? '',
-    publicPhone: shelter.publicPhone ?? '',
-    publicEmail: shelter.publicEmail,
+    publicPhone: (waiting ? waiting.publicPhone : shelter.publicPhone) ?? '',
+    publicEmail: waiting?.publicEmail ?? shelter.publicEmail,
     description: shelter.description ?? '',
     interestEmails: shelter.interestEmails.join(', '),
   });
@@ -42,11 +45,14 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [problem, setProblem] = useState<string>();
+  /** The API takes only addresses of members, or the public one. */
+  const [strangers, setStrangers] = useState(false);
 
   const field = (key: keyof typeof values) => ({
     value: values[key],
     onChange: (event: { target: { value: string } }) => {
       setSaved(false);
+      if (key === 'interestEmails') setStrangers(false);
       setValues((old) => ({ ...old, [key]: event.target.value }));
     },
   });
@@ -84,9 +90,29 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
       );
       setSaved(true);
     } catch (error) {
+      if (error instanceof ApiError && error.details.some((each) => each.code === 'not_a_member')) {
+        setStrangers(true);
+      }
       setProblem(errorText(error));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const withdraw = async () => {
+    setProblem(undefined);
+    try {
+      const next = await withdrawShelterChange(shelter.id);
+      setValues((old) => ({
+        ...old,
+        name: next.name,
+        publicPhone: next.publicPhone ?? '',
+        publicEmail: next.publicEmail,
+      }));
+      setSaved(false);
+      onSaved(next);
+    } catch (error) {
+      setProblem(errorText(error));
     }
   };
 
@@ -99,6 +125,48 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
         </Link>
       </header>
       <p>{t('profileLead')}</p>
+      {waiting && (
+        <section className={styles.pending} aria-labelledby="pending-title">
+          <h2 id="pending-title">{t('pendingTitle')}</h2>
+          <p>{t('pendingLead')}</p>
+          <dl>
+            {(
+              [
+                ['shelterName', shelter.name, waiting.name],
+                ['publicEmail', shelter.publicEmail, waiting.publicEmail],
+                ['publicPhone', shelter.publicPhone, waiting.publicPhone],
+              ] as const
+            )
+              .filter(([, now, asked]) => now !== asked)
+              .map(([label, now, next]) => (
+                <div key={label}>
+                  <dt>{t(label)}</dt>
+                  <dd>
+                    {t('pendingValue', {
+                      next: next ?? t('pendingNone'),
+                      now: now ?? t('pendingNone'),
+                    })}
+                  </dd>
+                </div>
+              ))}
+            {waiting.kind !== shelter.kind && (
+              <div>
+                <dt>{t('pendingKind')}</dt>
+                <dd>
+                  {t('pendingValue', {
+                    next: t(`kind.${waiting.kind}`),
+                    now: t(`kind.${shelter.kind}`),
+                  })}
+                </dd>
+              </div>
+            )}
+          </dl>
+          <Button variant="secondary" onClick={() => void withdraw()}>
+            {t('pendingWithdraw')}
+          </Button>
+        </section>
+      )}
+      <p className={styles.muted}>{t('reviewed')}</p>
       <form className={styles.form} onSubmit={(event) => void save(event)} noValidate>
         <TextField
           label={t('shelterName')}
@@ -129,7 +197,13 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
         <TextField
           label={t('interestEmails')}
           hint={t('interestEmailsHint')}
-          error={asked && !recipients ? t('emailsInvalid') : undefined}
+          error={
+            strangers
+              ? t('emailsNotMembers')
+              : asked && !recipients
+                ? t('emailsInvalid')
+                : undefined
+          }
           {...field('interestEmails')}
         />
         <Switch
@@ -148,7 +222,7 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
           {t('saveChanges')}
         </Button>
         <p role="status" className={saved ? styles.success : undefined}>
-          {saved ? t('saved') : ''}
+          {saved ? t(shelter.pendingChange ? 'savedPending' : 'saved') : ''}
         </p>
       </form>
     </div>

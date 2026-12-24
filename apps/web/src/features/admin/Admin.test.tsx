@@ -375,4 +375,48 @@ describe('the administration', () => {
       `/es/admin?view=case&kind=SIGHTING&id=${sightingId}`,
     );
   });
+
+  it('should show a change of a verified shelter next to what is public today', async () => {
+    const change: Verification = {
+      id: reportId,
+      status: 'REQUESTED',
+      organisationName: 'Refugio Triana',
+      organisationKind: 'RESCUE',
+      taxId: null,
+      address: 'Calle Betis, Sevilla',
+      location: { lat: 37.38, lng: -6 },
+      contactEmail: 'nuevo@example.test',
+      contactPhone: null,
+      website: null,
+      socialLinks: [],
+      rejectionReason: null,
+      revocationReason: null,
+      shelterId: sightingId,
+      createdAt: at,
+      resolvedAt: null,
+      current: {
+        name: 'Refugio pequeño',
+        kind: 'RESCUE',
+        publicEmail: 'hola@example.test',
+        publicPhone: null,
+      },
+    };
+    const APPROVE = `POST /api/v1/admin/verification-requests/${reportId}/approve`;
+    const api = fakeApi({
+      [ME]: me,
+      'GET /api/v1/admin/verification-requests': { data: [change] },
+      [APPROVE]: { data: { ...change, status: 'APPROVED' } },
+    });
+    show('view=verifications');
+
+    const card = await screen.findByRole('article', { name: 'Refugio pequeño' });
+    expect(within(card).getByText('Cambio en una protectora ya verificada')).toBeTruthy();
+    expect(within(card).getByText('Refugio pequeño pasa a Refugio Triana')).toBeTruthy();
+    expect(within(card).getByText('hola@example.test pasa a nuevo@example.test')).toBeTruthy();
+    await press('Aprobar');
+    await press('Sí, publicar el cambio');
+
+    expect(await screen.findByText('Cambio de Refugio pequeño publicado.')).toBeTruthy();
+    expect(api.of(APPROVE)).toHaveLength(1);
+  });
 });

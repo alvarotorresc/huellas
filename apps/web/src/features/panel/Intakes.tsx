@@ -13,10 +13,10 @@ import { Photo } from '../../ui/Photo';
 import { Segmented } from '../../ui/Segmented';
 import { StatusTag } from '../../ui/StatusTag';
 import { useAnimalText, useWhen } from '../animal/describe';
-import { photoSource } from '../animal/photo';
+import { headFirst } from '../animal/photo';
 import { useErrorText } from '../shell/useErrorText';
 import { AddIntakes } from './AddIntakes';
-import { MatchSummary } from './Owners';
+import { claimWaiting, MatchSummary } from './Owners';
 import styles from './Panel.module.css';
 import { isHere } from './ShelterPanel';
 import type { PanelData } from './ShelterPanel';
@@ -121,6 +121,14 @@ export function Intakes({ shelter, ...props }: PartProps & { shelter: Shelter })
 /** What the animal is waiting for, in a word and an icon. */
 function OwnerBadge({ intake }: { intake: ShelterSighting }) {
   const t = useTranslations('panel');
+  if (claimWaiting(intake)) {
+    return (
+      <span className={`${styles.badge} ${styles.waiting}`}>
+        <Tag weight="bold" aria-hidden="true" />
+        {t('claim.badge')}
+      </span>
+    );
+  }
   if (intake.status === 'CONFIRMED') {
     return (
       <span className={`${styles.badge} ${styles.confirmed}`}>
@@ -159,7 +167,7 @@ function Row({
   return (
     <button type="button" className={styles.row} aria-expanded={selected} onClick={onSelect}>
       {intake.photo ? (
-        <Photo {...photoSource(intake.photo, 'thumb')} alt="" className={styles.thumb} />
+        <Photo {...headFirst(intake.photo, 'thumb')} alt="" className={styles.thumb} />
       ) : (
         <span className={`${styles.thumb} ${styles.unpictured}`}>
           <Camera weight="bold" aria-hidden="true" />
@@ -234,7 +242,7 @@ function Detail({ intake, shelterId, data, set, reload }: PartProps & { intake: 
     <div className={styles.detail}>
       {intake.photo && (
         <Photo
-          {...photoSource(intake.photo)}
+          {...headFirst(intake.photo)}
           alt={t('photoOf', { animal: text.summary(intake) })}
           className={styles.large}
         />
@@ -242,7 +250,11 @@ function Detail({ intake, shelterId, data, set, reload }: PartProps & { intake: 
       <p>{[`${text.summary(intake)}.`, ...text.details(intake)].join(' ')}</p>
       {intake.comment && <p>{intake.comment}</p>}
       {intake.matches?.map((match) => (
-        <MatchSummary key={match.report.code} match={match} />
+        <MatchSummary
+          key={match.report.code}
+          match={match}
+          claim={{ shelterId, sightingId: intake.id, onAnswered: reload }}
+        />
       ))}
       {isHere(intake) && (
         <>

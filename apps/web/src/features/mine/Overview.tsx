@@ -37,7 +37,8 @@ interface Props {
 }
 
 /** What a sighting in the list says next to its time. */
-function timeKey({ contactRequest, sighting }: OwnerMatch) {
+function timeKey({ contactRequest, shelterClaim, sighting }: OwnerMatch) {
+  if (shelterClaim) return `claimAt.${shelterClaim.state}` as const;
   if (contactRequest?.state === 'WAITING') return 'askedAt' as const;
   return sighting.inCustody ? ('heldAt' as const) : ('seenAt' as const);
 }

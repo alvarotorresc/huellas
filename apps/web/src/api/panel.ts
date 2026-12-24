@@ -70,6 +70,15 @@ export const shelterProfile = (id: string, signal?: AbortSignal) =>
 export const updateShelter = (id: string, body: UpdateShelter) =>
   send('PATCH', shelterPath(id), shelterSchema, body);
 
+/** Takes back the change of name, kind or contact that waits to be reviewed. */
+export async function withdrawShelterChange(id: string) {
+  const { data } = await request(`${shelterPath(id)}/pending-change`, {
+    method: 'DELETE',
+    schema: shelterSchema,
+  });
+  return data;
+}
+
 export const shelterMembers = (id: string, signal?: AbortSignal) =>
   read(`${shelterPath(id)}/members`, z.array(shelterMemberSchema), signal);
 
@@ -115,6 +124,19 @@ export const closeIntake = (shelterId: string, sightingId: string) =>
   send(
     'POST',
     `${shelterPath(shelterId)}/sightings/${encodeURIComponent(sightingId)}/close`,
+    shelterSightingSchema,
+  );
+
+/** The answer of the shelter to "it is mine". It can be changed later. */
+export const answerClaim = (
+  shelterId: string,
+  sightingId: string,
+  matchId: string,
+  answer: 'accept' | 'reject',
+) =>
+  send(
+    'POST',
+    `${shelterPath(shelterId)}/sightings/${encodeURIComponent(sightingId)}/claims/${encodeURIComponent(matchId)}/${answer}`,
     shelterSightingSchema,
   );
 
