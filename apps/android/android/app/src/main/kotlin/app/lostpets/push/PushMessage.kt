@@ -2,11 +2,15 @@ package app.lostpets.push
 
 import java.net.URI
 import java.util.UUID
+import org.json.JSONArray
 import org.json.JSONObject
+
+/** A button of a notification, which only opens a screen. */
+data class PushAction(val title: String, val url: String)
 
 /**
  * What the API sends: a data message with `notificationId`, `title`, `body`,
- * `url`, `tag`, `kind` and the `token` that proves it arrived.
+ * `url`, `actions`, `tag`, `kind` and the `token` that proves it arrived.
  */
 data class PushMessage(
     val notificationId: String,
@@ -16,6 +20,7 @@ data class PushMessage(
     val tag: String,
     val token: String,
     val kind: String? = null,
+    val actions: List<PushAction> = emptyList(),
 ) {
     /**
      * The one the API names. Without one the tag says it: a critical message is
@@ -45,10 +50,23 @@ data class PushMessage(
                 tag = text("tag") ?: return null,
                 token = text("token")?.takeIf { it.length <= MAX_TOKEN } ?: return null,
                 kind = text("kind"),
+                actions = actionsOf(text("actions"), origins),
             )
         }
 
         private const val MAX_TOKEN = 200
+        private const val MAX_ACTIONS = 2
+
+        /** The buttons that can be read and lead to the product; the rest are left out. */
+        private fun actionsOf(json: String?, origins: List<String>): List<PushAction> {
+            val list = runCatching { JSONArray(json ?: "[]") }.getOrNull() ?: return emptyList()
+            return (0 until list.length()).mapNotNull { index ->
+                val entry = list.optJSONObject(index) ?: return@mapNotNull null
+                val title = entry.optString("title").takeIf { it.isNotBlank() }
+                val url = entry.optString("url").takeIf { isOurs(it, origins) }
+                if (title == null || url == null) null else PushAction(title, url)
+            }.take(MAX_ACTIONS)
+        }
 
         private fun isId(value: String) = runCatching { UUID.fromString(value) }.isSuccess
 

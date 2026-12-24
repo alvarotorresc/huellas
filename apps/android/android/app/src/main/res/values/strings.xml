@@ -2,11 +2,11 @@
 <!-- What the system shows outside the web page. Spanish, the language of the product. -->
 <resources>
     <string name="channel_urgent">Avisos sobre tu animal</string>
-    <string name="channel_urgent_about">Cuando alguien ha visto o tiene al animal que buscas.</string>
+    <string name="channel_urgent_about">Cuando alguien ha visto o tiene al animal que buscas. También llegan de noche.</string>
     <string name="channel_updates">Tus anuncios y avisos</string>
-    <string name="channel_updates_about">Recordatorios, respuestas y cambios en lo que has publicado.</string>
+    <string name="channel_updates_about">Recordatorios, respuestas y cambios en lo que has publicado. Con el silencio de noche, los que no corren prisa esperan a la mañana.</string>
     <string name="channel_nearby">Cerca de ti</string>
-    <string name="channel_nearby_about">Lo que pasa en las zonas que has elegido.</string>
+    <string name="channel_nearby_about">Lo que pasa en tus zonas. Tres al día como mucho, si no pides más.</string>
     <string name="photo_title">Añadir una foto</string>
     <string name="photo_camera">Hacer una foto</string>
     <string name="photo_gallery">Elegir de la galería</string>

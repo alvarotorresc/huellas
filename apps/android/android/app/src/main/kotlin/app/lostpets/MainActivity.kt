@@ -19,6 +19,7 @@ import app.lostpets.plugins.PushPlugin
 import app.lostpets.plugins.ShellPlugin
 import app.lostpets.plugins.VaultPlugin
 import app.lostpets.push.Channels
+import app.lostpets.push.Notifications
 import app.lostpets.web.PhotoChooser
 import app.lostpets.web.PhotoChromeClient
 import app.lostpets.web.StaticExportClient
@@ -43,6 +44,7 @@ class MainActivity : BridgeActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.enableEdgeToEdge(window)
         Channels.create(this)
+        Notifications.dismiss(this, intent)
 
         // Without a WebView there is no bridge, and Capacitor already says so.
         val bridge = bridge ?: return
@@ -61,6 +63,11 @@ class MainActivity : BridgeActivity() {
         keepClearOfTheSystem(root)
         offlineNotice = OfflineNotice(root, webView)
         watchConnection()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        Notifications.dismiss(this, intent)
     }
 
     override fun onDestroy() {
