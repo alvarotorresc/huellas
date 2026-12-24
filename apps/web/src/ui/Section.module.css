@@ -1,3 +1,7 @@
-.section {
-  padding: var(--space-section) var(--page-inline);
+@layer base, pieces;
+
+@layer pieces {
+  .section {
+    padding: var(--space-section) var(--page-inline);
+  }
 }

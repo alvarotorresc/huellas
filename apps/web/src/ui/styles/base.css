@@ -1,235 +1,245 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+/*
+ * What the elements look like on their own, and over it the pieces that others place
+ * with a class of theirs. Whoever places one is in no layer and has the last word: two
+ * rules of the same weight would leave it to the order in which the files load, which
+ * depends on the pages that were open before.
+ */
+@layer base, pieces;
 
-html {
-  -webkit-tap-highlight-color: transparent;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  background: var(--color-background);
-  /* What an address points at stops under the header, which stays in sight. */
-  scroll-padding-top: calc(var(--header-height) + var(--space-5));
-}
-
-/* With so little height the header scrolls away: see `Header.module.css`. */
-@media (max-height: 560px) {
-  html {
-    scroll-padding-top: var(--space-3);
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
   }
-}
 
-/* While a picture of the screen is taken, what is asked for goes to the very top. */
-:root[data-capture] {
-  scroll-padding: 0;
-}
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--color-background);
+    /* What an address points at stops under the header, which stays in sight. */
+    scroll-padding-top: calc(var(--header-height) + var(--space-5));
+  }
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-  background: var(--color-background);
-  color: var(--color-text);
-  font: var(--type-body);
-}
+  /* With so little height the header scrolls away: see `Header.module.css`. */
+  @media (max-height: 560px) {
+    html {
+      scroll-padding-top: var(--space-3);
+    }
+  }
 
-h1,
-h2,
-h3,
-h4,
-p,
-ul,
-ol,
-figure,
-blockquote,
-dl,
-dd,
-fieldset,
-legend {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
+  /* While a picture of the screen is taken, what is asked for goes to the very top. */
+  :root[data-capture] {
+    scroll-padding: 0;
+  }
 
-/* The blue of the browser belongs to no palette, and cannot be read in the dark. */
-a {
-  color: inherit;
-  text-decoration-color: var(--color-underline);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: var(--type-body);
+  }
 
-h1,
-h2,
-h3 {
-  color: var(--color-heading);
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  ul,
+  ol,
+  figure,
+  blockquote,
+  dl,
+  dd,
+  fieldset,
+  legend {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
 
-h1 {
-  font: var(--type-title);
-}
+  /* The blue of the browser belongs to no palette, and cannot be read in the dark. */
+  a {
+    color: inherit;
+    text-decoration-color: var(--color-underline);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
 
-h2 {
-  font: var(--type-section);
-}
+  h1,
+  h2,
+  h3 {
+    color: var(--color-heading);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
 
-h3 {
-  font: var(--type-subsection);
-}
+  h1 {
+    font: var(--type-title);
+  }
 
-p {
-  text-wrap: pretty;
-}
+  h2 {
+    font: var(--type-section);
+  }
 
-/* With the text twice as big, a long word breaks before it leaves the screen. */
-h1,
-h2,
-h3,
-p,
-li {
-  overflow-wrap: break-word;
-}
+  h3 {
+    font: var(--type-subsection);
+  }
 
-b,
-strong {
-  font-weight: 750;
-}
+  p {
+    text-wrap: pretty;
+  }
 
-ul,
-ol {
-  list-style: none;
-}
+  /* With the text twice as big, a long word breaks before it leaves the screen. */
+  h1,
+  h2,
+  h3,
+  p,
+  li {
+    overflow-wrap: break-word;
+  }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
-  color: inherit;
-}
+  b,
+  strong {
+    font-weight: 750;
+  }
 
-button {
-  cursor: pointer;
-}
+  ul,
+  ol {
+    list-style: none;
+  }
 
-button:disabled {
-  cursor: not-allowed;
-}
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
 
-/* Controls are not selectable text; content stays selectable. */
-button,
-a,
-label,
-[role='button'] {
-  touch-action: manipulation;
-}
+  button {
+    cursor: pointer;
+  }
 
-button,
-[role='button'] {
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
+  button:disabled {
+    cursor: not-allowed;
+  }
 
-img {
-  display: block;
-  max-width: 100%;
-  -webkit-user-drag: none;
-}
+  /* Controls are not selectable text; content stays selectable. */
+  button,
+  a,
+  label,
+  [role='button'] {
+    touch-action: manipulation;
+  }
 
-:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
-}
+  button,
+  [role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
 
-/*
- * A title takes the focus on a new screen so that it is read from there. It is not
- * a control, so no ring is drawn around it.
- */
-:is(h1, h2)[tabindex='-1']:focus {
-  outline: 0;
-}
+  img {
+    display: block;
+    max-width: 100%;
+    -webkit-user-drag: none;
+  }
 
-/* What a page says when it needs scripts to do its job. */
-.noscript {
-  padding: var(--space-4) var(--space-5);
-  font: var(--type-data);
-}
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+  /*
+   * A title takes the focus on a new screen so that it is read from there. It is not
+   * a control, so no ring is drawn around it.
+   */
+  :is(h1, h2)[tabindex='-1']:focus {
+    outline: 0;
+  }
 
-/*
- * A hidden radio or file input stays inside its label. Without this it escapes a
- * row that scrolls sideways and widens the whole page on a phone.
- */
-label:has(> .visually-hidden) {
-  position: relative;
-}
+  /* What a page says when it needs scripts to do its job. */
+  .noscript {
+    padding: var(--space-4) var(--space-5);
+    font: var(--type-data);
+  }
 
-/*
- * Bands of colour behind part of a page. A card on them needs its own step up in the
- * dark, so each one also says what a surface is there.
- */
-[data-surface='tint'] {
-  --color-surface: light-dark(#ffffff, #3f3130);
-  --color-line: light-dark(#ecd9d3, #634e4a);
-  background: var(--color-tint);
-}
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
-[data-surface='warm'] {
-  --color-surface: light-dark(#ffffff, #5f3c37);
-  --color-soft: light-dark(#ffdcd2, #66403a);
-  --color-line: light-dark(#f0cfc6, #75544d);
-  background: var(--color-warm);
-}
+  /*
+   * A hidden radio or file input stays inside its label. Without this it escapes a
+   * row that scrolls sideways and widens the whole page on a phone.
+   */
+  label:has(> .visually-hidden) {
+    position: relative;
+  }
 
-[data-surface='home'] {
-  --color-surface: light-dark(#ffffff, #204135);
-  --color-heading: var(--color-home-heading);
-  --color-text-muted: light-dark(#6a3a48, #d3e6dd);
-  --color-line: light-dark(#c3dfd2, #4a7465);
-  --color-border: light-dark(#8d6470, #a9cdbd);
-  background: var(--color-home-ground);
-}
+  /*
+   * Bands of colour behind part of a page. A card on them needs its own step up in the
+   * dark, so each one also says what a surface is there.
+   */
+  [data-surface='tint'] {
+    --color-surface: light-dark(#ffffff, #3f3130);
+    --color-line: light-dark(#ecd9d3, #634e4a);
+    background: var(--color-tint);
+  }
 
-/* One of the five meanings, for a piece that draws itself with `--tone-*`. */
-[data-tone='coral'] {
-  --tone-soft: var(--color-coral-soft);
-  --tone-ink: var(--color-coral-ink);
-}
+  [data-surface='warm'] {
+    --color-surface: light-dark(#ffffff, #5f3c37);
+    --color-soft: light-dark(#ffdcd2, #66403a);
+    --color-line: light-dark(#f0cfc6, #75544d);
+    background: var(--color-warm);
+  }
 
-[data-tone='ruby'] {
-  --tone-soft: var(--color-ruby-soft);
-  --tone-ink: var(--color-ruby-ink);
-}
+  [data-surface='home'] {
+    --color-surface: light-dark(#ffffff, #204135);
+    --color-heading: var(--color-home-heading);
+    --color-text-muted: light-dark(#6a3a48, #d3e6dd);
+    --color-line: light-dark(#c3dfd2, #4a7465);
+    --color-border: light-dark(#8d6470, #a9cdbd);
+    background: var(--color-home-ground);
+  }
 
-[data-tone='blue'] {
-  --tone-soft: var(--color-blue-soft);
-  --tone-ink: var(--color-blue-ink);
-}
+  /* One of the five meanings, for a piece that draws itself with `--tone-*`. */
+  [data-tone='coral'] {
+    --tone-soft: var(--color-coral-soft);
+    --tone-ink: var(--color-coral-ink);
+  }
 
-[data-tone='amber'] {
-  --tone-soft: var(--color-amber-soft);
-  --tone-ink: var(--color-amber-ink);
-}
+  [data-tone='ruby'] {
+    --tone-soft: var(--color-ruby-soft);
+    --tone-ink: var(--color-ruby-ink);
+  }
 
-[data-tone='green'] {
-  --tone-soft: var(--color-green-soft);
-  --tone-ink: var(--color-green-ink);
-}
+  [data-tone='blue'] {
+    --tone-soft: var(--color-blue-soft);
+    --tone-ink: var(--color-blue-ink);
+  }
 
-@media (hover: hover) and (pointer: fine) {
-  a:hover {
-    text-decoration-thickness: 3px;
+  [data-tone='amber'] {
+    --tone-soft: var(--color-amber-soft);
+    --tone-ink: var(--color-amber-ink);
+  }
+
+  [data-tone='green'] {
+    --tone-soft: var(--color-green-soft);
+    --tone-ink: var(--color-green-ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      text-decoration-thickness: 3px;
+    }
   }
 }

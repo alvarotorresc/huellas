@@ -1,6 +1,10 @@
-.skeleton {
-  display: block;
-  flex: none;
-  border-radius: 10px;
-  background: var(--color-soft);
+@layer base, pieces;
+
+@layer pieces {
+  .skeleton {
+    display: block;
+    flex: none;
+    border-radius: 10px;
+    background: var(--color-soft);
+  }
 }
