@@ -1,5 +1,5 @@
 // The system bars show the colour of the edge of the page that touches them, so
-// that a salmon block or a dark photo reaches the top of the phone.
+// that the header, or a dark photo, reaches the top of the phone.
 
 /** `#rrggbb` of a computed colour, or `null` for one that lets through what is under it. */
 export function toHex(color: string): string | null {
