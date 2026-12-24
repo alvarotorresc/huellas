@@ -100,6 +100,7 @@ The rest have a local default. Production needs the ones marked, or the API does
 | `VAPID_SUBJECT`           | Optional      | `mailto:` or URL of who runs the server, the site by default |
 | `FCM_CREDENTIALS_FILE`    | Optional      | Firebase service account, for push to the Android app        |
 | `GOOGLE_CLIENT_ID`        | Optional      | Turns on signing in with Google, with `GOOGLE_CLIENT_SECRET` |
+| `ANDROID_CERT_SHA256`     | Optional      | For the web server: certificates that sign the Android app   |
 | `SESSION_DAYS`            | Optional      | Life of a session, 180 by default                            |
 | `SIGN_IN_CODE_MINUTES`    | Optional      | Life of a sign-in code; also `SIGN_IN_LINK_MINUTES`          |
 | `SIGN_IN_ATTEMPTS`        | Optional      | Wrong codes before a pause of `SIGN_IN_LOCK_MINUTES`         |
@@ -173,17 +174,16 @@ say so.
 
 ## Android
 
-The native project is generated, not committed. You need JDK 21 and the Android SDK, with
-`ANDROID_HOME` pointing to it.
+The static export of the web inside Capacitor, with push, camera, links and the session handled
+natively. You need JDK 21 and the Android SDK, with `ANDROID_HOME` pointing to it.
 
 ```bash
-pnpm --filter @huellas/android native:add   # first time only
-pnpm --filter @huellas/android sync         # builds the static web and copies it
 pnpm --filter @huellas/android apk:debug    # apps/android/android/app/build/outputs/apk/debug/
 ```
 
-The application identifier and the domain in
-[`app-config.ts`](./packages/shared/src/app-config.ts) are placeholders until the real ones exist.
+How to build, sign and configure it: [apps/android](./apps/android/README.md). The application
+identifier and the domain in [`app-config.ts`](./packages/shared/src/app-config.ts) are placeholders
+until the real ones exist.
 
 ## Layout
 
@@ -191,7 +191,7 @@ The application identifier and the domain in
 apps/
   web/        Next.js application, built served and static
   api/        NestJS API, one folder per module; what modules offer each other is in src/common/ports
-  android/    Capacitor wrapper
+  android/    The Android app: Capacitor and its native code
 packages/
   shared/     Configuration, types and catalogues used by the others
 adr/          Architecture decision records
