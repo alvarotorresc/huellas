@@ -9,6 +9,7 @@
 }
 
 .score {
+  color: var(--color-heading);
   font: 800 3.125rem/0.9 var(--font-display);
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;

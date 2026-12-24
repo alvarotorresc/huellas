@@ -2,27 +2,54 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 0.55rem;
   min-height: 48px;
-  padding: 0 15px;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  box-shadow: inset 0 0 0 2.5px var(--color-border);
+  padding: 0.35rem 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: var(--type-data);
   transition: transform var(--duration-press) var(--ease-out);
 }
 
 .chip svg {
   flex: none;
-  width: 19px;
-  height: 19px;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+/* A kind of animal carries its colour, the one it has on the map and in the lists. */
+.chip[data-status] {
+  padding-left: 0.45rem;
+}
+
+.chip[data-status] > svg {
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0.4rem;
+  border-radius: 50%;
+}
+
+.chip[data-status='lost'] > svg {
+  background: var(--color-lost);
+  color: var(--color-on-lost);
+}
+
+.chip[data-status='inCustody'] > svg {
+  background: var(--color-found);
+  color: var(--color-on-found);
+}
+
+.chip[data-status='seen'] > svg {
+  background: var(--color-seen);
+  color: var(--color-on-seen);
 }
 
 .chip[aria-pressed='true'] {
-  background: var(--color-action);
-  color: var(--color-on-action);
-  box-shadow: none;
+  border-color: var(--color-strong);
+  background: var(--color-strong);
+  color: var(--color-on-strong);
 }
 
 .chip:active:not(:disabled),
@@ -36,17 +63,12 @@
 }
 
 .chip:disabled {
+  border-color: var(--color-line);
   color: var(--color-text-muted);
-  box-shadow: inset 0 0 0 2px var(--color-line);
 }
 
-.floating {
-  background: #ffffff;
-  color: #430a1d;
-  box-shadow: inset 0 0 0 2px #430a1d;
-}
-
-.floating[aria-pressed='true'] {
-  background: #430a1d;
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover:not([aria-pressed='true'], :disabled) {
+    background: var(--color-soft);
+  }
 }

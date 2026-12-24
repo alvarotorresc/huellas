@@ -1,0 +1,15 @@
+.tile {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-control);
+  background: var(--tone-soft);
+  color: var(--tone-ink);
+}
+
+.tile svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}

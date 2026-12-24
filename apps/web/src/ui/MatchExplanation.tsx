@@ -20,7 +20,7 @@ export function MatchExplanation({ score, sameChip = false, agrees, doubts, hint
   const Doubt = level === 'low' ? X : Question;
 
   return (
-    <div className={styles.match}>
+    <div className={styles.match} data-grave>
       <div className={styles.head}>
         <p className={styles.score}>
           <span aria-hidden="true">

@@ -34,9 +34,9 @@
   height: 38px;
   margin-top: -13px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 50%;
   appearance: none;
-  background: var(--color-action);
+  background: var(--color-strong);
 }
 
 .range::-moz-range-track {
@@ -49,6 +49,6 @@
   width: 38px;
   height: 38px;
   border: 0;
-  border-radius: 14px;
-  background: var(--color-action);
+  border-radius: 50%;
+  background: var(--color-strong);
 }

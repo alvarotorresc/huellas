@@ -1,34 +1,42 @@
+/* The whole card is one control, with the photo from edge to edge of its side. */
 .card {
   display: flex;
-  align-items: center;
-  gap: 14px;
   width: 100%;
-  padding: 10px var(--space-5);
-  border: 0;
-  background: transparent;
+  height: 100%;
+  min-height: 148px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   color: inherit;
   text-align: left;
   text-decoration: none;
-  transition: background-color var(--duration-press) linear;
+  transition: border-color var(--duration-press) ease;
 }
 
 .card:is(button, a):active,
 .card[data-show='pressed'] {
+  border-color: var(--color-text);
   background: var(--color-soft);
 }
 
 .card[data-show='focus'] {
   outline: 3px solid var(--color-focus);
-  outline-offset: -3px;
-}
-
-.card:focus-visible {
-  outline-offset: -3px;
+  outline-offset: 3px;
 }
 
 .photo {
-  width: 112px;
-  height: 112px;
+  flex: none;
+  width: clamp(122px, 36%, 9.5rem);
+  border-radius: 0;
+}
+
+/* The picture fills the height that the words give to the card, not the other way. */
+.photo > :is(img, span:first-child) {
+  position: absolute;
+  inset: 0;
 }
 
 .text {
@@ -36,26 +44,57 @@
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
+  gap: 0.15rem;
   min-width: 0;
+  padding: 0.75rem 0.9rem;
 }
 
 .name {
-  margin-top: 6px;
-  font: 800 1.3125rem/1.15 var(--font-display);
+  margin-top: 0.4rem;
+  color: var(--color-heading);
+  font: var(--type-subsection);
+  overflow-wrap: anywhere;
 }
 
 .description {
-  margin-top: 2px;
-  font: 500 1rem/1.3 var(--font-body);
+  color: var(--color-text-muted);
+  font: var(--type-small);
 }
 
 .where {
-  font: var(--type-small);
-  color: var(--color-text-muted);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font: 500 1.0325rem/1.4 var(--font-body);
+}
+
+.where svg {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  margin-top: 0.1em;
+  color: light-dark(var(--color-text-muted), var(--color-coral-ink));
 }
 
 .description + .where {
-  margin-top: 3px;
+  margin-top: 0.3rem;
+}
+
+@media (min-width: 621px) {
+  .tile {
+    flex-direction: column;
+  }
+
+  .tile .photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+
+  .tile .text {
+    justify-content: flex-start;
+    padding: 0.9rem 1rem 1.05rem;
+  }
 }
 
 /* The skeleton's blocks need the room that the tag and the name take. */
@@ -69,15 +108,20 @@ div.card .text > :last-child {
 
 @media (hover: hover) and (pointer: fine) {
   .card:is(button, a):hover {
-    background: var(--color-soft);
+    border-color: var(--color-text);
+  }
+
+  .card:is(button, a):hover .name {
+    text-decoration: underline;
+    text-decoration-color: var(--color-underline);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
   }
 }
 
 .unpictured {
   display: grid;
-  flex: none;
   place-items: center;
-  border-radius: var(--radius-photo);
   background: var(--color-soft);
   color: var(--color-text-muted);
 }

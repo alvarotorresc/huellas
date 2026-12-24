@@ -7,15 +7,15 @@ interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'
   pressed: boolean;
   onChange: (pressed: boolean) => void;
   icon?: ReactNode;
-  /** White with a dark edge, to be read on top of a map. */
-  floating?: boolean;
+  /** The kind of animal it is about, which gives the icon its colour. */
+  status?: 'lost' | 'seen' | 'inCustody';
 }
 
 export function ToggleChip({
   pressed,
   onChange,
   icon,
-  floating = false,
+  status,
   className,
   children,
   ...rest
@@ -24,7 +24,8 @@ export function ToggleChip({
     <button
       type="button"
       {...rest}
-      className={[styles.chip, floating && styles.floating, className].filter(Boolean).join(' ')}
+      className={[styles.chip, className].filter(Boolean).join(' ')}
+      data-status={status}
       aria-pressed={pressed}
       onClick={() => onChange(!pressed)}
     >

@@ -4,7 +4,7 @@ import {
   Eye,
   HandHeart,
   HouseLine,
-  Megaphone,
+  MagnifyingGlass,
   Question,
   X,
 } from '@phosphor-icons/react/dist/ssr';
@@ -13,7 +13,7 @@ import { useTranslations } from 'next-intl';
 import styles from './StatusTag.module.css';
 
 export const STATUS_ICONS = {
-  lost: Megaphone,
+  lost: MagnifyingGlass,
   seen: Eye,
   inCustody: HandHeart,
   home: HouseLine,

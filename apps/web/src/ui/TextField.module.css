@@ -1,28 +1,28 @@
 .field {
   display: grid;
-  gap: var(--space-2);
+  gap: 0.4rem;
 }
 
 .label {
-  font: var(--type-data);
-  font-weight: 700;
+  font: var(--type-label);
 }
 
 .box {
   position: relative;
 }
 
+/* Sunk in the dark, so that where to write is seen at once. */
 .control {
   display: block;
   width: 100%;
-  min-height: 56px;
-  padding: 14px 16px;
-  border: 2.5px solid var(--color-border);
+  min-height: 54px;
+  padding: 0.7rem 0.95rem;
+  border: 2px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
   /* At least 16px, or iOS zooms the page on focus. */
-  font: 500 1.0625rem/1.35 var(--font-body);
+  font: 500 1.125rem/1.35 var(--font-body);
   resize: none;
 }
 
@@ -34,11 +34,11 @@
 .control:focus,
 .field[data-show='focus'] .control {
   outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 .control[aria-invalid] {
-  border-color: var(--color-lost);
+  border-color: var(--color-error);
 }
 
 .control:disabled {
@@ -62,21 +62,20 @@
 .note,
 .error {
   display: flex;
-  gap: 7px;
+  gap: 0.4rem;
   font: var(--type-small);
-  font-size: 0.9375rem;
   color: var(--color-text-muted);
 }
 
 .note svg,
 .error svg {
   flex: none;
-  width: 19px;
-  height: 19px;
-  margin-top: 1px;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.12em;
 }
 
 .error {
-  color: var(--color-lost);
+  color: var(--color-error);
   font-weight: 700;
 }

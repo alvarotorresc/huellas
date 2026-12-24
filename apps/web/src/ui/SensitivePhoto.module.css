@@ -7,8 +7,8 @@
   position: relative;
   height: 330px;
   overflow: hidden;
-  border-radius: 26px;
-  background: #430a1d;
+  border-radius: var(--radius-card);
+  background: #161213;
 }
 
 .blurred,
@@ -36,7 +36,7 @@
   justify-content: center;
   gap: var(--space-2);
   padding: var(--space-6);
-  background: rgb(42 6 18 / 0.72);
+  background: rgb(22 18 19 / 0.75);
   color: #ffffff;
   text-align: center;
 }
@@ -47,5 +47,6 @@
 }
 
 .title {
-  font: var(--type-section);
+  color: inherit;
+  font: var(--type-subsection);
 }

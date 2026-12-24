@@ -11,7 +11,7 @@ import styles from './States.module.css';
 
 export function LoadingList({ message, count = 3 }: { message: string; count?: number }) {
   return (
-    <div>
+    <div className={styles.list}>
       <p className={styles.loading} role="status">
         {message}
       </p>
@@ -27,7 +27,7 @@ interface EmptyProps {
   body: string;
   action?: ReactNode;
   /**
-   * Siesta sleeps under it. Only where nothing is the matter: not for a search
+   * Siesta sleeps above it. Only where nothing is the matter: not for a search
    * of somebody's lost animal that found nothing.
    */
   companion?: boolean;
@@ -35,17 +35,15 @@ interface EmptyProps {
 
 export function EmptyState({ title, body, action, companion = false }: EmptyProps) {
   return (
-    <section className={styles.empty} data-surface="block">
-      <div className={styles.text}>
-        <h2 className={styles.big}>{title}</h2>
-        <p>{body}</p>
-      </div>
+    <section className={styles.empty}>
       {companion && (
         <div className={styles.companion}>
           <PackCharacter character="loafcat" />
         </div>
       )}
-      {action && <div className={styles.action}>{action}</div>}
+      <h2>{title}</h2>
+      <p>{body}</p>
+      {action}
     </section>
   );
 }
@@ -73,7 +71,7 @@ export function ErrorState({
   children,
 }: ErrorProps) {
   return (
-    <section className={styles.failure}>
+    <section className={styles.failure} data-grave>
       <div role="alert">
         <h2 className={styles.title}>{title}</h2>
         <p>{body}</p>

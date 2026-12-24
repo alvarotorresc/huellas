@@ -75,12 +75,12 @@
 }
 
 .round {
-  border: 3px solid var(--color-action);
+  border: 3px solid var(--color-strong);
   border-radius: 50%;
 }
 
 .wide {
-  border-radius: 14px;
+  border-radius: var(--radius-control);
 }
 
 .caption {

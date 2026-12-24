@@ -1,79 +1,68 @@
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0 var(--content-inline) var(--space-4);
+}
+
+/* On their own they line up with the page. */
+main > .list,
+main > .failure {
+  max-width: none;
+  padding-inline: var(--page-inline);
+}
+
+main > .list > *,
+main > .failure > * {
+  max-width: var(--reading-width);
+}
+
 .loading {
-  padding: 0 var(--space-5) 10px;
   color: var(--color-text-muted);
 }
 
-/* Where nothing comes before, the words must not touch the edge of the screen. */
+/* Where nothing comes before, the words must not touch what is above. */
 :first-child > .loading:first-child {
   padding-top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
 }
 
 .empty {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 520px;
-  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: 2rem 1rem;
+  text-align: center;
 }
 
-.text {
-  padding: 26px var(--space-5) 0;
-}
-
-.big {
-  margin-bottom: var(--space-3);
-  font: var(--type-poster);
-  letter-spacing: -0.02em;
-}
-
-.text p {
-  font-size: 1.125rem;
+.empty > :last-child:not(p) {
+  width: auto;
+  margin-top: 0.7rem;
 }
 
 .companion {
-  display: flex;
-  align-items: flex-end;
-  height: 248px;
-  margin-top: auto;
-  padding-left: 60px;
-}
-
-.action {
-  --color-action: #ffffff;
-  --color-on-action: #430a1d;
-  --color-action-pressed: #ffd5ca;
-  padding: var(--space-3) var(--space-5) calc(18px + env(safe-area-inset-bottom, 0px));
-  background: var(--color-door-lost);
-  --color-focus: #ffffff;
-}
-
-.companion + .action {
-  margin-top: 0;
-}
-
-.text + .action {
-  margin-top: auto;
+  height: 96px;
 }
 
 .failure {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-5);
+  max-width: calc(var(--reading-width) + 2 * var(--content-inline));
+  padding: var(--space-5) var(--content-inline);
 }
 
 .title {
   margin-bottom: var(--space-3);
-  font: var(--type-title);
-  letter-spacing: -0.012em;
 }
 
 .offline {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: var(--space-3) var(--space-5);
-  background: var(--color-toast);
-  color: var(--color-on-toast);
+  padding: var(--space-3) var(--page-inline);
+  background: var(--color-amber-soft);
+  color: var(--color-text);
   font: var(--type-data);
 }
 
@@ -81,4 +70,5 @@
   flex: none;
   width: 23px;
   height: 23px;
+  color: var(--color-amber-ink);
 }
