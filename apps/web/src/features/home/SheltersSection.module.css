@@ -111,7 +111,7 @@
   gap: 1.3rem 1.2rem;
 }
 
-.elsewhere {
+.beside {
   display: grid;
   align-content: start;
   gap: 1rem;
@@ -195,6 +195,23 @@
 
   .face {
     aspect-ratio: 4 / 5;
+  }
+
+  /* While the whole web has fewer than four, they share the row. */
+  .adoptions[data-count='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .adoptions[data-count='3'] .face {
+    aspect-ratio: 1;
+  }
+
+  .adoptions:is([data-count='1'], [data-count='2']) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adoptions:is([data-count='1'], [data-count='2']) .face {
+    aspect-ratio: 3 / 2;
   }
 }
 
