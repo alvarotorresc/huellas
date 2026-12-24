@@ -45,9 +45,7 @@ export function MenuDialog({ current, signedIn, onClose }: Props) {
       onClick={(event) => (event.target as Element).closest('a') && onClose()}
     >
       <div className={styles.head}>
-        <span className={styles.brand} translate="no">
-          <Wordmark />
-        </span>
+        <Wordmark />
         <Button
           inline
           small

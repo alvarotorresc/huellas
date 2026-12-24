@@ -1,4 +1,6 @@
 .header {
+  /* Twice the text size must not push the menu out of a phone. */
+  --logo-height: min(2.125rem, 10vw);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -18,11 +20,6 @@
   margin-right: auto;
   color: inherit;
   text-decoration: none;
-}
-
-/* Twice the text size must not push the menu out of a phone. */
-.brand > span {
-  font-size: min(1.75rem, 8vw);
 }
 
 .places,
@@ -153,10 +150,6 @@
 
   .brand {
     margin-right: 0;
-  }
-
-  .brand > span {
-    font-size: 1.9rem;
   }
 
   .places {

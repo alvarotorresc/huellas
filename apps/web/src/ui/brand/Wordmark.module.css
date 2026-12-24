@@ -1,4 +1,45 @@
+/* The box is the one of the light version in both themes, so that changing the theme
+   moves nothing beside it. */
 .wordmark {
-  font: 800 1.9rem/1 var(--font-display);
-  letter-spacing: -0.03em;
+  display: block;
+  flex: none;
+  height: var(--logo-height, 2.125rem);
+  aspect-ratio: 252.1 / 100;
+}
+
+.wordmark[data-ground='dark'] {
+  height: var(--logo-height, 4rem);
+  aspect-ratio: 259.7 / 105.76;
+}
+
+.light,
+.dark {
+  display: block;
+  height: 100%;
+}
+
+.wordmark svg {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+.dark,
+:global(:root[data-theme='dark']) .light {
+  display: none;
+}
+
+:global(:root[data-theme='dark']) .dark {
+  display: block;
+}
+
+/* A system in high contrast paints the page black whatever theme was chosen. */
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .light {
+    display: none;
+  }
+
+  .dark {
+    display: block;
+  }
 }
