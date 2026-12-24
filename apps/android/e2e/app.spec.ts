@@ -1,7 +1,7 @@
 // The packaged screens, one by one, and what only the app does with them.
 import { appConfig } from '@huellas/shared';
 import type { Page } from '@playwright/test';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { callsTo, emit, expect, test, violations } from './phone.ts';
@@ -164,7 +164,9 @@ test('shares with the sheet of the phone and sends the poster as a picture', asy
 });
 
 test('signs in with a code and keeps the session in the phone, not the page', async ({ page }) => {
-  const email = `app-${Date.now()}@example.com`;
+  // An account of the seed: new ones may be paused when the disk of the computer is full.
+  const email = 'marta@example.test';
+  rmSync(MAIL_DIR, { recursive: true, force: true });
   await page.goto(`${APP_URL}/es/account`);
   await page.locator('input[type="email"]').fill(email);
   await page.getByRole('button', { name: /código/i }).click();
