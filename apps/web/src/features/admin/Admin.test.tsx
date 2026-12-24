@@ -394,7 +394,7 @@ describe('the administration', () => {
       reunions: 3,
       matchPrecision: { count: 1, total: 4, ratio: 0.25 },
       hoursToFirstNotice: { median: null, reports: 0 },
-      criticalNotifications: { sent: 5, delivered: 4, opened: 2 },
+      criticalNotifications: { sent: 5, delivered: 1, opened: 1 },
       anonymousSightings: 7,
       signups: share,
       shelters: { verified: 1, active: 1 },
@@ -407,6 +407,7 @@ describe('the administration', () => {
 
     expect(await screen.findByText('25 %')).toBeTruthy();
     expect(screen.getByText('1 de 4')).toBeTruthy();
+    expect(screen.getByText('1 entregado, 1 abierto')).toBeTruthy();
     expect(container.querySelectorAll('dt')).toHaveLength(10);
     await userEvent.click(screen.getByRole('radio', { name: 'Todo' }));
     await waitFor(() =>

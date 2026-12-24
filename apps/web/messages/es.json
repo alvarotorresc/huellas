@@ -1826,7 +1826,7 @@
       "of": "{count} de {total}",
       "hours": "{hours} h",
       "reports": "{count, plural, one {en # anuncio} other {en # anuncios}}",
-      "delivery": "{delivered} entregados, {opened} abiertos",
+      "delivery": "{delivered, plural, one {# entregado} other {# entregados}}, {opened, plural, one {# abierto} other {# abiertos}}",
       "active": "{count, plural, one {# activa} other {# activas}}",
       "names": {
         "reunions": "Animales que han vuelto a casa gracias a un aviso",
