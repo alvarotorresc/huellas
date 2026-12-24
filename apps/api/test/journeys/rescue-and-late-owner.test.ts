@@ -94,6 +94,11 @@ describe('from a doorway to a shelter, and then home', () => {
 
     expect(transfer).toMatchObject({ status: 'REQUESTED', shelter: { id: shelterId } });
     expect(errorOf(await ask().expect(409)).code).toBe('TRANSFER_PENDING');
+    // A reload finds it again, and nobody else does.
+    const path = `/sightings/${sighting.sighting.id}/transfers`;
+    const read = await lucia.get(path).set('x-sighting-token', sighting.sightingToken).expect(200);
+    expect(dataOf<Transfer[]>(read)).toEqual([transfer]);
+    await diego.get(path).expect(404);
     expect(summary(await world.deliver())).toEqual(['TRANSFER_REQUESTED → hola@ribera.example']);
   });
 

@@ -11,7 +11,7 @@ import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PUBLIC_SIGHTING, toPublicSighting } from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
-import type { Prisma, Sighting } from '../generated/prisma/client.js';
+import type { Prisma, Sighting, Transfer as TransferRow } from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import {
@@ -47,6 +47,18 @@ const FOR_SHELTER = {
 } as const satisfies Prisma.TransferInclude;
 
 type ShelterRow = Prisma.TransferGetPayload<{ include: typeof FOR_SHELTER }>;
+
+/** A transfer as whoever asked for it reads it. */
+const asRequested = (
+  { id, status, createdAt, resolvedAt }: TransferRow,
+  shelter: { id: string; name: string },
+): Transfer => ({
+  id,
+  status,
+  shelter: { id: shelter.id, name: shelter.name },
+  createdAt: createdAt.toISOString(),
+  resolvedAt: resolvedAt?.toISOString() ?? null,
+});
 
 /** A sighting that is still there to be handed over. */
 function assertAvailable(sighting: Sighting): void {
@@ -111,15 +123,19 @@ export class SightingTransfersService {
         recipient: { shelterId },
         entity: { type: 'TRANSFER', id: created.id },
       });
-      return { ...created, shelter: { id: shelter.id, name: shelter.name } };
+      return asRequested(created, shelter);
     });
-    return {
-      id: transfer.id,
-      status: transfer.status,
-      shelter: transfer.shelter,
-      createdAt: transfer.createdAt.toISOString(),
-      resolvedAt: null,
-    };
+    return transfer;
+  }
+
+  /** Call it only after checking that the request comes from the author. */
+  async ofSighting(sightingId: string): Promise<Transfer[]> {
+    const transfers = await this.prisma.transfer.findMany({
+      where: { sightingId, kind: 'SIGHTING' },
+      include: { toShelter: { select: { id: true, name: true } } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+    return transfers.map((transfer) => asRequested(transfer, transfer.toShelter!));
   }
 
   /** What waits for an answer first, and then the history. */

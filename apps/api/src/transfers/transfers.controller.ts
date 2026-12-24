@@ -27,6 +27,14 @@ export class TransferRequestsController {
     private readonly access: SightingAccess,
   ) {}
 
+  /** What has been asked about the sighting, the last first. */
+  @Get(':id/transfers')
+  @Respond(z.array(transferSchema))
+  async asked(@Req() request: Request, @Param('id', id) sightingId: string): Promise<Transfer[]> {
+    await this.access.assert(request, sightingId);
+    return this.transfers.ofSighting(sightingId);
+  }
+
   @Post(':id/transfers')
   @Respond(transferSchema)
   async request(
