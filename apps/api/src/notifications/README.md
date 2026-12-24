@@ -74,8 +74,10 @@ only opens the application.
 Publishing leaves a row in `zone_fanouts`, written by the database. Every ten
 seconds `zones` matches it, by published points only, and `digest` decides what
 each person hears: the first at once, what comes within fifteen minutes together,
-three a day (ten at most), nothing during quiet hours. What is held back goes out
-in one `ZONE_QUIET_DIGEST`. Nobody hears twice about the same report or sighting,
+three a day (ten at most), nothing during quiet hours. Sightings past those, and a
+second report of one account, go out in one `ZONE_QUIET_DIGEST`. Lost animals are
+not left for it by what others published: past the few a day, those waiting leave
+together, one message an hour at most. Nobody hears twice about the same report or sighting,
 and drawing or moving a zone tells nothing about what was published before. A zone
 message about several things carries `count`, `lost`, `seen` and `zoneIds`.
 

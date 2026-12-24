@@ -154,6 +154,12 @@ export const QUOTAS = {
    */
   urgentAtOncePerReport: 5,
   /**
+   * The few alerts a day of a zone count lost animals too, and others can fill
+   * them. Past them a lost animal is not left for the summary: it leaves, with any
+   * other, this long after the previous message.
+   */
+  lostMessagesPastTheDayEveryMinutes: 60,
+  /**
    * What one account can have waiting for the administrator at once: complaints,
    * and contacts that nobody can be asked about, which go first in the queue.
    */

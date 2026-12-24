@@ -95,7 +95,11 @@ const RECORDS: Record<keyof typeof QUOTAS | 'contactsPerDay' | 'zonePerDay' | 'z
   contactsPerDay: own('an account and its address'),
   zonePerDay: [
     'a person and their zones',
-    ['anybody who publishes nearby', 'lost animals counted apart, one per account; a summary'],
+    ['anybody who publishes nearby', 'lost animals all the same, within the hour; sightings later'],
+  ],
+  lostMessagesPastTheDayEveryMinutes: [
+    'a person and their zones',
+    ['anybody who publishes nearby', 'one message an hour, about every lost animal left'],
   ],
   zones: own('an account'),
 };

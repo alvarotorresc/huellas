@@ -4,7 +4,9 @@
 //
 // Anybody nearby can use up the day of somebody else, so the few a day are counted
 // for lost animals apart from sightings, which need no account, and the reports
-// of one account take no more than one of them.
+// of one account take no more than one of them. Even then others could fill them,
+// so past the few a day a lost animal still leaves: together with any other, in
+// one message an hour at most.
 import { dedupeKey, NOTIFICATION_TIMING } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
@@ -14,6 +16,7 @@ import type { Tx } from '../common/ports/tx.js';
 import { PUBLIC_SIGHTING } from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
+import { QUOTAS } from '../rate-limit/index.js';
 import { reportState, sightingState } from '../notifications/current-state.js';
 import {
   nextTime,
@@ -27,6 +30,8 @@ import {
 /** People decided for at the same time, which leaves connections for the requests. */
 const AT_ONCE = 3;
 const WINDOW_MS = NOTIFICATION_TIMING.groupingWindowMinutes * 60_000;
+/** Between messages about lost animals, once those of the day are used up. */
+const PAST_THE_DAY_MS = QUOTAS.lostMessagesPastTheDayEveryMinutes * 60_000;
 /** Longer than a day, whatever the clocks do. */
 const LOOKBACK_MS = 26 * 60 * 60_000;
 /** When the summary of a day that ran over goes out to whoever sets no quiet hours. */
@@ -64,15 +69,22 @@ interface SentAlert {
   lostReport: { ownerUserId: string | null } | null;
 }
 
-/** What no longer fits in the day, of what has just come up. */
+/**
+ * What is left for the summary, of what has just come up: sightings once the
+ * messages of the day are used up, and a second report of one account.
+ */
 function overTheDay(news: Pending[], sent: SentAlert[], cap: number): Pending[] {
   const messages = new Set(sent.map((alert) => alert.messageKey!));
-  const aboutReports = [...messages].filter((key) => key.startsWith('ZONE_NEW_REPORT:'));
   const heard = new Set(sent.map((alert) => alert.lostReport?.ownerUserId).filter(Boolean));
-  return news.filter((alert) => {
-    if (!alert.lostReport) return messages.size >= cap;
-    return aboutReports.length >= cap || heard.has(alert.lostReport.ownerUserId);
-  });
+  return news.filter((alert) =>
+    alert.lostReport ? heard.has(alert.lostReport.ownerUserId) : messages.size >= cap,
+  );
+}
+
+/** Whether as many messages about lost animals as the day holds have left. */
+function reportsFull(sent: SentAlert[], cap: number): boolean {
+  const messages = new Set(sent.map((alert) => alert.messageKey!));
+  return [...messages].filter((key) => key.startsWith('ZONE_NEW_REPORT:')).length >= cap;
 }
 
 @Injectable()
@@ -166,8 +178,10 @@ export class ZoneDelivery {
     if (fitting.length === 0) return;
 
     const last = Math.max(0, ...sent.map((alert) => alert.handledAt!.getTime()));
-    if (now.getTime() - last < WINDOW_MS) {
-      await this.update(tx, fitting, { dueAt: new Date(last + WINDOW_MS) });
+    // With the day full only lost animals are left in `fitting`.
+    const apart = reportsFull(ofToday, user.zoneAlertDailyCap) ? PAST_THE_DAY_MS : WINDOW_MS;
+    if (now.getTime() - last < apart) {
+      await this.update(tx, fitting, { dueAt: new Date(last + apart) });
       return;
     }
     await this.send(tx, user.id, fitting, now);

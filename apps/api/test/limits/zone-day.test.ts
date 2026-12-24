@@ -1,6 +1,6 @@
 // A person hears only a few times a day about what falls in their zones, and
-// whoever publishes nearby must not be able to use that up before a lost animal
-// next door.
+// whoever publishes nearby must not be able to use that up and leave the lost
+// animal of somebody else unheard.
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CAPTCHA_CONFIG } from '../../src/captcha/captcha.service.js';
@@ -103,5 +103,68 @@ describe('a day used up by others', () => {
     expect((await alertOf(reports[0]!)).forDigest).toBe(false);
     for (const id of reports.slice(1)) expect((await alertOf(id)).forDigest).toBe(true);
     expect(await alertOf(real.id)).toMatchObject({ forDigest: false, handledAt: at(80) });
+  });
+
+  /** As many accounts as alerts fit in a day publish one report each, all heard. */
+  async function filledBy(place: { lat: number; lng: number }) {
+    const loop = world.app.get(ZoneAlertLoop);
+    for (let i = 0; i < 3; i += 1) {
+      const loud = await person('loud').signUp();
+      await lose(loud, { ...ALL_DOG, name: `Fake ${String(i)}` }, place);
+      await loop.run(at(i * 20));
+    }
+    return loop;
+  }
+
+  it('by other accounts still has the lost animal of one more, within the hour', async () => {
+    const place = { lat: 37.9922, lng: -1.1307 };
+    const neighbour = await neighbourAt(place);
+    // Without a summary, what is left for it is never heard.
+    await neighbour
+      .patch('/me')
+      .send({ preferences: { quietDigest: false } })
+      .expect(200);
+    const loop = await filledBy(place);
+
+    const owner = await person('owner').signUp();
+    const real = await lose(owner, { ...ALL_DOG, name: 'Luna' }, place);
+    await loop.run(at(45));
+    expect(await alertOf(real.id)).toMatchObject({ forDigest: false, handledAt: null });
+    await loop.run(at(100));
+
+    const alert = await alertOf(real.id);
+    expect(alert).toMatchObject({ forDigest: false, handledAt: at(100) });
+    expect(alert.messageKey).toContain('ZONE_NEW_REPORT');
+  });
+
+  it('by many accounts gets one message an hour about all the others', async () => {
+    const place = { lat: 43.3623, lng: -8.4115 };
+    const neighbour = await neighbourAt(place);
+    const { id: userId } = await world.prisma.user.findUniqueOrThrow({
+      where: { email: neighbour.email },
+    });
+    /** Messages that have left, each about one thing or about several. */
+    const messages = async () => {
+      const rows = await world.prisma.zoneAlert.findMany({
+        where: { userId, messageKey: { not: null } },
+        select: { messageKey: true },
+      });
+      return new Set(rows.map((row) => row.messageKey)).size;
+    };
+    const loop = await filledBy(place);
+    const later: string[] = [];
+    for (const minute of [45, 60, 75, 90]) {
+      const other = await person('other').signUp();
+      later.push((await lose(other, { ...ALL_DOG, name: `More ${String(minute)}` }, place)).id);
+      await loop.run(at(minute));
+      expect(await messages()).toBe(3);
+    }
+
+    await loop.run(at(100));
+
+    expect(await messages()).toBe(4);
+    const alerts = await Promise.all(later.map(alertOf));
+    expect(new Set(alerts.map((alert) => alert.messageKey)).size).toBe(1);
+    expect(alerts.every((alert) => !alert.forDigest)).toBe(true);
   });
 });
