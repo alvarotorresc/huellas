@@ -11,6 +11,7 @@
 .body > a,
 .body > button {
   justify-self: start;
+  width: auto;
 }
 
 .editor,
@@ -34,13 +35,20 @@
     grid-template-rows: auto 1fr;
     align-items: start;
     gap: var(--space-6) clamp(28px, 5vw, 96px);
-    max-width: 90rem;
   }
 
   .editor > form {
     grid-row: 1 / span 2;
     grid-column: 2;
   }
+}
+
+.photos {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+}
+
+.photos > :not(.photo) {
+  grid-column: 1 / -1;
 }
 
 .photo {

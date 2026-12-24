@@ -108,7 +108,7 @@ export function DirectoryScreen() {
 }
 
 function Results({
-  near,
+  near: wanted,
   text,
   onEverywhere,
 }: {
@@ -120,26 +120,24 @@ function Results({
   const routes = useRoutes();
   const router = useRouter();
   const errorText = useErrorText();
-  const lat = near?.lat ?? MIDDLE.lat;
-  const lng = near?.lng ?? MIDDLE.lng;
   const load = useCallback(
     async (signal: AbortSignal) => {
       const cards: ShelterCard[] = [];
       let cursor: string | null | undefined;
       for (let page = 0; page < MOST_PAGES && cursor !== null; page += 1) {
-        const { data, meta } = await shelterDirectory({ lat, lng }, cursor, signal);
+        const { data, meta } = await shelterDirectory(wanted ?? MIDDLE, cursor, signal);
         cards.push(...data);
         cursor = meta?.nextCursor ?? null;
       }
-      return { cards, more: cursor !== null };
+      return { near: wanted, cards, more: cursor !== null };
     },
-    [lat, lng],
+    [wanted],
   );
   const { data, error, reload } = useLoad(load);
   const cards = useMemo(() => {
-    const wanted = plain(text);
+    const written = plain(text);
     return (data?.cards ?? []).filter(({ name, address }) =>
-      plain(`${name} ${address}`).includes(wanted),
+      plain(`${name} ${address}`).includes(written),
     );
   }, [data, text]);
   const items = useMemo(
@@ -169,6 +167,8 @@ function Results({
     return <EmptyState title={t('noneTitle')} body={t('noneBody')} companion />;
   }
 
+  // While another place is asked for, what is on screen is still about the last one.
+  const { near } = data;
   const which = text
     ? t('named', { text })
     : !near
@@ -215,7 +215,7 @@ function Results({
           zoom={near ? NEAR_ZOOM : 5}
           focus={
             near
-              ? { key: `${lat},${lng}`, center: { lat, lng }, zoom: NEAR_ZOOM }
+              ? { key: `${near.lat},${near.lng}`, center: near, zoom: NEAR_ZOOM }
               : { key: 'spain', bounds: SPAIN_BOUNDS }
           }
           onSelect={(id) => router.push(routes.shelter(id))}

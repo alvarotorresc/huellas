@@ -1539,11 +1539,6 @@
     "retry": "Volver a intentarlo",
     "goneTitle": "Esta ficha no está disponible",
     "goneBody": "Puede que ya no esté en adopción o que la protectora ya no publique aquí.",
-    "kind": {
-      "RESCUE": "Protectora",
-      "SANCTUARY": "Refugio",
-      "ASSOCIATION": "Asociación"
-    },
     "verified": "{kind, select, SANCTUARY {Refugio verificado} RESCUE {Protectora verificada} other {Asociación verificada}}",
     "metaDescription": "{name}, en {brand}: sus animales en adopción y los encontrados que esperan a su familia.",
     "adoption": "Buscan casa",
