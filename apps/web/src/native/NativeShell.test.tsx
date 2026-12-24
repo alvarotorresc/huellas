@@ -81,6 +81,23 @@ describe('the shell of the app', () => {
     expect(credentialHeaders()).toContainEqual(['Authorization', 'Bearer kept-token']);
   });
 
+  it('should say how much the phone enlarges the text, for what must not grow with it', () => {
+    const real = window.getComputedStyle.bind(window);
+    // As a WebView answers with the text of the phone at 200 %.
+    const styles = vi
+      .spyOn(window, 'getComputedStyle')
+      .mockImplementation((element) =>
+        (element as HTMLElement).style.fontSize === '100px'
+          ? ({ fontSize: '200px' } as CSSStyleDeclaration)
+          : real(element),
+      );
+
+    render(<NativeShell>nada</NativeShell>);
+
+    expect(document.documentElement.style.getPropertyValue('--text-zoom')).toBe('2');
+    styles.mockRestore();
+  });
+
   it('should open the screen of a tapped link', () => {
     render(<NativeShell>nada</NativeShell>);
 

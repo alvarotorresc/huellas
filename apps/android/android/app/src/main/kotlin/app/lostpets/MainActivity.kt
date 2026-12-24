@@ -49,6 +49,10 @@ class MainActivity : BridgeActivity() {
         val webView = bridge.webView
         bridge.webViewClient = StaticExportClient(bridge, assets) { pageDrawn = true }
         webView.webChromeClient = PhotoChromeClient(bridge, photos)
+        // Below 8 px a WebView rounds up, before enlarging: it would break the
+        // small print of the poster, which the page divides by that enlargement.
+        webView.settings.minimumFontSize = 1
+        webView.settings.minimumLogicalFontSize = 1
         // Development reaches an API without a certificate from a page that has one.
         if (BuildConfig.DEBUG) {
             webView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
