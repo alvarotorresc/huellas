@@ -18,6 +18,7 @@ import type { Mailer } from '../mail/mailer.js';
 import { renderEmail } from '../mail/template.js';
 import { Composer } from './composer.js';
 import type { Composed } from './composer.js';
+import { standingAlert } from './grouped-alert.js';
 import { quietDelay } from './quiet-delay.js';
 import { PUSH_SENDER } from '../common/ports/push-sender.port.js';
 import type { PushSender } from '../common/ports/push-sender.port.js';
@@ -146,7 +147,8 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
     }
   }
 
-  private async deliver(tx: Tx, row: Notification, now: Date): Promise<void> {
+  private async deliver(tx: Tx, claimed: Notification, now: Date): Promise<void> {
+    let row = claimed;
     const quiet = await quietDelay(tx, row, now);
     if (quiet) return this.hold(tx, row, quiet);
     // With the daily ration of email running out, what can wait does.
@@ -154,6 +156,14 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
     if (short) return this.hold(tx, row, short);
     if (await this.alreadyToldToday(tx, row, now)) return this.drop(tx, row);
     const params = openParams(this.crypto, row.dedupeKey, paramsOf(row));
+    if (row.critical && params.since) {
+      const standing = await standingAlert(tx, row, {
+        lostReportId: params.lostReportId!,
+        since: params.since,
+      });
+      if (!standing) return this.drop(tx, row);
+      row = standing;
+    }
     const composed = await this.composer.compose(tx, row, params);
     if (!composed) return this.drop(tx, row);
 

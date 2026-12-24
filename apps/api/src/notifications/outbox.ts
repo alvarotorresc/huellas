@@ -74,7 +74,10 @@ export class NotificationOutbox implements NotificationPort {
         Date.now() + delay * MINUTE_MS,
       ),
     );
-    const stored = JSON.stringify(sealParams(this.crypto, dedupe, params));
+    // A grouped one says from when, to be composed around whatever stands then.
+    const since = nextHour && String(nextHour.getTime() - HOUR_MS);
+    const written = since ? { ...params, since } : params;
+    const stored = JSON.stringify(sealParams(this.crypto, dedupe, written));
     for (const channel of channels) {
       await this.insert(tx, { key, channel, target, dedupe, params: stored, notBefore });
     }
