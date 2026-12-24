@@ -6,12 +6,12 @@ import type { ExploreType, Species } from '@huellas/shared';
 import { Crosshair, Eye, HandHeart, Megaphone } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { mapPoints } from '../../api/public';
 import { currentPosition, LocationError } from '../../geo/location';
 import { rememberArea, rememberedArea } from '../../geo/remembered';
 import type { Area } from '../../geo/remembered';
-import { BottomSheet } from '../../ui/BottomSheet';
+import { BottomSheet, sheetOffsets } from '../../ui/BottomSheet';
 import type { SheetSnap } from '../../ui/BottomSheet';
 import { Button, IconButton } from '../../ui/Button';
 import { ChipGroup } from '../../ui/ChipGroup';
@@ -25,7 +25,7 @@ import { useOpenCode } from '../places/CodeForm';
 import { PlaceSearch } from '../places/PlaceSearch';
 import { useErrorText } from '../shell/useErrorText';
 import { useMedia, useOnline, WIDE_SCREEN } from '../shell/useMedia';
-import { boxOf, radiusOf, SPAIN_VIEW, viewportAround, zoomFor } from './bounds';
+import { boxOf, radiusOf, SPAIN_VIEW, viewportAround, viewportOn, zoomFor } from './bounds';
 import { FiltersDialog } from './FiltersDialog';
 import styles from './Explore.module.css';
 import { markersOf, markersOfCards, pointKey } from './markers';
@@ -60,6 +60,26 @@ const placeAt = (area: Area, zoom: number): Place => ({
   focus: { key: `${area.lat},${area.lng},${zoom}`, center: area, zoom },
 });
 
+/**
+ * What the map will show around a point, worked out from the size of its box.
+ * Where there is no box to measure, a guess of `around` km. `under` is how high
+ * the list stands over the map, if it is over it at all.
+ */
+function viewAt(
+  screen: HTMLElement | null,
+  area: Area,
+  zoom: number,
+  around: number,
+  under: SheetSnap | null,
+): MapViewport {
+  const map = screen?.querySelector(`.${styles.map}`);
+  if (!map?.clientWidth) return viewportAround(area, around, zoom);
+  const { clientWidth: width, clientHeight: height } = map;
+  // A list all the way up hides the map: it is not centred above it.
+  const covered = under && under !== 'full' ? height - sheetOffsets(height)[under] : 0;
+  return viewportOn(area, zoom, { width, height: height - covered });
+}
+
 export function ExploreScreen() {
   const t = useTranslations('explore');
   const places = useTranslations('place');
@@ -88,10 +108,18 @@ export function ExploreScreen() {
     const sighting = params.get('sighting');
     return sighting ? { kind: 'sighting', id: sighting } : null;
   });
-  const [snap, setSnap] = useState<SheetSnap>(() => (selection ? 'full' : 'half'));
+  const [opensAt] = useState<SheetSnap>(() => (selection ? 'full' : 'half'));
+  const [snap, setSnap] = useState(opensAt);
   const [cover, setCover] = useState(0);
   const [locationProblem, setLocationProblem] = useState<string>();
   const screenRef = useRef<HTMLDivElement>(null);
+
+  // Before the list is asked for, so that it asks for what the map will show.
+  useLayoutEffect(() => {
+    if (!start) return;
+    const under = window.matchMedia(WIDE_SCREEN).matches ? null : opensAt;
+    setView(viewAt(screenRef.current, start, START_ZOOM, 3, under));
+  }, [start, opensAt]);
 
   const km = radius === 'view' || !place ? null : Number(radius);
   const center = km && place ? place.area : view.center;
@@ -156,7 +184,7 @@ export function ExploreScreen() {
   const goTo = (area: Area, zoom = 13.5) => {
     rememberArea(area);
     setPlace(placeAt(area, zoom));
-    setView(viewportAround(area, 2, zoom));
+    setView(viewAt(screenRef.current, area, zoom, 2, wide ? null : 'half'));
     setSelection(null);
     setSnap('half');
   };

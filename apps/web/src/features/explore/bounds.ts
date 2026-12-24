@@ -1,6 +1,7 @@
 // From what the map shows to what the API is asked.
 import { EXPLORE_RADIUS_KM, MAP_MAX_SPAN, distanceMeters } from '@huellas/shared';
 import type { LatLng } from '@huellas/shared';
+import { metersPerPixel } from '../../ui/map/geometry';
 import type { MapViewport } from '../../ui/map/MapView';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -35,9 +36,14 @@ export function radiusOf({ center, east, north }: MapViewport): number {
 }
 
 /** A view around a point before the map has said what it shows. */
-export function viewportAround(center: LatLng, km: number, zoom: number): MapViewport {
-  const lat = km / 111.32;
-  const lng = lat / Math.cos((center.lat * Math.PI) / 180);
+export function viewportAround(
+  center: LatLng,
+  km: number | { across: number; up: number },
+  zoom: number,
+): MapViewport {
+  const { across, up } = typeof km === 'number' ? { across: km, up: km } : km;
+  const lat = up / 111.32;
+  const lng = across / 111.32 / Math.cos((center.lat * Math.PI) / 180);
   return {
     center,
     zoom,
@@ -48,9 +54,26 @@ export function viewportAround(center: LatLng, km: number, zoom: number): MapVie
   };
 }
 
-/** The peninsula and the islands close to it, before the map is there. */
+/**
+ * What a map of this size will show around a point, so that the list asks once
+ * and not again when the map arrives. `height` is what nothing covers.
+ */
+export function viewportOn(
+  center: LatLng,
+  zoom: number,
+  { width, height }: { width: number; height: number },
+): MapViewport {
+  const km = metersPerPixel(center.lat, zoom) / 1000;
+  return viewportAround(center, { across: (width / 2) * km, up: (height / 2) * km }, zoom);
+}
+
+/**
+ * The peninsula and the islands close to it, before the map is there. The centre
+ * is the one the map has when it frames `SPAIN_BOUNDS`, halfway up in its
+ * projection.
+ */
 export const SPAIN_VIEW: MapViewport = {
-  center: { lat: 40.1, lng: -3.6 },
+  center: { lat: 39.6868, lng: -2.5 },
   zoom: 5,
   west: -10,
   south: 35,

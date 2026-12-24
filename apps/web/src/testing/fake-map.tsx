@@ -24,12 +24,14 @@ interface Props {
   focus?: { key: string };
   area?: { radiusMeters: number };
   hold?: boolean;
+  className?: string;
 }
 
-export function MapView({ label, items = [], focus, area, hold, ...on }: Props) {
+export function MapView({ label, items = [], focus, area, hold, className, ...on }: Props) {
   return (
     <div
       role="group"
+      className={className}
       aria-label={label}
       data-focus={focus?.key}
       data-area={area?.radiusMeters}

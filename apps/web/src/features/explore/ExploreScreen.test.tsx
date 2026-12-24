@@ -103,6 +103,21 @@ describe('the map and the list', () => {
     Reflect.deleteProperty(HTMLImageElement.prototype, 'decode');
   });
 
+  it('should ask once for what a map of this size will show', async () => {
+    onAPhone();
+    rememberArea(point);
+    // A phone of 390 px, with 771 for the map and the list at half height.
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(390);
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(771);
+    const calls = api();
+    renderWithTexts(<ExploreScreen />);
+
+    await listed();
+
+    expect(calls.of(LIST).map((call) => call.query.get('radiusKm'))).toEqual(['2.5']);
+    vi.restoreAllMocks();
+  });
+
   it('should filter by what and by since when, from one button', async () => {
     onAPhone();
     const calls = api();
