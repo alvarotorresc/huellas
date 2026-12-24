@@ -130,6 +130,18 @@ describe('a sighting', () => {
     expect(screen.getByRole('button', { name: 'Aplica' })).toBeTruthy();
   });
 
+  it('should say that the same sighting can be marked again tomorrow', async () => {
+    fakeApi(routes({ [DECIDE]: { error: 'ACCEPT_AGAIN_TOMORROW', status: 429 } }));
+    renderWithTexts(<MineScreen />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Aplica' }));
+    // The same tap twice is not an answer.
+    await new Promise((later) => setTimeout(later, 500));
+    await press(/Sí, es /);
+
+    expect(await screen.findByText(/volver a marcarlo como tuyo mañana/)).toBeTruthy();
+  });
+
   it('should show the contact after the second tap, with the warning', async () => {
     fakeApi(
       routes({

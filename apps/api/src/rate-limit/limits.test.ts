@@ -89,7 +89,7 @@ const requests: Record<'default' | 'media', Entry> = {
 };
 
 const RECORDS: Record<keyof typeof QUOTAS | 'contactsPerDay' | 'zonePerDay' | 'zones', Entry> = {
-  acceptsPerMatchPerDay: own('the owner of a report, for one sighting'),
+  acceptsPerSightingPerDay: own('the owner of a report, for one sighting'),
   urgentAtOncePerReport: [
     'a report',
     ['anybody who sees an animal', 'one message an hour, about whatever still stands'],
@@ -104,6 +104,7 @@ const RECORDS: Record<keyof typeof QUOTAS | 'contactsPerDay' | 'zonePerDay' | 'z
     'an address',
     ['anybody who writes it in', 'the first thing each other account or sighting says, at once'],
   ],
+  confirmedSightingsPerAccountAndAddress: own('the owner of a report, for one address'),
   signupsPauseAtDiskPercent: [
     'everybody',
     ['whatever fills the disk', 'accounts that exist, and reporting without one'],

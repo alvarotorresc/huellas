@@ -66,6 +66,11 @@ export function MatchScreen({
   /** An animal a shelter holds is asked for: it is theirs once the shelter says so. */
   const claim = accepted ? match.shelterClaim?.state : undefined;
   const reachRef = useRef<HTMLHeadingElement>(null);
+  const problemRef = useRef<HTMLParagraphElement>(null);
+  // Why an answer was not taken is said at the top, far from its button.
+  useEffect(() => {
+    if (problem) problemRef.current?.scrollIntoView?.({ block: 'center' });
+  }, [problem]);
   // The answer that was expected comes into sight, wherever the screen was.
   useEffect(() => {
     if (!accepted) return;
@@ -135,7 +140,7 @@ export function MatchScreen({
     <>
       <TopBar onBack={onBack} />
       <div className={styles.body}>
-        <p role="alert" className={styles.error}>
+        <p ref={problemRef} role="alert" className={styles.error}>
           {problem}
         </p>
         {accepted && (

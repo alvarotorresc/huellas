@@ -18,6 +18,7 @@ import type { Mailer } from '../mail/mailer.js';
 import { renderEmail } from '../mail/template.js';
 import { isRationed, rationOf } from './address-ration.js';
 import { Composer } from './composer.js';
+import { SIGHTING_STATE_KEYS } from './current-state.js';
 import type { Composed } from './composer.js';
 import { standingAlert } from './grouped-alert.js';
 import { quietDelay } from './quiet-delay.js';
@@ -124,11 +125,19 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
     try {
       return await this.prisma.$transaction(
         async (tx) => {
-          // Critical messages first, then the codes somebody is waiting for.
+          // Critical messages first, then the codes somebody is waiting for. What
+          // says how a sighting stands leaves in the order it happened.
           const [next] = await tx.$queryRaw<{ id: string }[]>`
-            SELECT id FROM notifications
+            SELECT id FROM notifications AS next
             WHERE status = 'PENDING' AND not_before <= ${now.toISOString()}::timestamptz
               AND channel::text IN (${Prisma.join(channels)})
+              AND NOT (key::text IN (${Prisma.join([...SIGHTING_STATE_KEYS])}) AND EXISTS (
+                SELECT 1 FROM notifications AS earlier
+                WHERE earlier.entity_id = next.entity_id AND earlier.status = 'PENDING'
+                  AND earlier.key::text IN (${Prisma.join([...SIGHTING_STATE_KEYS])})
+                  AND earlier.channel::text IN (${Prisma.join(channels)})
+                  AND earlier.not_before <= ${now.toISOString()}::timestamptz
+                  AND (earlier.created_at, earlier.id) < (next.created_at, next.id)))
             ORDER BY critical DESC, (key IN ('LOGIN_CODE', 'LOGIN_LINK')) DESC, not_before, id
             LIMIT 1 FOR UPDATE SKIP LOCKED`;
           if (!next) return false;

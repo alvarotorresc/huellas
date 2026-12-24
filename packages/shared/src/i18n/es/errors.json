@@ -53,6 +53,7 @@
   "CONTACT_PERMISSION_REQUIRED": "Antes hay que pedir permiso a quien lo vio.",
   "CONTACT_REQUEST_CLOSED": "Esta pregunta ya no admite respuesta.",
   "ACCEPT_LIMIT_REACHED": "Has llegado al máximo de contactos de hoy. Mañana podrás ver más.",
+  "ACCEPT_AGAIN_TOMORROW": "Hoy ya has marcado este aviso dos veces. Para no marear a quien lo vio, podrás volver a marcarlo como tuyo mañana.",
   "FIELD_NOT_OFFERED": "Ese dato no se puede añadir a tu anuncio.",
   "SPECIES_MISMATCH": "El aviso es de otra especie.",
   "OWN_SIGHTING": "No se puede relacionar un aviso tuyo con un anuncio tuyo.",

@@ -47,6 +47,7 @@ export async function isOutdated(tx: Tx, row: Notification): Promise<boolean> {
     return key === 'REPORT_REMINDER' && report.status !== 'OPEN';
   }
   if (key === 'SHELTER_CLAIM_REQUESTED') return claimTakenBack(tx, row);
+  if (isSightingState(key)) return superseded(tx, row);
   if (key !== 'CUSTODY_CHECK') return false;
   const sighting = await tx.sighting.findUnique({ where: { id: entityId! } });
   return (
@@ -54,6 +55,28 @@ export async function isOutdated(tx: Tx, row: Notification): Promise<boolean> {
     sighting.shelterId !== null ||
     sighting.expiryAnchorAt > createdAt
   );
+}
+
+/** The two messages that say whether a sighting is confirmed. */
+export const SIGHTING_STATE_KEYS = [
+  'SIGHTING_CONFIRMED',
+  'SIGHTING_CONFIRMATION_REVERTED',
+] as const;
+
+export const isSightingState = (key: Notification['key']): boolean =>
+  (SIGHTING_STATE_KEYS as readonly string[]).includes(key);
+
+/** One held back or retried after a newer one left would be read last and be false. */
+async function superseded(tx: Tx, { entityId, createdAt }: Notification): Promise<boolean> {
+  const newer = await tx.notification.count({
+    where: {
+      key: { in: [...SIGHTING_STATE_KEYS] },
+      entityId,
+      status: 'SENT',
+      createdAt: { gt: createdAt },
+    },
+  });
+  return newer > 0;
 }
 
 /** A claim somebody no longer makes, or already answered, asks the shelter nothing. */

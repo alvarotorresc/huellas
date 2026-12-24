@@ -55,8 +55,13 @@ const decide = (by: { account: Person }, matchId: string, status: string) =>
 
 const to = (mails: Mail[], address: string) => mails.filter((mail) => mail.to === address);
 
+const CONFIRMED = 'SIGHTING_CONFIRMED';
+const REVERTED = 'SIGHTING_CONFIRMATION_REVERTED';
+const aboutThem = (mails: Mail[], address: string) =>
+  to(mails, address).filter((mail) => mail.key === CONFIRMED || mail.key === REVERTED);
+
 describe('saying «it is mine» and taking it back', () => {
-  it('writes about one sighting once each way in a day', async () => {
+  it('writes about one sighting twice each way in a day, and no more', async () => {
     const victim = `${randomUUID()}@elsewhere.example`;
     const by = await owner();
     const [sightingId] = await seenBy(victim, 1);
@@ -64,39 +69,72 @@ describe('saying «it is mine» and taking it back', () => {
     const matchId = await link(by, sightingId!);
 
     const mails: Mail[] = [];
-    for (const status of ['ACCEPTED', 'UNSURE', 'ACCEPTED', 'UNSURE', 'ACCEPTED', 'UNSURE']) {
-      await decide(by, matchId, status);
+    for (let round = 0; round < 3; round += 1) {
+      await by.account.post(`/matches/${matchId}/decision`).send({ status: 'ACCEPTED' });
+      mails.push(...(await deliver()));
+      await decide(by, matchId, 'UNSURE');
       mails.push(...(await deliver()));
     }
 
     expect(to(mails, victim).map((mail) => mail.key)).toEqual([
-      'SIGHTING_CONFIRMED',
-      'SIGHTING_CONFIRMATION_REVERTED',
+      CONFIRMED,
+      REVERTED,
+      CONFIRMED,
+      REVERTED,
     ]);
   });
 });
 
 describe('an address somebody else types', () => {
-  it('gets only so much in a day, and what another account says still arrives', async () => {
+  it('gets only so much in a day from one account, and hears everybody else', async () => {
     const victim = `${randomUUID()}@elsewhere.example`;
     const attacker = await owner();
     const sightings = await seenBy(victim, 5);
     const mails: Mail[] = [...(await deliver())];
-    for (const sightingId of sightings) {
+    const matches: string[] = [];
+    // Everything confirmed first and taken back afterwards, which writes the most.
+    for (const sightingId of sightings.slice(0, 4)) {
       const matchId = await link(attacker, sightingId);
-      for (const status of ['ACCEPTED', 'UNSURE', 'ACCEPTED', 'UNSURE']) {
-        await decide(attacker, matchId, status);
+      await decide(attacker, matchId, 'ACCEPTED');
+      matches.push(matchId);
+      mails.push(...(await deliver()));
+    }
+    for (const matchId of matches) {
+      for (const status of ['UNSURE', 'ACCEPTED', 'UNSURE', 'ACCEPTED']) {
+        await attacker.account.post(`/matches/${matchId}/decision`).send({ status });
         mails.push(...(await deliver()));
       }
     }
-    expect(to(mails, victim)).toHaveLength(QUOTAS.mailsPerAddressPerDay);
+    // Two sightings, each said, taken back, said again and taken back.
+    expect(aboutThem(mails, victim)).toHaveLength(
+      QUOTAS.confirmedSightingsPerAccountAndAddress * 4,
+    );
+    expect(to(mails, victim).length).toBeLessThanOrEqual(5 + 8);
 
     // The address is full. Somebody else who has lost that dog is still answered,
     // with the first thing they say.
     const family = await owner();
     const matchId = await link(family, sightings[4]!);
     await decide(family, matchId, 'ACCEPTED');
-    expect(to(await deliver(), victim).map((mail) => mail.key)).toEqual(['SIGHTING_CONFIRMED']);
+    expect(to(await deliver(), victim).map((mail) => mail.key)).toEqual([CONFIRMED]);
+  });
+
+  it('never leaves «confirmed» as the last word about what was taken back', async () => {
+    const victim = `${randomUUID()}@elsewhere.example`;
+    const by = await owner();
+    const [first, second] = await seenBy(victim, 2);
+    await deliver();
+    const matchId = await link(by, first!);
+    await decide(by, matchId, 'ACCEPTED');
+    expect(aboutThem(await deliver(), victim)).toHaveLength(1);
+    // Others fill the address before the owner changes their mind.
+    await seenBy(victim, QUOTAS.mailsPerAddressPerDay);
+    await deliver();
+    await link(by, second!);
+
+    await decide(by, matchId, 'UNSURE');
+
+    expect(to(await deliver(), victim).map((mail) => mail.key)).toEqual([REVERTED]);
   });
 
   it('sends the next day what did not fit, and no more than a day holds', async () => {
