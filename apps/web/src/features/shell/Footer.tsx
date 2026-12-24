@@ -76,6 +76,7 @@ export function Footer({ packaged = process.env.BUILD_TARGET === 'static' }) {
       icon: HouseLine,
       to: [
         { label: t('directory'), href: routes.shelters },
+        { label: t('adoption'), href: `${routes.shelters}#adoption` },
         { label: guides('shelters.short'), href: routes.guide('shelters') },
       ],
     },

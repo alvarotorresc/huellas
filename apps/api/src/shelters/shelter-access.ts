@@ -16,6 +16,14 @@ export const SHELTER_WITH_VERIFICATION = {
 
 export type ShelterRow = Prisma.ShelterGetPayload<{ include: typeof SHELTER_WITH_VERIFICATION }>;
 
+/** Everything its profile says, for the pages that show it. */
+export const SHELTER_PROFILE = {
+  ...SHELTER_WITH_VERIFICATION,
+  needs: { select: { title: true, detail: true }, orderBy: { position: 'asc' } },
+} as const satisfies Prisma.ShelterInclude;
+
+export type ShelterProfileRow = Prisma.ShelterGetPayload<{ include: typeof SHELTER_PROFILE }>;
+
 /** `UPDATE` while its members or its state change, `SHARE` for everything else. */
 export async function lockShelter(tx: Tx, shelterId: string, mode: 'SHARE' | 'UPDATE') {
   if (mode === 'UPDATE') {

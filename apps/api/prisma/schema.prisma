@@ -511,6 +511,7 @@ model Animal {
   claims     ShelterClaim[]
 
   @@index([shelterId, status])
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)])
   @@map("animals")
 }
 
@@ -868,6 +869,7 @@ model Shelter {
   notifications     Notification[]
   complaints        Complaint[]
   changes           ShelterChange[]
+  needs             ShelterNeed[]
 
   @@index([status])
   @@index([geo], type: Gist)
@@ -903,6 +905,18 @@ model ShelterChange {
 }
 
 // ---------------------------------------------------------------- Shelter member
+
+/// What a shelter says it needs, in the order it wants it read.
+model ShelterNeed {
+  shelterId String  @map("shelter_id") @db.Uuid
+  shelter   Shelter @relation(fields: [shelterId], references: [id], onDelete: Cascade)
+  position  Int     @db.SmallInt
+  title     String
+  detail    String
+
+  @@id([shelterId, position])
+  @@map("shelter_needs")
+}
 
 model ShelterMember {
   id              String       @id @default(uuid(7)) @db.Uuid

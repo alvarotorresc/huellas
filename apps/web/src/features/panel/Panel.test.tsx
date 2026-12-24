@@ -471,6 +471,67 @@ describe('the panel of a shelter', () => {
     });
   });
 
+  it('should write what the shelter needs, in order, and send it whole', async () => {
+    const PATCH = `PATCH ${base}`;
+    const api = fakeApi(routes({ [PATCH]: { data: shelter } }));
+    show('tab=profile');
+    const titles = () => screen.getAllByLabelText<HTMLInputElement>('Qué es');
+    const lines = () => screen.getAllByLabelText('Una línea que lo explique');
+
+    await screen.findByText('Todavía no habéis escrito nada.');
+    await press('Añadir una cosa');
+    expect(document.activeElement).toBe(titles()[0]);
+    await userEvent.type(titles()[0]!, 'Mantas');
+    await press('Guardar los cambios');
+    expect(api.of(PATCH)).toHaveLength(0);
+    expect(screen.getByText('Falta este dato.')).toBeTruthy();
+
+    await userEvent.type(lines()[0]!, 'En invierno.');
+    await press('Añadir una cosa');
+    await userEvent.type(titles()[1]!, 'Pienso');
+    await userEvent.type(lines()[1]!, 'De adulto.');
+    await press('Subir la cosa 2');
+    expect(titles().map(({ value }) => value)).toEqual(['Pienso', 'Mantas']);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Bajar la cosa 1' }));
+    // An empty row says nothing and is not sent.
+    await press('Añadir una cosa');
+    await press('Guardar los cambios');
+
+    await waitFor(() => expect(api.of(PATCH)).toHaveLength(1));
+    expect(api.of(PATCH)[0]!.body).toEqual({
+      needs: [
+        { title: 'Pienso', detail: 'De adulto.' },
+        { title: 'Mantas', detail: 'En invierno.' },
+      ],
+    });
+  });
+
+  it('should take no more than six things, and take them off one by one', async () => {
+    const PATCH = `PATCH ${base}`;
+    const needs = [1, 2, 3, 4, 5, 6].map((n) => ({ title: `Cosa ${n}`, detail: 'x' }));
+    const api = fakeApi(
+      routes({ [`GET ${base}`]: { data: { ...shelter, needs } }, [PATCH]: { data: shelter } }),
+    );
+    show('tab=profile');
+
+    await screen.findByDisplayValue('Cosa 6');
+    expect(screen.queryByRole('button', { name: 'Añadir una cosa' })).toBeNull();
+    await press('Quitar la cosa 1');
+    await press('Bajar la cosa 1');
+    expect(screen.getByRole('button', { name: 'Añadir una cosa' })).toBeTruthy();
+    await press('Guardar los cambios');
+
+    await waitFor(() => expect(api.of(PATCH)).toHaveLength(1));
+    const sent = api.of(PATCH)[0]!.body as { needs: { title: string }[] };
+    expect(sent.needs.map(({ title }) => title)).toEqual([
+      'Cosa 3',
+      'Cosa 2',
+      'Cosa 4',
+      'Cosa 5',
+      'Cosa 6',
+    ]);
+  });
+
   it('should send only what was changed, never what is waiting for review', async () => {
     const PATCH = `PATCH ${base}`;
     const pending = {

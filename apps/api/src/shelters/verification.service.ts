@@ -21,7 +21,7 @@ import type { VerificationRequest } from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
 import { withdrawIncomingTransfers } from '../transfers/transfer-notices.js';
 import { IdentityChanges } from './identity-changes.service.js';
-import { lockShelter, SHELTER_WITH_VERIFICATION } from './shelter-access.js';
+import { lockShelter, SHELTER_PROFILE } from './shelter-access.js';
 import { toShelter, toVerification } from './views.js';
 
 const columnsOf = (input: VerificationRequestInput) => ({
@@ -282,7 +282,7 @@ export class VerificationService implements ShelterModeration {
     });
     const shelter = await this.prisma.shelter.findUniqueOrThrow({
       where: { id: shelterId },
-      include: SHELTER_WITH_VERIFICATION,
+      include: SHELTER_PROFILE,
     });
     return toShelter(shelter);
   }

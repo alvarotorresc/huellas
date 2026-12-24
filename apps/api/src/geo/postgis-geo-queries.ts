@@ -5,8 +5,14 @@
 // does, so that a query never leaves out a pair that the matching rules accept. And
 // they are measured between published points only: nothing a query keeps, leaves
 // out or orders depends on a real place, which only `countryAt` ever reads.
-import { distanceMeters, FILTERS, limits, SIMILAR_SIGHTING } from '@huellas/shared';
-import type { LatLng } from '@huellas/shared';
+import {
+  distanceMeters,
+  FILTERS,
+  limits,
+  SHELTER_PIN_LIMIT,
+  SIMILAR_SIGHTING,
+} from '@huellas/shared';
+import type { LatLng, ShelterPin } from '@huellas/shared';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import type {
@@ -28,6 +34,18 @@ const CANDIDATE_METERS = FILTERS.maxDistanceMeters + FILTERS.addressToleranceMet
 
 const pointOf = ({ lat, lng }: LatLng) =>
   Prisma.sql`ST_SetSRID(ST_MakePoint(${lng}::float8, ${lat}::float8), 4326)::geography`;
+
+/** Capitals and accents make no difference to somebody in a hurry. */
+const ACCENTED = 'áàäâãéèëêíìïîóòöôõúùüûñç';
+const PLAIN = 'aaaaaeeeeiiiiooooouuuunc';
+
+/** Shelters whose name or address holds the words, taken as they are written. */
+const holding = (text: string | undefined) => {
+  if (text === undefined) return Prisma.empty;
+  const words = text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  return Prisma.sql`
+    AND strpos(translate(lower(s.name || ' ' || s.address), ${ACCENTED}, ${PLAIN}), ${words}) > 0`;
+};
 
 /** A sighting that others can see: its shelter, if it has one, is in order. */
 const PUBLIC_SHELTER = Prisma.sql`(s.shelter_id IS NULL OR shelter_can_operate(s.shelter_id))`;
@@ -296,13 +314,18 @@ export class PostgisGeoQueries implements GeoQueries {
     return found?.id ?? null;
   }
 
-  async sheltersByDistance(tx: Tx, point: LatLng, cursor?: string): Promise<GeoPage<Nearby>> {
+  async sheltersByDistance(
+    tx: Tx,
+    point: LatLng,
+    cursor?: string,
+    text?: string,
+  ): Promise<GeoPage<Nearby>> {
     const from = pointOf(point);
     const after = cursor === undefined ? undefined : decodeCursor(cursor);
     const rows = await tx.$queryRaw<Nearby[]>`
       SELECT s.id, s.geo <-> ${from} AS "distanceMeters"
       FROM shelters s
-      WHERE shelter_can_operate(s.id)
+      WHERE shelter_can_operate(s.id) ${holding(text)}
         ${
           after
             ? Prisma.sql`AND (s.geo <-> ${from}, s.id)
@@ -312,5 +335,14 @@ export class PostgisGeoQueries implements GeoQueries {
       ORDER BY s.geo <-> ${from}, s.id
       LIMIT ${PAGE_SIZE + 1}`;
     return page(rows);
+  }
+
+  async shelterPins(tx: Tx, text?: string): Promise<ShelterPin[]> {
+    const rows = await tx.$queryRaw<{ id: string; name: string; lat: number; lng: number }[]>`
+      SELECT s.id, s.name, s.lat, s.lng FROM shelters s
+      WHERE shelter_can_operate(s.id) ${holding(text)}
+      ORDER BY s.name, s.id
+      LIMIT ${SHELTER_PIN_LIMIT}`;
+    return rows.map(({ id, name, lat, lng }) => ({ id, name, location: { lat, lng } }));
   }
 }

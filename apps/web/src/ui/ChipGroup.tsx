@@ -1,13 +1,15 @@
 'use client';
 
 import { useId } from 'react';
+import type { ReactNode } from 'react';
 import styles from './ChipGroup.module.css';
 
 interface Props<Value extends string> {
   label: string;
   /** Draws the label; otherwise it is only read out. */
   showLabel?: boolean;
-  options: readonly { value: Value; label: string }[];
+  /** The icon goes before the words, which say the same. */
+  options: readonly { value: Value; label: string; icon?: ReactNode }[];
   value: Value | undefined;
   onChange: (value: Value) => void;
   className?: string;
@@ -38,7 +40,10 @@ export function ChipGroup<Value extends string>({
               checked={option.value === value}
               onChange={() => onChange(option.value)}
             />
-            <span>{option.label}</span>
+            <span>
+              {option.icon && <i aria-hidden="true">{option.icon}</i>}
+              {option.label}
+            </span>
           </label>
         ))}
       </div>

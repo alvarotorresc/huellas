@@ -126,6 +126,15 @@ INSERT INTO shelter_members (id, shelter_id, user_id, status, joined_at) VALUES
    '5eed0000-0000-4000-8000-000000000003', 'ACTIVE', now())
 ON CONFLICT DO NOTHING;
 
+INSERT INTO shelter_needs (shelter_id, position, title, detail) VALUES
+  ('5eed0000-0000-4000-8000-000000000071', 1, 'Pienso de perro adulto',
+   'Un saco de 15 kilos dura cuatro días.'),
+  ('5eed0000-0000-4000-8000-000000000071', 2, 'Mantas y toallas viejas',
+   'Se gastan rápido, sobre todo en invierno.'),
+  ('5eed0000-0000-4000-8000-000000000071', 3, 'Casas de acogida',
+   'Para cachorros y animales recién operados.')
+ON CONFLICT DO NOTHING;
+
 INSERT INTO animals (id, species, name, breed_key, size, sex, colors, status, shelter_id,
                      approx_age_months, neutered, temperament, adoption_requirements,
                      updated_at) VALUES

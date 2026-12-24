@@ -89,6 +89,11 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   trg_sightings_transition: invalidTransition,
   uq_magic_links_one_live: conflict,
 
+  // What a shelter says it needs.
+  ck_shelter_needs_detail: invalid,
+  ck_shelter_needs_position: invalid,
+  ck_shelter_needs_title: invalid,
+
   // Matches and reveals.
   ck_matches_blocked: null,
   ck_matches_holds_sighting: null,

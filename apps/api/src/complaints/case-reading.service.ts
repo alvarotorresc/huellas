@@ -335,7 +335,10 @@ export class CaseReading {
   }
 
   private async shelter(tx: Tx, id: string): Promise<CaseContent> {
-    const shelter = await tx.shelter.findUnique({ where: { id } });
+    const shelter = await tx.shelter.findUnique({
+      where: { id },
+      include: { needs: { orderBy: { position: 'asc' } } },
+    });
     if (!shelter) throw notFound();
     return {
       ...EMPTY,
@@ -344,6 +347,7 @@ export class CaseReading {
       texts: texts({
         address: shelter.address,
         description: shelter.description,
+        needs: shelter.needs.map(({ title, detail }) => `${title}: ${detail}`).join('\n'),
         openingHours: shelter.openingHours,
         publicEmail: shelter.publicEmail,
         publicPhone: shelter.publicPhone,

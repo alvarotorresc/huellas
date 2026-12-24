@@ -37,6 +37,7 @@ export const shelter: Shelter = {
   publicPhone: '+34600000000',
   publicEmail: 'hola@example.test',
   description: null,
+  needs: [],
   status: 'ACTIVE',
   verification: 'APPROVED',
   interestEmails: [],

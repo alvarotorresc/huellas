@@ -1,4 +1,4 @@
-import type { LatLng } from '@huellas/shared';
+import type { LatLng, ShelterPin } from '@huellas/shared';
 import type { Species } from '../../generated/prisma/client.js';
 import type { Tx } from './tx.js';
 
@@ -65,5 +65,12 @@ export interface GeoQueries {
   ): Promise<{ zoneId: string; userId: string; distanceMeters: number }[]>;
   /** Identifier of the suspension of anonymous posting that covers the point. */
   suspensionCovering(tx: Tx, point: LatLng, at: Date): Promise<string | null>;
-  sheltersByDistance(tx: Tx, point: LatLng, cursor?: string): Promise<GeoPage<Nearby>>;
+  sheltersByDistance(
+    tx: Tx,
+    point: LatLng,
+    cursor?: string,
+    text?: string,
+  ): Promise<GeoPage<Nearby>>;
+  /** Every public shelter, or those holding the words in their name or address. */
+  shelterPins(tx: Tx, text?: string): Promise<ShelterPin[]>;
 }

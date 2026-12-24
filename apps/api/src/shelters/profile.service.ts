@@ -1,4 +1,4 @@
-import type { Shelter, UpdateShelter } from '@huellas/shared';
+import type { Shelter, ShelterNeed, UpdateShelter } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
@@ -7,7 +7,7 @@ import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { IdentityChanges } from './identity-changes.service.js';
 import { mailboxesOf } from './mailboxes.js';
-import { ShelterAccess } from './shelter-access.js';
+import { SHELTER_PROFILE, ShelterAccess } from './shelter-access.js';
 import { toShelter } from './views.js';
 
 @Injectable()
@@ -21,7 +21,11 @@ export class ProfileService {
 
   /** A revoked shelter still reads its own profile, and changes nothing in it. */
   async get(userId: string, shelterId: string): Promise<Shelter> {
-    const shelter = await this.access.member(this.prisma, userId, shelterId);
+    await this.access.member(this.prisma, userId, shelterId);
+    const shelter = await this.prisma.shelter.findUniqueOrThrow({
+      where: { id: shelterId },
+      include: SHELTER_PROFILE,
+    });
     return toShelter(shelter, await this.identity.pending(this.prisma, shelterId));
   }
 
@@ -39,7 +43,7 @@ export class ProfileService {
    * rest changes at once, and so does taking the phone away, which names nobody.
    */
   async update(userId: string, shelterId: string, changes: UpdateShelter): Promise<Shelter> {
-    const { location, name, kind, publicEmail, publicPhone, ...profile } = changes;
+    const { location, name, kind, publicEmail, publicPhone, needs, ...profile } = changes;
     if (location && !(await this.geo.countryAt(this.prisma, location))) {
       throw new AppError('OUTSIDE_ACTIVE_COUNTRY', 400);
     }
@@ -51,6 +55,7 @@ export class ProfileService {
       const asked = { name, kind, publicEmail, publicPhone: publicPhone ?? undefined };
       await this.identity.propose(tx, userId, current, asked);
       if (publicPhone === null) await this.identity.forgetPhone(tx, shelterId);
+      if (needs) await this.replaceNeeds(tx, shelterId, needs);
       await tx.shelter.update({
         where: { id: shelterId },
         data: {
@@ -61,6 +66,19 @@ export class ProfileService {
       });
     });
     return this.get(userId, shelterId);
+  }
+
+  /** In place, so that only what is taken off the list counts as erased. */
+  private async replaceNeeds(tx: Tx, shelterId: string, needs: ShelterNeed[]): Promise<void> {
+    await tx.shelterNeed.deleteMany({ where: { shelterId, position: { gt: needs.length } } });
+    for (const [index, need] of needs.entries()) {
+      const position = index + 1;
+      await tx.shelterNeed.upsert({
+        where: { shelterId_position: { shelterId, position } },
+        create: { shelterId, position, ...need },
+        update: need,
+      });
+    }
   }
 
   private async lockForChange(tx: Tx, userId: string, shelterId: string) {

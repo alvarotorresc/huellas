@@ -4,7 +4,7 @@ import type { PhotoStorage, PhotoVariant } from '../ports/photo-storage.port.js'
 
 /** A private photo gets signed addresses, which open it for an hour. */
 export function toPhotoDto(
-  photo: Photo,
+  photo: Pick<Photo, 'id' | 'width' | 'height' | 'focalX' | 'focalY' | 'sensitive'>,
   storage: PhotoStorage,
   { signed }: { signed: boolean },
 ): PhotoDto {

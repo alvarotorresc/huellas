@@ -36,6 +36,10 @@
   transition: border-color var(--duration-press) ease;
 }
 
+.shelter:has(.nophoto) {
+  align-self: start;
+}
+
 .shelter .picture {
   position: relative;
   flex: 1;
@@ -107,6 +111,12 @@
   gap: 1.3rem 1.2rem;
 }
 
+.elsewhere {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
 .adoption {
   display: grid;
   gap: 0.1rem;
@@ -133,6 +143,19 @@
 .unpictured svg {
   width: 48px;
   height: 48px;
+}
+
+/* Nobody has a photo to show yet: somebody of the pack stands there. */
+.nophoto {
+  background: var(--color-soft);
+}
+
+.nophoto > svg {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: min(62%, 190px);
+  transform: translateX(-50%);
 }
 
 .none {

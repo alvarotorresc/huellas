@@ -15,6 +15,7 @@ import { Switch } from '../../ui/Switch';
 import { TextField } from '../../ui/TextField';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
+import { NeedsEditor, needRow, needsOf } from './NeedsEditor';
 import styles from './Panel.module.css';
 
 export const emailList = (text: string): string[] | null => {
@@ -41,11 +42,12 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
     interestEmails: shelter.interestEmails.join(', '),
   });
   const [matchEmails, setMatchEmails] = useState(shelter.matchEmailsEnabled);
+  const [needs, setNeeds] = useState(() => shelter.needs.map((need) => needRow(need)));
   /**
    * The form as it was last read or saved. Only what differs from it is sent:
    * anything else may be what a colleague asked for, and is not ours to ask.
    */
-  const [untouched, setUntouched] = useState({ ...values, matchEmails });
+  const [untouched, setUntouched] = useState({ ...values, matchEmails, needs: shelter.needs });
   const [asked, setAsked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -64,6 +66,7 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
 
   const phone = values.publicPhone.trim() ? phoneOf(values.publicPhone) : null;
   const recipients = emailList(values.interestEmails);
+  const wanted = needsOf(needs);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -75,7 +78,8 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
       values.address.trim().length < 5 ||
       !publicEmail ||
       phone === undefined ||
-      !recipients
+      !recipients ||
+      !wanted
     ) {
       return;
     }
@@ -90,9 +94,10 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
     if (touched('description')) changes.description = values.description.trim() || null;
     if (touched('interestEmails')) changes.interestEmails = recipients;
     if (matchEmails !== untouched.matchEmails) changes.matchEmailsEnabled = matchEmails;
+    if (JSON.stringify(wanted) !== JSON.stringify(untouched.needs)) changes.needs = wanted;
     try {
       onSaved(await updateShelter(shelter.id, changes));
-      setUntouched({ ...values, matchEmails });
+      setUntouched({ ...values, matchEmails, needs: wanted });
       setSaved(true);
     } catch (error) {
       if (error instanceof ApiError && error.details.some((each) => each.code === 'not_a_member')) {
@@ -200,6 +205,14 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
           {...field('publicEmail')}
         />
         <TextField multiline label={t('description')} maxLength={1000} {...field('description')} />
+        <NeedsEditor
+          needs={needs}
+          asked={asked}
+          onChange={(next) => {
+            setSaved(false);
+            setNeeds(next);
+          }}
+        />
         <TextField
           label={t('interestEmails')}
           hint={t('interestEmailsHint')}

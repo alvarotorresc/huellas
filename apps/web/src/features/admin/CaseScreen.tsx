@@ -69,6 +69,7 @@ const TEXT_FIELDS = [
   'marksNote',
   'handedOverByNote',
   'description',
+  'needs',
   'temperament',
   'adoptionRequirements',
   'address',

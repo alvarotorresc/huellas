@@ -1,7 +1,7 @@
 // Animals a shelter offers for adoption, who asks about them and how the profile
 // reaches the adopter. Nothing is ever sold or charged, so no field holds a price.
 import { z } from 'zod';
-import { ANIMAL_STATUSES } from '../domain/enums.js';
+import { ANIMAL_STATUSES, SPECIES } from '../domain/enums.js';
 import { animalShape, chipNumber } from './animals.js';
 import { instant, optionalText, phoneNumber } from './fields.js';
 import { photoSchema } from './photos.js';
@@ -55,6 +55,31 @@ export const listedShelterAnimalSchema = publicShelterAnimalSchema.extend({
   status: z.enum(ADOPTION_STEPS),
 });
 export type ListedShelterAnimal = z.infer<typeof listedShelterAnimalSchema>;
+
+export const adoptionListQuerySchema = z.strictObject({
+  species: z.enum(SPECIES).optional(),
+  cursor: z.string().max(200).optional(),
+});
+export type AdoptionListQuery = z.output<typeof adoptionListQuerySchema>;
+
+/** An animal in the list of those waiting for a home anywhere, and who offers it. */
+export const adoptionCardSchema = publicShelterAnimalSchema
+  .pick({
+    code: true,
+    status: true,
+    name: true,
+    species: true,
+    colors: true,
+    breedKey: true,
+    size: true,
+    sex: true,
+    approxAgeMonths: true,
+  })
+  .extend({
+    photo: photoSchema.nullable(),
+    shelter: z.strictObject({ id: z.uuid(), name: z.string() }),
+  });
+export type AdoptionCard = z.infer<typeof adoptionCardSchema>;
 
 /** "I am interested", sent to the shelter by email. There is no chat. */
 export const adoptionInterestSchema = z.strictObject({

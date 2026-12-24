@@ -5,14 +5,24 @@ import { ENV } from '../config/env.js';
 import type { Env } from '../config/env.js';
 import { parseWebUrl } from '../notifications/notifications.config.js';
 import { AdoptionErasureStep } from './adoption-erasure.step.js';
-import { AnimalTransfersController, InterestsController } from './adoption.controller.js';
+import { AdoptionListService } from './adoption-list.service.js';
+import {
+  AdoptionListController,
+  AnimalTransfersController,
+  InterestsController,
+} from './adoption.controller.js';
 import { HandoverService, WEB_ORIGIN } from './handover.service.js';
 import { InterestsService } from './interests.service.js';
 import { ShelterAnimalsController } from './shelter-animals.controller.js';
 import { ShelterAnimalsService } from './shelter-animals.service.js';
 
 @Module({
-  controllers: [ShelterAnimalsController, AnimalTransfersController, InterestsController],
+  controllers: [
+    ShelterAnimalsController,
+    AnimalTransfersController,
+    AdoptionListController,
+    InterestsController,
+  ],
   providers: [
     {
       provide: WEB_ORIGIN,
@@ -22,6 +32,7 @@ import { ShelterAnimalsService } from './shelter-animals.service.js';
     StorageAllowance,
     PhotoAlbum,
     ShelterAnimalsService,
+    AdoptionListService,
     HandoverService,
     InterestsService,
     AdoptionErasureStep,

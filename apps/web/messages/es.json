@@ -274,7 +274,8 @@
     "directory": "Ver protectoras",
     "who": "Quién está detrás",
     "takingPart": "Cómo ayudar",
-    "code": "Código abierto"
+    "code": "Código abierto",
+    "adoption": "Animales en adopción"
   },
   "flow": {
     "steps": "Pasos",
@@ -475,7 +476,8 @@
     "whoMore": "Cuentas, datos y cómo ayudar",
     "nearYou": "Cerca de ti",
     "sheltersRetry": "Volver a intentarlo",
-    "onlyOnMap": "Los que hay ahora están lejos de la península. Los tienes en el mapa."
+    "onlyOnMap": "Los que hay ahora están lejos de la península. Los tienes en el mapa.",
+    "shelterElsewhere": "Ahora no tiene a nadie en adopción. Estos buscan casa en otras protectoras."
   },
   "sources": {
     "title": "Datos de",
@@ -1585,7 +1587,23 @@
     "write": "Escribir un correo",
     "placeLabel": "Dónde está {name}",
     "publicAddress": "Su dirección es pública porque es la sede de una asociación.",
-    "private": "Tu ubicación solo se usa si la pides."
+    "private": "Tu ubicación solo se usa si la pides.",
+    "inAdoption": "{count} en adopción",
+    "waitingCount": "{count} esperando a su familia",
+    "nobodyNow": "Nadie en adopción ahora",
+    "moreShelters": "Ver más protectoras",
+    "everyAdoption": "Animales en adopción",
+    "everyAdoptionLead": "Aquí no se vende ningún animal. Pulsa en uno para conocerlo y escribir a su protectora.",
+    "speciesAll": "Todos",
+    "speciesDogs": "Perros",
+    "speciesCats": "Gatos",
+    "loadingAdoptions": "Buscando animales en adopción…",
+    "adoptionsFailed": "No hemos podido cargar los animales en adopción",
+    "noneToAdopt": "{species, select, DOG {Ahora mismo no hay ningún perro en adopción.} CAT {Ahora mismo no hay ningún gato en adopción.} other {Ahora mismo no hay ningún animal en adopción.}}",
+    "moreAdoptions": "Ver más animales",
+    "needsTitle": "Qué necesitan",
+    "callFirst": "Llama antes de ir, para que alguien te reciba.",
+    "writeFirst": "Escríbeles antes de ir, para que alguien te reciba."
   },
   "adoption": {
     "interested": "Me interesa {name}",
@@ -1842,7 +1860,17 @@
       "RESCUE": "Protectora",
       "SANCTUARY": "Refugio",
       "ASSOCIATION": "Asociación"
-    }
+    },
+    "needsTitle": "Qué necesitáis",
+    "needsHint": "Sale en vuestra ficha, en este orden. Hasta seis cosas.",
+    "needsNone": "Todavía no habéis escrito nada.",
+    "needTitle": "Qué es",
+    "needDetail": "Una línea que lo explique",
+    "needAdd": "Añadir una cosa",
+    "needUp": "Subir la cosa {n}",
+    "needDown": "Bajar la cosa {n}",
+    "needRemove": "Quitar la cosa {n}",
+    "needRow": "Cosa {n}"
   },
   "verify": {
     "loading": "Mirando vuestra solicitud…",
@@ -2110,7 +2138,8 @@
       "publicPhone": "Teléfono público",
       "contactEmail": "Correo de contacto",
       "contactPhone": "Teléfono de contacto",
-      "kind": "Qué es"
+      "kind": "Qué es",
+      "needs": "Qué necesitan"
     },
     "case": {
       "back": "Volver a la cola",

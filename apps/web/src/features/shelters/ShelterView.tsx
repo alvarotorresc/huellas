@@ -18,6 +18,7 @@ import { PlaceMap } from '../places/PlaceMap';
 import { useRoutes } from '../shell/routes';
 import { Shell } from '../shell/Shell';
 import { AdoptionList } from './AdoptionList';
+import { AnimalTarget } from './AnimalTarget';
 import styles from './Shelters.module.css';
 
 export const mapsUrl = ({ lat, lng }: { lat: number; lng: number }): string =>
@@ -27,10 +28,13 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
   const t = useTranslations('shelters');
   const routes = useRoutes();
   const { shelter, animals, sightings } = page;
+  const offered = animals.some((animal) => animal.status !== 'ADOPTED');
+  const { needs } = shelter;
 
   return (
     <Shell current="shelters">
       <div className={styles.page}>
+        <AnimalTarget />
         <Breadcrumbs path={[{ label: t('all'), href: routes.shelters }]} />
         <header className={styles.hero} data-surface="warm">
           <div className={styles.intro}>
@@ -44,17 +48,13 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
               <span>{shelter.address}</span>
             </p>
             <div className={styles.row}>
-              {animals.length > 0 && (
+              {offered && (
                 <ButtonLink inline href="#adoption">
                   {t('seeAdoption')}
                 </ButtonLink>
               )}
-              <ButtonLink
-                inline
-                variant={animals.length > 0 ? 'secondary' : 'primary'}
-                href="#contact"
-              >
-                {t('seeContact')}
+              <ButtonLink inline variant={offered ? 'secondary' : 'primary'} href="#help">
+                {t('helpTitle')}
               </ButtonLink>
             </div>
           </div>
@@ -71,12 +71,14 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
             )}
 
             <section id="adoption" aria-labelledby="adoption-title">
-              <h2 id="adoption-title">{t('adoption')}</h2>
               {animals.length === 0 ? (
-                <p>{t('noAdoption')}</p>
+                <>
+                  <h2 id="adoption-title">{t('adoption')}</h2>
+                  <p>{t('noAdoption')}</p>
+                </>
               ) : (
                 <>
-                  <AdoptionList animals={animals} />
+                  <AdoptionList animals={animals} title={t('adoption')} titleId="adoption-title" />
                   <MoneyNotice>
                     <p>{t('free')}</p>
                   </MoneyNotice>
@@ -102,9 +104,23 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
               )}
             </section>
 
-            <section aria-labelledby="help-title">
-              <h2 id="help-title">{t('helpTitle')}</h2>
-              <p>{t('help')}</p>
+            <section id="help" aria-labelledby="help-title">
+              <h2 id="help-title">{needs.length > 0 ? t('needsTitle') : t('helpTitle')}</h2>
+              {needs.length === 0 ? (
+                <p>{t('help')}</p>
+              ) : (
+                <>
+                  <ul className={styles.needs}>
+                    {needs.map(({ title, detail }) => (
+                      <li key={`${title} ${detail}`}>
+                        <strong>{title}</strong>
+                        <span>{detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p>{t(shelter.publicPhone ? 'callFirst' : 'writeFirst')}</p>
+                </>
+              )}
             </section>
           </div>
 
@@ -134,7 +150,6 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
                 </li>
               </ul>
               <ButtonLink
-                variant="secondary"
                 icon={<EnvelopeSimple weight="bold" aria-hidden="true" />}
                 href={`mailto:${shelter.publicEmail}`}
               >
@@ -173,7 +188,10 @@ function Faces({ page: { shelter, animals, sightings } }: { page: PublicShelterP
   const faces = [
     ...animals
       .filter((animal) => animal.status !== 'ADOPTED')
-      .map((animal) => ({ name: animal.name ?? text.noun(animal), photo: animal.photos[0] })),
+      .map((animal) => ({
+        name: animal.name ?? text.noun(animal),
+        photo: animal.photos.find((each) => !each.sensitive),
+      })),
     ...sightings.map((sighting) => ({ name: text.summary(sighting), photo: sighting.photo })),
   ]
     .flatMap(({ name, photo }) => (photo && !photo.sensitive ? [{ name, photo }] : []))

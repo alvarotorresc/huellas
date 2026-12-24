@@ -97,14 +97,20 @@ export async function sighting(tx: Tx, { at = HERE, ...data }: SightingData = {}
 
 export async function shelter(
   tx: Tx,
-  { at = HERE, verified = true, frozen = false } = {},
+  {
+    at = HERE,
+    verified = true,
+    frozen = false,
+    name = 'Refugio de prueba',
+    address = 'Calle Inventada 1',
+  } = {},
 ): Promise<string> {
   const { id } = await tx.shelter.create({
     data: {
-      name: 'Refugio de prueba',
+      name,
       kind: 'RESCUE',
       status: frozen ? 'FROZEN' : 'ACTIVE',
-      address: 'Calle Inventada 1',
+      address,
       lat: at.lat,
       lng: at.lng,
       publicEmail: `${randomUUID()}@example.test`,

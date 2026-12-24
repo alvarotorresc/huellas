@@ -46,6 +46,29 @@ describe('what a shelter sends', () => {
     });
   });
 
+  it('should take up to six needs, each with a short title and one line', () => {
+    const need = { title: ' Mantas ', detail: 'En invierno se gastan.' };
+    const accepts = (needs: unknown) => updateShelterSchema.safeParse({ needs }).success;
+
+    expect(updateShelterSchema.parse({ needs: [need] }).needs).toEqual([
+      { title: 'Mantas', detail: need.detail },
+    ]);
+    expect(accepts([])).toBe(true);
+    expect(accepts(Array.from({ length: 6 }, () => need))).toBe(true);
+    expect(accepts(Array.from({ length: 7 }, () => need))).toBe(false);
+    for (const wrong of [
+      { title: '  ', detail: 'x' },
+      { title: 'x', detail: '' },
+      { title: 'a'.repeat(61), detail: 'x' },
+      { title: 'x', detail: 'a'.repeat(141) },
+      { title: 'x', detail: 'two\nlines' },
+      { title: 'x', detail: 'y', link: 'https://example.test' },
+      { title: 'x' },
+    ]) {
+      expect(accepts([wrong]), JSON.stringify(wrong)).toBe(false);
+    }
+  });
+
   it('should ask no contact for an animal it took in, and check its description', () => {
     expect(shelterSightingDataSchema.safeParse(found).success).toBe(true);
     for (const wrong of [
