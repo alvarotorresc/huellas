@@ -54,7 +54,8 @@ export class Destinations {
 
   /**
    * The message, if the person asking is who it was for. Somebody who reported
-   * without an account has no session: what they are led to is public anyway.
+   * or was invited without an account has no session: what they are led to is
+   * public or asks to sign in anyway.
    */
   private async read(
     id: string,
@@ -72,6 +73,11 @@ export class Destinations {
       });
       owner = sighting.authorUserId;
       if (!owner) return { message, reader: { sightingId: recipientSightingId } };
+    }
+    // An invitation to an address with no account: what it leads to is the panel,
+    // which asks to sign in and shows it to that address alone.
+    if (!owner && !recipientShelterId && message.key === 'SHELTER_MEMBER_INVITE') {
+      return { message, reader: {} };
     }
     if (!owner && !recipientShelterId) throw notFound();
     if (!user) throw new AppError('UNAUTHORIZED', 401);

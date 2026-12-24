@@ -127,7 +127,7 @@ export function NotificationLanding({ id: given }: { id?: string }) {
   if (!found && code === 'UNAUTHORIZED') {
     actions = <SignIn returnTo={`/n/${id}`} />;
   } else if (missing) {
-    // An invitation to a shelter reaches addresses with no account yet.
+    // An invitation to a shelter may be opened with another account than the invited one.
     lead = <p>{t('invited')}</p>;
     actions = (
       <Link href={routes.panel} className={styles.main}>
