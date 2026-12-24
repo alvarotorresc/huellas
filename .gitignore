@@ -14,7 +14,6 @@ Thumbs.db
 /docs
 /design
 /BACKLOG.md
-/CLAUDE.md
 
 # Dependencies and build output
 node_modules/
