@@ -4,6 +4,7 @@ import type { OpenPublicLostReport, PublicLostReport } from '@huellas/shared';
 import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { SharePosterSlot } from '../../native/slots';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
 import { publicUrl, useRoutes } from '../shell/routes';
@@ -48,6 +49,7 @@ export function PosterView({ report, mono }: { report: PublicLostReport; mono: b
           </Link>
         </nav>
         <PrintButton label={t('print')} />
+        <SharePosterSlot />
         <p className={styles.hint}>{t('hint')}</p>
       </div>
       <Sheet report={report} mono={mono} />

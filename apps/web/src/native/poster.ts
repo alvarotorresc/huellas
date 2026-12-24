@@ -1,0 +1,35 @@
+// The poster as a picture, to send it or keep it: what is on the screen, as it is.
+import type { SharePlugin } from '@capacitor/share';
+import type { ShellPlugin } from './plugins';
+
+const frame = () => new Promise((resolve) => window.requestAnimationFrame(resolve));
+
+export async function sharePoster(
+  sheet: HTMLElement,
+  shell: ShellPlugin,
+  share: Pick<SharePlugin, 'share'>,
+): Promise<void> {
+  await Promise.all(
+    Array.from(sheet.querySelectorAll('img'), (image) => image.decode().catch(() => undefined)),
+  );
+  const { zoom } = sheet.style;
+  let uri: string;
+  try {
+    // The whole sheet has to be in sight, also on a short screen.
+    const fit = Math.min(1, window.innerHeight / sheet.getBoundingClientRect().height);
+    if (fit < 1) sheet.style.zoom = String(fit);
+    sheet.scrollIntoView({ block: 'start', behavior: 'instant' });
+    // Two frames: the first lays it out, the second has painted it.
+    await frame();
+    await frame();
+    const { x, y, width, height } = sheet.getBoundingClientRect();
+    ({ uri } = await shell.capture({ x, y, width, height }));
+  } finally {
+    sheet.style.zoom = zoom;
+  }
+  try {
+    await share.share({ files: [uri] });
+  } catch (error) {
+    if (!(error instanceof Error && /cancel/i.test(error.message))) throw error;
+  }
+}

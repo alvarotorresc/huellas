@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { API_URL } from '../api/config';
 import { contentSecurityPolicy } from '../config/csp';
+import { PlatformShell } from '../native/slots';
 import { gabarito, hanken } from '../ui/fonts';
 import '../ui/styles/tokens.css';
 import '../ui/styles/base.css';
@@ -21,7 +22,9 @@ export function Document({ locale, children }: { locale: Locale; children: React
       )}
       <body>
         {/* The interactive components read their texts from here. */}
-        <NextIntlClientProvider locale={locale}>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider locale={locale}>
+          <PlatformShell>{children}</PlatformShell>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -26,6 +26,10 @@ export interface DeviceNotifications {
   /** What is already subscribed, to hand it to a new session. */
   current: () => Promise<PushSubscriptionInput | null>;
   unsubscribe: () => Promise<void>;
+  /** What to say instead of the words written for a browser. */
+  explain?: { denied: string; unsupported: string };
+  /** Where a refusal is undone, when the application can take there. */
+  settings?: { label: string; open: () => void };
 }
 
 const worker = () => `/sw.js?api=${encodeURIComponent(API_URL)}`;

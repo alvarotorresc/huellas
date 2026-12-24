@@ -12,9 +12,13 @@ export function useNotifications() {
 
   useEffect(() => {
     let current = true;
-    void device.state().then((next) => current && setState(next));
+    const read = () => void device.state().then((next) => current && setState(next));
+    read();
+    // Coming back from the settings, where the permission may have changed.
+    document.addEventListener('visibilitychange', read);
     return () => {
       current = false;
+      document.removeEventListener('visibilitychange', read);
     };
   }, [device]);
 

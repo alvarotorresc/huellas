@@ -72,13 +72,15 @@ export function screenOf(found: Found, routes: Routes): string | null {
   return screen?.(found, routes) ?? null;
 }
 
-export function NotificationLanding() {
+/** `given` is the id where the address cannot carry it as a path: in the packaged app. */
+export function NotificationLanding({ id: given }: { id?: string }) {
   const t = useTranslations('landing');
   const routes = useRoutes();
   const router = useRouter();
   const session = useSession();
   const errorText = useErrorText();
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = given ?? params.id;
   // Signing in reads it again.
   const signedIn = Boolean(session);
   const load = useCallback(

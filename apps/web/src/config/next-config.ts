@@ -18,7 +18,12 @@ const SHORT_LINK = `/:code(${appConfig.codePrefix}-[0-9A-Za-z]{5,8})`;
 export function nextConfig(
   target = 'server',
   showcase = false,
-  env: { API_URL?: string; WEB_URL?: string; GOOGLE_SIGN_IN?: string } = {},
+  env: {
+    API_URL?: string;
+    WEB_URL?: string;
+    GOOGLE_SIGN_IN?: string;
+    GOOGLE_SERVER_CLIENT_ID?: string;
+  } = {},
 ): NextConfig {
   if (target !== 'server' && target !== 'static') {
     throw new Error(`BUILD_TARGET must be "server" or "static", not "${target}"`);
@@ -33,6 +38,8 @@ export function nextConfig(
       WEB_URL: env.WEB_URL ?? '',
       // `1` when the API has its Google keys: only then is the button offered.
       GOOGLE_SIGN_IN: env.GOOGLE_SIGN_IN ?? '',
+      // The web client of Google, for the sign-in button of the Android app.
+      GOOGLE_SERVER_CLIENT_ID: env.GOOGLE_SERVER_CLIENT_ID ?? '',
     },
     poweredByHeader: false,
     pageExtensions: [...only, ...(showcase ? ['showcase.tsx'] : []), 'tsx', 'ts'],

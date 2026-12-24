@@ -26,7 +26,7 @@ export function TopBar({ onBack, onClose, step }: TopBarProps) {
   return (
     <div className={styles.bar}>
       {onBack && (
-        <IconButton label={t('back')} onClick={onBack}>
+        <IconButton label={t('back')} onClick={onBack} data-back>
           <ArrowLeft weight="bold" aria-hidden="true" />
         </IconButton>
       )}

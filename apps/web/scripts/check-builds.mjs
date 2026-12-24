@@ -32,6 +32,8 @@ const present = [
   'dist-static/es/report.html',
   'dist-static/es/report/poster.html',
   'dist-static/e.html',
+  'dist-static/n.html',
+  'dist-server/server/app/.well-known/assetlinks.json/route.js',
 ];
 // The sample page of the design system never ships.
 const absent = [

@@ -6,6 +6,7 @@ import { appConfig } from '@huellas/shared';
 import { BellRinging, Export, PlusSquare } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { Button } from '../../ui/Button';
+import { useDeviceNotifications } from '../../platform/NotificationsContext';
 import { useSession } from '../account/useSession';
 import styles from './Notifications.module.css';
 import { useNotifications } from './useNotifications';
@@ -17,6 +18,7 @@ export function PushPrompt({ reason }: { reason: PushReason }) {
   const t = useTranslations('push');
   const session = useSession();
   const { state, busy, failed, enable, disable } = useNotifications();
+  const { explain, settings } = useDeviceNotifications();
   const brand = appConfig.displayName;
 
   if (!session || state === undefined) return null;
@@ -48,13 +50,18 @@ export function PushPrompt({ reason }: { reason: PushReason }) {
       )}
       {state === 'denied' && (
         <>
-          <p>{t('denied')}</p>
+          <p>{explain?.denied ?? t('denied')}</p>
           <p>{t(`fallback.${reason}`)}</p>
+          {settings && (
+            <Button variant="secondary" onClick={settings.open}>
+              {settings.label}
+            </Button>
+          )}
         </>
       )}
       {state === 'unsupported' && (
         <>
-          <p>{t('unsupported')}</p>
+          <p>{explain?.unsupported ?? t('unsupported')}</p>
           <p>{t(`fallback.${reason}`)}</p>
         </>
       )}
