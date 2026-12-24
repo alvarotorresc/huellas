@@ -4,6 +4,9 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "dev": "tsc -p tsconfig.build.json && pnpm run --parallel \"/^watch:/\"",
     "watch:compile": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",

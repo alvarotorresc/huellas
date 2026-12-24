@@ -1,0 +1,26 @@
+# Only what the images are built from. Secrets and local data never enter a build.
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!patches
+!packages
+!apps/api
+!apps/web
+!apps/android/package.json
+!deploy/entrypoint.sh
+!deploy/migrate.sh
+!deploy/backup
+
+**/node_modules
+**/dist
+**/dist-*
+**/.next
+**/coverage
+**/.env
+**/.env.*
+**/*.tsbuildinfo
+**/test-results
+**/playwright-report
+apps/api/src/generated
