@@ -1,5 +1,5 @@
-// The photos of what was archived long ago are deleted, sooner when the disk is
-// filling up. The record of what happened stays, and so does the profile of an
+// The photos of what was archived or closed long ago are deleted, sooner when the
+// disk is filling up. The record of what happened stays, and so does the profile of an
 // animal, which has photos of its own.
 import { Inject, Injectable } from '@nestjs/common';
 import { deleteUnusedFiles, removePhotos } from '../common/photos/photo-rows.js';
@@ -29,6 +29,7 @@ export class PhotoPurgeClock implements Clock {
       removePhotos(tx, {
         OR: [
           { lostReport: { status: 'ARCHIVED', archivedAt: { lt: before } } },
+          { lostReport: { status: 'CLOSED', closedAt: { lt: before } } },
           { sighting: { status: 'ARCHIVED', archivedAt: { lt: before } } },
           { sighting: { status: 'CLOSED', closedAt: { lt: before } } },
         ],

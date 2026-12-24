@@ -1,10 +1,12 @@
 // The contact left with a sighting is deleted a month after the sighting stops
 // being alive. One archived together with a report that may be reopened waits
-// until the report no longer can be.
+// until the report no longer can be, which is also when the phone of that report
+// goes; that of a closed one goes as it closes.
 import { Injectable } from '@nestjs/common';
 import { ClockProvider } from '../common/ports/clock.port.js';
 import type { Clock } from '../common/ports/clock.port.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { monthsBefore } from './months.js';
 import { RETENTION } from './periods.js';
 
 @ClockProvider()
@@ -34,6 +36,14 @@ export class ContactPurgeClock implements Clock {
                    OR (m.status = 'PENDING' AND (m.origin <> 'SUGGESTED'
                        OR m.endorsed_by_sighter_at IS NOT NULL)))))
         RETURNING c.sighting_id AS id`;
+      await tx.lostReport.updateMany({
+        where: {
+          status: 'ARCHIVED',
+          archivedAt: { lt: monthsBefore(now, reopeningMonths) },
+          ownerPhoneCiphertext: { not: null },
+        },
+        data: { ownerPhoneCiphertext: null, ownerPhoneKeyVersion: null },
+      });
       // A link to edit a sighting goes with the address it was sent to.
       await tx.magicLink.updateMany({
         where: { sightingId: { in: gone.map(({ id }) => id) }, revokedAt: null },

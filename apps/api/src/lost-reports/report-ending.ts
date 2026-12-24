@@ -105,6 +105,9 @@ export class ReportEnding {
         closedAt: now,
         closeReason: reason,
         matchingPendingAt: null,
+        // Nobody calls about a report that is over, and it cannot be reopened.
+        ownerPhoneCiphertext: null,
+        ownerPhoneKeyVersion: null,
       },
     });
     if (matches.length > 0) await this.matches.close(tx, report.id);

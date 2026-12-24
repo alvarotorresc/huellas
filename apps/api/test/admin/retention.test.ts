@@ -70,7 +70,7 @@ async function sighting(status: Ending, ended = now) {
   return id;
 }
 
-async function report(status: 'OPEN' | 'ARCHIVED' | 'WITHDRAWN', ended = now) {
+async function report(status: 'OPEN' | 'ARCHIVED' | 'WITHDRAWN' | 'CLOSED', ended = now) {
   const animal = await world.prisma.animal.create({ data: { species: 'DOG', status: 'LOST' } });
   const { id } = await world.prisma.lostReport.create({
     data: {
@@ -83,6 +83,7 @@ async function report(status: 'OPEN' | 'ARCHIVED' | 'WITHDRAWN', ended = now) {
       publishedAt: monthsAgo(40),
       ...(status === 'ARCHIVED' && { archivedAt: ended }),
       ...(status === 'WITHDRAWN' && { withdrawnAt: ended }),
+      ...(status === 'CLOSED' && { closedAt: ended, closeReason: 'FOUND' }),
     },
   });
   return id;
@@ -168,7 +169,31 @@ describe('what comes back after its contact was deleted', () => {
   });
 });
 
-describe('the photos of what was archived', () => {
+describe('the phone of the owner of a report', () => {
+  it('should go once the report can no longer be brought back', async () => {
+    const withPhone = async (status: 'OPEN' | 'ARCHIVED', months: number) => {
+      const id = await report(status, monthsAgo(months));
+      await world.prisma.lostReport.update({
+        where: { id },
+        data: { ownerPhoneCiphertext: Buffer.from('x'), ownerPhoneKeyVersion: 1 },
+      });
+      return id;
+    };
+    const ids = [
+      await withPhone('OPEN', 0),
+      await withPhone('ARCHIVED', 11),
+      await withPhone('ARCHIVED', 13),
+    ];
+
+    await world.runClocks(now);
+
+    const rows = await world.prisma.lostReport.findMany({ where: { id: { in: ids } } });
+    const kept = ids.map((id) => rows.find((row) => row.id === id)!.ownerPhoneCiphertext !== null);
+    expect(kept).toEqual([true, true, false]);
+  });
+});
+
+describe('the photos of what was archived or closed', () => {
   it('should go after a year, or after six months once the disk is filling', async () => {
     const storage = world.app.get<PhotoStorage>(PHOTO_STORAGE);
     const recent = await report('ARCHIVED', monthsAgo(7));
@@ -178,6 +203,12 @@ describe('the photos of what was archived', () => {
       recent: await photoOf({ lostReportId: recent }),
       old: await photoOf({ lostReportId: old }),
       closedOld: await photoOf({ sightingId: await sighting('CLOSED', monthsAgo(13)) }),
+      reportClosedLately: await photoOf({
+        lostReportId: await report('CLOSED', monthsAgo(7)),
+      }),
+      reportClosedLongAgo: await photoOf({
+        lostReportId: await report('CLOSED', monthsAgo(13)),
+      }),
     };
     const left = async () => {
       const rows = await world.prisma.photo.findMany({ select: { storageKey: true } });
@@ -187,7 +218,7 @@ describe('the photos of what was archived', () => {
     };
 
     await world.runClocks(now);
-    expect(await left()).toEqual(['open', 'recent']);
+    expect(await left()).toEqual(['open', 'recent', 'reportClosedLately']);
     await expect(storage.get(keys.old, 'thumb')).rejects.toThrow();
     // The record of what happened stays.
     expect(await world.prisma.lostReport.count({ where: { id: old } })).toBe(1);
