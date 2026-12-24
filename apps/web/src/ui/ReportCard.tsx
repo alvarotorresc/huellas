@@ -19,6 +19,8 @@ interface Props {
   /** Without one, the silhouette of its species holds its place. */
   photo?: PhotoSource;
   species?: Species;
+  /** Among the first in sight: its photo is not left for later. */
+  priority?: boolean;
   href?: string;
   onSelect?: () => void;
   'data-show'?: 'pressed' | 'focus';
@@ -26,12 +28,12 @@ interface Props {
 
 /** An announcement in a list. The whole card is one control. */
 export function ReportCard({ status, sex, name, description, place, time, photo, ...rest }: Props) {
-  const { href, onSelect, species, 'data-show': show } = rest;
+  const { href, onSelect, species, priority, 'data-show': show } = rest;
   const Silhouette = species === 'CAT' ? Cat : Dog;
   const content = (
     <>
       {photo ? (
-        <Photo {...photo} alt="" className={styles.photo} />
+        <Photo {...photo} alt="" className={styles.photo} priority={priority} />
       ) : (
         <span className={`${styles.photo} ${styles.unpictured}`}>
           <Silhouette weight="fill" aria-hidden="true" />

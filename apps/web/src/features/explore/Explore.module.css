@@ -5,6 +5,40 @@
   min-height: 0;
 }
 
+/* Before the screen can run: the same ground, and the list where it will be. */
+.frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: light-dark(#fce7df, #2c0716);
+}
+
+.frameList {
+  position: absolute;
+  inset: 55% 0 0;
+  overflow: hidden;
+  padding-top: 62px;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--color-background);
+}
+
+/*
+ * Beside the map, the search and the filters stand above the list and their
+ * height depends on how they wrap: the panel stays empty rather than guess it.
+ */
+@media (min-width: 900px) {
+  .frameList {
+    inset: 0 auto 0 0;
+    width: 420px;
+    border-radius: 0;
+  }
+
+  .frameList > * {
+    visibility: hidden;
+  }
+}
+
 .stage {
   position: relative;
   flex: 1;

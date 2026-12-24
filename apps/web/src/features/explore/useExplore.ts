@@ -1,7 +1,8 @@
 // The list of what is around a point, page by page. While a new search travels,
-// what was there stays on screen.
+// what was there stays on screen. The first one does not wait for anybody to stop
+// moving: nobody is.
 import type { ExploreCard } from '@huellas/shared';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { explore } from '../../api/public';
 import type { ExploreParams } from '../../api/public';
 
@@ -17,18 +18,27 @@ export function useExplore(params: ExploreParams | null, pauseMs = 0) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result>();
   const [loadingMore, setLoadingMore] = useState(false);
+  const answeredRef = useRef(false);
 
   useEffect(() => {
     if (!key) return;
     const controller = new AbortController();
-    const timer = setTimeout(() => {
-      explore(JSON.parse(key) as ExploreParams, { signal: controller.signal }).then(
-        ({ data, meta }) => setResult({ key, cards: data, cursor: meta?.nextCursor ?? null }),
-        (error: unknown) => {
-          if (!controller.signal.aborted) setResult({ key, cards: [], cursor: null, error });
-        },
-      );
-    }, pauseMs);
+    const timer = setTimeout(
+      () => {
+        explore(JSON.parse(key) as ExploreParams, { signal: controller.signal }).then(
+          ({ data, meta }) => {
+            answeredRef.current = true;
+            setResult({ key, cards: data, cursor: meta?.nextCursor ?? null });
+          },
+          (error: unknown) => {
+            if (controller.signal.aborted) return;
+            answeredRef.current = true;
+            setResult({ key, cards: [], cursor: null, error });
+          },
+        );
+      },
+      answeredRef.current ? pauseMs : 0,
+    );
     return () => {
       clearTimeout(timer);
       controller.abort();

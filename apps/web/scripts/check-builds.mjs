@@ -1,6 +1,8 @@
 // Checks what each build produced: the language of the document, the front door,
-// and that each target carries only the report pages that it can serve.
+// that each target carries only the report pages that it can serve, and that the
+// map screen has not put on weight.
 import { existsSync, readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 
 const FRONT_DOOR = 'He visto o encontrado un animal';
 const NOT_FOUND = 'No hemos encontrado esta página.';
@@ -54,4 +56,39 @@ for (const [paths, wanted] of [
     }
     process.stdout.write(`${path}: ${wanted ? 'present' : 'absent'}\n`);
   }
+}
+
+// What a phone downloads before the map screen can list anything: the scripts and
+// styles its page names, compressed. The map library is far heavier than the rest
+// and starts after the list, so it must not be among them. Raise the ceiling only
+// knowingly: on a slow connection every 20 kB is a tenth of a second.
+const MAP_SCREEN_KB = 330;
+const mapScreens = [
+  ['dist-server/server/app/es/explore.html', 'dist-server'],
+  ['dist-static/es/explore.html', 'dist-static/_next'],
+];
+
+for (const [page, root] of mapScreens) {
+  const html = readFileSync(file(page), 'utf8');
+  const assets = new Set();
+  // Old browsers alone run the scripts marked `noModule`.
+  for (const [tag] of html.matchAll(/<(?:script|link)\b[^>]*>/g)) {
+    const path = /(?:src|href)="\/_next\/(static\/[^"?]+\.(?:js|css))/.exec(tag)?.[1];
+    if (path && !/\bnomodule\b/i.test(tag)) assets.add(path);
+  }
+  if (assets.size === 0) throw new Error(`${page} names no script`);
+
+  let bytes = 0;
+  for (const path of assets) {
+    const content = readFileSync(file(`${root}/${path}`));
+    if (path.endsWith('.js') && content.includes('maplibregl-marker')) {
+      throw new Error(`${page} loads the map library before the list: ${path}`);
+    }
+    bytes += gzipSync(content).length;
+  }
+  const kb = Math.round(bytes / 1000);
+  if (kb > MAP_SCREEN_KB) {
+    throw new Error(`${page} loads ${kb} kB, over its ceiling of ${MAP_SCREEN_KB} kB`);
+  }
+  process.stdout.write(`${page}: ${kb} of ${MAP_SCREEN_KB} kB\n`);
 }

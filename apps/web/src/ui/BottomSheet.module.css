@@ -9,7 +9,9 @@
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--color-background);
   box-shadow: var(--shadow-sheet);
-  transform: translateY(55%);
+  /* Where the script puts it at half height, before it has measured: 55% of what
+     holds it, which is 92px taller than the sheet. Otherwise it slides into place. */
+  transform: translateY(calc(55% + 50.6px));
   transition: transform 420ms var(--ease-sheet);
 }
 

@@ -82,6 +82,42 @@ describe('the map and the list', () => {
     expect(calls.of(MAP).at(-1)!.query.get('bbox')).toBe('-6.03000,37.36000,-5.97000,37.40000');
   });
 
+  it('should leave the map for after the list and its first photos', async () => {
+    const decoded = Promise.withResolvers<void>();
+    HTMLImageElement.prototype.decode = () => decoded.promise;
+    const calls = api();
+    renderWithTexts(<ExploreScreen />);
+    await listed();
+    const map = screen.getByRole('group', { name: 'Mapa de animales' });
+
+    const photo = screen.getByRole('link', { name: /Toby/ }).querySelector('img')!;
+    expect(photo.getAttribute('loading')).toBe('eager');
+    expect(photo.getAttribute('fetchpriority')).toBe('high');
+    expect(map.dataset.hold).toBe('true');
+    // Its markers are not asked for while there is no map to put them on.
+    expect(calls.of(MAP)).toHaveLength(0);
+
+    decoded.resolve();
+    await waitFor(() => expect(map.dataset.hold).toBeUndefined());
+    await waitFor(() => expect(calls.of(MAP)).toHaveLength(1));
+    Reflect.deleteProperty(HTMLImageElement.prototype, 'decode');
+  });
+
+  it('should ask once for what a map of this size will show', async () => {
+    onAPhone();
+    rememberArea(point);
+    // A phone of 390 px, with 771 for the map and the list at half height.
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(390);
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(771);
+    const calls = api();
+    renderWithTexts(<ExploreScreen />);
+
+    await listed();
+
+    expect(calls.of(LIST).map((call) => call.query.get('radiusKm'))).toEqual(['2.5']);
+    vi.restoreAllMocks();
+  });
+
   it('should filter by what and by since when, from one button', async () => {
     onAPhone();
     const calls = api();
