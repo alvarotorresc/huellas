@@ -85,9 +85,14 @@ export const emptyDraft = (fromReportCode?: string): SightingDraft => ({
   chipNumber: '',
 });
 
-/** Whether there is anything in it that would be a pity to lose. */
+/**
+ * Whether there is anything in it that would be a pity to lose. A page brings the kind
+ * of animal with it: having opened it is no answer.
+ */
 export const isStarted = (draft: SightingDraft): boolean =>
-  draft.species !== undefined || draft.inCustody !== undefined;
+  draft.fromReportCode
+    ? draft.step > 1 || draft.location !== undefined
+    : draft.species !== undefined || draft.inCustody !== undefined;
 
 export function loadDraft(now = Date.now()): SightingDraft | null {
   const stored = readStored(NAME);

@@ -68,6 +68,9 @@ describe('the draft', () => {
   it('should not count an untouched draft as started', () => {
     expect(isStarted(emptyDraft())).toBe(false);
     expect(isStarted({ ...emptyDraft(), species: 'CAT' })).toBe(true);
+    // From a page the species is already known, and pressing nothing is no answer.
+    expect(isStarted({ ...emptyDraft('L-7K2QX'), species: 'CAT' })).toBe(false);
+    expect(isStarted({ ...emptyDraft('L-7K2QX'), species: 'CAT', step: 2 })).toBe(true);
   });
 });
 
