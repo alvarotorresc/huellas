@@ -73,6 +73,7 @@ export function Review({ report, matches, onMatches, sending, onPublish, onBack 
           inline
           icon={<ArrowLeft weight="bold" aria-hidden="true" />}
           onClick={onBack}
+          data-back
         >
           {flow('back')}
         </Button>

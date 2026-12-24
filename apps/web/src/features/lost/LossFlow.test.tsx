@@ -101,6 +101,8 @@ describe('a loss told from a profile', () => {
 
     await heading('Antes de publicar, mira esto');
     expect(screen.queryByRole('button', { name: 'Aplica' })).toBeNull();
+    // The back button of Android presses whatever is marked as the way back.
+    expect(screen.getByRole('button', { name: 'Atrás' }).hasAttribute('data-back')).toBe(true);
     await press('No estoy seguro');
     await screen.findByRole('button', { name: 'Cambiar' });
     expect(api.of(PUBLISH)).toHaveLength(0);
@@ -246,6 +248,7 @@ describe('a loss told from scratch', () => {
     await untilPlace();
     await whereAndWhen();
     await heading('Tu correo, para publicar');
+    expect(screen.getByRole('button', { name: /^Volver a/ }).hasAttribute('data-back')).toBe(true);
     // Nothing is made in the API before knowing whose it is.
     expect(api.of('POST /api/v1/lost-reports')).toHaveLength(0);
 

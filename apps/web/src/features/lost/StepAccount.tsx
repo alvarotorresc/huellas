@@ -51,6 +51,7 @@ export function StepAccount({ wanted, name, sending, onBack }: Props) {
               className={styles.back}
               icon={<ArrowLeft weight="bold" aria-hidden="true" />}
               onClick={onBack}
+              data-back
             >
               {t(wanted ? 'backToData' : 'backToStart')}
             </Button>
