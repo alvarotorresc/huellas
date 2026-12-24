@@ -44,10 +44,12 @@ export function useSightingTitle() {
     const { sighting } = match;
     const noun = text.noun(sighting).toLowerCase();
     const place = sighting.areaLabel;
-    if (sighting.inCustody) return t('heldTitle', { noun, name, sex: text.sexOf(sighting.sex) });
-    return place
-      ? t('seenTitle', { noun, place, sex: text.sexOf(sighting.sex) })
-      : t('seenTitleNowhere', { noun, sex: text.sexOf(sighting.sex) });
+    const sex = text.sexOf(sighting.sex);
+    if (sighting.shelter) {
+      return t('shelterTitle', { shelter: sighting.shelter.name, noun, name, sex });
+    }
+    if (sighting.inCustody) return t('heldTitle', { noun, name, sex });
+    return place ? t('seenTitle', { noun, place, sex }) : t('seenTitleNowhere', { noun, sex });
   };
 }
 
@@ -79,7 +81,8 @@ export function MatchCard({
     <article className={styles.card}>
       <Heading className={styles.title}>{titleOf(match, name)}</Heading>
       <p className={styles.meta}>
-        {[moment, sighting.areaLabel, t(sighting.inCustody ? 'held' : 'seen')]
+        {/* The title of a shelter's animal already says who has it. */}
+        {[moment, sighting.areaLabel, !sighting.shelter && t(sighting.inCustody ? 'held' : 'seen')]
           .filter(Boolean)
           .join(' · ')}
       </p>

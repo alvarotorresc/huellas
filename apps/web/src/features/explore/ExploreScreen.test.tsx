@@ -229,6 +229,21 @@ describe('the map and the list', () => {
     expect(screen.getByRole('button', { name: 'Ver la foto' })).toBeTruthy();
   });
 
+  it('should say which shelter holds an animal and lead to it', async () => {
+    setQuery(`sighting=${sightingId}`);
+    const shelter = { id: '5eed0000-0000-4000-8000-000000000071', name: 'Protectora de muestra' };
+    api({
+      [`GET /api/v1/public/sightings/${sightingId}`]: {
+        data: { ...publicSighting, inCustody: true, shelter },
+      },
+    });
+    renderWithTexts(<ExploreScreen />);
+
+    const link = await screen.findByRole('link', { name: shelter.name });
+    expect(link.getAttribute('href')).toBe(`/es/shelters/${shelter.id}`);
+    expect(screen.queryByText(/Alguien lo tiene consigo/)).toBeNull();
+  });
+
   it.each([
     ['NOT_AVAILABLE', /ya no está disponible/],
     ['BAD_REQUEST', /No hemos podido abrir el aviso/],

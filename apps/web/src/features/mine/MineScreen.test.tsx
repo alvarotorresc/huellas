@@ -88,6 +88,22 @@ describe('the report of the missing animal', () => {
     expect(card.getAttribute('href')).toContain(`match=${matchId}`);
   });
 
+  it('should name a shelter as such, never as somebody', async () => {
+    const shelter = { id: '5eed0000-0000-4000-8000-000000000071', name: 'Protectora de muestra' };
+    const sheltered = { ...held, sighting: { ...held.sighting, shelter } };
+    fakeApi(routes({ [MATCHES]: { data: [sheltered] } }));
+    renderWithTexts(<MineScreen />);
+
+    const card = await screen.findByRole('link', { name: /Triana/ });
+    expect(card.textContent).toContain('lo tiene una protectora');
+
+    at(`&match=${matchId}`);
+    renderWithTexts(<MineScreen />);
+
+    expect(await heading('Protectora de muestra tiene un perro que se parece a Toby')).toBeTruthy();
+    expect(screen.queryByText(/Lo tiene alguien/)).toBeNull();
+  });
+
   it('should put them on a map in the order of the clock', async () => {
     at('&view=map');
     fakeApi(routes());

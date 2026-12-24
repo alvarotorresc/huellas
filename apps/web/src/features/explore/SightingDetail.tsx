@@ -134,6 +134,7 @@ function ReportPreview({ report }: { report: PublicLostReport }) {
 function SightingBody({ sighting }: { sighting: PublicSighting }) {
   const t = useTranslations('explore');
   const view = useTranslations('sightingView');
+  const routes = useRoutes();
   const locale = useLocale();
   const text = useAnimalText();
   const when = useWhen();
@@ -157,7 +158,17 @@ function SightingBody({ sighting }: { sighting: PublicSighting }) {
       <StatusTag status={sighting.inCustody ? 'inCustody' : 'seen'} sex={sighting.sex} />
       <h3>{text.titleOf({ species: sighting.species, sex: sighting.sex }, kind)}</h3>
       <p>{[`${text.summary(sighting)}.`, ...sentences].join(' ')}</p>
-      <p>{view(sighting.inCustody ? 'held' : 'seen', { ...moment })}</p>
+      {sighting.shelter ? (
+        <p>
+          {view.rich('heldBy', {
+            ...moment,
+            name: sighting.shelter.name,
+            link: (name) => <Link href={routes.shelter(sighting.shelter!.id)}>{name}</Link>,
+          })}
+        </p>
+      ) : (
+        <p>{view(sighting.inCustody ? 'held' : 'seen', { ...moment })}</p>
+      )}
       {sighting.comment && (
         <figure className={styles.quote}>
           <figcaption>{view('comment')}</figcaption>
