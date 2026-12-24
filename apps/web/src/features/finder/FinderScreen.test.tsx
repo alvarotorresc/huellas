@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { FinderContact } from '@huellas/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -78,7 +78,7 @@ describe('the question of a family', () => {
 
     await heading('Deshecho');
     expect(api.of(UNDO)[0]!.body).toEqual({ token: 'c.match.signature', reason: 'SCAM' });
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
   });
 
   it('should take a no and say it will not ask again', async () => {
@@ -153,7 +153,7 @@ describe('the question of a family', () => {
     open();
 
     await heading('Este enlace ya no sirve');
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
   });
 
   it('should try again after a failure to open', async () => {

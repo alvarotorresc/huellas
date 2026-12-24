@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReportLinkView } from '@huellas/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -81,7 +81,7 @@ describe('the reminder of a report, from its email', () => {
     await heading(title);
     // The animal may not be back: nothing is drawn next to it.
     expect(document.querySelector('[data-pack]')).toBeNull();
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
     expect(screen.getByRole('link', { name: 'Ir a mi anuncio' })).toBeTruthy();
   });
 
@@ -90,7 +90,7 @@ describe('the reminder of a report, from its email', () => {
     show();
 
     await heading('Este enlace ya no sirve');
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
   });
 
   it('should read the report again when keeping it is refused', async () => {

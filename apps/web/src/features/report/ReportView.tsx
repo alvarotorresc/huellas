@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Wordmark } from '../../ui/brand/Wordmark';
+import { ThemeButton } from '../../ui/ThemeButton';
 import { Homecoming } from '../../ui/pack/Homecoming';
 import { Photo } from '../../ui/Photo';
 import { StatusTag } from '../../ui/StatusTag';
@@ -36,6 +37,7 @@ export function ReportFrame({ children }: { children: ReactNode }) {
         >
           <Wordmark />
         </Link>
+        <ThemeButton />
       </header>
       <main className={styles.main}>{children}</main>
     </div>

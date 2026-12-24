@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
@@ -162,7 +162,7 @@ describe('the page of a closed report', () => {
 
     expect(screen.getByRole('heading', { name: title })).toBeTruthy();
     expect(container.querySelector('[data-pack]')).toBeNull();
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
   });
 
   it('should say nothing about what is not available', () => {

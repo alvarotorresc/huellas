@@ -14,6 +14,7 @@ import type { PhotoSource } from '../Photo';
 import { Photo } from '../Photo';
 import { Spinner } from '../Spinner';
 import { STATUS_ICONS } from '../StatusTag';
+import { useTheme } from '../theme';
 import { groupOverlapping } from './cluster';
 import {
   boundsAround,
@@ -27,7 +28,6 @@ import {
 } from './geometry';
 import styles from './MapView.module.css';
 import { mapStyle, SOURCE } from './style';
-import { useTheme } from './useTheme';
 
 export interface MapItem {
   id: string;

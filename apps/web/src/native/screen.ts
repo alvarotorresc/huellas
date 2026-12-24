@@ -53,6 +53,8 @@ export function watchEdges(paint: (edges: Edges) => void): () => void {
 
   const changes = new MutationObserver(soon);
   changes.observe(document.body, { childList: true, subtree: true, attributes: true });
+  // The theme chosen by hand is written on the root.
+  changes.observe(document.documentElement, { attributeFilter: ['data-theme'] });
   const theme = window.matchMedia('(prefers-color-scheme: dark)');
   theme.addEventListener('change', soon);
   window.addEventListener('resize', soon);

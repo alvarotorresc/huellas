@@ -173,7 +173,9 @@
     "animals": "Mis animales",
     "account": "Mi cuenta",
     "zones": "Zonas",
-    "shelters": "Protectoras"
+    "shelters": "Protectoras",
+    "toLight": "Cambiar a claro",
+    "toDark": "Cambiar a oscuro"
   },
   "home": {
     "title": "¿Se ha perdido?",

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { BigAction } from '../../ui/BigAction';
 import { Wordmark } from '../../ui/brand/Wordmark';
 import { PackCharacter } from '../../ui/pack/PackCharacter';
+import { ThemeButton } from '../../ui/ThemeButton';
 import { CodeForm } from '../places/CodeForm';
 import { useRoutes } from '../shell/routes';
 import { Shell } from '../shell/Shell';
@@ -25,6 +26,7 @@ export function HomeView() {
         <div className={styles.top}>
           <Wordmark className={styles.brand} />
           <span className={styles.links}>
+            <ThemeButton />
             <Link href={routes.explore} className={styles.mapLink} aria-label={t('seeMap')}>
               <MapTrifold weight="bold" aria-hidden="true" />
             </Link>
