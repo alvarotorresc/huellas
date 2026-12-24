@@ -12,6 +12,7 @@ import { FlowFrame, FlowHelp, StepHead } from './FlowFrame';
 import { Footer } from './Footer';
 import { GUIDES, TRANSPARENCY_PARTS } from './routes';
 import { Shell } from './Shell';
+import { ADOPTION_ANCHOR } from '../shelters/AdoptionsSection';
 
 vi.mock('next/navigation', () => import('../../testing/navigation'));
 
@@ -26,7 +27,8 @@ function exists(href: string): boolean {
   const [path = ''] = address.split('?');
   const [guide] = /(?<=^\/es\/help\/).+/.exec(path) ?? [];
   if (guide) return (GUIDES as readonly string[]).includes(guide);
-  if (part && !(TRANSPARENCY_PARTS as readonly string[]).includes(part)) return false;
+  const parts: readonly string[] = path === '/es/shelters' ? [ADOPTION_ANCHOR] : TRANSPARENCY_PARTS;
+  if (part && !parts.includes(part)) return false;
   const folder = join(app, path.replace(/^\/es\/?/, ''));
   return existsSync(folder) && readdirSync(folder).some((file) => /^page\.tsx$/.test(file));
 }

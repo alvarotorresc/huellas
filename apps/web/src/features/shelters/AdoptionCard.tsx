@@ -12,7 +12,13 @@ import { useAgeText } from './age';
 import { InterestButton } from './InterestForm';
 import styles from './Shelters.module.css';
 
-export function AdoptionCard({ animal }: { animal: PublicShelterAnimal | ListedShelterAnimal }) {
+interface Props {
+  animal: PublicShelterAnimal | ListedShelterAnimal;
+  /** Under a heading that already says they are in adoption. */
+  listed?: boolean;
+}
+
+export function AdoptionCard({ animal, listed = false }: Props) {
   const t = useTranslations('adoption');
   const text = useAnimalText();
   const age = useAgeText();
@@ -38,12 +44,9 @@ export function AdoptionCard({ animal }: { animal: PublicShelterAnimal | ListedS
       )}
       <div className={styles.info}>
         {reserved && <p className={styles.reserved}>{t('reserved')}</p>}
-        {adopted ? (
-          <p className={styles.reserved}>{t('adopted')}</p>
-        ) : (
-          <StatusTag status="adoption" />
-        )}
-        <h3>{name}</h3>
+        {adopted && <p className={styles.reserved}>{t('adopted')}</p>}
+        {!adopted && !listed && <StatusTag status="adoption" />}
+        <h3 tabIndex={-1}>{name}</h3>
         <p>
           {text.summary(animal)}
           {facts.length > 0 && `. ${facts.join('. ')}`}

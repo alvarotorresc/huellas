@@ -21,9 +21,16 @@ const transfer = {
   resolvedAt: null,
 };
 const held = { ...ownSighting, inCustody: true, shelter: null };
-const { status, verification, interestEmails, matchEmailsEnabled, ...profile } = shelter;
-void [status, verification, interestEmails, matchEmailsEnabled];
-const card = { ...profile, verified: true, distanceBand: 'LT_1' };
+const { status, verification, interestEmails, matchEmailsEnabled, needs, ...profile } = shelter;
+void [status, verification, interestEmails, matchEmailsEnabled, needs];
+const card = {
+  ...profile,
+  verified: true,
+  distanceBand: 'LT_1',
+  photo: null,
+  adoptionCount: 0,
+  waitingCount: 0,
+};
 const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }));
 
 describe('taking the animal to a shelter', () => {

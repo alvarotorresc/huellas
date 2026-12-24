@@ -1,26 +1,29 @@
 'use client';
 
 // Every verified shelter, on a list and on a map: the nearest first once a place is
-// known, and by name while it is being written.
-import { MATCHING_TEXTS } from '@huellas/shared';
+// known, and by name or address while it is being written. Below, the animals they
+// have in adoption.
+import { MATCHING_TEXTS, SHELTER_PIN_LIMIT } from '@huellas/shared';
 import type { LatLng, ShelterCard } from '@huellas/shared';
-import { Clock, HouseLine, MapPin, SealCheck } from '@phosphor-icons/react/dist/ssr';
+import { MapPin, PawPrint, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useMemo, useState } from 'react';
-import { shelterDirectory } from '../../api/directory';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { shelterDirectory, shelterPins } from '../../api/directory';
 import { rememberArea } from '../../geo/remembered';
 import type { Area } from '../../geo/remembered';
 import { useArea } from '../../geo/useArea';
 import { Button, ButtonLink } from '../../ui/Button';
 import { Card } from '../../ui/Card';
-import { IconTile } from '../../ui/IconTile';
 import { SPAIN_BOUNDS } from '../../ui/map/geometry';
 import { NumberedSteps } from '../../ui/NumberedSteps';
+import { PackCharacter } from '../../ui/pack/PackCharacter';
 import { PageHead } from '../../ui/PageHead';
+import { Photo } from '../../ui/Photo';
 import { Section } from '../../ui/Section';
 import { EmptyState, ErrorState, LoadingList } from '../../ui/States';
+import { headFirst } from '../animal/photo';
 import { LocationButton } from '../places/LocationButton';
 import { PlaceMap } from '../places/PlaceMap';
 import { PlaceSearch } from '../places/PlaceSearch';
@@ -28,17 +31,15 @@ import { useRoutes } from '../shell/routes';
 import { Shell } from '../shell/Shell';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
+import { AdoptionsSection } from './AdoptionsSection';
 import styles from './Shelters.module.css';
+import { useMore } from './useMore';
 
 /** The list is by distance, so without a place it is read from the middle of Spain. */
 const MIDDLE: LatLng = { lat: 40.1, lng: -3.6 };
-/** Read one after another, so that a name is looked for among all of them. */
-const MOST_PAGES = 10;
 const NEAR_ZOOM = 9;
-
-/** Without accents or capitals, as somebody in a hurry writes. */
-const plain = (text: string) =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es').trim();
+/** How long after the last letter what is written is looked for. */
+const PAUSE_MS = 300;
 
 export function DirectoryScreen() {
   const t = useTranslations('shelters');
@@ -47,6 +48,8 @@ export function DirectoryScreen() {
   const [everywhere, setEverywhere] = useState(false);
   const [text, setText] = useState('');
   const near = everywhere ? null : area;
+  const written = useSettled(text);
+  const [listed, setListed] = useState(false);
 
   const choose = (next: Area) => {
     rememberArea(next);
@@ -71,11 +74,18 @@ export function DirectoryScreen() {
         </div>
         {/* Until the browser says which place it remembers, nothing is asked for. */}
         {near !== undefined && (
-          <Results near={near} text={text} onEverywhere={() => setEverywhere(true)} />
+          <Results
+            near={near}
+            text={written}
+            onEverywhere={() => setEverywhere(true)}
+            onListed={setListed}
+          />
         )}
       </div>
 
-      <Section surface="tint">
+      <AdoptionsSection settled={listed} />
+
+      <Section>
         <div className={styles.explained}>
           <div className={styles.means}>
             <h2>
@@ -107,14 +117,28 @@ export function DirectoryScreen() {
   );
 }
 
+/** What is written, once whoever writes it stops for a moment. */
+function useSettled(text: string): string {
+  const [settled, setSettled] = useState(text);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(text), text ? PAUSE_MS : 0);
+    return () => clearTimeout(timer);
+  }, [text]);
+
+  return settled;
+}
+
 function Results({
   near: wanted,
   text,
   onEverywhere,
+  onListed,
 }: {
   near: Area | null;
   text: string;
   onEverywhere: () => void;
+  onListed: (listed: boolean) => void;
 }) {
   const t = useTranslations('shelters');
   const routes = useRoutes();
@@ -122,36 +146,41 @@ function Results({
   const errorText = useErrorText();
   const load = useCallback(
     async (signal: AbortSignal) => {
-      const cards: ShelterCard[] = [];
-      let cursor: string | null | undefined;
-      for (let page = 0; page < MOST_PAGES && cursor !== null; page += 1) {
-        const { data, meta } = await shelterDirectory(wanted ?? MIDDLE, cursor, signal);
-        cards.push(...data);
-        cursor = meta?.nextCursor ?? null;
-      }
-      return { near: wanted, cards, more: cursor !== null };
+      const [{ data, meta }, pins] = await Promise.all([
+        shelterDirectory({ ...(wanted ?? MIDDLE), q: text }, undefined, signal),
+        shelterPins(text, signal),
+      ]);
+      return { near: wanted, text, items: data, cursor: meta?.nextCursor ?? null, pins };
     },
-    [wanted],
+    [wanted, text],
   );
   const { data, error, reload } = useLoad(load);
-  const cards = useMemo(() => {
-    const written = plain(text);
-    return (data?.cards ?? []).filter(({ name, address }) =>
-      plain(`${name} ${address}`).includes(written),
-    );
-  }, [data, text]);
+  const list = useMore<ShelterCard>(
+    `${data?.near?.lat},${data?.near?.lng},${data?.text}`,
+    data,
+    async (cursor) => {
+      const point = { ...(data?.near ?? MIDDLE), q: data?.text };
+      const next = await shelterDirectory(point, cursor);
+      return { items: next.data, cursor: next.meta?.nextCursor ?? null };
+    },
+    ({ id }) => id,
+  );
   const items = useMemo(
     () =>
-      cards.map(({ id, name, location }) => ({
+      (data?.pins ?? []).map(({ id, name, location }) => ({
         id,
         name,
         point: location,
         status: 'shelter' as const,
       })),
-    [cards],
+    [data],
   );
+  const listed = data !== undefined || error !== undefined;
+  useEffect(() => onListed(listed), [listed, onListed]);
 
-  if (!data) {
+  // What was on screen stays while something else is asked for, not once it fails.
+  const stale = data && (data.near !== wanted || data.text !== text);
+  if (!data || (stale && error !== undefined)) {
     return error === undefined ? (
       <LoadingList message={t('searching')} count={2} />
     ) : (
@@ -163,14 +192,15 @@ function Results({
       />
     );
   }
-  if (data.cards.length === 0) {
+  if (data.pins.length === 0 && !data.text) {
     return <EmptyState title={t('noneTitle')} body={t('noneBody')} companion />;
   }
 
   // While another place is asked for, what is on screen is still about the last one.
   const { near } = data;
-  const which = text
-    ? t('named', { text })
+  const count = data.pins.length;
+  const which = data.text
+    ? t('named', { text: data.text })
     : !near
       ? t('inSpain')
       : near.label
@@ -181,16 +211,14 @@ function Results({
     <>
       <div className={styles.count}>
         <p role="status">
-          {cards.length > 0 ? (
+          {count > 0 ? (
             <>
-              <strong>
-                {t(data.more && !text ? 'moreThan' : 'found', { count: cards.length })}
-              </strong>
-              {near && !text ? ', ' : ' '}
+              <strong>{t(count === SHELTER_PIN_LIMIT ? 'moreThan' : 'found', { count })}</strong>
+              {near && !data.text ? ', ' : ' '}
               {which}
             </>
           ) : (
-            t('noneNamed', { text })
+            t('noneNamed', { text: data.text })
           )}
         </p>
         {near && (
@@ -200,13 +228,27 @@ function Results({
         )}
       </div>
       <div className={styles.results}>
-        <ul className={styles.cards}>
-          {cards.map((shelter) => (
-            <li key={shelter.id}>
-              <DirectoryCard shelter={shelter} distance={near !== null} />
-            </li>
-          ))}
-        </ul>
+        <div className={styles.listed}>
+          <ul className={styles.cards}>
+            {list.items.map((shelter) => (
+              <li key={shelter.id}>
+                <DirectoryCard shelter={shelter} distance={near !== null} />
+              </li>
+            ))}
+          </ul>
+          {list.error !== undefined && (
+            <p role="alert" className={styles.error}>
+              {errorText(list.error)}
+            </p>
+          )}
+          {list.hasMore && (
+            <p>
+              <Button inline variant="secondary" loading={list.busy} onClick={list.load}>
+                {t('moreShelters')}
+              </Button>
+            </p>
+          )}
+        </div>
         <PlaceMap
           className={styles.map}
           label={t('mapLabel')}
@@ -229,10 +271,21 @@ function DirectoryCard({ shelter, distance }: { shelter: ShelterCard; distance: 
   const t = useTranslations('shelters');
   const locale = useLocale();
   const routes = useRoutes();
+  const { adoptionCount, waitingCount, photo } = shelter;
+  const counts = [
+    adoptionCount > 0 && t('inAdoption', { count: adoptionCount }),
+    waitingCount > 0 && t('waitingCount', { count: waitingCount }),
+  ].filter((each) => typeof each === 'string');
 
   return (
     <Link href={routes.shelter(shelter.id)} className={styles.card}>
-      <IconTile icon={HouseLine} tone="blue" />
+      {photo ? (
+        <Photo {...headFirst(photo)} alt="" className={styles.cover} />
+      ) : (
+        <span className={`${styles.cover} ${styles.nophoto}`}>
+          <PackCharacter character="mongrel" mood="attentive" look={[0.4, 0]} />
+        </span>
+      )}
       <span className={styles.words}>
         <span className={styles.name}>{shelter.name}</span>
         <span className={styles.verified}>
@@ -251,12 +304,14 @@ function DirectoryCard({ shelter, distance }: { shelter: ShelterCard; distance: 
             )}
           </span>
         </span>
-        {shelter.openingHours && (
-          <span className={styles.hint}>
-            <Clock weight="bold" aria-hidden="true" />
-            <span>{shelter.openingHours}</span>
+        <span className={styles.hint}>
+          <PawPrint weight="bold" aria-hidden="true" />
+          <span>
+            {counts.length > 0
+              ? new Intl.ListFormat(locale, { type: 'conjunction' }).format(counts)
+              : t('nobodyNow')}
           </span>
-        )}
+        </span>
       </span>
     </Link>
   );

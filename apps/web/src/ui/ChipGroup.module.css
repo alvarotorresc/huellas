@@ -31,6 +31,16 @@
   transition: transform var(--duration-press) var(--ease-out);
 }
 
+.option i {
+  display: flex;
+  margin-right: 0.45rem;
+}
+
+.option svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 .option:active span {
   transform: scale(var(--press-scale));
 }
