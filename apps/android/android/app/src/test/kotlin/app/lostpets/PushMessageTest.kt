@@ -93,4 +93,37 @@ class PushMessageTest {
         assertTrue(PushMessage.isOurs("http://localhost:3100/e#c.1", origins))
         assertFalse(PushMessage.isOurs("http://localhost:3101/e", origins))
     }
+
+    private fun buttons(vararg list: Pair<String, String>) = list.joinToString(",", "[", "]") {
+        JSONObject().put("title", it.first).put("url", it.second).toString()
+    }
+
+    @Test
+    fun `reads the buttons, two at most, each with the screen it opens`() {
+        val sent = buttons(
+            "Ver el anuncio" to "https://example.org/n/$id",
+            "Lo he visto" to "https://example.org/es/sighting?report=X-1",
+            "Otro" to "https://example.org/es",
+        )
+
+        val actions = read("actions" to sent)!!.actions
+
+        assertEquals(listOf("Ver el anuncio", "Lo he visto"), actions.map { it.title })
+        assertEquals("https://example.org/es/sighting?report=X-1", actions[1].url)
+    }
+
+    @Test
+    fun `leaves out a button that leads elsewhere or says nothing`() {
+        val sent = buttons(
+            "Ver" to "https://elsewhere.test/n/1",
+            " " to "https://example.org/n/1",
+            "Ver" to "javascript:alert(1)",
+        )
+
+        assertTrue(read("actions" to sent)!!.actions.isEmpty())
+        for (broken in listOf("not a list", "{}", "[1]")) {
+            assertTrue(broken, read("actions" to broken)!!.actions.isEmpty())
+        }
+        assertTrue(read()!!.actions.isEmpty())
+    }
 }

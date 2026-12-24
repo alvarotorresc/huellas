@@ -124,7 +124,7 @@ describe('a report nobody says anything about', () => {
     setClock('2027-06-01T10:00:00+02:00');
     const [second] = await round(world);
     expect(second!.subject).toBe('El anuncio de Toby sigue aquí');
-    expect(second!.text).toContain('lo archivaremos');
+    expect(second!.text).toContain('lo quitaremos del mapa');
 
     setClock('2027-07-01T09:59:00+02:00');
     expect(await round(world)).toEqual([]);

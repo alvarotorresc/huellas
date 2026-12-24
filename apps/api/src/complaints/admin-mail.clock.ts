@@ -3,7 +3,7 @@
 // are never closer than three hours, and each one covers everything new since the
 // last, so a flood neither fills the inbox nor hides a real case.
 import { randomUUID } from 'node:crypto';
-import { appConfig } from '@huellas/shared';
+import { DEFAULT_LOCALE } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { madridDay } from '../common/days.js';
@@ -11,10 +11,15 @@ import { ClockProvider } from '../common/ports/clock.port.js';
 import type { Clock } from '../common/ports/clock.port.js';
 import { SPEND } from '../common/ports/spend.port.js';
 import type { Spend } from '../common/ports/spend.port.js';
+import { ENV } from '../config/env.js';
+import type { Env } from '../config/env.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { MAILER } from '../mail/mailer.js';
 import type { Mailer } from '../mail/mailer.js';
 import { renderEmail } from '../mail/template.js';
+import type { EmailParts } from '../mail/template.js';
+import { REASONS } from '../mail/texts.es.js';
+import { parseWebUrl } from '../notifications/notifications.config.js';
 import { LIMITS } from '../rate-limit/index.js';
 import { CaseQueue } from './queue.service.js';
 import { ADMIN_MAIL_TEXTS } from './texts.es.js';
@@ -42,12 +47,17 @@ const hourOfDay = new Intl.DateTimeFormat('en-GB', {
 @ClockProvider()
 @Injectable()
 export class AdminMailClock implements Clock {
+  private readonly webUrl: string;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly queue: CaseQueue,
     @Inject(MAILER) private readonly mailer: Mailer,
     @Inject(SPEND) private readonly spend: Spend,
-  ) {}
+    @Inject(ENV) env: Env,
+  ) {
+    this.webUrl = parseWebUrl(process.env, env.NODE_ENV);
+  }
 
   async run(now: Date): Promise<void> {
     const admin = await this.prisma.user.findFirst({
@@ -74,7 +84,14 @@ export class AdminMailClock implements Clock {
       if (state.diskFullTold !== diskFull) await this.save(next);
       return next;
     }
-    await this.send(to, ADMIN_MAIL_TEXTS.urgent, { count });
+    const { fact, tag, ...urgent } = ADMIN_MAIL_TEXTS.urgent;
+    await this.send(to, {
+      ...urgent,
+      paragraphs: [...urgent.paragraphs],
+      tag,
+      facts: [[fact, '{count}']],
+      values: { count },
+    });
     next.urgentAt = now.toISOString();
     await this.save(next);
     return next;
@@ -127,14 +144,23 @@ export class AdminMailClock implements Clock {
       ) busy`;
     const { mail, disk } = await this.spend.gauges(now);
     if (counts.length > 0 || phones > 0 || mail.level > 0 || disk.level > 0) {
-      const cases = counts
-        .map(({ kind, cases: n }) => `${n} ${ADMIN_MAIL_TEXTS.kinds[kind]}`)
-        .join(', ');
-      await this.send(to, ADMIN_MAIL_TEXTS.digest, {
-        cases: cases || ADMIN_MAIL_TEXTS.none,
-        phones,
-        mail: mail.percent,
-        disk: disk.percent,
+      const { facts, paragraphs, ...digest } = ADMIN_MAIL_TEXTS.digest;
+      const cases = counts.map(({ kind, cases: n }): [string, string] => [
+        ADMIN_MAIL_TEXTS.kinds[kind],
+        String(n),
+      ]);
+      await this.send(to, {
+        ...digest,
+        paragraphs: [...paragraphs],
+        facts: [
+          ...(cases.length > 0
+            ? cases
+            : [[facts.queue, ADMIN_MAIL_TEXTS.none] as [string, string]]),
+          [facts.phones, '{phones}'],
+          [facts.mail, '{mail} %'],
+          [facts.disk, '{disk} %'],
+        ],
+        values: { phones, mail: mail.percent, disk: disk.percent },
       });
     }
     await this.save({ ...state, digestDay: day });
@@ -142,15 +168,17 @@ export class AdminMailClock implements Clock {
 
   private async send(
     to: string,
-    { title, body }: { title: string; body: string },
-    values: Record<string, string | number>,
+    parts: Omit<EmailParts, 'button' | 'reason' | 'role'>,
   ): Promise<void> {
-    const content = renderEmail({
-      title,
-      body,
-      values: { brand: appConfig.displayName, ...values },
-      footer: ADMIN_MAIL_TEXTS.footer,
-    });
+    const content = renderEmail(
+      {
+        ...parts,
+        button: { label: ADMIN_MAIL_TEXTS.button, url: `${this.webUrl}/${DEFAULT_LOCALE}/admin` },
+        reason: REASONS.admin,
+        role: 'admin',
+      },
+      this.webUrl,
+    );
     await this.mailer.send({ id: randomUUID(), to: [to], ...content });
   }
 

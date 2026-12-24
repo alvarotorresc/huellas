@@ -105,13 +105,20 @@ describe('dispatching', () => {
     await queue(await signInCode());
     await queue(linked());
 
+    // None leaves until as many as go at once are waiting: those are the first ones,
+    // however long each took to write.
+    const first: string[] = [];
+    let leave: () => void;
+    const together = new Promise<void>((resolve) => (leave = resolve));
+    notifications.mailer.before = (email) => {
+      if (first.length < AT_ONCE) first.push(email.subject.split(' ')[0]!);
+      if (first.length === AT_ONCE) leave();
+      return together;
+    };
+
     await notifications.dispatcher.dispatchDue(later(1000));
 
-    // Those sent at the same time may finish in any order.
-    const first = notifications.mailer.sent.slice(0, AT_ONCE);
-    expect(first.map((email) => email.subject.split(' ')[0])).toEqual(
-      expect.arrayContaining(['Alguien', 'Tu']),
-    );
+    expect(first).toEqual(expect.arrayContaining(['Alguien', 'Tu']));
     expect(notifications.mailer.sent).toHaveLength(6);
   });
 

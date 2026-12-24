@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import { parseMailConfig } from './mail.config.js';
 import { SinkMailer } from './sink.mailer.js';
 import { escapeHtml, renderEmail } from './template.js';
+import type { EmailParts } from './template.js';
 
 const directory = mkdtempSync(join(tmpdir(), 'mail-'));
 afterAll(() => rmSync(directory, { recursive: true, force: true }));
@@ -90,68 +91,130 @@ describe('parseMailConfig', () => {
 });
 
 describe('renderEmail', () => {
-  const parts = {
-    title: 'Aviso de {brand}',
-    body: '{name} está en «{shelter}» & aquí.',
-    footer: 'Te escribe {brand}.',
-    values: { brand: 'Marca', name: 'toby', shelter: 'Refugio' },
+  const site = 'https://web.example';
+  const parts: EmailParts = {
+    subject: 'Aviso de {brand}',
+    preview: 'Mira a {name}.',
+    heading: '{name} está en «{shelter}»',
+    paragraphs: ['{name} está & aquí.', '**Mira {name}.**'],
+    reason: 'Te llega porque buscas a {name}.',
+    values: { name: 'toby', shelter: 'Refugio' },
+  };
+  const whole: EmailParts = {
+    ...parts,
+    tag: { tone: 'seen', label: 'Visto' },
+    banner: 'thanks',
+    code: '482913',
+    photos: [{ url: 'https://api.example/photo', alt: 'Foto de {name}', width: 300 }],
+    button: { label: 'Ver a {name}', url: 'https://web.example/n/1?a=1&b=2' },
+    facts: [['Correo', '{email}']],
+    warning: 'No pagues.',
+    notes: ['Una nota.', { url: 'https://web.example/e#a.1' }],
+    link: { label: 'Ver la ficha', url: 'https://web.example/n/2' },
+    role: 'shelters',
+    values: { ...parts.values, email: 'ana@example.test' },
   };
 
-  it('should fill the texts and put the link after the body', () => {
-    const content = renderEmail({
-      ...parts,
-      link: { url: 'https://example.org/n/1?a=1&b=2', label: 'Ábrelo' },
-    });
+  it('should lay out every part, in the HTML and in the text', () => {
+    const content = renderEmail(whole, site);
 
-    expect(content.subject).toBe('Aviso de Marca');
+    expect(content.subject).toBe(`Aviso de ${appConfig.displayName}`);
     expect(content.text).toBe(
-      'Toby está en «Refugio» & aquí.\n\nÁbrelo: https://example.org/n/1?a=1&b=2\n\nTe escribe Marca.',
+      [
+        'Toby está en «Refugio»',
+        'Toby está & aquí.',
+        'Mira toby.',
+        '482913',
+        'Correo: ana@example.test',
+        'No pagues.',
+        'Ver a toby:\nhttps://web.example/n/1?a=1&b=2',
+        'Una nota.',
+        'https://web.example/e#a.1',
+        'Ver la ficha:\nhttps://web.example/n/2',
+        `--\nTe llega porque buscas a toby.\n${appConfig.displayName} ayuda a que los perros y gatos perdidos vuelvan a casa. Es gratis.\nAyuda: ${site}/es/help\n`,
+      ].join('\n\n'),
     );
-    expect(content.html).toContain('<p>Toby está en «Refugio» &amp; aquí.</p>');
-    expect(content.html).toContain('<a href="https://example.org/n/1?a=1&amp;b=2">Ábrelo</a>');
+    for (const piece of [
+      '>Visto</td>',
+      `src="${site}/email/logo.png"`,
+      `srcset="${site}/email/logo-dark.png"`,
+      `alt="${appConfig.displayName}"`,
+      `src="${site}/email/banner-thanks.png"`,
+      '>482913</span>',
+      'src="https://api.example/photo" width="300" alt="Foto de toby"',
+      'href="https://web.example/n/1?a=1&amp;b=2"',
+      '<strong>Mira toby.</strong>',
+      'Toby está &amp; aquí.',
+      '>ana@example.test</span>',
+      '>No pagues.</p>',
+      '>Protectoras</td>',
+      `href="${site}/es/privacy"`,
+      'Si el botón no funciona',
+    ]) {
+      expect(content.html).toContain(piece);
+    }
+    // Right under the photo, before anything else.
+    expect(content.html.indexOf('Ver a toby')).toBeLessThan(content.html.indexOf('>Correo</span>'));
   });
 
-  it('should put the link where the text asks for it', () => {
-    const content = renderEmail({
-      ...parts,
-      body: 'Entra: {link}',
-      link: { url: 'https://example.org/e#x', label: 'Ábrelo' },
-    });
+  it('should carry nothing that was not asked for', () => {
+    const content = renderEmail(parts, site);
 
-    expect(content.text).toContain('Entra: https://example.org/e#x');
-    expect(content.text).not.toContain('Ábrelo');
-    expect(content.html).toContain(
-      '<p>Entra: <a href="https://example.org/e#x">https://example.org/e#x</a></p>',
-    );
-    expect(() => renderEmail({ ...parts, body: '{link}' })).toThrow('needs a link');
+    expect(content.html).not.toMatch(/banner-|class="boton"|Si el botón|class="ancha cajita/);
+    expect(content.text.split('\n\n')).toHaveLength(4);
   });
 
-  it('should escape whatever people typed', () => {
-    const content = renderEmail({
-      ...parts,
-      title: '{name}',
-      values: {
-        ...parts.values,
-        name: '<img src=x onerror="alert(1)">\r\nBcc: otro@example.test',
-        shelter: '{brand} {link}',
+  it('should show several photos two to a line, with the button after them', () => {
+    const photos = [1, 2, 3].map((n) => ({ url: `https://api.example/${n}`, alt: `Foto ${n}` }));
+    const content = renderEmail({ ...whole, photos }, site);
+
+    expect(content.html.match(/width="261"/g)).toHaveLength(3);
+    expect(content.html.indexOf('api.example/3')).toBeLessThan(
+      content.html.indexOf('class="boton"'),
+    );
+  });
+
+  it('should write to somebody without offering to copy their address', () => {
+    const url = 'mailto:ana%2Bx@example.test?subject=Sobre%20Toby';
+    const content = renderEmail({ ...parts, button: { label: 'Responder', url } }, site);
+
+    expect(content.html).toContain(`href="${url}"`);
+    expect(content.html).not.toContain('Si el botón');
+    expect(content.text).toContain('Responder:\nana+x@example.test\n');
+  });
+
+  it('should escape whatever people typed, wherever it goes', () => {
+    const typed = '<img src=x onerror="alert(1)">\r\nBcc: otro@example.test';
+    const content = renderEmail(
+      {
+        ...whole,
+        subject: '{name}',
+        facts: [['Correo', '{email}']],
+        values: { name: typed, shelter: '{brand} **no** {link}', email: typed },
       },
-    });
+      site,
+    );
 
-    expect(content.html).not.toContain('<img');
+    expect(content.html).not.toContain('<img src=x');
     expect(content.html).toContain('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
-    // Not expanded a second time.
-    expect(content.html).toContain('«{brand} {link}»');
+    expect(content.html).toContain('alt="Foto de &lt;img');
+    // Not expanded a second time, and no emphasis of theirs.
+    expect(content.html).toContain('«{brand} **no** {link}»');
     expect(content.subject).not.toMatch(/[\r\n]/);
-    expect(content.text.split('\n\n')).toHaveLength(2);
+    expect(content.text).not.toContain('\nBcc:');
   });
 
   it('should cut a value that is far too long', () => {
-    const content = renderEmail({
-      ...parts,
-      values: { ...parts.values, name: 'a'.repeat(10_000) },
-    });
+    const content = renderEmail(
+      { ...parts, values: { name: 'a'.repeat(10_000), shelter: '' } },
+      site,
+    );
 
-    expect(content.text.length).toBeLessThan(700);
+    expect(content.text.length).toBeLessThan(5000);
+  });
+
+  it('should not send a text whose data is missing', () => {
+    expect(() => renderEmail({ ...parts, values: {} }, site)).toThrow('Missing value');
   });
 
   it('should escape every special character', () => {

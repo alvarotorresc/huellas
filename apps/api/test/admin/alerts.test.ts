@@ -74,7 +74,7 @@ describe('urgent messages', () => {
     const mails = urgent(await mailed(at));
 
     expect(mails).toHaveLength(1);
-    expect(mails[0]!.text).toContain('Hay 1 asuntos');
+    expect(mails[0]!.text).toContain('Asuntos nuevos: 1');
     expect(urgent(await mailed(at))).toEqual([]);
   });
 
@@ -88,7 +88,7 @@ describe('urgent messages', () => {
     const mails = urgent(await mailed(new Date(start + 3 * HOUR + 60_000)));
 
     expect(mails).toHaveLength(1);
-    expect(mails[0]!.text).toContain('Hay 7 asuntos');
+    expect(mails[0]!.text).toContain('Asuntos nuevos: 7');
     expect(urgent(await mailed(new Date(start + 7 * HOUR)))).toEqual([]);
   });
 });
@@ -107,7 +107,7 @@ describe('the daily summary', () => {
     expect(mails).toHaveLength(1);
     expect(mails[0]).toMatchObject({ to: admin.name });
     const { text } = mails[0]!;
-    expect(text).toContain('9 avisos denunciados');
+    expect(text).toContain('Avisos denunciados: 9');
     expect(text).not.toContain('@');
 
     expect(digests(await mailed(morning(2, 9)))).toEqual([]);

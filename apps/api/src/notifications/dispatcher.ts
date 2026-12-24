@@ -15,7 +15,6 @@ import { Prisma } from '../generated/prisma/client.js';
 import type { Notification, NotificationKey } from '../generated/prisma/client.js';
 import { MAILER, MailError } from '../mail/mailer.js';
 import type { Mailer } from '../mail/mailer.js';
-import { renderEmail } from '../mail/template.js';
 import { isRationed, rationOf } from './address-ration.js';
 import { Composer } from './composer.js';
 import { SIGHTING_STATE_KEYS } from './current-state.js';
@@ -26,7 +25,6 @@ import { PUSH_SENDER } from '../common/ports/push-sender.port.js';
 import type { PushSender } from '../common/ports/push-sender.port.js';
 import { Recipients } from './recipients.js';
 import { openParams, withoutSealed } from './sealed-params.js';
-import { EMAIL_TEXTS } from './texts.es.js';
 
 export const DISPATCH_INTERVAL_MS = 10_000;
 
@@ -181,7 +179,8 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
 
     let send: () => Promise<boolean>;
     let ration: { toDigest: string; causedBy: string } | undefined;
-    if (row.channel === 'EMAIL') {
+    // The composer words it for the channel of the row.
+    if ('email' in composed) {
       const to = params.email ? [params.email] : await this.recipients.emailsFor(tx, row);
       if (to.length === 0) return this.drop(tx, row);
       if (isRationed(row)) {
@@ -231,40 +230,22 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
     });
   }
 
-  private async sendEmail(row: Notification, to: string[], composed: Composed): Promise<boolean> {
-    const { title, body, values, link, images, replyTo } = composed;
-    const content = renderEmail({
-      title,
-      body,
-      values,
-      images: images?.map((url) => ({ url, label: EMAIL_TEXTS.photo })),
-      link: link ? { url: link, label: EMAIL_TEXTS.openLink } : undefined,
-      footer: EMAIL_TEXTS.footer,
-    });
-    await this.mailer.send({ id: row.id, to, replyTo, ...content });
+  private async sendEmail(
+    row: Notification,
+    to: string[],
+    { email, replyTo }: Extract<Composed, { email: unknown }>,
+  ): Promise<boolean> {
+    await this.mailer.send({ id: row.id, to, replyTo, ...email });
     return true;
   }
 
   private async sendPush(
     row: Notification,
     userId: string | null,
-    composed: Composed,
+    { push }: Extract<Composed, { push: unknown }>,
   ): Promise<boolean> {
     if (!userId) return false;
-    const { title, body, values, link } = composed;
-    // Tapping the push opens the link, so the text does not spell it out.
-    const rendered = renderEmail({
-      title,
-      body: body.replace(/:? *\{link\}/, '.'),
-      values,
-      footer: '',
-    });
-    return this.push!.send(userId, {
-      notificationId: row.id,
-      title: rendered.subject,
-      body: rendered.text,
-      url: link,
-    });
+    return this.push!.send(userId, { notificationId: row.id, ...push });
   }
 
   /**

@@ -52,8 +52,8 @@ describe('a report published in somebody’s zone', () => {
     const [message] = alerts.heard(neighbour);
     expect(message).toMatchObject({
       kind: 'nearby',
-      title: 'Perdido cerca de ti',
-      body: 'Se busca a Toby, cerca de tu zona «Casa».',
+      title: 'Toby se ha perdido cerca de ti',
+      body: 'En tu zona «Casa». Mira su foto por si te suena.',
     });
     const text = JSON.stringify(message);
     for (const secret of [report.exactLocation!.lat, report.location!.lat, 'Triana']) {
@@ -97,7 +97,7 @@ describe('a report published in somebody’s zone', () => {
     await alerts.run();
 
     expect(alerts.heard(person).map(({ body }) => body)).toEqual([
-      'Se busca a Toby, cerca de tu zona «Trabajo».',
+      'En tu zona «Trabajo». Mira su foto por si te suena.',
     ]);
   });
 
@@ -168,8 +168,8 @@ describe('a sighting published in somebody’s zone', () => {
 
     expect(alerts.heard(neighbour)).toMatchObject([
       {
-        title: 'Alguien tiene un perro cerca de ti',
-        body: 'Lo tiene consigo cerca de tu zona «Casa». ¿Lo reconoces?',
+        title: 'Alguien ha encontrado un perro cerca de ti',
+        body: 'Lo tiene consigo, en tu zona «Casa». ¿Te suena?',
       },
     ]);
   });
@@ -189,7 +189,9 @@ describe('a sighting published in somebody’s zone', () => {
     await alerts.run();
 
     expect(titles(alerts.heard(owner))).toEqual(['Alguien ha visto a Toby']);
-    expect(alerts.heard(author).map(({ title }) => title)).toEqual(['Perdido cerca de ti']);
+    expect(alerts.heard(author).map(({ title }) => title)).toEqual([
+      'Toby se ha perdido cerca de ti',
+    ]);
     expect(titles(alerts.heard(neighbour))).toEqual(['2 cosas nuevas cerca de ti']);
   });
 });
@@ -212,7 +214,7 @@ describe('how often alerts arrive', () => {
 
     expect(alerts.heard(neighbour)).toMatchObject([
       { title: 'Han visto un perro cerca de ti' },
-      { title: '2 cosas nuevas cerca de ti', body: 'Perdidos: 1. Vistos: 1. En Casa.' },
+      { title: '2 cosas nuevas cerca de ti', body: 'Perdidos: 1. Vistos: 1. En «Casa».' },
     ]);
   });
 
@@ -233,7 +235,7 @@ describe('how often alerts arrive', () => {
     expect(alerts.heard(neighbour).slice(3)).toMatchObject([
       {
         title: 'Novedades cerca de ti',
-        body: 'Lo que no cabía en las alertas del día. Perdidos: 0. Vistos: 2. En Casa.',
+        body: 'Lo que no cabía en las alertas del día. Perdidos: 0. Vistos: 2. En «Casa».',
       },
     ]);
   });
@@ -274,7 +276,7 @@ describe('quiet hours', () => {
     expect(alerts.heard(sleeper)).toMatchObject([
       {
         title: 'Novedades cerca de ti',
-        body: 'Mientras tenías las alertas en silencio. Perdidos: 1. Vistos: 1. En Casa.',
+        body: 'Llegaron mientras tenías las alertas en silencio. Perdidos: 1. Vistos: 1. En «Casa».',
       },
     ]);
     // The summary does not count among the three of the day.

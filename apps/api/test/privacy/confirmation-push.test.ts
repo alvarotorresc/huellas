@@ -69,12 +69,14 @@ const undo = async (finder: Person, token: string) =>
 describe('a confirmation that arrives as a push', () => {
   it('can be taken back and reported by whoever it was for, once they open it', async () => {
     const { finder, sightingId } = await confirmed();
-    const pushed = alertsOf(world).heard(finder).at(-1)! as {
+    const pushed = alertsOf(world).heard(finder).at(-1)! as unknown as {
       notificationId: string;
-      body: string;
+      url: string;
+      actions: string;
     };
     const path = `/api/v1/notifications/${pushed.notificationId}`;
-    expect(pushed.body).toContain('deshazlo y denúncialo aquí');
+    // The way out is a button that opens the same screen: it takes nothing back.
+    expect(JSON.parse(pushed.actions)).toContainEqual({ title: 'No me fío', url: pushed.url });
     // The push itself answers nothing: it crosses other services and a lock screen.
     expect(JSON.stringify(pushed)).not.toMatch(/c\.[\da-f-]{36}\./);
     await finder.client.get(path).expect(401);
@@ -99,7 +101,7 @@ describe('a confirmation that arrives as a push', () => {
     const { finder } = await confirmed({ pushWorks: false });
 
     const mail = world.mails.find(
-      (each) => each.to.includes(finder.email) && each.subject.includes('confirmado'),
+      (each) => each.to.includes(finder.email) && each.subject.includes('es el animal que viste'),
     )!;
     const token = TOKEN.exec(mail.text)?.[1];
     expect(token, mail.text).toBeDefined();

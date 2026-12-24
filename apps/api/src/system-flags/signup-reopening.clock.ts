@@ -1,6 +1,5 @@
 // Once sign-ups are open again, whoever left an address is told and forgotten. A
 // few a day, so that the list never eats the ration of email that codes need.
-import { appConfig } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { ClockProvider } from '../common/ports/clock.port.js';
@@ -62,13 +61,11 @@ export class SignupReopeningClock implements Clock {
         entry.keyVersion,
         contactAad('signup_waitlist_entries', entry.id, 'email_ciphertext'),
       );
-      const content = renderEmail({
-        title: WAITLIST_TEXTS.title,
-        body: WAITLIST_TEXTS.body,
-        values: { brand: appConfig.displayName },
-        link: { url: this.webUrl, label: WAITLIST_TEXTS.openLink },
-        footer: WAITLIST_TEXTS.footer,
-      });
+      const { button, ...text } = WAITLIST_TEXTS;
+      const content = renderEmail(
+        { ...text, button: { label: button, url: this.webUrl } },
+        this.webUrl,
+      );
       try {
         await this.mailer.send({ id: entry.id, to: [to], ...content });
       } catch {

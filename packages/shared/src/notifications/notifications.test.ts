@@ -3,7 +3,7 @@ import { appConfig } from '../app-config.js';
 import { NOTIFICATION_KEYS } from '../domain/enums.js';
 import type { NotificationKey } from '../domain/enums.js';
 import { NOTIFICATION_TEXTS, WARNING_TEXTS, formatText } from '../i18n/index.js';
-import type { Message } from '../i18n/index.js';
+import type { PushKey, PushText } from '../i18n/index.js';
 import { criticalDedupeKey, dedupeKey } from './dedupe.js';
 import { NOTIFICATIONS, NOTIFICATION_TIMING } from './notifications.js';
 
@@ -107,23 +107,42 @@ const PARAMS = {
   zones: 'Casa',
 };
 
-const messages = (texts: object): Message[] =>
-  'title' in texts ? [texts as Message] : (Object.values(texts) as Message[]);
+const messages = (texts: object): PushText[] =>
+  'title' in texts ? [texts as PushText] : (Object.values(texts) as PushText[]);
 
-describe('notification texts', () => {
-  it.each(NOTIFICATION_KEYS)('should write %s with values that exist', (key) => {
-    const written = messages(NOTIFICATION_TEXTS.es[key]);
+const PUSHED = Object.keys(NOTIFICATION_TEXTS.es) as PushKey[];
+const written = PUSHED.flatMap((key) => messages(NOTIFICATION_TEXTS.es[key]));
+const wording = ({ title, body, bodyWithoutPhoto = '' }: PushText) =>
+  `${title} ${body} ${bodyWithoutPhoto}`;
 
-    expect(written.length).toBeGreaterThan(0);
-    for (const { title, body } of written) {
-      expect(formatText(title, PARAMS)).toBeTruthy();
-      expect(formatText(body, PARAMS)).toBeTruthy();
-      expect(`${title} ${body}`).not.toContain(appConfig.displayName);
+describe('push texts', () => {
+  it('should word every key that can go by push, and no other', () => {
+    const pushable = NOTIFICATION_KEYS.filter((key) => NOTIFICATIONS[key].channels !== 'EMAIL');
+
+    expect([...PUSHED].sort()).toEqual(pushable.sort());
+  });
+
+  it.each(PUSHED)('should write %s with values that exist', (key) => {
+    for (const message of messages(NOTIFICATION_TEXTS.es[key])) {
+      expect(formatText(wording(message), PARAMS)).not.toContain(appConfig.displayName);
+    }
+  });
+
+  it('should offer at most two buttons, with words short enough for one', () => {
+    for (const { actions = [] } of written) {
+      expect(actions.length).toBeLessThanOrEqual(2);
+      for (const label of actions) expect(label.length).toBeLessThanOrEqual(20);
+    }
+  });
+
+  it('should never say on a locked screen why something was taken down', () => {
+    for (const message of messages(NOTIFICATION_TEXTS.es.CONTENT_REMOVED)) {
+      expect(wording(message)).not.toContain('{reason}');
     }
   });
 
   it('should always speak of money with the same sentence', () => {
-    const spoken = NOTIFICATION_KEYS.flatMap((key) => messages(NOTIFICATION_TEXTS.es[key]))
+    const spoken = written
       .map(({ body }) => body)
       .filter((body) => /dinero|pag(ar|ues)/.test(body));
 

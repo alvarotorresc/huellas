@@ -98,26 +98,48 @@ export interface Message {
   body: string;
 }
 
+/** What a push says: short, since it is read on a locked screen. */
+export interface PushText extends Message {
+  /** The body for when the screen it opens has no photo to look at. */
+  bodyWithoutPhoto?: string;
+  /** Its buttons. They only open a screen. */
+  actions?: string[];
+}
+
+/** Keys that only go by email, and so have no push to word. */
+type EmailOnlyKey =
+  | 'LOGIN_CODE'
+  | 'LOGIN_LINK'
+  | 'ACCOUNT_DELETED_SUMMARY'
+  | 'SIGHTING_MAGIC_LINK'
+  | 'SHELTER_MEMBER_INVITE'
+  | 'TRANSFER_REQUESTED'
+  | 'SHELTER_CLAIM_REQUESTED'
+  | 'SHELTER_REPORT_MATCH'
+  | 'SHELTER_ANIMAL_RECLAIMED'
+  | 'SHELTER_ADOPTION_INTEREST'
+  | 'SHELTER_FROZEN'
+  | 'VERIFICATION_RESOLVED'
+  | 'ADOPTION_TRANSFER_CODE'
+  | 'ADMIN_ACCOUNT_FLAGGED';
+
+export type PushKey = Exclude<NotificationKey, EmailOnlyKey>;
+
 /** Notifications worded differently depending on what happened or who reads. */
 interface MessageVariants {
   REPORT_REMINDER: 'first' | 'second';
-  SHELTER_CLAIM_REQUESTED: 'plain' | 'chip' | 'withdrawn';
   SHELTER_CLAIM_ANSWERED: 'accepted' | 'rejected' | 'withdrawn';
   REPORT_CLOSED_THANKS: 'found' | 'other';
-  TRANSFER_RESOLVED: 'accepted' | 'rejected' | 'expired';
+  TRANSFER_RESOLVED: 'accepted' | 'rejected' | 'expired' | 'returned';
   ZONE_NEW_SIGHTING: 'seen' | 'inCustody';
-  SHELTER_ADOPTION_INTEREST: 'available' | 'reserved';
-  SHELTER_FROZEN: 'admin' | 'shelter';
-  VERIFICATION_RESOLVED: 'approved' | 'rejected' | 'revoked' | 'changeApproved' | 'changeRejected';
-  ADOPTION_TRANSFER_CODE: 'shelter' | 'adopter';
   CONTENT_REMOVED: 'report' | 'sighting';
 }
 
-export type NotificationTexts = Record<Exclude<NotificationKey, keyof MessageVariants>, Message> & {
-  [Key in keyof MessageVariants]: Record<MessageVariants[Key], Message>;
+export type NotificationTexts = Record<Exclude<PushKey, keyof MessageVariants>, PushText> & {
+  [Key in keyof MessageVariants]: Record<MessageVariants[Key], PushText>;
 };
 
-/** Fill their placeholders with `formatText`. */
+/** Push notifications. Fill their placeholders with `formatText`. */
 export const NOTIFICATION_TEXTS: Record<Locale, NotificationTexts> = { es: esNotifications };
 
 /** What people read for each error code of the API. */

@@ -339,7 +339,7 @@ describe('deleting an account with a dog still lost', () => {
     ]);
     expect(mails.find((mail) => mail.to === 'javi')).toMatchObject({
       subject: 'El anuncio se ha cerrado',
-      text: expect.stringContaining('El anuncio ya no está activo.') as string,
+      text: expect.stringContaining('del que avisaste ya no está activo.') as string,
     });
     expect(await world.waiting()).toEqual([]);
     const user = await world.prisma.user.findFirstOrThrow({ where: { status: 'DELETED' } });

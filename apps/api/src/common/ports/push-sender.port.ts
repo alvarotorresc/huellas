@@ -3,11 +3,18 @@
 // globally.
 export const PUSH_SENDER = Symbol('PushSender');
 
+/** A button of a push, which only opens a screen. */
+export interface PushAction {
+  title: string;
+  url: string;
+}
+
 export interface PushMessage {
   notificationId: string;
   title: string;
   body: string;
   url?: string;
+  actions?: PushAction[];
 }
 
 export interface PushSender {

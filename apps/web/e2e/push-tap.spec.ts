@@ -149,7 +149,7 @@ test('whoever saw the animal does from a push what it asks and offers', async ({
            expiry_anchor_at = now() - interval '61 days' WHERE id = '${sighting}';`);
     let message = '';
     await runClocks(async () => {
-      message = await messageSentTo(email, 'Gracias por cuidar de este animal');
+      message = await messageSentTo(email, 'Gracias por cuidarlo');
     });
     // Two months later, in a tab that remembers nothing about that sighting.
     await page.evaluate(() => sessionStorage.clear());
@@ -164,7 +164,7 @@ test('whoever saw the animal does from a push what it asks and offers', async ({
   await test.step('a confirmation is taken back and reported, also after signing out', async () => {
     const owner = await (await phone(browser)).newPage();
     await claims(owner, sighting);
-    const message = await messageSentTo(email, 'ha marcado tu aviso');
+    const message = await messageSentTo(email, 'Dicen que el animal');
 
     await page.goto('/es/account');
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();

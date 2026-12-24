@@ -29,8 +29,9 @@ The web application subscribes with the public one. The Android app needs
 
 ## What travels
 
-`notificationId`, `title`, `body`, `url`, `tag`, `kind` and `token`, and never a
-phone number, a point or an address. `kind` is `urgent`, `nearby` or `updates`,
+`notificationId`, `title`, `body`, `url`, `actions`, `tag`, `kind` and `token`, and
+never a phone number, a point or an address. `actions` is a JSON list of the
+buttons, each with its `title` and the `url` it opens: a button decides nothing. `kind` is `urgent`, `nearby` or `updates`,
 for the app to file the message under. A critical message carries no collapse key,
 so that none waiting for a device that is off takes the place of another. A browser gets them encrypted for it; an Android
 app as a data message, which it shows itself. A message expires at the service
