@@ -155,12 +155,9 @@ export function MatchScreen({
                   {similar.map((each) => (
                     <li key={each.id}>
                       <Link href={at(`&match=${each.id}`)}>
-                        {[
-                          placeOf(each, locale),
-                          when.short(each.sighting.occurredAt, each.sighting.location),
-                        ]
-                          .filter(Boolean)
-                          .join(', ')}
+                        {placeOf(each, locale)
+                          ? `${placeOf(each, locale)}, ${when.inline(each.sighting.occurredAt, each.sighting.location)}`
+                          : when.short(each.sighting.occurredAt, each.sighting.location)}
                       </Link>
                     </li>
                   ))}

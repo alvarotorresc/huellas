@@ -54,7 +54,7 @@ export function Sessions() {
               <span className={styles.hint}>
                 {session.current
                   ? t('thisDevice')
-                  : t('lastUsed', { when: when.short(session.lastUsedAt) })}
+                  : t('lastUsed', { when: when.inline(session.lastUsedAt) })}
               </span>
             </span>
             {!session.current && (
