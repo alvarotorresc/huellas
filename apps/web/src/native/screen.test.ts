@@ -29,6 +29,22 @@ describe('the colour under the system bars', () => {
     expect(colorAt(10, 1)).toBe('#ff937f');
   });
 
+  it('should not take the colour of a card that does not reach the sides', async () => {
+    document.body.style.backgroundColor = 'rgb(255, 255, 255)';
+    document.body.innerHTML = '<div style="background-color: rgb(67, 10, 29)">Perro</div>';
+    // The card is in the middle of the screen, the page is what shows by its sides.
+    document.elementFromPoint = (x) => (x < 16 ? document.body : document.querySelector('div'));
+    vi.stubGlobal('requestAnimationFrame', (step: () => void) => window.setTimeout(step, 0));
+    const paint = vi.fn();
+
+    const stop = watchEdges(paint);
+
+    await vi.waitFor(() =>
+      expect(paint).toHaveBeenLastCalledWith({ top: '#ffffff', bottom: '#ffffff' }),
+    );
+    stop();
+  });
+
   it('should paint once, and again only when the edges change', async () => {
     document.body.style.backgroundColor = 'rgb(255, 246, 243)';
     document.elementFromPoint = () => null;
