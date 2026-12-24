@@ -31,6 +31,10 @@ const SCREENS: [name: string, path: string][] = [
   ['about', '/es/about'],
   ['privacy', '/es/privacy'],
   ['terms', '/es/terms'],
+  ['how-it-works', '/es/how-it-works'],
+  ['help', '/es/help'],
+  ['guide', '/es/help/first-hour'],
+  ['transparency', '/es/transparency'],
   ['report', `/es/report?code=${code}`],
   ['poster', `/es/report/poster?code=${code}`],
   ['email-link', '/e#s.not-a-real-token'],
@@ -58,13 +62,16 @@ for (const scheme of ['light', 'dark'] as const) {
       });
     }
 
+    // The app is light whatever the phone says, until somebody chooses dark in it.
     test('paints the system bars with the edges of the screen', async ({ page }) => {
+      const top = () =>
+        expect.poll(() => callsTo(page, 'Shell.paint').then((c) => c.at(-1)?.options.top));
       await page.goto(APP_URL);
-      const salmon = scheme === 'light' ? '#ff937f' : '#ee826e';
+      await top().toBe('#ffffff');
 
-      await expect
-        .poll(() => callsTo(page, 'Shell.paint').then((calls) => calls.at(-1)?.options.top))
-        .toBe(salmon);
+      await page.getByRole('button', { name: 'Poner el modo oscuro' }).click();
+
+      await top().toBe('#1c1819');
     });
   });
 }
@@ -136,7 +143,7 @@ test('closes a dialog with the back button and stays on the screen', async ({ pa
 test('goes back one question of a flow, as its arrow does', async ({ page }) => {
   await page.goto(APP_URL);
   await page.getByRole('link', { name: /He visto o encontrado/ }).click();
-  const title = page.locator('h1').first();
+  const title = page.locator('main h2').first();
   const loose = page.getByRole('button', { name: /lo he visto suelto/ });
   await page.getByText('Perro', { exact: true }).click();
   await expect(title).toHaveText('¿Lo tienes contigo?');
@@ -172,12 +179,14 @@ test('lets go of the bar at the bottom when the keyboard takes half the screen',
 test.describe('with the phone on its side', () => {
   test.use({ viewport: { width: 866, height: 364 } });
 
-  test('shows the flows of a phone, not the card of a large screen', async ({ page }) => {
+  test('lets go of the header, so that a form has the whole screen', async ({ page }) => {
     await page.goto(`${APP_URL}/es/sighting`);
-    await expect(page.locator('h1').first()).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Perro' })).toBeAttached();
+    const title = page.locator('main h2').first();
 
-    // The card of the large screens has the name of the product over it.
-    await expect(page.locator('header').first()).toBeHidden();
+    await title.evaluate((element) => element.scrollIntoView({ block: 'start' }));
+
+    await expect(page.locator('header').first()).not.toBeInViewport();
   });
 
   test('keeps the buttons of the map apart', async ({ page }) => {

@@ -13,8 +13,7 @@ export function outdatedPage(title: string, body: string): string {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>${escape(title)}</title>
 <style>
-body { margin: 0; padding: 48px 24px; background: #fff6f3; color: #430a1d; font: 18px/1.5 sans-serif; }
-@media (prefers-color-scheme: dark) { body { background: #22050f; color: #ffe4dc; } }
+body { margin: 0; padding: 48px 24px; background: #ffffff; color: #430a1d; font: 18px/1.5 sans-serif; }
 </style>
 </head>
 <body>

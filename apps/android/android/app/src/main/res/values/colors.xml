@@ -2,7 +2,7 @@
 <!-- The colours of the web, for what is painted before and around it. -->
 <resources>
     <color name="brand_garnet">#430A1D</color>
-    <color name="screen_background">#FFF6F3</color>
+    <color name="screen_background">#FFFFFF</color>
     <color name="splash_background">#430A1D</color>
     <!-- As the toasts of the web: the opposite of the screen under it. -->
     <color name="notice_background">#430A1D</color>
