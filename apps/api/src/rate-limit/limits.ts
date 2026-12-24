@@ -123,8 +123,12 @@ export const LIMITS = {
    */
   codeAttempt: rule('code-attempt', 5, 15 * MINUTE),
   codeAttemptPerOrigin: rule('code-attempt-origin', 20, 15 * MINUTE),
-  /** Emails with a code or a link a day, to everybody together. Configurable. */
-  signInMail: rule('sign-in-mail', 200, DAY),
+  /**
+   * Emails with a code or a link a day, to everybody together: what anybody can
+   * use, and apart from it what is kept for known devices. Configurable.
+   */
+  signInMail: rule('sign-in-mail', 150, DAY),
+  signInMailKept: rule('sign-in-mail-kept', 50, DAY),
   magicLinkPerSighting: rule('magic-sighting', 3, DAY),
   magicLinkPerOrigin: rule('magic-origin', 5, DAY),
   codeSearch: rule('code-search', 20, MINUTE),

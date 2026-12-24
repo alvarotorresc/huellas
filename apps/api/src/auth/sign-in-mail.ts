@@ -54,16 +54,21 @@ export class SignInMail {
     return (await this.withinNetwork(request)) && this.withinDay(false);
   }
 
-  /** The ration of all the emails of a day, part of it kept for known devices. */
+  /**
+   * The ration of all the emails of a day. Part of it is kept for known devices,
+   * which use that part first: what they get takes nothing from anybody else.
+   */
   async withinDay(kept: boolean): Promise<boolean> {
     const { dailyEmails, reservedEmails } = this.config;
-    const limit = Math.max(0, dailyEmails - (kept ? 0 : reservedEmails));
+    const reserved = { rule: { ...LIMITS.signInMailKept, limit: reservedEmails }, subject: 'all' };
+    if (kept && reservedEmails > 0 && (await this.take(reserved))) return true;
+    const limit = Math.max(0, dailyEmails - reservedEmails);
     const outcome = await this.limiter.consume([
       { rule: { ...LIMITS.signInMail, limit }, subject: 'all' },
     ]);
     if (!outcome.ok) {
       this.logger.error('Daily sign-in email limit reached');
-    } else if (limit - outcome.remaining === Math.ceil(dailyEmails * 0.8)) {
+    } else if (limit - outcome.remaining === Math.ceil(limit * 0.8)) {
       this.logger.error('Daily sign-in email limit nearly reached');
     }
     return outcome.ok;

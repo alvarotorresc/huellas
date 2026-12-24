@@ -77,6 +77,10 @@ const WINDOWS: Record<keyof typeof LIMITS, Entry> = {
     'everybody',
     ['anybody, a little per connection', 'the part kept for known devices'],
   ],
+  signInMailKept: [
+    'everybody on a device that signed in before',
+    ['anybody with accounts, a little per connection', 'what anybody can use'],
+  ],
 };
 
 const requests: Record<'default' | 'media', Entry> = {

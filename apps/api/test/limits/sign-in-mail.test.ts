@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CAPTCHA_CONFIG } from '../../src/captcha/captcha.service.js';
+import { LIMITS } from '../../src/rate-limit/index.js';
 import { codeIn, createWorld, dataOf } from '../journeys/world.js';
 import type { World } from '../journeys/world.js';
 
@@ -48,6 +49,9 @@ describe('two accounts of one connection, on devices it has used', () => {
     const own = [await known('one'), await known('two')];
     const regular = await known('regular');
     const start = await signInMails();
+    const general = () =>
+      world.prisma.rateLimitHit.count({ where: { bucket: LIMITS.signInMail.bucket } });
+    const shared = await general();
     const began = Date.now();
     vi.useFakeTimers({ toFake: ['Date'] });
 
@@ -65,6 +69,9 @@ describe('two accounts of one connection, on devices it has used', () => {
     }
     // Its share of the part kept for known devices, and what a network may cause.
     expect((await signInMails()) - start).toBeLessThanOrEqual(25);
+    // What it takes of the part anybody can use is what any other network takes:
+    // what its own devices got came out of the part kept for them.
+    expect((await general()) - shared).toBeLessThanOrEqual(LIMITS.codePerOriginDay.limit);
     await world.deliver();
     vi.setSystemTime(began + 16 * HOUR_AND_A_BIT);
 
