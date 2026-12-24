@@ -69,10 +69,10 @@ async function enterWithCode(page: Page, address: string) {
 /** The code of the report, as it goes in the message to the neighbours. */
 async function codeOf(page: Page): Promise<string> {
   const text = await page
-    .getByText(/\/H-[0-9A-Z]+/)
+    .getByText(/\/L-[0-9A-Z]+/)
     .first()
     .textContent();
-  return text!.match(/H-[0-9A-Z]+/)![0];
+  return text!.match(/L-[0-9A-Z]+/)![0];
 }
 
 /** Tells of a sighting from the page of the report, without an account. */

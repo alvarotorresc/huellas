@@ -18,10 +18,24 @@ describe('nextConfig', () => {
     });
 
     it('should answer the short address of a poster with the page of the report', async () => {
-      await expect(nextConfig('server').rewrites?.()).resolves.toEqual([
-        { source: '/:code(H-[0-9A-Za-z]{5,8})', destination: '/es/:code' },
-        { source: '/:code(H-[0-9A-Za-z]{5,8})/poster', destination: '/es/:code/poster' },
-      ]);
+      await expect(nextConfig('server').rewrites?.()).resolves.toMatchObject({
+        afterFiles: [
+          { source: '/:code(L-[0-9A-Za-z]{5,8})', destination: '/es/:code' },
+          { source: '/:code(L-[0-9A-Za-z]{5,8})/poster', destination: '/es/:code/poster' },
+        ],
+      });
+    });
+
+    it('should draw the map apart only when it is opened on a sighting', async () => {
+      const { beforeFiles } = (await nextConfig('server').rewrites!()) as {
+        beforeFiles: { has: { value: string }[]; missing: unknown[] }[];
+      };
+      const sighting = new RegExp(`^${beforeFiles[0]!.has[0]!.value}$`);
+
+      expect(beforeFiles).toHaveLength(1);
+      expect(sighting.test('01890000-0000-7000-8000-000000000043')).toBe(true);
+      expect(sighting.test('../../admin')).toBe(false);
+      expect(beforeFiles[0]!.missing).toEqual([{ type: 'header', key: 'rsc' }]);
     });
 
     it('should let only its own pages ask for the location', async () => {

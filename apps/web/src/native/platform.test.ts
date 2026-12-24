@@ -78,11 +78,11 @@ describe('what a WebView lacks', () => {
     const plugin = { share: vi.fn(() => Promise.resolve({})) };
     installShare(plugin);
 
-    await navigator.share({ title: 'Toby', text: 'Se busca', url: 'https://example.org/H-7K2QX' });
+    await navigator.share({ title: 'Toby', text: 'Se busca', url: 'https://example.org/L-7K2QX' });
     expect(plugin.share).toHaveBeenCalledWith({
       title: 'Toby',
       text: 'Se busca',
-      url: 'https://example.org/H-7K2QX',
+      url: 'https://example.org/L-7K2QX',
     });
 
     plugin.share.mockRejectedValueOnce(new Error('Share canceled'));

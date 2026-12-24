@@ -46,7 +46,7 @@ describe('mapQuerySchema', () => {
 
 describe('publicLostReportSchema', () => {
   it('should let a closed report say only that it closed', () => {
-    const closed = { code: 'H-7K2QX', state: 'CLOSED_OTHER', name: 'Toby' };
+    const closed = { code: 'L-7K2QX', state: 'CLOSED_OTHER', name: 'Toby' };
 
     expect(publicLostReportSchema.safeParse(closed).success).toBe(true);
     expect(publicLostReportSchema.safeParse({ ...closed, areaLabel: 'Triana' }).success).toBe(

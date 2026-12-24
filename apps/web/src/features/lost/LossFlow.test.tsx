@@ -166,7 +166,7 @@ describe('a loss told from a profile', () => {
           data: [
             {
               ...withPhoto,
-              reports: [{ id: reportId, code: 'H-7K2QX', status: 'OPEN', lostAt: null }],
+              reports: [{ id: reportId, code: 'L-7K2QX', status: 'OPEN', lostAt: null }],
             },
           ],
         },
@@ -290,10 +290,8 @@ describe('a loss told from scratch', () => {
     const other = { ...loadLoss()!, step: 'traits' as const };
 
     act(() => {
-      localStorage.setItem(`org.example.huellas:${LOSS_DRAFT}`, JSON.stringify(other));
-      window.dispatchEvent(
-        new StorageEvent('storage', { key: `org.example.huellas:${LOSS_DRAFT}` }),
-      );
+      localStorage.setItem(`org.example.levy:${LOSS_DRAFT}`, JSON.stringify(other));
+      window.dispatchEvent(new StorageEvent('storage', { key: `org.example.levy:${LOSS_DRAFT}` }));
     });
 
     expect(await heading('¿Cómo es tu animal?')).toBeTruthy();

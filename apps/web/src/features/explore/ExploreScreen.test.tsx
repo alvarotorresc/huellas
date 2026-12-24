@@ -16,7 +16,7 @@ const LIST = 'GET /api/v1/public/explore';
 const MAP = 'GET /api/v1/public/map';
 const point = { lat: 37.38, lng: -6 };
 const points = [
-  { ...point, type: 'LOST', species: 'DOG', code: 'H-7K2QX' },
+  { ...point, type: 'LOST', species: 'DOG', code: 'L-7K2QX' },
   { ...point, type: 'SEEN', species: 'CAT', sightingId },
   {
     ...point,
@@ -71,7 +71,7 @@ describe('the map and the list', () => {
 
     await listed();
     expect(screen.getByRole('group', { name: 'Mapa de animales' }).dataset.focus).toBe('spain');
-    expect(screen.getByRole('link', { name: /Toby/ }).getAttribute('href')).toBe('/es/H-7K2QX');
+    expect(screen.getByRole('link', { name: /Toby/ }).getAttribute('href')).toBe('/es/L-7K2QX');
     await waitFor(() => expect(screen.getByRole('button', { name: 'marker Toby' })).toBeTruthy());
     expect(screen.getByRole('button', { name: 'marker Gato visto' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'marker Perro encontrado' })).toBeTruthy();
@@ -189,13 +189,13 @@ describe('the map and the list', () => {
   });
 
   it('should open a report from its code in the same field', async () => {
-    api({ 'GET /api/v1/public/codes/H-7K2QX': { data: { kind: 'report', report: openReport } } });
+    api({ 'GET /api/v1/public/codes/L-7K2QX': { data: { kind: 'report', report: openReport } } });
     renderWithTexts(<ExploreScreen />);
     const field = screen.getByLabelText('Ciudad, calle o código de un cartel');
 
-    await userEvent.type(field, 'H-7K2QX');
-    await press('Abrir el anuncio H-7K2QX');
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/es/H-7K2QX'));
+    await userEvent.type(field, 'L-7K2QX');
+    await press('Abrir el anuncio L-7K2QX');
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/es/L-7K2QX'));
     router.push.mockClear();
     await userEvent.type(field, '{Enter}');
     await waitFor(() => expect(router.push).toHaveBeenCalled());
@@ -266,7 +266,7 @@ describe('the map and the list', () => {
   });
 
   it('should preview a lost animal from its marker', async () => {
-    api({ 'GET /api/v1/public/lost-reports/H-7K2QX': { data: openReport } });
+    api({ 'GET /api/v1/public/lost-reports/L-7K2QX': { data: openReport } });
     renderWithTexts(<ExploreScreen />);
     await listed();
 
@@ -278,8 +278,8 @@ describe('the map and the list', () => {
 
   it('should preview a report that closed meanwhile', async () => {
     api({
-      'GET /api/v1/public/lost-reports/H-7K2QX': {
-        data: { code: 'H-7K2QX', state: 'CLOSED_FOUND', name: 'Toby' },
+      'GET /api/v1/public/lost-reports/L-7K2QX': {
+        data: { code: 'L-7K2QX', state: 'CLOSED_FOUND', name: 'Toby' },
       },
     });
     renderWithTexts(<ExploreScreen />);

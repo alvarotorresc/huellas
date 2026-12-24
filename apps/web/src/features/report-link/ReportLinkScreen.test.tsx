@@ -10,7 +10,7 @@ import { ReportLinkScreen } from './ReportLinkScreen';
 const VIEW = 'POST /api/v1/report-links/view';
 const KEEP = 'POST /api/v1/report-links/keep';
 const open: ReportLinkView = {
-  code: 'H-7K2QX',
+  code: 'L-7K2QX',
   name: 'Toby',
   species: 'DOG',
   status: 'OPEN',
@@ -33,7 +33,7 @@ describe('the reminder of a report, from its email', () => {
     expect(api.of(KEEP)).toHaveLength(0);
     expect(
       screen.getByRole('link', { name: 'Ya no: cerrar el anuncio' }).getAttribute('href'),
-    ).toBe('/es/mine?code=H-7K2QX&close=1');
+    ).toBe('/es/mine?code=L-7K2QX&close=1');
     await press('Sí, sigo buscando');
 
     await heading('Sigue publicado');
@@ -43,7 +43,7 @@ describe('the reminder of a report, from its email', () => {
   it('should show who is being looked for, with one of the pack beside', async () => {
     fakeApi({
       [VIEW]: { data: open },
-      'GET /api/v1/public/lost-reports/H-7K2QX': { data: openReport },
+      'GET /api/v1/public/lost-reports/L-7K2QX': { data: openReport },
     });
     const { container } = show();
 

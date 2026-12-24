@@ -40,7 +40,7 @@ const traits = {
 } satisfies Partial<OpenPublicLostReport>;
 
 export const openReport: OpenPublicLostReport = {
-  code: 'H-7K2QX',
+  code: 'L-7K2QX',
   state: 'OPEN',
   name: 'Toby',
   species: 'DOG',
@@ -56,7 +56,7 @@ export const openReport: OpenPublicLostReport = {
 
 export const lostCard: ExploreCard = {
   type: 'LOST',
-  code: 'H-7K2QX',
+  code: 'L-7K2QX',
   name: 'Toby',
   species: 'DOG',
   colors: ['BROWN', 'WHITE'],
@@ -166,7 +166,7 @@ export const me: Me = {
 
 export const animal: AnimalDto = {
   id: '01890000-0000-7000-8000-000000000021',
-  code: 'H-3QW7K',
+  code: 'L-3QW7K',
   status: 'AT_HOME',
   species: 'DOG',
   name: 'Toby',
@@ -181,7 +181,7 @@ export const reportId = '01890000-0000-7000-8000-000000000031';
 export const ownerReport: OwnerLostReport = {
   id: reportId,
   animalId: animal.id,
-  code: 'H-7K2QX',
+  code: 'L-7K2QX',
   status: 'OPEN',
   name: 'Toby',
   species: 'DOG',

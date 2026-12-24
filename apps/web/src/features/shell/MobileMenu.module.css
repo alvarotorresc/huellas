@@ -37,10 +37,6 @@
   background: var(--color-background);
 }
 
-.brand {
-  font-size: 1.75rem;
-}
-
 .body {
   padding: 0 var(--page-margin) calc(2rem + env(safe-area-inset-bottom, 0px));
 }

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { WEB_URL } from '../../../../api/config';
+import { picture, shelterWords } from '../../../../features/preview/pictures';
 import { loadShelter } from '../../../../features/shelters/load';
 import { ShelterView } from '../../../../features/shelters/ShelterView';
 import { localeFrom } from '../../../locale';
@@ -20,13 +21,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'shelters' });
   const page = await loadShelter(id);
   if (!page) return { title: t('goneTitle'), robots: { index: false } };
-  const { name, description } = page.shelter;
+  const { name } = page.shelter;
+  const title = `${name} · ${appConfig.displayName}`;
+  const description =
+    page.shelter.description ?? t('metaDescription', { name, brand: appConfig.displayName });
+  const address = `/${locale}/shelters/${id}`;
 
   return {
     metadataBase: new URL(WEB_URL),
-    title: `${name} · ${appConfig.displayName}`,
-    description: description ?? t('metaDescription', { name, brand: appConfig.displayName }),
-    alternates: { canonical: `/${locale}/shelters/${id}` },
+    title,
+    description,
+    alternates: { canonical: address },
+    openGraph: {
+      title,
+      description,
+      url: address,
+      siteName: appConfig.displayName,
+      locale: 'es_ES',
+      type: 'website',
+      images: [await picture(`${address}/image`, await shelterWords(page, locale), locale)],
+    },
+    twitter: { card: 'summary_large_image' },
   };
 }
 

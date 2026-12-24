@@ -5,7 +5,7 @@
 
 ## Context
 
-Huellas needs an Android application with push notifications and camera access, and everything it
+Levy needs an Android application with push notifications and camera access, and everything it
 does must also work on the web. One person maintains it.
 
 ## Decision

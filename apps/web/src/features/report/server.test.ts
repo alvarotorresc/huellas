@@ -1,21 +1,26 @@
 // @vitest-environment node
-import sharp from 'sharp';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import messages from '../../../messages/es.json';
 import { fakeApi } from '../../testing/fake-api';
-import { openReport, photo } from '../../testing/fixtures';
+import { openReport } from '../../testing/fixtures';
+import { messages } from '../../testing/render';
 import { codeOfPath, loadReport, requireReport } from './load';
 import { reportMetadata } from './metadata';
-import { previewImage, squareAround } from './preview-image';
 
 const forwarded = vi.hoisted((): { value: string | null } => ({ value: '203.0.113.7' }));
 vi.mock('next/headers', () => ({
   headers: () =>
     Promise.resolve(new Headers(forwarded.value ? { 'x-forwarded-for': forwarded.value } : {})),
 }));
-vi.mock('next-intl/server', () => ({ getMessages: () => Promise.resolve(messages) }));
+vi.mock('next-intl/server', async () => {
+  const { createTranslator } = await import('next-intl');
+  return {
+    getMessages: () => Promise.resolve(messages),
+    getTranslations: ({ namespace }: { namespace: 'preview' }) =>
+      Promise.resolve(createTranslator({ locale: 'es', messages, namespace })),
+  };
+});
 
-const REPORT = 'GET /api/v1/public/lost-reports/H-7K2QX';
+const REPORT = 'GET /api/v1/public/lost-reports/L-7K2QX';
 
 beforeEach(() => {
   forwarded.value = '203.0.113.7';
@@ -23,16 +28,16 @@ beforeEach(() => {
 
 describe('reading a report on the server', () => {
   it('should only take codes written as on the posters', () => {
-    expect(codeOfPath('h-7k2qx')).toBe('H-7K2QX');
+    expect(codeOfPath('l-7k2qx')).toBe('L-7K2QX');
     expect(codeOfPath('7K2QX')).toBeNull();
-    expect(codeOfPath('H-000')).toBeNull();
+    expect(codeOfPath('L-000')).toBeNull();
     expect(codeOfPath('explore')).toBeNull();
   });
 
   it('should ask on behalf of the reader', async () => {
     const api = fakeApi({ [REPORT]: { data: openReport } });
 
-    await expect(loadReport('H-7K2QX')).resolves.toMatchObject({ name: 'Toby' });
+    await expect(loadReport('L-7K2QX')).resolves.toMatchObject({ name: 'Toby' });
     expect(api.of(REPORT)[0]!.headers.get('x-forwarded-for')).toBe('203.0.113.7');
   });
 
@@ -41,7 +46,7 @@ describe('reading a report on the server', () => {
     forwarded.value = '10.0.0.1, 203.0.113.7';
     const api = fakeApi({ [REPORT]: { data: openReport } });
 
-    await loadReport('H-7K2QX');
+    await loadReport('L-7K2QX');
 
     const sent = api.of(REPORT)[0]!.headers;
     expect(sent.get('x-web-server-key')).toBe('k'.repeat(32));
@@ -53,7 +58,7 @@ describe('reading a report on the server', () => {
     vi.stubEnv('API_INTERNAL_URL', 'http://api:3101');
     const api = fakeApi({ [REPORT]: { data: openReport } });
 
-    await loadReport('H-7K2QX');
+    await loadReport('L-7K2QX');
 
     expect(api.of(REPORT)).toHaveLength(1);
     expect((vi.mocked(fetch).mock.calls[0]![0] as URL).origin).toBe('http://api:3101');
@@ -64,19 +69,19 @@ describe('reading a report on the server', () => {
     forwarded.value = null;
     const api = fakeApi({ [REPORT]: { data: openReport } });
 
-    await loadReport('H-7K2QX');
+    await loadReport('L-7K2QX');
 
     expect(api.of(REPORT)[0]!.headers.get('x-forwarded-for')).toBeNull();
   });
 
   it('should answer nothing for what is not there, and fail for what is broken', async () => {
     fakeApi({ [REPORT]: { error: 'NOT_AVAILABLE', status: 404 } });
-    await expect(loadReport('H-7K2QX')).resolves.toBeNull();
+    await expect(loadReport('L-7K2QX')).resolves.toBeNull();
     await expect(loadReport('nothing')).resolves.toBeNull();
     await expect(requireReport('nothing')).rejects.toThrow('404');
 
     fakeApi({ [REPORT]: { error: 'BAD_REQUEST' } });
-    await expect(loadReport('H-7K2QX')).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await expect(loadReport('L-7K2QX')).rejects.toMatchObject({ code: 'BAD_REQUEST' });
   });
 });
 
@@ -88,13 +93,17 @@ describe('what a message shows of the link', () => {
     expect(metadata.description).toContain('Perro, marrón y blanco.');
     expect(metadata.description).toContain('a las 18:30 por Triana.');
     expect(metadata.robots).toBeUndefined();
-    expect(metadata.alternates?.canonical).toBe('http://localhost:3100/H-7K2QX');
+    expect(metadata.alternates?.canonical).toBe('http://localhost:3100/L-7K2QX');
     expect(metadata.openGraph?.images).toEqual([
       expect.objectContaining({
-        url: 'http://localhost:3100/es/H-7K2QX/image',
+        url: 'http://localhost:3100/es/L-7K2QX/image',
         type: 'image/jpeg',
+        width: 1200,
+        height: 630,
+        alt: 'PERDIDO. Toby. Triana. Lunes 21 de diciembre',
       }),
     ]);
+    expect(metadata.twitter).toEqual({ card: 'summary_large_image' });
   });
 
   it('should do without a name, a place or a photo', async () => {
@@ -108,20 +117,32 @@ describe('what a message shows of the link', () => {
     });
 
     expect(metadata.title).toBe('¿Has visto a Perra? Se ha perdido');
-    expect(metadata.openGraph?.images).toBeUndefined();
-    expect(metadata.twitter).toEqual({ card: 'summary' });
+    // It says it with words and a drawing, and never with somebody else's photo.
+    expect(metadata.openGraph?.images).toEqual([
+      expect.objectContaining({ alt: 'PERDIDA. Una perra. Lunes 21 de diciembre' }),
+    ]);
+  });
+
+  it('should only have a picture for a closed report when the animal is home', async () => {
+    const closed = { code: 'L-7K2QX', name: 'Toby' };
+    const home = await reportMetadata('es', { ...closed, state: 'CLOSED_FOUND' });
+    const other = await reportMetadata('es', { ...closed, state: 'CLOSED_OTHER' });
+
+    expect(home.openGraph?.images).toEqual([expect.objectContaining({ url: '/share/home.jpg' })]);
+    expect(other.openGraph).toBeUndefined();
+    expect(other.twitter).toBeUndefined();
   });
 
   it.each(['CLOSED_FOUND', 'CLOSED_OTHER'] as const)(
     'should keep a %s report out of search engines',
     async (state) => {
-      const metadata = await reportMetadata('es', { code: 'H-7K2QX', state, name: 'Toby' });
+      const metadata = await reportMetadata('es', { code: 'L-7K2QX', state, name: 'Toby' });
 
       expect(metadata.robots).toEqual({ index: false, follow: false });
-      expect(metadata.title).toBe('Toby · Huellas');
+      expect(metadata.title).toBe('Toby · Levy');
       await expect(
-        reportMetadata('es', { code: 'H-7K2QX', state, name: null }),
-      ).resolves.toMatchObject({ title: 'Huellas' });
+        reportMetadata('es', { code: 'L-7K2QX', state, name: null }),
+      ).resolves.toMatchObject({ title: 'Levy' });
     },
   );
 
@@ -129,56 +150,5 @@ describe('what a message shows of the link', () => {
     await expect(reportMetadata('es', null)).resolves.toMatchObject({
       robots: { index: false, follow: false },
     });
-  });
-});
-
-describe('the picture of the preview', () => {
-  it('should crop a square around the face, inside the photo', () => {
-    expect(squareAround(800, 600, { x: 0.5, y: 0.5 })).toEqual({
-      left: 100,
-      top: 0,
-      width: 600,
-      height: 600,
-    });
-    expect(squareAround(800, 600, { x: 1, y: 0 }).left).toBe(200);
-    expect(squareAround(600, 800, { x: 0, y: 1 }).top).toBe(200);
-  });
-
-  const webp = () =>
-    sharp({ create: { width: 800, height: 600, channels: 3, background: '#888' } })
-      .webp()
-      .toBuffer();
-
-  /** The API, and the photo that the server then downloads. */
-  async function withPhoto(report: unknown, status = 200) {
-    fakeApi({ [REPORT]: { data: report } });
-    const api = fetch;
-    const bytes = await webp();
-    vi.stubGlobal('fetch', (input: URL | string, init?: RequestInit) =>
-      String(input).includes('/media/')
-        ? Promise.resolve(new Response(new Uint8Array(bytes), { status }))
-        : api(input, init),
-    );
-  }
-
-  it('should be served as a square JPEG', async () => {
-    await withPhoto(openReport);
-
-    const response = await previewImage('H-7K2QX');
-
-    expect(response.headers.get('content-type')).toBe('image/jpeg');
-    expect(response.headers.get('cache-control')).toBe('no-store');
-    const metadata = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
-    expect(metadata).toMatchObject({ format: 'jpeg', width: 600, height: 600 });
-  });
-
-  it.each([
-    ['a closed report', { code: 'H-7K2QX', state: 'CLOSED_OTHER', name: null }, 200],
-    ['a report without photos', { ...openReport, photos: [] }, 200],
-    ['a photo that is gone', { ...openReport, photos: [photo] }, 404],
-  ])('should not exist for %s', async (_name, report, status) => {
-    await withPhoto(report, status);
-
-    await expect(previewImage('H-7K2QX')).resolves.toMatchObject({ status: 404 });
   });
 });

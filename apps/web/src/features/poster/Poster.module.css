@@ -50,38 +50,36 @@
  * the sizes of the letters are divided back.
  */
 .sheet {
-  --ink: #430a1d;
-  --paper: #ff937f;
+  --ink: #1b0f13;
+  --word: #b4213f;
   container-type: inline-size;
+  display: flex;
+  flex-direction: column;
   width: min(100%, 560px);
   aspect-ratio: 210 / 297;
-  background: var(--paper);
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    var(--shadow-floating);
   color: var(--ink);
-  box-shadow: 0 0 0 3px #430a1d;
+  font-family: var(--font-display);
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
 
 .mono {
   --ink: #000000;
-  --paper: #ffffff;
-}
-
-.sheet {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  font-family: var(--font-display);
+  --word: #000000;
 }
 
 .sheet > * {
-  margin-inline: 3.4cqw;
+  margin-inline: 5cqw;
 }
 
 .word {
-  /* The sheet has its own ink, also when the page is dark. */
-  color: inherit;
-  margin-top: 3.4cqw;
+  margin-top: 4.5cqw;
+  color: var(--word);
   line-height: 0;
 }
 
@@ -90,22 +88,22 @@
   width: 100%;
   fill: currentColor;
   /* Drawn in units of the picture, which the text size of a phone does not change. */
-  font: 800 197px var(--font-display);
+  font: 900 193px var(--font-display);
 }
 
 .photo {
   flex: 1;
   min-height: 0;
-  margin-block: 2.2cqw 2cqw;
+  margin-block: 2.5cqw 2.3cqw;
   overflow: hidden;
-  border-radius: 3.4cqw;
-  background: rgb(67 10 29 / 0.12);
+  border-radius: 1.3cqw;
+  background: rgb(27 15 19 / 0.08);
 }
 
 .photo > svg {
   width: 100%;
   height: 100%;
-  opacity: 0.5;
+  opacity: 0.4;
 }
 
 .photo img {
@@ -114,91 +112,98 @@
   object-fit: cover;
 }
 
+/* Lighter than the photo itself: a photocopy darkens the middle greys. */
 .mono .photo {
-  border: 0.5cqw solid #000000;
-  filter: grayscale(1) contrast(1.05);
+  filter: grayscale(1) contrast(1.12) brightness(1.06);
 }
 
 .identity {
   display: flex;
   align-items: center;
-  gap: 3.4cqw;
+  gap: 3.5cqw;
 }
 
 .name {
+  --room: calc(80cqw / var(--longest-word));
   flex: none;
   max-width: 50%;
-  font-weight: 800;
-  line-height: 0.95;
+  font-weight: 900;
+  line-height: 0.9;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 
 .name[data-size='large'] {
-  font-size: calc(13cqw / var(--text-zoom, 1));
+  font-size: calc(min(14.1cqw, var(--room)) / var(--text-zoom, 1));
 }
 
 .name[data-size='medium'] {
-  font-size: calc(9cqw / var(--text-zoom, 1));
+  font-size: calc(min(9cqw, var(--room)) / var(--text-zoom, 1));
 }
 
 .name[data-size='small'] {
-  font-size: calc(6cqw / var(--text-zoom, 1));
+  font-size: calc(min(6cqw, var(--room)) / var(--text-zoom, 1));
 }
 
 .marks {
   display: -webkit-box;
   overflow: hidden;
-  font-size: calc(4.1cqw / var(--text-zoom, 1));
-  font-weight: 800;
-  line-height: 1.14;
+  font-size: calc(3.65cqw / var(--text-zoom, 1));
+  font-weight: 700;
+  line-height: 1.16;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
 }
 
 .since {
-  margin-block: 1.8cqw 2cqw;
-  font-size: calc(3.2cqw / var(--text-zoom, 1));
-  font-weight: 700;
-  line-height: 1.2;
+  margin-top: 1.8cqw;
+  font: 700 calc(3.15cqw / var(--text-zoom, 1)) / 1.2 var(--font-body);
 }
 
 .foot {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 3cqw;
-  margin-bottom: 3.4cqw;
-  padding: 2.6cqw 2.6cqw 2.6cqw 3.6cqw;
-  border-radius: 3.4cqw;
-  background: var(--ink);
-  color: #ffffff;
+  gap: 3.3cqw;
+  margin-block: 2.3cqw 4.3cqw;
+  padding-top: 2.3cqw;
+  border-top: 0.63cqw solid currentColor;
 }
 
-.scan,
-.url {
-  font-family: var(--font-body);
-  font-size: calc(2.7cqw / var(--text-zoom, 1));
-  font-weight: 700;
-  line-height: 1.25;
+.scan {
+  font-size: calc(3.9cqw / var(--text-zoom, 1));
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.type {
+  margin-top: 1.1cqw;
+  font: 600 calc(2.65cqw / var(--text-zoom, 1)) / 1.35 var(--font-body);
+  overflow-wrap: anywhere;
 }
 
 .code {
-  font-size: calc(9cqw / var(--text-zoom, 1));
-  font-weight: 800;
+  font-size: calc(7.8cqw / var(--text-zoom, 1));
+  font-weight: 900;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
-.url {
-  overflow-wrap: anywhere;
+.logo {
+  height: 5.3cqw;
+  margin-top: 1.1cqw;
+}
+
+.logo svg {
+  display: block;
+  width: auto;
+  height: 100%;
 }
 
 .qr {
   flex: none;
-  width: 24cqw;
-  border-radius: 1cqw;
+  width: 24.7cqw;
 }
 
 .qr rect {
@@ -237,6 +242,12 @@
   @page {
     size: A4 portrait;
     margin: 0;
+  }
+
+  /* Under the sheet the paper is white too, whatever the theme of the page. */
+  :global(html):has(.sheet),
+  :global(body):has(.sheet) {
+    background: #ffffff;
   }
 
   .screen {

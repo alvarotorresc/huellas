@@ -343,7 +343,7 @@ describe('telling that an animal was seen', () => {
   });
 
   it('should ask whether it is one of the lost ones and tell that family', async () => {
-    const other = { ...openReport, code: 'H-22222', name: null, photos: [] };
+    const other = { ...openReport, code: 'L-22222', name: null, photos: [] };
     const api = fakeApi({
       [SEND]: {
         data: created({
@@ -368,7 +368,7 @@ describe('telling that an animal was seen', () => {
     expect(await screen.findByText(/no está entre los que puedes elegir/)).toBeTruthy();
     await press('Creo que es Toby');
     expect(await screen.findByText(/Ya se lo hemos dicho/)).toBeTruthy();
-    expect(api.calls.at(-1)).toMatchObject({ body: { reportCodes: ['H-7K2QX'] } });
+    expect(api.calls.at(-1)).toMatchObject({ body: { reportCodes: ['L-7K2QX'] } });
     expect(api.calls.at(-1)!.headers.get('x-sighting-token')).toBe('session-token');
 
     await press('Terminar');
@@ -380,7 +380,7 @@ describe('telling that an animal was seen', () => {
   it('should show the three most alike, and the rest when asked', async () => {
     // As the API orders them: the most alike first.
     const candidates = ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco'].map((name, index) => ({
-      report: { ...openReport, code: `H-2222${index + 2}`, name },
+      report: { ...openReport, code: `L-2222${index + 2}`, name },
       score: 70 - index,
       explanation,
     }));
@@ -418,16 +418,16 @@ describe('telling that an animal was seen', () => {
   });
 
   it('should start from the page of a report and say when it could not link', async () => {
-    setQuery('report=h-7k2qx');
+    setQuery('report=l-7k2qx');
     const api = fakeApi({
-      'GET /api/v1/public/lost-reports/H-7K2QX': { data: openReport },
+      'GET /api/v1/public/lost-reports/L-7K2QX': { data: openReport },
       [SEND]: { data: created({ notLinkedReason: 'LOW_SCORE' }) },
     });
     renderWithTexts(<SightingFlow />);
 
     expect(await screen.findByText(/^Vas a avisar a la familia de Toby/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Volver a su anuncio' }).getAttribute('href')).toBe(
-      '/es/H-7K2QX',
+      '/es/L-7K2QX',
     );
     // What the page already says is not asked, but it can be put right.
     await press(/No, he visto un animal suelto/);
@@ -445,7 +445,7 @@ describe('telling that an animal was seen', () => {
     await press('Enviar el aviso');
 
     expect(await screen.findByText(/va por su cuenta/)).toBeTruthy();
-    expect(dataOf(api.of(SEND)[0]!)).toMatchObject({ fromReportCode: 'H-7K2QX' });
+    expect(dataOf(api.of(SEND)[0]!)).toMatchObject({ fromReportCode: 'L-7K2QX' });
   });
 
   it('should go back one question, with the button or the phone', async () => {

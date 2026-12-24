@@ -74,10 +74,13 @@ export async function lostReport(
   return data;
 }
 
-export async function publicSighting(id: string, { signal }: Read = {}) {
+export async function publicSighting(
+  id: string,
+  options: Pick<RequestOptions<z.ZodType>, 'headers' | 'cache' | 'signal'> = {},
+) {
   const { data } = await request(`/api/v1/public/sightings/${encodeURIComponent(id)}`, {
+    ...options,
     schema: publicSightingSchema,
-    signal,
   });
   return data;
 }

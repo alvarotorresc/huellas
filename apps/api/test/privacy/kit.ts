@@ -42,7 +42,7 @@ export async function publishReport(
 }
 
 const UUID = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/g;
-const CODE = /H-[2-9A-HJKMNP-Z]{5,6}/g;
+const CODE = /L-[2-9A-HJKMNP-Z]{5,6}/g;
 const INSTANT = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g;
 
 /** The answers of one telling, comparable with those of another. */

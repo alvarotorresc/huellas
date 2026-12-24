@@ -92,7 +92,7 @@ describe('NOTIFICATIONS', () => {
 
 const PARAMS = {
   brand: appConfig.displayName,
-  code: 'H-7K2QX',
+  code: 'L-7K2QX',
   count: 3,
   details: 'persona@example.com',
   link: 'https://example.org/e',

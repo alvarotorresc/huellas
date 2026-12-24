@@ -266,7 +266,8 @@ describe('layout pieces', () => {
   it('should draw the brand with the configured name', () => {
     const { container } = renderWithTexts(<Wordmark />);
 
-    expect(container.textContent).toBe(appConfig.displayName);
-    expect(container.querySelector('svg')).toBeNull();
+    expect(screen.getByRole('img', { name: appConfig.displayName })).toBeDefined();
+    // One drawing for each theme: the stylesheet shows a single one.
+    expect(container.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2);
   });
 });

@@ -1,6 +1,6 @@
 # Security policy
 
-Huellas handles contact details and places where animals were lost, so security and privacy reports
+Levy handles contact details and places where animals were lost, so security and privacy reports
 are taken seriously.
 
 ## Reporting a vulnerability

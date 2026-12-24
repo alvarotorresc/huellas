@@ -120,7 +120,7 @@ describe('the shell of the app', () => {
   it('should open what asks for a new tab over the app, and leave the rest alone', async () => {
     render(
       <NativeShell>
-        <a href="/es/report?code=H-7K2QX" target="_blank">
+        <a href="/es/report?code=L-7K2QX" target="_blank">
           el anuncio
         </a>
         <a href="https://wa.me/34" target="_blank">
@@ -133,7 +133,7 @@ describe('the shell of the app', () => {
     await userEvent.click(screen.getByText('fuera'));
 
     expect(phone.openTab).toHaveBeenCalledExactlyOnceWith({
-      url: 'http://localhost:3100/H-7K2QX',
+      url: 'http://localhost:3100/L-7K2QX',
     });
   });
 

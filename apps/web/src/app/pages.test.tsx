@@ -67,7 +67,7 @@ const render = (node: ReactNode) =>
   );
 
 const params = (locale: string) => Promise.resolve({ locale });
-const coded = () => Promise.resolve({ locale: 'es', code: 'H-7K2QX' });
+const coded = () => Promise.resolve({ locale: 'es', code: 'L-7K2QX' });
 
 describe('pages', () => {
   it('should render the home page in its language', async () => {
@@ -106,7 +106,7 @@ describe('pages', () => {
 
   it('should point every variant of the home to the address with the language', async () => {
     const expected = {
-      title: 'Huellas: perros y gatos perdidos y encontrados',
+      title: 'Levy: perros y gatos perdidos y encontrados',
       alternates: { canonical: '/es' },
     };
 
@@ -148,7 +148,7 @@ describe('pages', () => {
 
       expect(render(await GuidePage(props))).toContain(`<h1>${title}</h1>`);
       await expect(guideMetadata(props)).resolves.toMatchObject({
-        title: `${title} · Huellas`,
+        title: `${title} · Levy`,
         description: lead,
         alternates: { canonical: `/es/help/${guide}` },
       });
@@ -184,8 +184,8 @@ describe('pages', () => {
   });
 
   it.each([
-    [{ code: 'H-7K2QX', state: 'CLOSED_OTHER', name: 'Toby' }, 'Cartel de H-7K2QX'],
-    [{ code: 'H-7K2QX', state: 'CLOSED_FOUND', name: null }, 'Cartel de H-7K2QX'],
+    [{ code: 'L-7K2QX', state: 'CLOSED_OTHER', name: 'Toby' }, 'Cartel de L-7K2QX'],
+    [{ code: 'L-7K2QX', state: 'CLOSED_FOUND', name: null }, 'Cartel de L-7K2QX'],
   ])('should name the poster of a closed report by its code: %o', async (report, title) => {
     loaded.report.mockResolvedValue(report);
 
@@ -209,7 +209,7 @@ describe('pages', () => {
 
     await expect(under('lo-que-sea')).rejects.toThrow('404');
     // A code with no report behind it is answered by the report, in its own words.
-    await expect(under('H-7K2QX')).resolves.toBe('the report');
+    await expect(under('L-7K2QX')).resolves.toBe('the report');
     expect(render(<PageNotFound />)).toContain('Esta página no está');
   });
 

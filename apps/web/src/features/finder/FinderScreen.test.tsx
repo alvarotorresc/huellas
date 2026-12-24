@@ -145,7 +145,7 @@ describe('the question of a family', () => {
 
     await heading('Una familia quiere contactar contigo');
     expect(screen.getByText(/Avisaste de un animal/)).toBeTruthy();
-    expect(screen.queryByRole('img')).toBeNull();
+    expect(within(screen.getByRole('main')).queryByRole('img')).toBeNull();
   });
 
   it('should say a link that no longer works, without anything to do', async () => {

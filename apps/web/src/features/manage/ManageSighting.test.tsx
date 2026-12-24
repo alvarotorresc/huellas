@@ -195,7 +195,7 @@ describe('one’s own sighting', () => {
           inCustody: true,
           currentLocation: 'VET',
           editableFields: ['comment', 'currentLocation', 'photo', 'marksNote'],
-          links: [{ reportCode: 'H-7K2QX', reportName: 'Toby' }],
+          links: [{ reportCode: 'L-7K2QX', reportName: 'Toby' }],
         },
       },
     });

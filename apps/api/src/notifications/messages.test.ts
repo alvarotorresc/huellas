@@ -278,7 +278,7 @@ const CASES: Record<string, Case> = {
   SIGHTING_CONFIRMED: {
     request: about('sighter', 'SIGHTING_CONFIRMED', 'SIGHTING', pair),
     to: sighter,
-    says: (people) => ['Toby', `H-${people.code}`, 'deshacerlo y denunciarlo', screen],
+    says: (people) => ['Toby', `L-${people.code}`, 'deshacerlo y denunciarlo', screen],
   },
   CONTACT_PERMISSION_REQUESTED: {
     request: withPhoto(
@@ -288,7 +288,7 @@ const CASES: Record<string, Case> = {
       })),
     ),
     to: sighter,
-    says: (people) => ['Toby', `H-${people.code}`, `${WEB}/e#contact-token`],
+    says: (people) => ['Toby', `L-${people.code}`, `${WEB}/e#contact-token`],
   },
   CONTACT_PERMISSION_GRANTED: {
     request: about('owner', 'CONTACT_PERMISSION_GRANTED', 'SIGHTING', pair),
@@ -379,7 +379,7 @@ const CASES: Record<string, Case> = {
       about('shelter', 'SHELTER_CLAIM_REQUESTED', 'SIGHTING', worded('plain', pair)),
     ),
     to: shelterEmail,
-    says: (people) => ['Toby', `H-${people.code}`, 'Revisar la solicitud'],
+    says: (people) => ['Toby', `L-${people.code}`, 'Revisar la solicitud'],
   },
   'SHELTER_CLAIM_REQUESTED chip': {
     request: claimed(about('shelter', 'SHELTER_CLAIM_REQUESTED', 'SIGHTING', worded('chip', pair))),

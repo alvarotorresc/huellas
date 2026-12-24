@@ -15,8 +15,11 @@ to do. Both builds (served and static) use the same components.
 - The components, one file each with its stylesheet.
 - `map/`: the map, its style and the grouping of markers.
 - `pack/`: the six animals. Read `pack/README.md` before using one.
-- `brand/Wordmark.tsx`: the only place that draws the brand.
+- `brand/`: the logo. `Wordmark` is the one of a page, in both themes; `Logo` draws a single
+  version, for the poster and the pictures of links. See `BRAND.md`, at the root.
 - `../features/shell/`: what goes around a page. See below.
+- `../features/preview/`: the picture that a message shows of a link. It is drawn on the
+  server for each report, sighting and shelter, with a photo only while it is public.
 - `../platform/feedback.ts`: sound and vibration behind an interface, so that
   the Android app can replace them with `FeedbackProvider`.
 

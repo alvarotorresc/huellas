@@ -170,7 +170,7 @@ describe('the zones somebody wants to hear about', () => {
           data: [
             {
               type: 'REPORT',
-              code: 'H-7K2QX',
+              code: 'L-7K2QX',
               name: 'Toby',
               species: 'DOG',
               areaLabel: 'Triana',

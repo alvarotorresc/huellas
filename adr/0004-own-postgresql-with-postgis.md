@@ -5,7 +5,7 @@
 
 ## Context
 
-Most of what Huellas does is about places: what was lost near what was seen, and who should be told.
+Most of what Levy does is about places: what was lost near what was seen, and who should be told.
 It also stores contact details and exact locations that must stay private.
 
 ## Decision

@@ -142,7 +142,7 @@ describe('the front door', () => {
     expect(
       screen.getByRole('group', { name: 'Mapa de animales perdidos, encontrados y vistos' }),
     ).toBeTruthy();
-    expect(router.push).toHaveBeenCalledWith('/es/H-7K2QX');
+    expect(router.push).toHaveBeenCalledWith('/es/L-7K2QX');
     await press('marker Gato visto');
     expect(router.push).toHaveBeenLastCalledWith(expect.stringContaining('?sighting='));
   });
@@ -169,23 +169,23 @@ describe('the front door', () => {
   it('should open a report from the code of a poster', async () => {
     fakeApi(
       routes({
-        'GET /api/v1/public/codes/H-7K2QX': { data: { kind: 'report', report: openReport } },
+        'GET /api/v1/public/codes/L-7K2QX': { data: { kind: 'report', report: openReport } },
       }),
     );
     renderWithTexts(<HomeView />);
 
     await userEvent.type(field(), '7k2qx');
-    await press('Abrir el anuncio H-7K2QX');
+    await press('Abrir el anuncio L-7K2QX');
 
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/es/H-7K2QX'));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/es/L-7K2QX'));
   });
 
   it.each([
-    ['H-nope', undefined, /no tiene la forma/],
-    ['H-22222', { error: 'NOT_AVAILABLE', status: 404 }, /No hay ningún anuncio/],
-    ['H-22222', { error: 'BAD_REQUEST' }, /La petición no es correcta/],
+    ['L-nope', undefined, /no tiene la forma/],
+    ['L-22222', { error: 'NOT_AVAILABLE', status: 404 }, /No hay ningún anuncio/],
+    ['L-22222', { error: 'BAD_REQUEST' }, /La petición no es correcta/],
   ])('should explain the code %s that leads nowhere', async (code, reply, text) => {
-    fakeApi(routes(reply ? { 'GET /api/v1/public/codes/H-22222': reply } : {}));
+    fakeApi(routes(reply ? { 'GET /api/v1/public/codes/L-22222': reply } : {}));
     renderWithTexts(<HomeView />);
 
     await userEvent.type(field(), `${code}{Enter}`);
@@ -196,7 +196,7 @@ describe('the front door', () => {
 
   it('should open the animal behind an adoption code', async () => {
     const animal = {
-      code: 'H-22222',
+      code: 'L-22222',
       status: 'ADOPTION_AVAILABLE',
       name: 'Luna',
       species: 'DOG',
@@ -218,7 +218,7 @@ describe('the front door', () => {
     };
     fakeApi(
       routes({
-        'GET /api/v1/public/codes/H-22222': {
+        'GET /api/v1/public/codes/L-22222': {
           data: {
             kind: 'adoption',
             animal,
@@ -229,9 +229,9 @@ describe('the front door', () => {
     );
     renderWithTexts(<HomeView />);
 
-    await userEvent.type(field(), 'H-22222{Enter}');
+    await userEvent.type(field(), 'L-22222{Enter}');
 
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/es/shelters?animal=H-22222'));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/es/shelters?animal=L-22222'));
   });
 });
 
@@ -250,7 +250,7 @@ describe('the shelters on the front door', () => {
   };
   const summary = { ...shelter, photo: null, adoptionCount: 1, waitingCount: 0 };
   const luna = {
-    code: 'H-22222',
+    code: 'L-22222',
     status: 'ADOPTION_AVAILABLE',
     name: 'Luna',
     species: 'DOG',
@@ -284,7 +284,7 @@ describe('the shelters on the front door', () => {
     const link = await card(/Protectora de muestra.*Protectora verificada.*1 en adopción/);
     expect(link.getAttribute('href')).toBe(`/es/shelters/${shelter.id}`);
     expect(screen.getByRole('link', { name: /^Luna.*2 años/ }).getAttribute('href')).toBe(
-      '/es/shelters?animal=H-22222',
+      '/es/shelters?animal=L-22222',
     );
   });
 
@@ -303,10 +303,10 @@ describe('the shelters on the front door', () => {
   });
 
   it('should show those of other shelters while it offers none', async () => {
-    const adopted = { ...luna, code: 'H-33333', name: 'Kira', status: 'ADOPTED' };
+    const adopted = { ...luna, code: 'L-33333', name: 'Kira', status: 'ADOPTED' };
     const other = { id: '01890000-0000-7000-8000-000000000083', name: 'Casa Gata' };
     const listed = ['Pepa', 'Simba', 'Toby', 'Nala', 'Bruno'].map((name, index) => ({
-      code: `H-5555${String(index)}`,
+      code: `L-5555${String(index)}`,
       status: 'ADOPTION_AVAILABLE',
       name,
       species: 'CAT',
@@ -328,7 +328,7 @@ describe('the shelters on the front door', () => {
     renderWithTexts(<HomeView />);
 
     const pepa = await screen.findByRole('link', { name: /^Pepa.*Casa Gata/ });
-    expect(pepa.getAttribute('href')).toBe(`/es/shelters/${other.id}#animal-H-55550`);
+    expect(pepa.getAttribute('href')).toBe(`/es/shelters/${other.id}#animal-L-55550`);
     expect(screen.getByText(/en otras protectoras/)).toBeTruthy();
     // Four of them, and nobody who already has a home.
     expect(screen.getByRole('link', { name: /^Nala/ })).toBeTruthy();

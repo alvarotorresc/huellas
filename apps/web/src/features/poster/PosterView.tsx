@@ -1,9 +1,14 @@
 // The A4 poster: the word, the photo, the name, what to look for, where and when,
-// and the way to the page. No phone number: anybody can print it.
+// and the way to the page. No phone number: anybody can print it. It is white, so that
+// it costs little ink and reads as well from a black and white printer.
+import { appConfig } from '@huellas/shared';
 import type { OpenPublicLostReport, PublicLostReport } from '@huellas/shared';
 import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
+import { ON_LIGHT } from '../../ui/brand/large';
+import { Logo } from '../../ui/brand/Logo';
 import { Breadcrumbs } from '../../ui/Breadcrumbs';
 import { SharePosterSlot } from '../../native/slots';
 import { useAnimalText, useWhen } from '../animal/describe';
@@ -18,6 +23,9 @@ import { qrModules } from './qr';
 /** A long name is set smaller so that it stays on two lines at most. */
 export const nameSize = (name: string): 'large' | 'medium' | 'small' =>
   name.length <= 8 ? 'large' : name.length <= 16 ? 'medium' : 'small';
+
+/** Its longest word has to fit beside the marks. */
+const longestWord = (name: string) => Math.max(...name.split(/\s+/).map((word) => word.length));
 
 export function PosterView({ report, mono }: { report: PublicLostReport; mono: boolean }) {
   const t = useTranslations('poster');
@@ -75,6 +83,7 @@ function Sheet({ report, mono }: { report: OpenPublicLostReport; mono: boolean }
   const name = report.name ?? animal.noun(report);
   const url = publicUrl(report.code);
   const shown = url.replace(/^https?:\/\//, '');
+  const [host] = shown.split('/');
   const qr = qrModules(url);
   const word = t('lost', { sex: animal.sexOf(report.sex) });
   const moment = when.full(report.lostAt, report.location);
@@ -88,12 +97,12 @@ function Sheet({ report, mono }: { report: OpenPublicLostReport; mono: boolean }
   return (
     <article className={`${styles.sheet} ${mono ? styles.mono : ''}`} data-poster>
       <h2 className={styles.word}>
-        <svg viewBox="0 0 740 142" role="img" aria-label={`${word}: ${name}`}>
+        <svg viewBox="0 0 714 140" role="img" aria-label={`${word}: ${name}`}>
           <text
-            x="370"
-            y="138"
+            x="357"
+            y="136"
             textAnchor="middle"
-            textLength="740"
+            textLength="714"
             lengthAdjust="spacingAndGlyphs"
           >
             {word}
@@ -114,7 +123,11 @@ function Sheet({ report, mono }: { report: OpenPublicLostReport; mono: boolean }
         )}
       </div>
       <div className={styles.identity}>
-        <p className={styles.name} data-size={nameSize(name)}>
+        <p
+          className={styles.name}
+          data-size={nameSize(name)}
+          style={{ '--longest-word': longestWord(name) } as CSSProperties}
+        >
           {name}
         </p>
         <p className={styles.marks}>{marks}</p>
@@ -126,18 +139,21 @@ function Sheet({ report, mono }: { report: OpenPublicLostReport; mono: boolean }
       </p>
       <div className={styles.foot}>
         <div>
-          <p className={styles.scan}>{t('scan')}</p>
+          <p className={styles.scan}>{t('scan', { sex: animal.sexOf(report.sex) })}</p>
+          <p className={styles.type}>{t('type', { host: host! })}</p>
           <p className={styles.code}>{report.code}</p>
-          <p className={styles.url}>{shown}</p>
+          <div className={styles.logo} role="img" aria-label={appConfig.displayName}>
+            <Logo drawing={ON_LIGHT} ink={mono ? '#000000' : undefined} />
+          </div>
         </div>
         <svg
           className={styles.qr}
-          viewBox={`-3 -3 ${qr.size + 6} ${qr.size + 6}`}
+          viewBox={`-2 -2 ${qr.size + 4} ${qr.size + 4}`}
           shapeRendering="crispEdges"
           role="img"
           aria-label={t('qr', { url: shown })}
         >
-          <rect x="-3" y="-3" width={qr.size + 6} height={qr.size + 6} />
+          <rect x="-2" y="-2" width={qr.size + 4} height={qr.size + 4} />
           <path d={qr.path} />
         </svg>
       </div>

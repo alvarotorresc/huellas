@@ -109,7 +109,7 @@ export function Footer({ packaged = process.env.BUILD_TARGET === 'static' }) {
                 aria-label={shell('homeLink', { brand: appConfig.displayName })}
                 translate="no"
               >
-                <Wordmark />
+                <Wordmark ground="dark" />
               </Link>
               <p>{t('about')}</p>
               <p className={styles.money}>

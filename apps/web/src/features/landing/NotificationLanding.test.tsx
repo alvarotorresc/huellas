@@ -45,7 +45,7 @@ describe('the link of an email', () => {
 
   it.each([
     [{ destination: 'OWN_REPORT', reportId }, `/es/mine?report=${reportId}`],
-    [{ destination: 'PUBLIC_REPORT', reportCode: 'H-7K2QX' }, '/es/H-7K2QX'],
+    [{ destination: 'PUBLIC_REPORT', reportCode: 'L-7K2QX' }, '/es/L-7K2QX'],
     [{ destination: 'PUBLIC_SIGHTING', sightingId: reportId }, `/es/explore?sighting=${reportId}`],
     [{ destination: 'OWN_SIGHTING', sightingId: reportId }, `/e?sighting=${reportId}`],
     [{ destination: 'ADMIN_SHELTER' }, '/es/admin'],

@@ -356,7 +356,7 @@ describe('publishing', () => {
 
     expect(report).toMatchObject({
       status: 'OPEN',
-      code: expect.stringMatching(/^H-[2-9A-HJKMNP-Z]{5}$/) as string,
+      code: expect.stringMatching(/^L-[2-9A-HJKMNP-Z]{5}$/) as string,
     });
     expect(report.publishedAt).not.toBeNull();
     expect(await animalOf(draft.animalId)).toMatchObject({ status: 'LOST' });
