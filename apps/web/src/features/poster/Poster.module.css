@@ -1,7 +1,7 @@
 .screen {
   display: grid;
   gap: var(--space-5) clamp(28px, 4vw, 88px);
-  padding: var(--space-5) var(--page-inline) 0;
+  padding: var(--space-5) var(--page-inline) var(--space-section);
 }
 
 .controls {
@@ -9,17 +9,6 @@
   gap: var(--space-3);
   width: 100%;
   max-width: 480px;
-}
-
-.back {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  min-height: 48px;
-  color: inherit;
-  font: var(--type-data);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .versions {

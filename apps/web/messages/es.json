@@ -627,11 +627,14 @@
     "mono": "En blanco y negro",
     "version": "Versión del cartel",
     "print": "Imprimir",
-    "hint": "Elige papel A4. En el móvil puedes guardarlo como PDF y llevarlo a una copistería.",
+    "hint": "En el móvil puedes guardarlo como PDF y llevarlo a una copistería.",
     "back": "Volver al anuncio",
     "closedTitle": "Este anuncio ya no tiene cartel",
     "closedBody": "Solo se puede imprimir mientras el anuncio está abierto.",
-    "title": "Cartel de {name}"
+    "title": "Cartel de {name}",
+    "heading": "El cartel, para imprimir",
+    "lead": "Una hoja A4. Ponlo en los cruces de alrededor, a la altura de los ojos.",
+    "how": "Cómo poner carteles"
   },
   "sighting": {
     "about": "Vas a avisar a la familia de {name}.",
