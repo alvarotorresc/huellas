@@ -12,7 +12,8 @@
     "apk:release": "pnpm sync:release && cd android && ./gradlew assembleRelease",
     "bundle:release": "pnpm sync:release && cd android && ./gradlew bundleRelease",
     "check:android": "cd android && ./gradlew testDebugUnitTest lintDebug",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check:screens": "playwright test"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5"
   }
 }
