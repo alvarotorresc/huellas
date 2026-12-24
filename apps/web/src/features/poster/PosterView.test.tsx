@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/react';
+import { appConfig } from '@huellas/shared';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { openReport } from '../../testing/fixtures';
@@ -19,7 +20,9 @@ describe('the poster', () => {
     expect(screen.getByRole('img', { name: 'PERDIDO: Toby' })).toBeTruthy();
     expect(screen.getByText(/Cojea de la pata trasera izquierda/)).toBeTruthy();
     expect(screen.getByText(/por Triana/)).toBeTruthy();
-    expect(screen.getByText('localhost:3100/L-7K2QX')).toBeTruthy();
+    expect(screen.getByText(/entrar en localhost:3100 y escribir este código/)).toBeTruthy();
+    expect(screen.getByText('L-7K2QX')).toBeTruthy();
+    expect(screen.getByText('Si lo ves, escanea y avisa')).toBeTruthy();
     expect(
       screen.getByRole('img', { name: 'Código QR que lleva a localhost:3100/L-7K2QX' }),
     ).toBeTruthy();
@@ -46,6 +49,7 @@ describe('the poster', () => {
     renderWithTexts(<PosterView report={report} mono />);
 
     expect(screen.getByRole('img', { name: 'PERDIDA: Gata' })).toBeTruthy();
+    expect(screen.getByText('Si la ves, escanea y avisa')).toBeTruthy();
     expect(screen.getByText(/Desde el lunes, 21 de diciembre a las 18:30$/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'En blanco y negro' }).getAttribute('href')).toBe(
       '/es/report/poster?code=L-7K2QX&bn=1',
@@ -70,6 +74,16 @@ describe('the poster', () => {
 
     expect(screen.getByRole('heading', { name: /ya no tiene cartel/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Imprimir' })).toBeNull();
+  });
+
+  it('should be drawn in black alone for a printer without colours', () => {
+    const { container } = renderWithTexts(<PosterView report={openReport} mono />);
+    const logo = within(container.querySelector<HTMLElement>('[data-poster]')!).getByRole('img', {
+      name: appConfig.displayName,
+    });
+
+    const inks = [...logo.querySelectorAll('path')].map((path) => path.getAttribute('fill'));
+    expect(new Set(inks)).toEqual(new Set(['#000000']));
   });
 
   it('should set a long name smaller', () => {
