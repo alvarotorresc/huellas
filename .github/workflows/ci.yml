@@ -143,6 +143,28 @@ jobs:
           name: journeys-report
           path: apps/web/playwright-report/
 
+  images:
+    name: Production images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # Invented addresses and no email: nothing is published and nothing is sent.
+      STACK_ENV_FILE: ${{ github.workspace }}/deploy/.env
+      WEB_URL: https://lost-pets.test
+      API_URL: https://api.lost-pets.test
+      MAIL_TRANSPORT: sink
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Builds every image as an installation does, and starts them: a build alone
+      # would not notice a file that is missing once running.
+      - run: ./deploy/stack update
+      - run: curl --fail --silent http://127.0.0.1:8082/health
+      - run: ./deploy/stack backup
+      - if: failure()
+        run: ./deploy/stack compose logs --no-color
+
   secrets:
     name: Secrets and dependency audit
     runs-on: ubuntu-24.04
