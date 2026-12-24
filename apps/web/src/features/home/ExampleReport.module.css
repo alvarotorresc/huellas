@@ -1,0 +1,173 @@
+.example {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  padding-top: 60px;
+}
+
+/* They stand on the edge of the card. */
+.pack {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 18px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 64px;
+}
+
+.pack > :last-child {
+  height: 88%;
+}
+
+/* It floats over the band, and it is the only thing in it that does. */
+.card {
+  --color-line: light-dark(#ecd9d3, #865e57);
+  --color-text-muted: light-dark(#6a3a48, #ecd3ca);
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  padding: 0.85rem;
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow:
+    inset 0 1px 0 light-dark(transparent, rgb(255 222 208 / 0.16)),
+    0 16px 40px light-dark(rgb(67 10 29 / 0.1), rgb(20 6 6 / 0.42));
+}
+
+.tag {
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + 8px);
+}
+
+.report {
+  display: grid;
+  grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.report > div {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.photo {
+  aspect-ratio: 1;
+  border-radius: 14px;
+}
+
+.name {
+  margin-top: 0.2rem;
+  color: var(--color-heading);
+  font: 700 1.5rem/1.2 var(--font-display);
+}
+
+.fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.fact svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  margin-top: 0.15em;
+  color: light-dark(var(--color-text-muted), var(--color-coral-ink));
+}
+
+.answers {
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.answers > p {
+  margin-bottom: 0.7rem;
+  color: var(--color-heading);
+  font: var(--type-label);
+}
+
+.answers ul {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.answers li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font: 500 1rem/1.35 var(--font-body);
+}
+
+.answers b {
+  display: block;
+}
+
+.thumb {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+}
+
+@media (min-width: 621px) {
+  .example {
+    padding-top: 78px;
+  }
+
+  .pack {
+    left: 30px;
+    height: 84px;
+  }
+
+  .card {
+    padding: 1.1rem;
+  }
+
+  .tag {
+    top: 14px;
+    right: 14px;
+    bottom: auto;
+  }
+
+  .report {
+    gap: 1.2rem;
+  }
+
+  .name {
+    font-size: 1.85rem;
+  }
+}
+
+@media (min-width: 1140px) {
+  .example {
+    max-width: none;
+  }
+}
+
+@media (min-width: 1900px) {
+  .card {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 1.6rem;
+    padding: 1.3rem;
+  }
+
+  .answers {
+    align-self: center;
+    padding-top: 0;
+    padding-left: 1.6rem;
+    border-top: 0;
+    border-left: 1px solid var(--color-line);
+  }
+
+  .answers ul {
+    gap: 1.1rem;
+  }
+
+  .thumb {
+    width: 84px;
+    height: 84px;
+  }
+}
