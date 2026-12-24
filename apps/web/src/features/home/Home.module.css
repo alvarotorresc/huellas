@@ -125,7 +125,8 @@
   justify-content: flex-end;
   align-items: flex-end;
   height: 112px;
-  margin-top: -40px;
+  /* The animals step up beside the question, unless large text needs the room. */
+  margin-top: calc(-40px * max(0, 2 - var(--text-zoom, 1)));
   padding-right: var(--space-5);
   pointer-events: none;
 }

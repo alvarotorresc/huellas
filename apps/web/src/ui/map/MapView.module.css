@@ -39,7 +39,7 @@
  */
 .views {
   position: absolute;
-  bottom: calc(min(var(--map-inset, 0px), 55%) + 40px);
+  bottom: calc(min(var(--map-inset, 0px), 55%) + 40px * var(--text-zoom, 1));
   left: var(--space-3);
   z-index: 3;
   display: flex;
