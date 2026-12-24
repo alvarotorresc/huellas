@@ -168,7 +168,9 @@ services:
     volumes:
       - ${DATA_DIR:?}/photos:/data/photos
       - ${DATA_DIR:?}/backups:/data/backups
-    tmpfs: [/tmp]
+    # The image of the database declares a volume for its data, which this service
+    # has none of: without this, Docker leaves an empty one behind each time.
+    tmpfs: [/tmp, /var/lib/postgresql]
     networks: [data]
     mem_limit: 384m
     healthcheck:
