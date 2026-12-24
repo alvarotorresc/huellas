@@ -194,6 +194,7 @@ export class FinderContactService {
       canAnswer: canAnswer(match),
       answer: status === 'GRANTED' ? true : status === 'DECLINED' ? false : null,
       expiresAt: canAnswer(match) ? contactRequest!.expiresAt.toISOString() : null,
+      confirmed: isConfirmed(match),
       canUndo: canUndo(match),
     };
   }
@@ -222,8 +223,10 @@ function foundThrough({ id, holdsSighting, lostReport, sighting }: Found): boole
   return lostReport.resolvingMatchId === id && holdsSighting && putAway;
 }
 
+const isConfirmed = (match: Found): boolean => match.status === 'ACCEPTED' || foundThrough(match);
+
 /** A report that once had the sighting as its animal can be told it was wrong. */
 function canUndo(match: Found): boolean {
-  if (match.status === 'ACCEPTED' || foundThrough(match)) return true;
+  if (isConfirmed(match)) return true;
   return match._count.decisions > 0 && match.contactRequest?.status !== 'DECLINED';
 }

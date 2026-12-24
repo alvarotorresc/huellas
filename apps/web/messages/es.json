@@ -1337,6 +1337,8 @@
     "confirmedTitle": "La familia de {name} dice que es su animal",
     "confirmedTitleUnnamed": "Una familia dice que el animal que viste es suyo",
     "confirmedBody": "Si dejaste teléfono o correo, ya pueden verlo. Si es su animal, no tienes que hacer nada.",
+    "withdrawnTitle": "La confirmación ya no vale",
+    "withdrawnBody": "La familia ya no dice que tu aviso sea su animal. Si al hablar con ellos algo no te cuadra, puedes denunciarlo aquí.",
     "declinedTitle": "No les damos tu contacto",
     "declinedBody": "No te volveremos a preguntar por este aviso. No tienes que hacer nada más.",
     "undo": "No les conozco o no es su animal",

@@ -147,8 +147,9 @@ export class Composer {
       const user = await tx.user.findUnique({ where: { id: recipientUserId! } });
       return user?.email ? reportLinkToken(entityId!, user.email) : undefined;
     }
+    // A shelter that took the animal leaves its author nothing to do.
     const answered =
-      key === 'CUSTODY_CHECK' || (key === 'TRANSFER_RESOLVED' && params.variant === 'returned');
+      key === 'CUSTODY_CHECK' || (key === 'TRANSFER_RESOLVED' && params.variant !== 'accepted');
     if (!answered || !recipientSightingId) return undefined;
     // The link they were given when they published, which has not been replaced.
     const link = await tx.magicLink.findFirst({

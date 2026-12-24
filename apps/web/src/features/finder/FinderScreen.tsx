@@ -30,12 +30,14 @@ type Reason = NonNullable<ContactUndo['reason']>;
 /** The likeliest first: it was simply not their animal. */
 const REASONS: readonly Reason[] = ['OTHER', 'SCAM', 'ANIMAL_FOR_SALE', 'INAPPROPRIATE', 'SPAM'];
 /** Where the link stands, read from what the API says can still be done. */
-type Stage = 'ask' | 'gave' | 'confirmed' | 'declined' | 'over' | 'undone';
+type Stage = 'ask' | 'gave' | 'confirmed' | 'withdrawn' | 'declined' | 'over' | 'undone';
 
-function stageOf({ canAnswer, answer, canUndo }: FinderContact): Stage {
+function stageOf({ canAnswer, answer, confirmed, canUndo }: FinderContact): Stage {
   if (canAnswer) return 'ask';
   if (answer !== null) return answer ? 'gave' : 'declined';
-  return canUndo ? 'confirmed' : 'over';
+  if (confirmed) return 'confirmed';
+  // Taken back by the family: it can still be reported.
+  return canUndo ? 'withdrawn' : 'over';
 }
 
 export function FinderScreen({ token }: { token: string }) {

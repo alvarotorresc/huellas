@@ -41,7 +41,9 @@ export const finderContactSchema = z.strictObject({
   /** What was answered, `null` if nothing was. */
   answer: z.boolean().nullable(),
   expiresAt: instant.nullable(),
-  /** The report has the sighting as its animal, and that can be taken back. */
+  /** The family says right now that the sighting is their animal. */
+  confirmed: z.boolean(),
+  /** The report has or had the sighting as its animal, and that can be taken back. */
   canUndo: z.boolean(),
 });
 export type FinderContact = z.infer<typeof finderContactSchema>;
