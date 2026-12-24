@@ -143,6 +143,8 @@ test('closes a dialog with the back button and stays on the screen', async ({ pa
 test('goes back one question of a flow, as its arrow does', async ({ page }) => {
   await page.goto(APP_URL);
   await page.getByRole('main').getByRole('link', { name: 'He visto un animal' }).click();
+  // The front page has animals of its own: the question is on the next one.
+  await expect(page).toHaveURL(/\/es\/sighting/);
   const title = page.locator('main h2').first();
   const loose = page.getByRole('button', { name: /lo he visto suelto/ });
   await page.getByText('Perro', { exact: true }).click();
