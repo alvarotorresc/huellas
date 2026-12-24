@@ -135,6 +135,8 @@ describe('the link of an email', () => {
     renderWithTexts(<NotificationLanding />);
 
     expect(await screen.findByLabelText('Tu correo')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Entra para verlo' })).toBeTruthy();
+    expect(screen.getByText('Usa el correo de tu cuenta.')).toBeTruthy();
   });
 
   it('should send an invitation with no account to the panel', async () => {

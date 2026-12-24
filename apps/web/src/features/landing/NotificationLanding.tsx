@@ -123,10 +123,13 @@ export function NotificationLanding({ id: given }: { id?: string }) {
   const removed = found?.data.destination === 'REMOVED_CONTENT' && !screen;
   const missing = !found && code === 'NOT_FOUND';
   const nothing = missing || removed || Boolean(found && !screen);
+  // Said as such: waiting is not what is asked of whoever has to sign in.
+  const locked = !found && code === 'UNAUTHORIZED';
 
   let lead;
   let actions;
-  if (!found && code === 'UNAUTHORIZED') {
+  if (locked) {
+    lead = <p>{t('signInLead')}</p>;
     actions = <SignIn returnTo={`/n/${id}`} />;
   } else if (missing) {
     // An invitation to a shelter may be opened with another account than the invited one.
@@ -154,7 +157,7 @@ export function NotificationLanding({ id: given }: { id?: string }) {
   return (
     <FlowFrame>
       <LinkScreen
-        title={t(nothing ? 'goneTitle' : 'title')}
+        title={t(locked ? 'signInTitle' : nothing ? 'goneTitle' : 'title')}
         // Something taken down after a complaint is no moment for a drawing.
         cast={nothing && !removed ? ASLEEP : undefined}
         actions={actions}

@@ -876,6 +876,8 @@
   },
   "landing": {
     "title": "Un momento",
+    "signInTitle": "Entra para verlo",
+    "signInLead": "Usa el correo de tu cuenta.",
     "goneTitle": "Esto ya no está disponible",
     "opening": "Abriendo…",
     "failed": "No hemos podido abrirlo",
