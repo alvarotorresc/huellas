@@ -23,11 +23,18 @@ interface Props {
   onPick?: (center: LatLng, moved: { byPerson: boolean; zoom: number }) => void;
   focus?: { key: string };
   area?: { radiusMeters: number };
+  hold?: boolean;
 }
 
-export function MapView({ label, items = [], focus, area, ...on }: Props) {
+export function MapView({ label, items = [], focus, area, hold, ...on }: Props) {
   return (
-    <div role="group" aria-label={label} data-focus={focus?.key} data-area={area?.radiusMeters}>
+    <div
+      role="group"
+      aria-label={label}
+      data-focus={focus?.key}
+      data-area={area?.radiusMeters}
+      data-hold={hold || undefined}
+    >
       {items.map((item) => (
         <button key={item.id} type="button" onClick={() => on.onSelect?.(item.id)}>
           marker {item.name}

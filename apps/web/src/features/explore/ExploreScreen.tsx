@@ -6,7 +6,7 @@ import type { ExploreType, Species } from '@huellas/shared';
 import { Crosshair, Eye, HandHeart, Megaphone } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { mapPoints } from '../../api/public';
 import { currentPosition, LocationError } from '../../geo/location';
 import { rememberArea, rememberedArea } from '../../geo/remembered';
@@ -32,9 +32,13 @@ import { markersOf, markersOfCards, pointKey } from './markers';
 import { Detail } from './SightingDetail';
 import type { Selection } from './SightingDetail';
 import { useExplore } from './useExplore';
+import { useListFirst } from './useListFirst';
 import { useMarkerName } from './useMarkerName';
 
 const PAUSE_MS = 350;
+const START_ZOOM = 13;
+/** Cards in sight with the list at half height, or beside the map. */
+const IN_SIGHT = 3;
 const RADII = ['view', '1', '5', '25'] as const;
 const SINCE = ['any', 'week', 'month'] as const;
 const TYPE_ICONS = { lost: Megaphone, seen: Eye, in_custody: HandHeart } as const;
@@ -74,9 +78,11 @@ export function ExploreScreen() {
   const [radius, setRadius] = useState<(typeof RADII)[number]>('view');
   // This screen only renders on the client, so the device can be read at once.
   const [start] = useState(() => (typeof window === 'undefined' ? null : rememberedArea()));
-  const [place, setPlace] = useState<Place | null>(() => (start ? placeAt(start, 13) : null));
+  const [place, setPlace] = useState<Place | null>(() =>
+    start ? placeAt(start, START_ZOOM) : null,
+  );
   const [view, setView] = useState<MapViewport>(() =>
-    start ? viewportAround(start, 3, 13) : SPAIN_VIEW,
+    start ? viewportAround(start, 3, START_ZOOM) : SPAIN_VIEW,
   );
   const [selection, setSelection] = useState<Selection | null>(() => {
     const sighting = params.get('sighting');
@@ -85,6 +91,7 @@ export function ExploreScreen() {
   const [snap, setSnap] = useState<SheetSnap>(() => (selection ? 'full' : 'half'));
   const [cover, setCover] = useState(0);
   const [locationProblem, setLocationProblem] = useState<string>();
+  const screenRef = useRef<HTMLDivElement>(null);
 
   const km = radius === 'view' || !place ? null : Number(radius);
   const center = km && place ? place.area : view.center;
@@ -100,6 +107,11 @@ export function ExploreScreen() {
     PAUSE_MS,
   );
   const cards = useMemo(() => listed.cards ?? [], [listed.cards]);
+  const mapMayStart = useListFirst({
+    screenRef,
+    answered: listed.cards !== undefined,
+    inSight: IN_SIGHT,
+  });
 
   // The map knows every point of the view; the list only its first page.
   const box = boxOf(view);
@@ -107,7 +119,7 @@ export function ExploreScreen() {
   const filtered = since !== 'any' || km !== null;
   const [points, setPoints] = useState<Awaited<ReturnType<typeof mapPoints>>>([]);
   useEffect(() => {
-    if (filtered) return;
+    if (filtered || !mapMayStart) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       mapPoints(JSON.parse(boxKey) as Parameters<typeof mapPoints>[0], {
@@ -120,7 +132,7 @@ export function ExploreScreen() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [boxKey, filtered]);
+  }, [boxKey, filtered, mapMayStart]);
 
   const items = filtered ? markersOfCards(cards, markerName) : markersOf(points, cards, markerName);
 
@@ -275,6 +287,7 @@ export function ExploreScreen() {
         <>
           <CardList
             cards={cards}
+            inSight={IN_SIGHT}
             distances={place !== null}
             onSelectSighting={(id) => select({ kind: 'sighting', id })}
           />
@@ -301,7 +314,7 @@ export function ExploreScreen() {
       label={t('title')}
       items={items}
       center={start ?? SPAIN_VIEW.center}
-      zoom={start ? 13 : SPAIN_VIEW.zoom}
+      zoom={start ? START_ZOOM : SPAIN_VIEW.zoom}
       focus={place?.focus ?? (start ? undefined : { key: 'spain', bounds: SPAIN_BOUNDS })}
       area={km && place ? { center: place.area, radiusMeters: km * 1000 } : undefined}
       selectedId={
@@ -309,6 +322,7 @@ export function ExploreScreen() {
       }
       spain
       bottomInset={wide ? 0 : cover}
+      hold={!mapMayStart}
       onView={setView}
       onSelect={onMarker}
       onSelectMany={() => setSnap('full')}
@@ -316,7 +330,7 @@ export function ExploreScreen() {
   );
 
   return (
-    <div className={styles.explore}>
+    <div ref={screenRef} className={styles.explore}>
       <h1 className="visually-hidden">{t('title')}</h1>
       {!online && <OfflineBanner />}
       <p className="visually-hidden" role="status">

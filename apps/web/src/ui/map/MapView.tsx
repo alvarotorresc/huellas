@@ -83,6 +83,8 @@ interface Props {
   spain?: boolean;
   /** Pixels covered at the bottom, by a sheet for instance. */
   bottomInset?: number;
+  /** Not yet: something on the screen matters more than the map, which is heavy. */
+  hold?: boolean;
   className?: string;
 }
 
@@ -144,6 +146,7 @@ export function MapView({
   area,
   spain = false,
   bottomInset = 0,
+  hold = false,
   className,
 }: Props) {
   const t = useTranslations('map');
@@ -296,7 +299,7 @@ export function MapView({
 
   useEffect(() => {
     const element = containerRef.current;
-    if (!element) return;
+    if (!element || hold) return;
     let cancelled = false;
     let view: MapLibreMap | undefined;
     const placed = markersRef.current;
@@ -405,7 +408,7 @@ export function MapView({
       setPins([]);
       setState('loading');
     };
-  }, [theme, attempt, label, sizePicker]);
+  }, [theme, attempt, label, sizePicker, hold]);
 
   // What covers the bottom is not part of the view.
   useEffect(() => {

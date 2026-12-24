@@ -18,9 +18,11 @@ interface Props {
   onSelectSighting?: (id: string) => void;
   /** Leaves the distance out when it was not measured from anywhere chosen. */
   distances?: boolean;
+  /** How many of the first cards are in sight at once, with no scrolling. */
+  inSight?: number;
 }
 
-export function CardList({ cards, onSelectSighting, distances = true }: Props) {
+export function CardList({ cards, onSelectSighting, distances = true, inSight = 0 }: Props) {
   const locale = useLocale();
   const t = useTranslations('explore');
   const routes = useRoutes();
@@ -29,7 +31,7 @@ export function CardList({ cards, onSelectSighting, distances = true }: Props) {
 
   return (
     <ul>
-      {cards.map((card) => {
+      {cards.map((card, index) => {
         const name = card.type === 'LOST' ? card.name : null;
         // The figure and its unit stay together when the line wraps.
         const distance = MATCHING_TEXTS[locale].distance[card.distanceBand].replace(
@@ -61,6 +63,7 @@ export function CardList({ cards, onSelectSighting, distances = true }: Props) {
               time={when.short(card.occurredAt, card.location)}
               photo={card.photo ? photoSource(card.photo, 'thumb') : undefined}
               species={card.species}
+              priority={index < inSight}
               {...open}
             />
           </li>

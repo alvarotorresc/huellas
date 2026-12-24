@@ -53,6 +53,7 @@ function Frame({ src, alt, focal, sensitive = false, className, priority = false
           src={src}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           draggable={false}
           style={focal && { objectPosition: focalPosition(focal) }}

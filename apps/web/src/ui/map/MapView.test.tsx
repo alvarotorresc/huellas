@@ -272,6 +272,18 @@ describe('MapView', () => {
     expect(map.easeTo).toHaveBeenCalledTimes(2);
   });
 
+  it('should not start while it is held back', async () => {
+    const view = renderWithTexts(<MapView label="Cerca" center={triana} zoom={13} hold />);
+    await act(() => Promise.resolve());
+
+    expect(screen.getByRole('status').textContent).toBe('Cargando el mapa');
+    expect(fakeMaps).toHaveLength(0);
+
+    view.rerender(<MapView label="Cerca" center={triana} zoom={13} />);
+    await loadedMap();
+    expect(fakeMaps).toHaveLength(1);
+  });
+
   it('should be put in its place before it loads anything', async () => {
     const focus = { key: 'spain', bounds: SPAIN_BOUNDS };
     renderWithTexts(
