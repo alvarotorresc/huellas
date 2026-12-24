@@ -19,9 +19,13 @@ journal() {
   # applies the newest copy over an older database. They hold no personal values.
   psql -X -At -v ON_ERROR_STOP=1 \
     -c 'SELECT row_to_json(e) FROM erasure_log e ORDER BY seq' >"$JOURNAL"
-  sum=$(sha256sum <"$JOURNAL")
+  # Which database wrote them. A new and empty one, sharing the repository, must not
+  # hide the notes of the one before: a restore takes the newest copy of each.
+  database=db-$(psql -X -At -v ON_ERROR_STOP=1 \
+    -c 'SELECT system_identifier FROM pg_control_system()')
+  sum="$database $(sha256sum <"$JOURNAL")"
   if [ "$sum" != "$(cat /data/backups/.journal-sum 2>/dev/null)" ]; then
-    restic backup --host huellas "$JOURNAL"
+    restic backup --host huellas --tag "$database" "$JOURNAL"
     echo "$sum" >/data/backups/.journal-sum
   fi
   rm "$JOURNAL"

@@ -237,12 +237,31 @@ restore() {
     read -r -p 'Type "restore" to go on: ' answer
     [ "$answer" = restore ] || die 'Nothing was changed.'
   fi
+  # New keys would open neither the backups nor the contacts: they are never made here.
+  local name
+  for name in restic_password contact-keys.json db_owner_password db_app_password app_secret \
+    media_url_secret web_server_key vapid_private_key vapid_public_key; do
+    [ -s "$SECRETS_DIR/$name" ] ||
+      die "Copy the secrets of the installation to $SECRETS_DIR first: $name is missing."
+  done
+  create_secrets
+  report_missing
+  # On a new machine there is nothing built yet. Running update first would instead
+  # back up an empty database, which would then be the newest backup.
+  if ! docker image inspect "huellas-api:$IMAGE_TAG" >/dev/null 2>&1; then
+    IMAGE_TAG=$(checkout_tag)
+    export IMAGE_TAG
+    compose build
+    printf '%s\n\n' "$IMAGE_TAG" >"$RELEASE_FILE"
+  fi
+
   compose up -d --wait db
   compose stop api web backup
   # Each step stops everything that follows when it fails: the service stays closed.
   compose run --rm --no-deps backup restore data "$@"
   compose run --rm --no-deps migrate
   compose run --rm --no-deps backup restore erasures
+  compose run --rm --no-deps api node dist/crypto/cli.js verify
   compose up -d --no-build
   compose up -d --wait --wait-timeout 300 --no-build api web
   say 'Restored.'

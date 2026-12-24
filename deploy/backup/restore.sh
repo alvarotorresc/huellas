@@ -10,10 +10,13 @@ NOTES=/data/backups/.restore-erasures.jsonl
 restic() { command restic --retry-lock 15m "$@"; }
 database() { psql -X -q -v ON_ERROR_STOP=1 -d postgres "$@"; }
 
-# The identifier of the newest snapshot of a path, of a given run if one is named.
+identifiers() { grep -o '"short_id":"[0-9a-f]*"' | cut -d '"' -f 4; }
+
+# The newest snapshot of a path, of a given run if one is named.
 snapshot() {
-  restic snapshots --host huellas --path "$1" ${2:+--tag "$2"} --latest 1 --json |
-    grep -o '"short_id":"[0-9a-f]*"' | tail -n 1 | cut -d '"' -f 4
+  # Not piped: a repository that cannot be read must stop everything.
+  list=$(restic snapshots --host huellas --path "$1" ${2:+--tag "$2"} --latest 1 --json)
+  printf '%s\n' "$list" | identifiers | tail -n 1
 }
 
 case ${1:-} in
@@ -25,13 +28,17 @@ case ${1:-} in
       exit 1
     fi
 
-    # The notes of this database, if it is still there, and those of the newest copy
-    # of them: what only one of the two has is applied too.
+    # The notes of this database, if it is still there, and the newest copy of those
+    # of every database that used the repository: all of them are applied.
     : >"$NOTES"
     psql -X -At -c 'SELECT row_to_json(e) FROM erasure_log e ORDER BY seq' >>"$NOTES" 2>/dev/null ||
       echo 'The current database has no notes to take: using the last copy.'
-    copy=$(snapshot /tmp/erasures.jsonl)
-    [ -z "$copy" ] || restic dump "$copy" /tmp/erasures.jsonl >>"$NOTES"
+    copies=$(restic snapshots --host huellas --path /tmp/erasures.jsonl \
+      --group-by tags --latest 1 --json)
+    for copy in $(printf '%s\n' "$copies" | identifiers); do
+      restic dump "$copy" /tmp/erasures.jsonl >>"$NOTES"
+    done
+    echo "Restoring the backup $dump."
 
     database -c 'DROP DATABASE IF EXISTS huellas WITH (FORCE)' \
       -c 'CREATE DATABASE huellas TEMPLATE template0'

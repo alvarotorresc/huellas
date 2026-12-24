@@ -91,11 +91,15 @@ notes every erasure as it happens (which row, which columns, never the values), 
 copied out every quarter of an hour. `restore` applies them over the restored database before
 opening the service, and stops with the service closed if one cannot be applied.
 
-The notes come from the current database, if it can still be read, and from the newest copy in the
-repository. **If the machine is lost**, bring back the newest copy of the repository you have, not an
-older one: erasures made after its last copy of the notes are not in it. A snapshot of the whole disk
-restored by your provider is also a backup: run `./deploy/stack restore` over it, with the current
-copy of the repository in place.
+The notes come from the current database, if it can still be read, and from the newest copies in the
+repository. `restore` ends by checking that the contact keys open what was restored.
+
+**If the machine is lost**, on the new one: clone the repository, copy `deploy/.env`, the secrets
+directory and the newest copy of the backup repository you have (not an older one: erasures made
+after its last copy of the notes are not in it), and run `./deploy/stack restore`. Do not run
+`update` first: it would back up an empty database, which `restore` would then take as the newest
+(name a run if you did). A snapshot of the whole disk restored by your provider is also a backup: run
+`./deploy/stack restore` over it, with the current copy of the repository in place.
 
 Try a restore before you need it, and then from time to time: on another machine, with the same
 secrets and a copy of the repository.
