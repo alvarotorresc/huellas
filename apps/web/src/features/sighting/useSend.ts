@@ -9,6 +9,7 @@ import { publishSighting } from '../../api/sightings';
 import { payloadOf } from '../../drafts/payload';
 import type { SightingDraft } from '../../drafts/sighting-draft';
 import { fromDataUrl } from '../../photos/reduce';
+import { useFeedback } from '../../platform/FeedbackContext';
 
 interface Options {
   draftRef: RefObject<SightingDraft>;
@@ -21,6 +22,7 @@ export function useSend({ draftRef, update, captcha, onSent }: Options) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const busyRef = useRef(false);
+  const { vibrate } = useFeedback();
 
   const send = useCallback(async () => {
     const draft = draftRef.current;
@@ -49,14 +51,16 @@ export function useSend({ draftRef, update, captcha, onSent }: Options) {
         created = await attempt();
       }
       setError(null);
+      vibrate('success');
       onSent(created);
     } catch (failure) {
+      vibrate('error');
       setError(failure instanceof ApiError ? failure : new ApiError('INTERNAL_ERROR'));
     } finally {
       busyRef.current = false;
       setSending(false);
     }
-  }, [captcha, draftRef, onSent, update]);
+  }, [captcha, draftRef, onSent, update, vibrate]);
 
   useEffect(() => {
     if (!error?.offline) return;

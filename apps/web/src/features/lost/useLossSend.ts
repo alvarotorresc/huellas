@@ -18,6 +18,7 @@ import type { LossDraft } from '../../drafts/loss-draft';
 import { phoneOf } from '../../drafts/payload';
 import { momentOf } from '../../drafts/payload';
 import { fromDataUrl } from '../../photos/reduce';
+import { useFeedback } from '../../platform/FeedbackContext';
 import { animalOf } from '../animals/fields';
 
 export type Sending = 'draft' | 'photo' | 'details' | 'publish';
@@ -42,6 +43,7 @@ export function useLossSend({ draftRef, update, onDone, onRefused }: Options) {
   const [sending, setSending] = useState<Sending | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const busyRef = useRef(false);
+  const { vibrate } = useFeedback();
   /** Once the suggestions have been seen, trying again does not show them again. */
   const reviewedRef = useRef(false);
 
@@ -126,13 +128,15 @@ export function useLossSend({ draftRef, update, onDone, onRefused }: Options) {
         onDone(outcome);
       } catch (failure) {
         const refusal = failure instanceof ApiError ? failure : new ApiError('INTERNAL_ERROR');
-        setError(onRefused(refusal) ? null : refusal);
+        const answered = onRefused(refusal);
+        if (!answered) vibrate('error');
+        setError(answered ? null : refusal);
       } finally {
         busyRef.current = false;
         setSending(null);
       }
     },
-    [draftRef, onDone, onRefused, prepare, publish, update],
+    [draftRef, onDone, onRefused, prepare, publish, update, vibrate],
   );
 
   // Without signal it waits, and carries on by itself when it comes back.

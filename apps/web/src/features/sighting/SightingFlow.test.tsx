@@ -6,7 +6,7 @@ import { setOnline, withGeolocation, withPictures, withSlowPictures } from '../.
 import { dataOf, fakeApi } from '../../testing/fake-api';
 import { created, explanation, openReport, ownSighting } from '../../testing/fixtures';
 import { router, setQuery } from '../../testing/navigation';
-import { renderWithTexts } from '../../testing/render';
+import { fakeFeedback, renderWithTexts } from '../../testing/render';
 import { keptSession } from './session';
 import { SightingFlow } from './SightingFlow';
 
@@ -362,7 +362,8 @@ describe('telling that an animal was seen', () => {
 describe('a bad connection', () => {
   it('should keep it and send it by itself when the signal returns', async () => {
     const api = fakeApi({ [SEND]: 'network' });
-    renderWithTexts(<SightingFlow />);
+    const feedback = fakeFeedback();
+    renderWithTexts(<SightingFlow />, feedback);
     await toContact();
 
     act(() => setOnline(false));
@@ -371,11 +372,13 @@ describe('a bad connection', () => {
     expect(await heading('El aviso no se ha enviado')).toBeTruthy();
     expect(screen.getByText(/lo enviaremos cuando vuelva la señal/)).toBeTruthy();
     const key = loadDraft()?.key;
+    expect(feedback.vibrate).toHaveBeenLastCalledWith('error');
 
     api.routes[SEND] = { data: created() };
     act(() => setOnline(true));
 
     expect(await heading('Gracias')).toBeTruthy();
+    expect(feedback.vibrate).toHaveBeenLastCalledWith('success');
     const keys = api.of(SEND).map((call) => call.headers.get('idempotency-key'));
     expect(new Set(keys)).toEqual(new Set([key]));
   });

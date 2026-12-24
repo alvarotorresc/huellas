@@ -116,7 +116,8 @@ describe('a loss told from a profile', () => {
         [PUBLISH]: ['network', 'network', 'network', { data: ownerReport }],
       }),
     );
-    renderWithTexts(<LossFlow />);
+    const feedback = fakeFeedback();
+    renderWithTexts(<LossFlow />, feedback);
 
     await userEvent.click(await screen.findByRole('button', { name: /Toby/ }));
     await whereAndWhen();
@@ -125,6 +126,7 @@ describe('a loss told from a profile', () => {
     // Two more attempts are made first, a few seconds apart.
     await screen.findByRole('heading', { name: 'El anuncio no ha salido' }, { timeout: 5000 });
     expect(loadLoss()?.reportId).toBe(reportId);
+    expect(feedback.vibrate).toHaveBeenLastCalledWith('error');
     act(() => setOnline(true));
 
     await waitFor(() => expect(router.replace).toHaveBeenCalled());
