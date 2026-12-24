@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import type { MatchDecisionResult, OwnerMatch, ShelterSighting } from '@huellas/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createWorld, dataOf, errorOf, picture } from '../journeys/world.js';
+import { createWorld, dataOf, errorOf, hoursAgo, picture } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
 import {
   administrator,
@@ -530,5 +530,17 @@ describe('a shelter that publishes', () => {
       await shelter.member.get(`${shelter.sightings}?withMatches=true`).expect(200),
     );
     expect(list[0]!.id).toBe(shelter.sighting);
+  });
+
+  it('lists the latest taken in first, whatever the order they were entered', async () => {
+    const shelter = await held({ occurredAt: hoursAgo(1) });
+    const older = await takenIn(shelter.member, shelter.shelterId, { occurredAt: hoursAgo(90) });
+    const middle = await takenIn(shelter.member, shelter.shelterId, { occurredAt: hoursAgo(30) });
+
+    const list = dataOf<ShelterSighting[]>(
+      await shelter.member.get(`${shelter.sightings}?withMatches=true`).expect(200),
+    );
+
+    expect(list.map(({ id }) => id)).toEqual([shelter.sighting, middle.id, older.id]);
   });
 });

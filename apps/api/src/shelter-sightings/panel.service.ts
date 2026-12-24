@@ -55,13 +55,16 @@ export class ShelterPanelService {
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
 
-  /** Those somebody is waiting for an answer about, then the newest first. */
+  /**
+   * Those somebody is waiting for an answer about, then the latest taken in first:
+   * the day it was found, not the day somebody got round to entering it.
+   */
   async list(userId: string, shelterId: string, withMatches: boolean): Promise<ShelterSighting[]> {
     await this.access.operatingMember(this.prisma, userId, shelterId);
     const sightings = await this.prisma.sighting.findMany({
       where: { shelterId, status: { not: 'WITHDRAWN' } },
       include: WITH_MATCHES,
-      orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+      orderBy: [{ occurredAt: 'desc' }, { publishedAt: 'desc' }, { id: 'desc' }],
     });
     const found = await this.closedAsFound(sightings);
     return sightings
