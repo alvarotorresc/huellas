@@ -12,6 +12,7 @@ import { SHELTER_CUSTODY } from '../common/ports/shelter-custody.port.js';
 import type { ShelterCustody } from '../common/ports/shelter-custody.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { ShelterAccess } from '../shelters/shelter-access.js';
 
 export type ClaimAnswer = 'ACCEPTED' | 'REJECTED';
@@ -31,6 +32,7 @@ export class ShelterClaimAnswers {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: ShelterAccess,
+    private readonly limits: RateLimitService,
     @Inject(MATCH_PORT) private readonly matches: MatchPort,
     @Inject(SHELTER_CUSTODY) private readonly custody: ShelterCustody,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
@@ -44,6 +46,10 @@ export class ShelterClaimAnswers {
         const claim = match.shelterClaim;
         if (!claim) throw new AppError('CLAIM_WITHDRAWN', 409);
         if (claim.status === answer) return;
+        const allowed = await this.limits.consume([
+          { rule: LIMITS.claimAnswerPerMatch, subject: match.id },
+        ]);
+        if (!allowed.ok) throw new AppError('TOO_MANY_REQUESTS', 429);
 
         const wasAccepted = claim.status === 'ACCEPTED';
         if (answer === 'ACCEPTED') await this.accept(tx, match);

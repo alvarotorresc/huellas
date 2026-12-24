@@ -98,6 +98,12 @@ export const LIMITS = {
    */
   invitationPerShelter: rule('shelter-invite', 20, DAY),
   handoverPerShelter: rule('shelter-handover', 5, DAY),
+  adoptionCodePerShelter: rule('adoption-code', 20, DAY),
+  adoptionCodePerAnimal: rule('adoption-code-animal', 5, DAY),
+  /** Per shelter and address, so that one shelter cannot use up what another sends. */
+  adoptionMailPerAddress: rule('adoption-mail', 3, DAY),
+  /** A yes or a no writes to whoever claimed, each time it changes. */
+  claimAnswerPerMatch: rule('claim-answer', 4, DAY),
   /** Guesses of the code of a profile, per account. */
   animalCodePerAccount: rule('animal-code', 10, HOUR),
   /**

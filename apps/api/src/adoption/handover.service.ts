@@ -69,6 +69,8 @@ export class HandoverService {
     await this.prisma.$transaction(async (tx) => {
       const animal = await this.shelterAnimals.hold(tx, userId, shelterId, animalId);
       if (animal.status !== 'ADOPTED') throw new AppError('ANIMAL_NOT_ADOPTED', 409);
+      // Each one is an email or two, one of them to whatever address is typed.
+      await this.assertMayIssue(shelterId, animalId, adopterEmail);
 
       const where = { kind: 'ANIMAL', animalId, status: 'REQUESTED' } as const;
       const previous = await tx.transfer.findFirst({ where, select: { id: true } });
@@ -112,6 +114,22 @@ export class HandoverService {
       }
     });
     return { code: grouped(code), link: `${this.webUrl}/e#${token}` };
+  }
+
+  private async assertMayIssue(shelterId: string, animalId: string, adopterEmail?: string) {
+    const toAddress = adopterEmail && {
+      rule: LIMITS.adoptionMailPerAddress,
+      subject: `${shelterId} ${adopterEmail}`,
+    };
+    const spent = await this.limits.consume([
+      { rule: LIMITS.adoptionCodePerShelter, subject: shelterId },
+      { rule: LIMITS.adoptionCodePerAnimal, subject: animalId },
+      ...(toAddress ? [toAddress] : []),
+    ]);
+    if (!spent.ok) {
+      this.logger.warn({ bucket: spent.bucket }, 'Rate limit reached');
+      throw new AppError('TOO_MANY_REQUESTS', 429);
+    }
   }
 
   /** The profile changes hands, whole and with its history. */
