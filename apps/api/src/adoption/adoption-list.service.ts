@@ -32,7 +32,8 @@ function decodeCursor(cursor: string): Cursor {
   }
   const [moment, id] = Array.isArray(value) ? (value as unknown[]) : [];
   const createdAt = new Date(typeof moment === 'string' ? moment : NaN);
-  if (Number.isNaN(createdAt.getTime()) || typeof id !== 'string' || !UUID.test(id)) {
+  // Also refuses the dates that the database cannot hold, thousands of years ago.
+  if (!(createdAt.getTime() >= 0) || typeof id !== 'string' || !UUID.test(id)) {
     throw new AppError('VALIDATION_ERROR', 400, [{ field: 'cursor', code: 'invalid' }]);
   }
   return { createdAt, id };

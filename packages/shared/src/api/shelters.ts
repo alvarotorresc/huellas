@@ -36,13 +36,17 @@ const address = z.string().trim().min(5).max(200);
 /** What a shelter says it needs. The database holds the same limits. */
 export const SHELTER_NEED_LIMITS = { items: 6, title: 60, detail: 140 } as const;
 
+/** The database cannot hold this character nor look for it. */
+const withoutNul = (text: string) => !text.includes('\0');
+
 const oneLine = (maxLength: number) =>
   z
     .string()
     .trim()
     .min(1)
     .max(maxLength)
-    .regex(/^[^\n\r]*$/);
+    .regex(/^[^\n\r]*$/)
+    .refine(withoutNul);
 
 export const shelterNeedSchema = z.strictObject({
   title: oneLine(SHELTER_NEED_LIMITS.title),
@@ -188,6 +192,7 @@ const searched = z
   .string()
   .trim()
   .max(100)
+  .refine(withoutNul)
   .transform((text) => text || undefined)
   .optional();
 

@@ -195,6 +195,7 @@ describe('what a shelter says it needs', () => {
     ['a title too long', [{ title: 'a'.repeat(61), detail: 'x' }]],
     ['a line too long', [{ title: 'x', detail: 'a'.repeat(141) }]],
     ['two lines', [{ title: 'x', detail: 'a\nb' }]],
+    ['what the database cannot hold', [{ title: 'x', detail: 'a\0b' }]],
     ['a field nobody asked', [{ title: 'x', detail: 'y', url: 'https://x.example' }]],
     ['something else', 'mantas'],
   ])('should refuse %s, and change nothing', async (_case, wrong) => {
@@ -309,6 +310,8 @@ describe('the card of a shelter in the directory', () => {
     await anybody()
       .get(`/public/shelters/pins?q=${'a'.repeat(101)}`)
       .expect(400);
+    await anybody().get('/public/shelters/pins?q=a%00b').expect(400);
+    await anybody().get(`/public/shelters?lat=${NEARBY.lat}&lng=${NEARBY.lng}&q=a%00b`).expect(400);
   });
 });
 
@@ -363,8 +366,13 @@ describe('the animals waiting for a home anywhere', () => {
       const refused = await anybody().get(`/public/animals?${query}`).expect(400);
       expect(errorOf(refused).code, query).toBe('VALIDATION_ERROR');
     }
-    const forged = Buffer.from(JSON.stringify(['2026-01-01', "' OR true"])).toString('base64url');
-    await anybody().get(`/public/animals?cursor=${forged}`).expect(400);
+    for (const forged of [
+      ['2026-01-01', "' OR true"],
+      ['-271821-04-20T00:00:00.000Z', randomUUID()],
+    ]) {
+      const cursor = Buffer.from(JSON.stringify(forged)).toString('base64url');
+      await anybody().get(`/public/animals?cursor=${cursor}`).expect(400);
+    }
   });
 
   it('should leave out everything of a shelter that is frozen or revoked', async () => {
