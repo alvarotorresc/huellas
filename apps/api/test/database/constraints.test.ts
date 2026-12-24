@@ -477,17 +477,20 @@ UPDATE matches SET holds_sighting = true WHERE id = pg_temp.id(159)`,
 });
 
 describe('a sighting a shelter closed', () => {
-  setup(sql`UPDATE sightings SET status = 'CLOSED', closed_at = now(), close_cause = 'AUTHOR'
-WHERE id = pg_temp.id(44)`);
+  setup(sql`INSERT INTO sightings (id, shelter_id, in_custody, current_location, species, occurred_at,
+  exact_lat, exact_lng, public_lat, public_lng, updated_at)
+VALUES (pg_temp.id(145), pg_temp.id(31), true, 'SHELTER', 'DOG', now(), 37.39, -6, 37.39, -6, now());
+UPDATE sightings SET status = 'CLOSED', closed_at = now(), close_cause = 'AUTHOR'
+WHERE id = pg_temp.id(145)`);
   rejects(
     'reopened while the shelter keeps it',
     'trg_sightings_transition',
-    sql`UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL WHERE id = pg_temp.id(44)`,
+    sql`UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL WHERE id = pg_temp.id(145)`,
   );
   accepts(
     'reopened by taking it back from the shelter',
     sql`UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL, shelter_id = NULL,
-  in_custody = false, current_location = NULL WHERE id = pg_temp.id(44)`,
+  in_custody = false, current_location = NULL WHERE id = pg_temp.id(145)`,
   );
 });
 
