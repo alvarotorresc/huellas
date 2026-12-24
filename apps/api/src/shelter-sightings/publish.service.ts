@@ -18,6 +18,8 @@ import { IdempotencyService } from '../idempotency/index.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { ShelterAccess } from '../shelters/shelter-access.js';
 import { columnsOf } from '../sightings/sighting-columns.js';
+import { GEOCODER } from '../public/geocoder.js';
+import type { Geocoder } from '../public/geocoder.js';
 import { SightingPhotos } from '../sightings/sighting-photos.js';
 import type { PhotoUpload, StoredPhoto } from '../sightings/sighting-photos.js';
 import { assertNotInTheFuture } from '../sightings/sighting-rules.js';
@@ -42,6 +44,7 @@ export class PublishShelterSightingService {
     private readonly logger: PinoLogger,
     @Inject(GEO_QUERIES) private readonly geo: GeoQueries,
     @Inject(MATCHING_PORT) private readonly matching: MatchingPort,
+    @Inject(GEOCODER) private readonly geocoder: Geocoder,
   ) {}
 
   /** Returns the identifier of the sighting. Sending it again creates nothing. */
@@ -56,6 +59,7 @@ export class PublishShelterSightingService {
 
     let spent: bigint[] = [];
     let photo: StoredPhoto | undefined;
+    let area: string | null = null;
     try {
       if (!published) {
         assertNotInTheFuture(data.occurredAt);
@@ -66,10 +70,13 @@ export class PublishShelterSightingService {
           { rule: LIMITS.sightingPerShelterAccount, subject: userId },
         ]);
         photo = upload && (await this.photos.store(upload));
+        // Held at the shelter it comes with no town to name in lists and messages.
+        // Only the published zone is asked about, as when a loss is published.
+        if (!data.areaLabel) area = await this.geocoder.areaAt(publicPoint(data.location));
       }
       const { resourceId } = await this.idempotency.once({ scope, key, body }, async (tx) => {
         await this.access.lockOperating(tx, userId, shelterId);
-        return this.insert(tx, publication, photo);
+        return this.insert(tx, publication, photo, area);
       });
       return resourceId;
     } catch (error) {
@@ -87,11 +94,13 @@ export class PublishShelterSightingService {
     tx: Tx,
     { userId, shelterId, data }: ShelterPublication,
     photo: StoredPhoto | undefined,
+    area: string | null,
   ): Promise<string> {
     const zone = publicPoint(data.location);
     const { id } = await tx.sighting.create({
       data: {
         ...columnsOf({ ...data, inCustody: true, currentLocation: 'SHELTER' }),
+        ...(!data.areaLabel && area && { areaLabel: area }),
         authorUserId: userId,
         shelterId,
         publicLat: zone.lat,
