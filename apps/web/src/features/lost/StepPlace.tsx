@@ -5,18 +5,19 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { phoneOf } from '../../drafts/payload';
 import { Button } from '../../ui/Button';
+import { Card } from '../../ui/Card';
 import { Switch } from '../../ui/Switch';
 import { TextField } from '../../ui/TextField';
 import { PlaceFields, placeProblem } from '../places/PlaceFields';
 import type { PlaceProblem, PlaceValue } from '../places/PlaceFields';
-import { StepHead } from '../shell/FlowFrame';
+import { StepForm } from '../sighting/StepForm';
 import styles from './Lost.module.css';
 import type { StepProps } from './step';
 import type { Sending } from './useLossSend';
 
 const CHOICES = ['now', 'hour', 'other'] as const;
-const PROBLEMS = {
-  place: 'placeMissing',
+
+const TIME_PROBLEMS = {
   time: 'timeMissing',
   date: 'dateMissing',
   future: 'dateFuture',
@@ -46,50 +47,57 @@ export function StepPlace({ draft, update, onBack, name, sending, onPublish }: P
   };
 
   return (
-    <>
-      <StepHead title={t('where', { name })} onBack={onBack} />
+    <StepForm
+      title={t('steps.place')}
+      onBack={onBack}
+      onNext={publish}
+      action={
+        <Button
+          type="submit"
+          loading={sending !== null}
+          loadingLabel={sending ? t(`sending.${sending}`) : undefined}
+          icon={<Megaphone weight="bold" aria-hidden="true" />}
+        >
+          {t('publish')}
+        </Button>
+      }
+    >
       <PlaceFields
         value={draft}
         onChange={change}
         choices={CHOICES}
+        whereLabel={t('where', { name })}
         mapLabel={t('mapLabel')}
         whenLabel={t('when', { name })}
         choiceLabels={{ other: t('earlier') }}
         note={t('zoneNote')}
+        placeError={problem === 'place' && t('placeMissing')}
+        timeError={
+          problem && problem !== 'place' && problem !== 'phone' && t(TIME_PROBLEMS[problem])
+        }
       >
-        <Switch
-          label={t('callMe')}
-          detail={t('callMeDetail')}
-          checked={showPhone}
-          onChange={(next) => update({ showPhone: next })}
-        />
-        {showPhone && (
-          <TextField
-            type="tel"
-            label={t('phone')}
-            value={phone}
-            autoComplete="tel"
-            error={problem === 'phone' ? t('phoneInvalid') : undefined}
-            onChange={(event) => {
-              setProblem(undefined);
-              update({ phone: event.target.value });
-            }}
+        <Card className={styles.phone}>
+          <Switch
+            label={t('callMe')}
+            detail={t('callMeDetail')}
+            checked={showPhone}
+            onChange={(next) => update({ showPhone: next })}
           />
-        )}
+          {showPhone && (
+            <TextField
+              type="tel"
+              label={t('phone')}
+              value={phone}
+              autoComplete="tel"
+              error={problem === 'phone' ? t('phoneInvalid') : undefined}
+              onChange={(event) => {
+                setProblem(undefined);
+                update({ phone: event.target.value });
+              }}
+            />
+          )}
+        </Card>
       </PlaceFields>
-      <div className={styles.bottom}>
-        <p role="alert" className={styles.error}>
-          {problem && problem !== 'phone' && t(PROBLEMS[problem])}
-        </p>
-        <Button
-          loading={sending !== null}
-          loadingLabel={sending ? t(`sending.${sending}`) : undefined}
-          icon={<Megaphone weight="bold" aria-hidden="true" />}
-          onClick={publish}
-        >
-          {t('publish')}
-        </Button>
-      </div>
-    </>
+    </StepForm>
   );
 }

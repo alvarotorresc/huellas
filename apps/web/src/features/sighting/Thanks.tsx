@@ -26,27 +26,23 @@ export function Thanks({ created, linked, onAnother }: Props) {
   const told = linked || created.bornLinked;
 
   return (
-    <div className={styles.thanks}>
-      <div className={styles.friends} aria-hidden="true">
-        <PackCharacter character="dachshund" mood="happy" peek />
-        <PackCharacter character="mongrel" mood="happy" peek peekDelay={120} />
-      </div>
-      <div className={styles.thanksText}>
-        <h1>{t('thanks')}</h1>
-        {created.notLinkedReason && created.candidates.length === 0 && (
-          <p>{t(`notLinked.${created.notLinkedReason}`)}</p>
-        )}
-        {told && <p>{t('thanksLinked')}</p>}
-        <p>{t('thanksBody')}</p>
-        {sighting.expiresOn && !told && (
-          <p>{t('expires', { date: DATE.format(new Date(sighting.expiresOn)) })}</p>
-        )}
-        {sighting.contact?.email && <p>{t('mail')}</p>}
-        {sighting.inCustody && (
-          <p>
-            <Link href={routes.manage}>{t('takenLink')}</Link>
-          </p>
-        )}
+    <div>
+      <div className={styles.thanks}>
+        <div className={styles.friend} aria-hidden="true">
+          <PackCharacter character="mongrel" mood="happy" look={[0.2, 0.4]} peek />
+        </div>
+        <div className={styles.thanksText}>
+          <h1>{t('thanks')}</h1>
+          {created.notLinkedReason && created.candidates.length === 0 && (
+            <p>{t(`notLinked.${created.notLinkedReason}`)}</p>
+          )}
+          {told && <p>{t('thanksLinked')}</p>}
+          <p>{t('thanksBody')}</p>
+          {sighting.expiresOn && !told && (
+            <p>{t('expires', { date: DATE.format(new Date(sighting.expiresOn)) })}</p>
+          )}
+          {sighting.contact?.email && <p>{t('mail')}</p>}
+        </div>
         {sighting.inCustody && (
           <Notice icon={Stethoscope} tone="blue">
             <h2 className={styles.chipTitle}>{t('chipTitle')}</h2>
@@ -56,17 +52,25 @@ export function Thanks({ created, linked, onAnother }: Props) {
                 {t('chipLink')}
               </a>
             </p>
+            <p>
+              <Link href={routes.manage}>{t('takenLink')}</Link>
+            </p>
           </Notice>
         )}
-      </div>
-      <div className={styles.thanksActions}>
-        <ButtonLink href={routes.manage}>{t('manage')}</ButtonLink>
-        <Button variant="secondary" onClick={onAnother}>
-          {t('another')}
-        </Button>
-        <Link href={routes.explore} className={styles.plain}>
-          {t('seeMap')}
-        </Link>
+        <div className={styles.thanksActions}>
+          <ButtonLink inline href={routes.explore}>
+            {t('seeMap')}
+          </ButtonLink>
+          <ButtonLink inline variant="secondary" href={routes.manage}>
+            {t('manage')}
+          </ButtonLink>
+          <Button inline variant="secondary" onClick={onAnother}>
+            {t('another')}
+          </Button>
+        </div>
+        <p>
+          <Link href={routes.zones}>{t('zones')}</Link>
+        </p>
       </div>
     </div>
   );

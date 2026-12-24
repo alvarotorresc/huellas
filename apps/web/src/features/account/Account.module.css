@@ -3,11 +3,36 @@
   display: grid;
   gap: var(--space-6);
   width: 100%;
-  padding: var(--space-5) var(--page-inline) var(--space-7);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-6) var(--page-inline) var(--space-5);
 }
 
-.body > * {
+.body > :not(.columns) {
   max-width: var(--reading-width);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6) clamp(28px, 5vw, 96px);
+  align-items: start;
+}
+
+/* What is one's own on the left; the account itself, beside it. */
+@media (min-width: 981px) {
+  .columns {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .columns > nav {
+    grid-row: 1 / span 5;
+  }
+}
+
+@media (min-width: 1900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 
 .form,
@@ -15,11 +40,6 @@
   display: grid;
   gap: var(--space-3);
   min-width: 0;
-}
-
-.section + .section {
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-line);
 }
 
 .value {
@@ -60,9 +80,12 @@
   list-style: disc;
 }
 
-/* In line with the page: what is inside brings its own room at the sides. */
-.header {
-  padding-inline: calc(var(--page-inline) - var(--space-5));
+.places {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sheet);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .places li + li {
@@ -70,23 +93,45 @@
 }
 
 .places a {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-3);
-  min-height: 60px;
+  gap: 1.1rem;
+  min-height: 80px;
+  padding: 0.9rem 1.3rem;
   color: inherit;
-  font: var(--type-subsection);
   text-decoration: none;
 }
 
-.places span {
-  flex: 1;
+.places a:active {
+  background: var(--color-soft);
+}
+
+.places a:focus-visible {
+  outline-offset: -3px;
+}
+
+.place {
+  display: block;
+  color: var(--color-heading);
+  font: 700 1.25rem/1.25 var(--font-display);
 }
 
 .places svg {
-  flex: none;
-  width: 26px;
-  height: 26px;
+  width: 1.7rem;
+  height: 1.7rem;
+  color: light-dark(currentColor, var(--tone-ink));
+}
+
+.places svg:last-child {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.try {
+  margin-top: 0.8rem;
+  color: var(--color-text-muted);
+  font: var(--type-small);
 }
 
 .plain {
@@ -97,4 +142,10 @@
   color: inherit;
   font: var(--type-data);
   text-underline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .places a:hover {
+    background: var(--color-tint);
+  }
 }

@@ -1,12 +1,13 @@
 'use client';
 
 // The map and the list of the same thing: what the map shows is what is listed.
-import { appConfig, EXPLORE_TYPES, formatCode, parseCode, SPECIES } from '@huellas/shared';
+import { appConfig, formatCode, parseCode, SPECIES } from '@huellas/shared';
 import type { ExploreType, Species } from '@huellas/shared';
-import { Cat, Crosshair, Dog } from '@phosphor-icons/react/dist/ssr';
+import { CaretDown, Cat, Crosshair, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { mapPoints } from '../../api/public';
 import { currentPosition, LocationError } from '../../geo/location';
 import { rememberArea, rememberedArea } from '../../geo/remembered';
@@ -24,17 +25,23 @@ import { ToggleChip } from '../../ui/ToggleChip';
 import { CardList } from '../animal/CardList';
 import { useOpenCode } from '../places/CodeForm';
 import { PlaceSearch } from '../places/PlaceSearch';
+import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useMedia, useOnline, WIDE_SCREEN } from '../shell/useMedia';
 import { boxOf, radiusOf, SPAIN_VIEW, viewportAround, viewportOn, zoomFor } from './bounds';
 import { FiltersDialog } from './FiltersDialog';
 import styles from './Explore.module.css';
+import { ExploreTitle } from './ExploreFrame';
+import { Legend } from './Legend';
 import { markersOf, markersOfCards, pointKey } from './markers';
-import { Detail } from './SightingDetail';
 import type { Selection } from './SightingDetail';
 import { useExplore } from './useExplore';
 import { useListFirst } from './useListFirst';
 import { useMarkerName } from './useMarkerName';
+
+// What opens from the map is not needed to list anything, so it comes with the map.
+const detail = () => import('./SightingDetail');
+const Detail = lazy(() => detail().then((module) => ({ default: module.Detail })));
 
 const PAUSE_MS = 350;
 const START_ZOOM = 13;
@@ -42,6 +49,8 @@ const START_ZOOM = 13;
 const IN_SIGHT = 3;
 const RADII = ['view', '1', '5', '25'] as const;
 const SINCE = ['any', 'week', 'month'] as const;
+/** In the order that the whole web names them. */
+const TYPES = ['lost', 'in_custody', 'seen'] as const satisfies readonly ExploreType[];
 const TYPE_STATUS = { lost: 'lost', seen: 'seen', in_custody: 'inCustody' } as const;
 
 /** The day a filter starts on, as a date without time. */
@@ -84,15 +93,17 @@ function viewAt(
 export function ExploreScreen() {
   const t = useTranslations('explore');
   const places = useTranslations('place');
+  const sighting = useTranslations('sightingView');
   const errorText = useErrorText();
   const markerName = useMarkerName();
   const params = useSearchParams();
   const wide = useMedia(WIDE_SCREEN);
   const online = useOnline();
   const code = useOpenCode();
+  const routes = useRoutes();
 
   const [type, setType] = useState<ExploreType | undefined>(() =>
-    EXPLORE_TYPES.find((value) => value === params.get('type')),
+    TYPES.find((value) => value === params.get('type')),
   );
   const [species, setSpecies] = useState<Species>();
   const [since, setSince] = useState<(typeof SINCE)[number]>('any');
@@ -106,8 +117,8 @@ export function ExploreScreen() {
     start ? viewportAround(start, 3, START_ZOOM) : SPAIN_VIEW,
   );
   const [selection, setSelection] = useState<Selection | null>(() => {
-    const sighting = params.get('sighting');
-    return sighting ? { kind: 'sighting', id: sighting } : null;
+    const id = params.get('sighting');
+    return id ? { kind: 'sighting', id } : null;
   });
   const [opensAt] = useState<SheetSnap>(() => (selection ? 'full' : 'half'));
   const [snap, setSnap] = useState(opensAt);
@@ -141,6 +152,11 @@ export function ExploreScreen() {
     answered: listed.cards !== undefined,
     inSight: IN_SIGHT,
   });
+
+  useEffect(() => {
+    // Without a connection it is asked for again when it is opened.
+    if (mapMayStart) void detail().catch(() => undefined);
+  }, [mapMayStart]);
 
   // The map knows every point of the view; the list only its first page.
   const box = boxOf(view);
@@ -231,7 +247,7 @@ export function ExploreScreen() {
 
   const filters = (
     <div className={styles.filters} role="group" aria-label={t('filters')}>
-      {EXPLORE_TYPES.map((value) => {
+      {TYPES.map((value) => {
         const Icon = STATUS_ICONS[TYPE_STATUS[value]];
         return (
           <ToggleChip
@@ -274,7 +290,7 @@ export function ExploreScreen() {
     <div className={styles.more}>
       <ChipGroup
         label={t('since')}
-        showLabel={!wide}
+        showLabel
         value={since}
         onChange={setSince}
         options={SINCE.map((value) => ({
@@ -285,7 +301,7 @@ export function ExploreScreen() {
       {place && (
         <ChipGroup
           label={t('radius')}
-          showLabel={!wide}
+          showLabel
           value={radius}
           onChange={changeRadius}
           options={RADII.map((value) => ({
@@ -305,10 +321,11 @@ export function ExploreScreen() {
   };
 
   const list = selection ? (
-    <Detail selection={selection} onBack={() => select(null)} />
+    <Suspense fallback={<LoadingList message={sighting('loading')} count={1} />}>
+      <Detail selection={selection} onBack={() => select(null)} />
+    </Suspense>
   ) : (
     <>
-      {wide && narrowing}
       {listed.error ? (
         <ErrorState
           title={t('errorTitle')}
@@ -319,7 +336,9 @@ export function ExploreScreen() {
       ) : !listed.cards ? (
         <LoadingList message={t('searching')} />
       ) : cards.length === 0 ? (
-        <p className={styles.nothing}>{t('emptyBody')}</p>
+        <p className={styles.nothing}>
+          {t.rich('emptyBody', { link: (words) => <Link href={routes.sighting}>{words}</Link> })}
+        </p>
       ) : (
         <>
           <CardList
@@ -345,6 +364,12 @@ export function ExploreScreen() {
     </>
   );
 
+  const locateButton = (
+    <IconButton solid label={t('locate')} onClick={() => void locate()}>
+      <Crosshair weight="bold" aria-hidden="true" />
+    </IconButton>
+  );
+
   const map = (
     <MapView
       className={styles.map}
@@ -368,7 +393,7 @@ export function ExploreScreen() {
 
   return (
     <div ref={screenRef} className={styles.explore}>
-      <h1 className="visually-hidden">{t('title')}</h1>
+      {(!wide || selection) && <h1 className="visually-hidden">{t('title')}</h1>}
       {!online && <OfflineBanner />}
       <p className="visually-hidden" role="status">
         {listed.cards && !listed.loading && !listed.error ? count : ''}
@@ -376,22 +401,33 @@ export function ExploreScreen() {
       {wide ? (
         <div className={styles.split}>
           <div className={styles.panel}>
-            <div className={styles.panelHead}>
-              {search}
-              <Button
-                variant="secondary"
-                icon={<Crosshair weight="bold" aria-hidden="true" />}
-                onClick={() => void locate()}
-              >
-                {t('locate')}
-              </Button>
-              <p role="alert">{locationProblem}</p>
-              {filters}
-              <h2>{title}</h2>
-            </div>
+            {!selection && (
+              <div className={styles.panelHead}>
+                <ExploreTitle />
+                <div className={styles.bar}>
+                  {search}
+                  {locateButton}
+                </div>
+                <p role="alert" className={styles.problem}>
+                  {locationProblem}
+                </p>
+                {filters}
+                <details className={styles.narrow}>
+                  <summary>
+                    {t('narrow')}
+                    <CaretDown weight="bold" aria-hidden="true" />
+                  </summary>
+                  {narrowing}
+                </details>
+                <h2>{title}</h2>
+              </div>
+            )}
             {list}
           </div>
-          {map}
+          <div className={styles.ground}>
+            {map}
+            {!selection && <Legend className={styles.over} open />}
+          </div>
         </div>
       ) : (
         <div className={styles.stage} data-snap={snap}>
@@ -399,22 +435,24 @@ export function ExploreScreen() {
           <div className={styles.overlay}>
             <div className={styles.bar}>
               {search}
-              <IconButton solid label={t('locate')} onClick={() => void locate()}>
-                <Crosshair weight="bold" aria-hidden="true" />
-              </IconButton>
+              {locateButton}
             </div>
             <p role="alert" className={styles.problem}>
               {locationProblem}
             </p>
-            <FiltersDialog
-              active={active}
-              // It follows a colon.
-              result={title.charAt(0).toLowerCase() + title.slice(1)}
-              onClear={clearFilters}
-            >
+            {/* What people filter by most is in sight; the rest is behind the first one. */}
+            <div className={styles.chips}>
+              <FiltersDialog
+                active={active}
+                // It follows a colon.
+                result={title.charAt(0).toLowerCase() + title.slice(1)}
+                onClear={clearFilters}
+              >
+                {narrowing}
+                <Legend open />
+              </FiltersDialog>
               {filters}
-              {narrowing}
-            </FiltersDialog>
+            </div>
           </div>
           <BottomSheet title={title} snap={snap} onSnapChange={setSnap} onCoverChange={setCover}>
             {list}

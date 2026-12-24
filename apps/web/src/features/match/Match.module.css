@@ -2,6 +2,13 @@
   display: grid;
   gap: var(--space-3);
   min-width: 0;
+  container-type: inline-size;
+}
+
+/* One thing after another, until the photos and the reasons fit side by side. */
+.sides,
+.reasons {
+  display: contents;
 }
 
 .title {
@@ -69,4 +76,40 @@ h2.title {
   background: var(--color-soft);
   font: var(--type-data);
   font-weight: 700;
+}
+
+@container (min-width: 760px) {
+  .sides {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(26px, 4cqw, 72px);
+    margin-top: var(--space-3);
+  }
+
+  .reasons {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .photos > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
+  }
+
+  .photos > .lonely {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 260px;
+  }
+
+  .lonely > span {
+    height: 460px;
+  }
+
+  .pinned {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
 }

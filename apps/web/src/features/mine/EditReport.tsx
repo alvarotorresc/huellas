@@ -111,40 +111,44 @@ export function EditReport({ report, onSaved, onBack }: Props) {
     <>
       <TopBar onBack={onBack} />
       <Question title={t('editTitle', { name })} />
-      <div className={styles.body}>
-        <PhotoManager
-          photos={report.photos}
-          name={name}
-          onChange={(photos: PhotoDto[]) => onSaved({ ...report, photos })}
-          actions={{
-            add: (photo, focal, key) => addReportPhoto(report.id, photo, focal, key),
-            focus: (photoId, focal) => updateReportPhoto(report.id, photoId, focal),
-            remove: (photoId) => deleteReportPhoto(report.id, photoId),
-          }}
-        />
-        <AnimalFields
-          value={values}
-          fixedSpecies
-          onChange={(changes) => {
-            setDone(undefined);
-            setValues((old) => ({ ...old, ...changes }));
-          }}
-        />
-      </div>
-      <PlaceFields
-        value={place}
-        onChange={(changes) => {
-          setDone(undefined);
-          setPlace((old) => ({ ...old, ...changes }));
-        }}
-        choices={['now', 'hour', 'other']}
-        mapLabel={t('placeMapLabel')}
-        whenLabel={t('lostWhen')}
-        choiceLabels={{ other: t('otherTime') }}
-        note={t('zoneNote')}
-      />
-      <div className={styles.body}>
-        <OwnerPhoneSetting report={report} onSaved={onSaved} />
+      <div className={styles.halves}>
+        <div className={styles.body}>
+          <PhotoManager
+            photos={report.photos}
+            name={name}
+            onChange={(photos: PhotoDto[]) => onSaved({ ...report, photos })}
+            actions={{
+              add: (photo, focal, key) => addReportPhoto(report.id, photo, focal, key),
+              focus: (photoId, focal) => updateReportPhoto(report.id, photoId, focal),
+              remove: (photoId) => deleteReportPhoto(report.id, photoId),
+            }}
+          />
+          <AnimalFields
+            value={values}
+            fixedSpecies
+            onChange={(changes) => {
+              setDone(undefined);
+              setValues((old) => ({ ...old, ...changes }));
+            }}
+          />
+        </div>
+        <div>
+          <PlaceFields
+            value={place}
+            onChange={(changes) => {
+              setDone(undefined);
+              setPlace((old) => ({ ...old, ...changes }));
+            }}
+            choices={['now', 'hour', 'other']}
+            mapLabel={t('placeMapLabel')}
+            whenLabel={t('lostWhen')}
+            choiceLabels={{ other: t('otherTime') }}
+            note={t('zoneNote')}
+          />
+          <div className={styles.body}>
+            <OwnerPhoneSetting report={report} onSaved={onSaved} />
+          </div>
+        </div>
       </div>
       <div className={styles.bottom}>
         <p role="alert" className={styles.error}>

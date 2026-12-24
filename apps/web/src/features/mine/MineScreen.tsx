@@ -4,16 +4,20 @@
 // details and the way to close it. Each is told apart by the address, so that the
 // back button works and the packaged app needs no more pages.
 import type { OwnerLostReport } from '@huellas/shared';
+import { Bell, CheckCircle, PencilSimple, Phone, Printer } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { ButtonLink } from '../../ui/Button';
 import { OfflineBanner, ErrorState, LoadingList } from '../../ui/States';
-import { Block, Question } from '../../ui/Block';
+import { PageHead } from '../../ui/PageHead';
+import { SignedOut } from '../account/SignedOut';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
 import { FlowFrame } from '../shell/FlowFrame';
 import { Shell } from '../shell/Shell';
+import { WholeFrame } from '../shell/WholeFrame';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useOnline } from '../shell/useMedia';
@@ -22,6 +26,7 @@ import { CameHome } from './CameHome';
 import { ClosedQuietly } from './ClosedQuietly';
 import { EditReport } from './EditReport';
 import { MatchScreen } from './MatchScreen';
+import { MineExample } from './MineExample';
 import styles from './Mine.module.css';
 import { Overview } from './Overview';
 import { keepMyReport, summaryOf } from './useMyReport';
@@ -51,7 +56,7 @@ export function MineScreen() {
   const replaceReport = (next: OwnerLostReport) =>
     list.set(list.data!.map((each) => (each.id === next.id ? next : each)));
 
-  const frame = (children: React.ReactNode, current = true) => (
+  const frame = (children: ReactNode, current = true) => (
     <Shell current={current ? 'mine' : undefined}>
       {!online && <OfflineBanner />}
       {children}
@@ -60,15 +65,34 @@ export function MineScreen() {
 
   if (session === null) {
     return frame(
-      <>
-        <Block className={styles.header}>
-          <Question title={t('signInTitle')}>{t('signInLead')}</Question>
-        </Block>
-        <div className={styles.body}>
-          {/* The link of the email comes back to the same report. */}
-          <SignIn returnTo={params.size ? `${routes.mine}?${params.toString()}` : routes.mine} />
-        </div>
-      </>,
+      <SignedOut
+        title={t('title')}
+        lead={t('why')}
+        example={<MineExample />}
+        lively
+        gains={{
+          title: t('gainsTitle'),
+          items: [
+            { icon: Bell, tone: 'amber', text: t('gains.see') },
+            { icon: Phone, text: t('gains.phone') },
+            { icon: PencilSimple, text: t('gains.edit') },
+            { icon: Printer, text: t('gains.poster') },
+            { icon: CheckCircle, tone: 'green', text: t('gains.close') },
+          ],
+        }}
+        steps={[t('steps.publish'), t('steps.email'), t('steps.enter')]}
+        returning={params.size > 0}
+      >
+        <h3>{t('notYet')}</h3>
+        <ButtonLink href={routes.lost}>{t('lost')}</ButtonLink>
+        <h3>{t('already')}</h3>
+        {/* The link of the email comes back to the same report. */}
+        <SignIn
+          returnTo={params.size ? `${routes.mine}?${params.toString()}` : routes.mine}
+          note={t('sameEmail')}
+          quiet
+        />
+      </SignedOut>,
     );
   }
   if (list.error && !list.data) {
@@ -86,12 +110,14 @@ export function MineScreen() {
   if (!report) {
     return frame(
       <>
-        <Block className={styles.header}>
-          <Question title={t('noneTitle')}>{t('noneLead')}</Question>
-        </Block>
-        <div className={styles.body}>
-          <ButtonLink href={routes.lost}>{t('lost')}</ButtonLink>
-          <ButtonLink variant="secondary" href={routes.animals}>
+        <PageHead title={t('title')}>
+          <strong>{t('noneTitle')}</strong> {t('noneLead')}
+        </PageHead>
+        <div className={styles.none}>
+          <ButtonLink inline href={routes.lost}>
+            {t('lost')}
+          </ButtonLink>
+          <ButtonLink inline variant="secondary" href={routes.animals}>
             {t('animals')}
           </ButtonLink>
         </div>
@@ -113,12 +139,14 @@ export function MineScreen() {
   }
 
   if (params.has('close')) {
+    const other = params.get('close') === 'other';
+    const Around = other ? FlowFrame : WholeFrame;
     return (
-      <FlowFrame>
+      <Around>
         <CloseReport
           report={report}
           matches={matches.data ?? []}
-          other={params.get('close') === 'other'}
+          other={other}
           onOther={() => router.push(at('&close=other'))}
           onKeep={() => router.push(at(''))}
           onClosed={(closed) => {
@@ -128,22 +156,22 @@ export function MineScreen() {
             router.replace(at(''));
           }}
         />
-      </FlowFrame>
+      </Around>
     );
   }
 
   if (params.has('edit')) {
     return (
-      <FlowFrame>
+      <WholeFrame>
         <EditReport report={report} onSaved={replaceReport} onBack={() => router.push(at(''))} />
-      </FlowFrame>
+      </WholeFrame>
     );
   }
 
   const matchId = params.get('match');
   if (matchId) {
     return (
-      <FlowFrame>
+      <WholeFrame>
         <MatchScreen
           report={report}
           matches={matches.data}
@@ -155,7 +183,7 @@ export function MineScreen() {
           onClose={() => router.push(at('&close=1'))}
           at={at}
         />
-      </FlowFrame>
+      </WholeFrame>
     );
   }
 

@@ -6,13 +6,13 @@ import { useState } from 'react';
 import { chipOf, commentProblem } from '../../drafts/payload';
 import type { SightingDraft } from '../../drafts/sighting-draft';
 import { Button } from '../../ui/Button';
-import { FacePointPicker } from '../../ui/FacePointPicker';
+import { FACE_GUESS } from '../../ui/focal';
 import { Switch } from '../../ui/Switch';
 import { TextField } from '../../ui/TextField';
+import { FaceField } from './FaceField';
 import { PhotoInput } from './PhotoInput';
-import { FACE_GUESS } from '../../ui/focal';
-import { StepHead } from '../shell/FlowFrame';
 import styles from './Sighting.module.css';
+import { StepForm } from './StepForm';
 import { Traits } from './Traits';
 
 interface Props {
@@ -24,21 +24,31 @@ interface Props {
 
 export function StepPhoto({ draft, update, onBack, onNext }: Props) {
   const t = useTranslations('sighting');
+  const flow = useTranslations('flow');
   const { photo, comment, chipNumber } = draft;
   const badComment = commentProblem(comment);
   const badChip = chipNumber.trim() !== '' && !chipOf(chipNumber);
   const [preparing, setPreparing] = useState(false);
+  const empty = !photo && draft.colors.length === 0;
 
   return (
-    <>
-      <StepHead title={t('step3')} onBack={onBack}>
-        {t('step3Lead')}
-      </StepHead>
+    <StepForm
+      title={t('step3')}
+      lead={t('step3Lead')}
+      onBack={onBack}
+      onNext={() => {
+        if (!badComment && !badChip && !preparing) onNext();
+      }}
+      action={
+        <Button type="submit" loading={preparing}>
+          {empty ? t('nextWithout') : flow('next')}
+        </Button>
+      }
+    >
       <div className={styles.body}>
         {photo ? (
-          <>
-            <h2 className={styles.faceTitle}>{t('face')}</h2>
-            <FacePointPicker
+          <div className={styles.photo}>
+            <FaceField
               src={photo.dataUrl}
               name={t('faceName')}
               value={photo.focal}
@@ -51,21 +61,25 @@ export function StepPhoto({ draft, update, onBack, onNext }: Props) {
               onChange={(sensitive) => update({ photo: { ...photo, sensitive } })}
             />
             <Button
-              variant="text"
+              variant="secondary"
+              inline
+              small
               icon={<Trash weight="bold" aria-hidden="true" />}
               onClick={() => update({ photo: undefined })}
             >
               {t('removePhoto')}
             </Button>
-          </>
+          </div>
         ) : (
           <PhotoInput
+            large
             onPreparing={setPreparing}
             onPhoto={(dataUrl) =>
               update({ photo: { dataUrl, focal: FACE_GUESS, sensitive: false } })
             }
           />
         )}
+        <Traits value={draft} onChange={update} essentials plain moreLabel={t('moreSeen')} />
         <TextField
           multiline
           label={t('comment')}
@@ -75,7 +89,6 @@ export function StepPhoto({ draft, update, onBack, onNext }: Props) {
           error={badComment ? t('commentContact') : undefined}
           onChange={(event) => update({ comment: event.target.value })}
         />
-        <Traits value={draft} onChange={update} />
         {draft.inCustody && (
           <TextField
             label={t('chip')}
@@ -87,16 +100,6 @@ export function StepPhoto({ draft, update, onBack, onNext }: Props) {
           />
         )}
       </div>
-      <div className={styles.bottom}>
-        <Button
-          loading={preparing}
-          onClick={() => {
-            if (!badComment && !badChip) onNext();
-          }}
-        >
-          {t('next')}
-        </Button>
-      </div>
-    </>
+    </StepForm>
   );
 }

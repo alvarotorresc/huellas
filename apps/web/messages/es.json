@@ -175,7 +175,8 @@
     "marker": "{kind, select, lost {Perdido} seen {Visto} other {Encontrado}}: {name}. Zona aproximada",
     "cluster": "{count, plural, one {# animal en esta zona. Acercar} other {# animales en esta zona. Acercar}}",
     "canaries": "Canarias",
-    "canariesCount": "{count, plural, one {# animal. Ir a Canarias} other {# animales. Ir a Canarias}}"
+    "canariesCount": "{count, plural, one {# animal. Ir a Canarias} other {# animales. Ir a Canarias}}",
+    "shelters": "{count, plural, one {# protectora en esta zona. Acercar} other {# protectoras en esta zona. Acercar}}"
   },
   "shell": {
     "home": "Inicio",
@@ -280,7 +281,28 @@
     "step": "Paso {step} de {total}",
     "last": "Último paso",
     "done": ", hecho",
-    "doneChange": ", hecho. Cambiar"
+    "doneChange": ", hecho. Cambiar",
+    "back": "Atrás",
+    "next": "Seguir",
+    "recovered": "Hemos recuperado lo que llevabas.",
+    "restart": "Empezar de nuevo",
+    "speciesMissing": "Elige perro o gato.",
+    "face": "Toca su cara en la foto",
+    "faceLead": "Así sale centrada en el mapa, en la lista y en el cartel. Con el teclado, usa las flechas.",
+    "preview": "Así va quedando",
+    "photoAlt": "La foto que has puesto",
+    "zone": "La zona que has marcado",
+    "missing": {
+      "photo": "Aquí irá su foto",
+      "name": "Su nombre",
+      "species": "Perro o gato",
+      "looks": "Cómo es",
+      "place": "Por dónde",
+      "time": "Cuándo"
+    },
+    "hidden": "Esto no sale en la web",
+    "hiddenPlace": "El sitio exacto: sale una zona de 500 m.",
+    "hiddenChip": "El número de chip entero: salen las cuatro últimas cifras."
   },
   "help": {
     "title": "¿En qué te ayudamos?",
@@ -350,7 +372,7 @@
     "mineOpen": "Ver sus avisos",
     "mineOthers": "{count, plural, one {Tienes otro anuncio abierto.} other {Tienes otros # anuncios abiertos.}}",
     "draftTitle": "El anuncio de {name} está a medias",
-    "draftBody": "Lo que pusiste está guardado en este móvil.",
+    "draftBody": "Lo que pusiste está guardado en este dispositivo.",
     "draftGoOn": "Seguir donde lo dejé",
     "yourAnimal": "tu animal",
     "authError": "No hemos podido entrar con Google. Prueba otra vez o usa tu correo.",
@@ -489,7 +511,7 @@
   },
   "explore": {
     "title": "Mapa de animales",
-    "search": "Dirección o código del cartel",
+    "search": "Ciudad, calle o código de un cartel",
     "searchPlaceholder": "Calle, ciudad o código",
     "openCode": "Abrir el anuncio {code}",
     "filters": "Filtros",
@@ -514,7 +536,7 @@
     "searching": "Mirando esta zona…",
     "more": "Ver más",
     "loadingMore": "Cargando…",
-    "emptyBody": "Mueve el mapa o quita algún filtro.",
+    "emptyBody": "Mueve o aleja el mapa, o quita algún filtro. Si has visto uno, <link>avisa</link>: es un minuto.",
     "errorTitle": "No hemos podido cargar la lista",
     "retry": "Volver a intentarlo",
     "locate": "Mi ubicación",
@@ -525,7 +547,16 @@
     "filtersOn": "{count, plural, one {Filtros: # puesto} other {Filtros: # puestos}}",
     "show": "Ver: {result}",
     "clear": "Quitar los filtros",
-    "seen": "Lo he visto"
+    "seen": "Lo he visto",
+    "lead": "Perdidos, encontrados y vistos en España.",
+    "narrow": "Fecha y distancia",
+    "legend": "Qué significa cada color",
+    "meaning": {
+      "lost": "Su familia lo está buscando.",
+      "in_custody": "Alguien lo tiene y busca a su familia.",
+      "seen": "Alguien lo ha visto suelto por la calle."
+    },
+    "approximate": "El sitio es siempre aproximado."
   },
   "sightingView": {
     "seen": "Visto el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
@@ -551,7 +582,18 @@
     "noCollar": "Sin collar.",
     "marks": "Señas: {list}.",
     "unnamed": "{kind, select, LOST {{noun} {sex, select, female {perdida} other {perdido}}} SEEN {{noun} {sex, select, female {vista} other {visto}}} other {{noun} {sex, select, female {encontrada} other {encontrado}}}}",
-    "collarMany": "Con collar de varios colores."
+    "collarMany": "Con collar de varios colores.",
+    "trait": {
+      "what": "Qué es",
+      "size": "Tamaño",
+      "color": "Color",
+      "coat": "Pelo",
+      "collar": "Collar",
+      "marks": "Señas",
+      "chip": "Chip",
+      "noCollar": "No llevaba",
+      "someCollar": "Sí"
+    }
   },
   "when": {
     "today": "Hoy, {time}",
@@ -563,8 +605,7 @@
     "lostTitleUnnamed": "¿Has visto a {species, select, DOG {este perro} other {este gato}}?",
     "lostLine": "Se perdió el {day} {oneOClock, select, one {a la} other {a las}} {time} por {area}.",
     "lostLineNoArea": "Se perdió el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
-    "zone": "Zona aproximada. No es el punto exacto.",
-    "zoneArea": "Se perdió por {area}. La zona es aproximada, nunca el punto exacto.",
+    "zone": "Es una zona de 500 metros a la redonda. El punto exacto no se publica.",
     "mapLabel": "Zona aproximada de la pérdida",
     "seen": "Lo he visto",
     "showPhone": "Mostrar teléfono",
@@ -572,13 +613,13 @@
     "call": "Llamar al {phone}",
     "phoneUnavailable": "El teléfono no está disponible ahora. Avisa con «Lo he visto».",
     "needsScript": "Para ver el teléfono hace falta activar JavaScript.",
-    "noAccount": "Para avisar no hace falta cuenta.",
+    "noAccount": "Para avisar no hace falta cuenta. Tardas un minuto.",
     "share": "Compartir",
     "whatsapp": "Enviar por WhatsApp",
     "copied": "Enlace copiado.",
     "copyFailed": "No hemos podido copiar el enlace. Está en la barra del navegador.",
     "poster": "Imprimir el cartel",
-    "code": "Código {code}",
+    "code": "Código del anuncio: {code}",
     "chip": "Lleva chip. El número termina en {digits}.",
     "photoAlt": "Foto de {name}",
     "photos": "Fotos de {name}",
@@ -594,7 +635,27 @@
     "metaTitle": "¿Has visto a {name}? Se perdió por {area}",
     "metaTitleNoArea": "¿Has visto a {name}? Se ha perdido",
     "metaDescription": "{summary}. {line} Si lo ves, avisa sin cuenta.",
-    "metaClosed": "Este anuncio se ha cerrado."
+    "metaClosed": "Este anuncio se ha cerrado.",
+    "toMap": "Volver al mapa",
+    "holding": "{sex, select, female {La tengo} other {Lo tengo}} conmigo",
+    "recognise": "Cómo {sex, select, female {reconocerla} other {reconocerlo}}",
+    "scams": "Cómo reconocer un engaño",
+    "whereTitle": "Por dónde se perdió",
+    "ifSeenTitle": "Si ves a {name}",
+    "ifSeenUnnamed": "Si {sex, select, female {la} other {lo}} ves",
+    "ifSeen": {
+      "calm": "No corras detrás",
+      "calmBody": "Un animal asustado huye. Agáchate, háblale bajo y deja que se acerque.",
+      "photo": "Haz una foto",
+      "photoBody": "Aunque salga movida. Sirve para saber si es {sex, select, female {ella} other {él}}.",
+      "tell": "Avisa aquí",
+      "tellBody": "Dónde y a qué hora. A su familia le llega al momento."
+    },
+    "passOn": "Pásalo",
+    "chipValue": "Lleva chip. El número termina en {digits}",
+    "showPhoto": "Foto {index} de {total}",
+    "nearby": "Otros animales cerca",
+    "seeMap": "Ver el mapa"
   },
   "poster": {
     "lost": "{sex, select, female {PERDIDA} other {PERDIDO}}",
@@ -606,32 +667,33 @@
     "mono": "En blanco y negro",
     "version": "Versión del cartel",
     "print": "Imprimir",
-    "hint": "Elige papel A4. En el móvil puedes guardarlo como PDF y llevarlo a una copistería.",
+    "hint": "En el móvil puedes guardarlo como PDF y llevarlo a una copistería.",
     "back": "Volver al anuncio",
     "closedTitle": "Este anuncio ya no tiene cartel",
     "closedBody": "Solo se puede imprimir mientras el anuncio está abierto.",
-    "title": "Cartel de {name}"
+    "title": "Cartel de {name}",
+    "heading": "El cartel, para imprimir",
+    "lead": "Una hoja A4. Ponlo en los cruces de alrededor, a la altura de los ojos.",
+    "how": "Cómo poner carteles"
   },
   "sighting": {
-    "about": "Sobre {name}",
-    "step1": "¿Lo tienes contigo?",
-    "species": "¿Qué animal es?",
-    "pickSpecies": "Elige perro o gato para seguir.",
-    "noTitle": "No, lo he visto suelto",
-    "noDetail": "Contar dónde y cuándo ya ayuda.",
-    "yesTitle": "Sí, está conmigo",
-    "yesDetail": "Te pediremos un teléfono o un correo para poder devolverlo.",
+    "about": "Vas a avisar a la familia de {name}.",
+    "species": "¿Perro o gato?",
+    "noTitle": "No, he visto un animal suelto",
+    "noDetail": "Contar dónde y a qué hora ya ayuda, aunque no tengas foto.",
+    "yesTitle": "Sí, he encontrado un animal",
+    "yesDetail": "Está conmigo o lo tengo a salvo. Te pediremos un teléfono o un correo para que su familia te encuentre.",
     "step2": "¿Dónde y cuándo?",
-    "here": "Aquí: usar mi ubicación",
+    "here": "Estoy aquí",
     "placeHere": "Donde estás ahora",
     "placeMap": "El centro del círculo",
-    "placeMissing": "Falta decir dónde: usa tu ubicación, escribe la calle o márcalo en el mapa.",
+    "placeMissing": "Falta decir dónde: escribe la calle y elígela en la lista, o pulsa «Estoy aquí».",
     "moveMap": "Mueve el mapa hasta el sitio y acércalo.",
     "byHand": "Marcarlo en el mapa",
     "adjustMap": "Si fue en otro sitio, mueve el mapa.",
     "mapLabel": "Mapa para marcar dónde lo viste",
     "zoneNote": "Se publica una zona de 500 m, nunca el punto exacto.",
-    "when": "¿Cuándo?",
+    "when": "¿Cuándo fue?",
     "time": {
       "now": "Ahora mismo",
       "tenMinutes": "Hace 10 minutos",
@@ -641,14 +703,13 @@
     "dateTime": "Día y hora",
     "dateMissing": "Pon el día y la hora en que lo viste.",
     "dateFuture": "Esa hora todavía no ha llegado.",
-    "step3": "¿Tienes una foto?",
-    "step3Lead": "Si no la hay, no pasa nada.",
+    "step3": "Una foto y cómo es",
+    "step3Lead": "Si no tienes foto, no pasa nada. Marca solo lo que recuerdes.",
     "takePhoto": "Hacer o elegir una foto",
     "takeDetail": "Aunque salga movida.",
     "preparing": "Preparando la foto…",
     "photoFailed": "No podemos leer esa foto. Prueba con otra en JPEG o PNG.",
     "removePhoto": "Quitar la foto",
-    "face": "Toca su cara",
     "faceName": "este animal",
     "sensitive": "La foto puede ser desagradable",
     "sensitiveDetail": "Se verá tapada hasta que alguien pida verla.",
@@ -663,9 +724,8 @@
     "collarColor": "Color del collar",
     "chip": "Número de chip, si lo han leído",
     "chipInvalid": "Revisa el número de chip: tiene 15 cifras, y los antiguos 9 o 10.",
-    "next": "Seguir",
     "step4": "¿Quieres dejar un contacto?",
-    "step4Custody": "¿Cómo te localizan?",
+    "step4Custody": "¿Cómo te encuentra su familia?",
     "phone": "Teléfono (opcional)",
     "phoneRequired": "Teléfono",
     "email": "Correo (opcional)",
@@ -683,11 +743,9 @@
     "send": "Enviar el aviso",
     "sending": "Enviando…",
     "offline": "Sin conexión. Tu borrador está guardado y lo enviaremos cuando vuelva la señal, si dejas esta página abierta.",
-    "recovered": "Hemos recuperado lo que llevabas.",
-    "restart": "Empezar de nuevo",
     "notSaved": "Este navegador no guarda borradores: no cierres la página hasta enviarlo.",
     "failTitle": "El aviso no se ha enviado",
-    "failKept": "Lo que has puesto está guardado en este móvil.",
+    "failKept": "Lo que has puesto está guardado en este dispositivo.",
     "failUncertain": "No sabemos si ha llegado. Al volver a intentarlo no se publica dos veces.",
     "retry": "Volver a intentarlo",
     "review": "Revisar los datos",
@@ -698,13 +756,13 @@
     "sendWithoutPhoto": "Enviar sin la foto",
     "discard": "No hace falta",
     "candidates": "¿Es alguno de estos?",
-    "candidatesLead": "Tu aviso ya está enviado. Si te suena uno, su familia se entera ahora.",
+    "candidatesLead": "Se han perdido hace poco. Tu aviso ya está enviado: si crees que es uno, su familia se entera ahora.",
     "seeMore": "Ver más",
     "score": "{score} % de parecido",
     "pick": "Creo que es {name}",
     "picking": "Avisando…",
     "picked": "Ya se lo hemos dicho a su familia.",
-    "none": "Ninguno me suena",
+    "none": "Ninguno se parece",
     "finish": "Terminar",
     "notLinked": {
       "SPECIES": "El anuncio que abriste es de otra especie, así que tu aviso va por su cuenta.",
@@ -712,7 +770,7 @@
       "TOO_FAR": "Lo viste demasiado lejos de donde se perdió, así que tu aviso va por su cuenta.",
       "LOW_SCORE": "Los datos no se parecen bastante, así que tu aviso va por su cuenta."
     },
-    "thanks": "Gracias",
+    "thanks": "Gracias por avisar",
     "thanksBody": "Tu aviso ya sale en el mapa. Lo verá quien busque un animal por esta zona.",
     "thanksLinked": "La familia ya tiene tu aviso.",
     "expires": "Si nadie lo relaciona con su animal, se quita solo el {date}.",
@@ -726,17 +784,66 @@
     "change": "Cambiar",
     "needsScript": "Para avisar hace falta activar JavaScript en el navegador.",
     "takenLink": "Si lo llevas a una protectora, dilo aquí",
-    "flowTitle": "Avisar de un animal",
-    "flowLead": "Gracias por avisar. Son cuatro pasos y no hace falta cuenta.",
+    "flowTitle": {
+      "any": "Avisar de un animal",
+      "found": "He encontrado un animal",
+      "seen": "He visto un animal"
+    },
+    "flowLead": {
+      "any": "Gracias por avisar. No hace falta cuenta.",
+      "found": "Gracias por cuidarlo. Son cuatro pasos y no hace falta cuenta.",
+      "seen": "Gracias por avisar. Son cuatro pasos y no hace falta cuenta."
+    },
     "steps": {
       "animal": "Qué animal es",
       "place": "Dónde y cuándo",
       "photo": "Foto y señas",
       "contact": "Tu contacto"
     },
-    "helpTitle": "Aunque no estés seguro",
-    "helpBody": "Avisa igual. Si no se ha perdido, no pasa nada. Si se ha perdido, puede ser la única pista.",
-    "helpMore": "Qué hacer si lo tienes contigo"
+    "helpMore": "Qué hacer si lo tienes contigo",
+    "aboutBack": "Volver a su anuncio",
+    "kind": "¿Lo tienes contigo?",
+    "kindLead": "Avisar es gratis, no hace falta cuenta y se tarda un minuto.",
+    "own": "¿El que se ha perdido es el tuyo?",
+    "ownLink": "Publica su anuncio",
+    "animalFound": "¿Qué animal has encontrado?",
+    "animalSeen": "¿Qué animal has visto?",
+    "switch": {
+      "found": {
+        "question": "¿No lo tienes contigo?",
+        "answer": "Solo lo he visto"
+      },
+      "seen": {
+        "question": "¿Lo tienes contigo?",
+        "answer": "Lo he encontrado"
+      }
+    },
+    "whereFound": "¿Dónde lo encontraste?",
+    "whereSeen": "¿Dónde lo viste?",
+    "whereHint": "Escribe la calle y la ciudad y elígela en la lista. Si es donde estás ahora, pulsa «Estoy aquí».",
+    "nextWithout": "Seguir sin foto",
+    "moreSeen": "Añadir pelo, sexo, collar y señas",
+    "zones": "Que me avisen si se pierde otro cerca",
+    "hiddenContact": "Tu teléfono y tu correo: solo para su familia, si dice que es su animal.",
+    "hiddenCurrent": "Dónde lo tienes ahora.",
+    "help": {
+      "animal": {
+        "title": "Aunque no estés seguro",
+        "body": "Avisa igual. Si no se ha perdido, no pasa nada. Si se ha perdido, puede ser la única pista."
+      },
+      "place": {
+        "title": "Basta con acercarse",
+        "body": "La calle o la plaza valen. Se publica una zona de 500 metros a la redonda, nunca el punto exacto."
+      },
+      "photo": {
+        "title": "Una foto movida también sirve",
+        "body": "Se ve el tamaño, el color y si lleva collar. Si no hay foto, sigue sin ella."
+      },
+      "contact": {
+        "title": "Quién ve tu contacto",
+        "body": "Solo la familia que diga que es su animal. No sale en la web ni en el mapa."
+      }
+    }
   },
   "manage": {
     "title": "Tu aviso",
@@ -809,7 +916,13 @@
       "date": "Pon el día y la hora.",
       "future": "Esa hora todavía no ha llegado."
     },
-    "published": "El sitio que publicaste"
+    "published": "El sitio que publicaste",
+    "lead": "Corrígelo, di si sigue contigo o ciérralo. Lo que cambias se ve en la web en cuanto lo guardas.",
+    "preview": "Así queda en la web",
+    "sectionPhoto": "Su foto",
+    "sectionPlace": "Dónde y cuándo",
+    "sectionDetails": "Lo que has contado",
+    "sectionClose": "¿Ya no hace falta?"
   },
   "errors": {
     "OFFLINE": "Sin conexión.",
@@ -818,8 +931,8 @@
     "BAD_RESPONSE": "Ha llegado una respuesta que no entendemos. Recarga la página."
   },
   "account": {
-    "title": "Tu cuenta",
-    "why": "Para publicar y seguir tu anuncio.",
+    "title": "Mi cuenta",
+    "why": "La cuenta es tu correo y nada más. Sirve para recibir avisos y para que solo tú puedas cambiar lo tuyo.",
     "email": "Tu correo",
     "noPassword": "Sin contraseña. Te mandamos un código.",
     "emailInvalid": "Revisa el correo.",
@@ -828,7 +941,7 @@
     "google": "Entrar con Google",
     "codeSent": "Te hemos mandado un código a {email}.",
     "linkSent": "Te hemos mandado un enlace a {email}.",
-    "linkHint": "Ábrelo en este móvil. Esta pantalla sigue sola en cuanto entres.",
+    "linkHint": "Ábrelo en este dispositivo. Esta pantalla sigue sola en cuanto entres.",
     "orLink": "También vale tocar el enlace del correo. Si no llega, mira en el correo no deseado.",
     "code": "Código de 6 cifras",
     "checking": "Comprobando…",
@@ -865,16 +978,41 @@
     "places": "Tus cosas",
     "place": {
       "zones": "Mis zonas",
-      "saved": "Guardados",
+      "saved": "Mis guardados",
       "shelters": "Protectoras",
-      "panel": "Panel de protectora",
-      "admin": "Administración"
+      "panel": "Mi protectora",
+      "admin": "Administración",
+      "mine": "Mi anuncio",
+      "animals": "Mis animales"
     },
-    "deleteBrought": "De los animales que llevaste a una protectora se borran tus fotos, tu comentario, las señas y el chip."
+    "deleteBrought": "De los animales que llevaste a una protectora se borran tus fotos, tu comentario, las señas y el chip.",
+    "enterTitle": "Entrar en mi cuenta",
+    "gainsTitle": "Cuándo hace falta y cuándo no",
+    "gains": {
+      "needed": "Hace falta para publicar que se ha perdido tu animal, guardar su ficha y recibir avisos de tu zona",
+      "free": "No hace falta para avisar de un animal encontrado o visto, mirar el mapa ni escribir a una protectora",
+      "erase": "La borras cuando quieras, desde aquí"
+    },
+    "steps": {
+      "email": "Escribes tu correo",
+      "code": "Te llega un código de seis cifras",
+      "enter": "Lo pones aquí, y dentro"
+    },
+    "emailNote": "Si es la primera vez, la cuenta se crea sola.",
+    "tryPlaces": "Pulsa en cualquiera para ver qué hay dentro.",
+    "detail": {
+      "mine": "Los avisos que te llegan",
+      "animals": "Su ficha, por si un día se pierde",
+      "zones": "Que te avisemos si se pierde uno cerca",
+      "saved": "Los anuncios que quieres tener a mano",
+      "shelters": "Para adoptar, ayudar o llevar un animal",
+      "panel": "Si llevas una, publica desde aquí",
+      "admin": "La cola de lo que hay que revisar"
+    }
   },
   "animals": {
     "title": "Mis animales",
-    "why": "Con la ficha hecha, avisar de que se ha perdido son dos toques.",
+    "why": "La ficha de tu perro o tu gato, hecha con calma. Si un día se pierde, publicas el anuncio en dos toques.",
     "add": "Añadir un animal",
     "empty": "Todavía no tienes ninguna ficha.",
     "loading": "Buscando tus fichas…",
@@ -928,7 +1066,31 @@
     "back": "{name} ha vuelto a casa",
     "backExplain": "Su ficha vuelve a «en casa». Los anuncios anteriores no cambian.",
     "backConfirm": "Sí, ha vuelto",
-    "backCancel": "Todavía no"
+    "backCancel": "Todavía no",
+    "gainsTitle": "Por qué hacerla ahora",
+    "gains": {
+      "calm": "El día que pasa estás nervioso y no te acuerdas de nada. Así ya está escrito",
+      "photo": "Tienes una buena foto a mano, no la primera que encuentres",
+      "private": "Solo la ves tú. No sale en ningún sitio si no se pierde",
+      "adopted": "Si adoptas en una protectora, te pasan la ficha ya hecha"
+    },
+    "steps": {
+      "enter": "Entras con tu correo",
+      "fill": "Pones una foto y cómo es",
+      "save": "La guardas, y ya está"
+    },
+    "emailNote": "Para guardar la ficha y que solo la veas tú.",
+    "atHome": "En casa",
+    "example": {
+      "what": "Cómo es",
+      "whatValue": "Perro mediano, canela, con la punta de la cola blanca",
+      "marks": "Señas",
+      "marksValue": "Cojea de una pata de atrás",
+      "chip": "Chip",
+      "chipValue": "Guardado. Entero solo lo ves tú",
+      "lost": "Con la ficha hecha, solo te preguntamos dónde y cuándo.",
+      "pressed": "Aquí te preguntaríamos dónde y cuándo. Lo demás saldría de la ficha."
+    }
   },
   "loss": {
     "opening": "Un momento…",
@@ -937,30 +1099,21 @@
     "alreadyOpen": "Ya tiene un anuncio abierto",
     "otherAnimal": "Es otro animal",
     "species": "¿Qué animal se ha perdido?",
-    "speciesLead": "Vamos paso a paso. Todo se guarda en este móvil.",
-    "dog": "Un perro",
-    "cat": "Un gato",
     "haveProfile": "Ya tengo su ficha: entrar",
-    "photo": "Una foto suya",
-    "photoLead": "Vale una vieja del móvil. Hace falta una para publicar.",
+    "photo": "Una foto de {name}",
     "takePhoto": "Elegir o hacer una foto",
-    "face": "Toca su cara",
-    "faceLead": "Así saldrá centrada en el mapa, en la lista y en el cartel.",
-    "otherPhoto": "Usar otra foto",
-    "next": "Seguir",
-    "traits": "¿Cómo se le reconoce?",
-    "traitsLead": "El color y el tamaño hacen falta. Lo demás ayuda.",
-    "traitsMissing": "Elige al menos un color y el tamaño.",
+    "otherPhoto": "Cambiar la foto",
+    "traits": "¿Cómo es {name}?",
     "yourAnimal": "tu animal",
     "where": "¿Por dónde se perdió {name}?",
     "mapLabel": "Mapa para marcar dónde se perdió",
     "when": "¿Cuándo viste a {name} por última vez?",
     "zoneNote": "Se publica una zona de 500 m, nunca el punto exacto.",
     "callMe": "Que puedan llamarme",
-    "callMeDetail": "Quien vea el anuncio podrá pedir tu número.",
+    "callMeDetail": "Tu número solo aparece si alguien lo pide con un botón. Lo quitas cuando quieras.",
     "phone": "Tu teléfono",
     "phoneInvalid": "Revisa el teléfono: nueve cifras, o con el prefijo del país.",
-    "placeMissing": "Falta decir dónde: usa tu ubicación, escribe la calle o márcalo en el mapa.",
+    "placeMissing": "Falta decir dónde: escribe la calle y elígela en la lista, o pulsa «Estoy aquí».",
     "timeMissing": "Falta decir cuándo lo viste por última vez.",
     "dateMissing": "Pon el día y la hora.",
     "dateFuture": "Esa hora todavía no ha llegado.",
@@ -972,26 +1125,24 @@
       "details": "Guardando dónde y cuándo…",
       "publish": "Publicando…"
     },
-    "accountTitle": "Para publicar, tu correo",
-    "accountLead": "Lo que has puesto está guardado. Con el código, se publica.",
+    "accountTitle": "Tu correo, para publicar",
+    "accountLead": "Ya está todo. Falta un correo para avisarte en cuanto alguien vea a {name}. Con el código que te mandamos, se publica.",
     "signInTitle": "Entra para ver sus fichas",
     "reviewTitle": "Antes de publicar, mira esto",
     "reviewLead": "{count, plural, one {Hay un aviso cerca que podría ser {name}.} other {Hay # avisos cerca que podrían ser {name}.}}",
     "failTitle": "El anuncio no ha salido",
     "failOffline": "No hay conexión. No has perdido nada: se publica en cuanto vuelva, si dejas esta pantalla abierta.",
     "notPublished": "Sin publicar",
-    "kept": "Lo de {name} está guardado en este móvil.",
+    "kept": "Lo de {name} está guardado en este dispositivo.",
     "retry": "Volver a intentarlo",
     "reviewData": "Revisar los datos",
     "openTitle": "{name} ya tiene un anuncio abierto",
     "openBody": "Solo puede haber uno a la vez. Cambia o cierra el que ya está.",
     "seeReport": "Ir a su anuncio",
-    "recovered": "Hemos recuperado lo que llevabas.",
-    "restart": "Empezar de nuevo",
     "notSaved": "Este navegador no guarda borradores: no cierres la página hasta publicar.",
-    "publishedTitle": "Publicado",
-    "publishedBody": "{name} ya sale en el mapa. Te avisamos en cuanto alguien diga algo.",
-    "spread": "Pásalo a tu grupo de vecinos",
+    "publishedTitle": "El anuncio de {name} está publicado",
+    "publishedBody": "Ya sale en el mapa. Te avisamos en cuanto alguien diga algo.",
+    "spread": "Mándalo al grupo de vecinos",
     "shareLost": "Se ha perdido {name} por {area}.",
     "shareLostNoArea": "Se ha perdido {name}.",
     "shareWhen": "Fue el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
@@ -1000,10 +1151,9 @@
     "copy": "Copiar el mensaje",
     "copied": "Mensaje copiado.",
     "copyFailed": "No hemos podido copiarlo. Mantén pulsado el texto para copiarlo.",
-    "street": "Y ahora, a la calle",
-    "poster": "El cartel, para imprimir",
-    "posterDetail": "Ponlo en los cruces de alrededor.",
-    "seeSightings": "Ir a los avisos de {name}",
+    "street": "Imprime el cartel",
+    "poster": "Ver el cartel",
+    "posterDetail": "Ponlo en los cruces de alrededor. Lleva un código para avisar con el móvil.",
     "earlier": "Antes",
     "haveAccount": "Si ya tienes cuenta, entra como siempre.",
     "flowTitle": "He perdido a mi animal",
@@ -1014,17 +1164,61 @@
       "traits": "Cómo es",
       "place": "Dónde y cuándo"
     },
-    "helpTitle": "No necesitas nada a mano",
-    "helpBody": "Una foto suya, aunque sea vieja, y acordarte de por dónde se perdió. Lo demás se puede añadir después.",
-    "helpMore": "Qué hacer en la primera hora"
+    "helpMore": "Qué hacer en la primera hora",
+    "name": "¿Cómo se llama?",
+    "namePlaceholder": "Toby…",
+    "nameHint": "La gente lo llamará por él. Si no tiene, sigue sin ponerlo.",
+    "nameContact": "Aquí pon solo su nombre, sin teléfonos, correos ni enlaces.",
+    "takeDetail": "Desde este ordenador o este móvil",
+    "photoHint": "¿No tienes ninguna a mano? Pídesela a alguien de casa o a la clínica veterinaria. Lo que llevas escrito no se pierde.",
+    "photoMissing": "Hace falta una foto. Vale una antigua del móvil.",
+    "colorMissing": "Elige al menos un color.",
+    "sizeMissing": "Elige un tamaño, aunque sea a ojo.",
+    "note": "Algo que lo distinga",
+    "noteHint": "Manchas, cicatrices, cómo camina, si es asustadizo.",
+    "notePlaceholder": "Cojea de una pata de atrás…",
+    "noteContact": "Aquí no pongas teléfonos, correos ni enlaces. Si quieres que te llamen, se dice en el paso siguiente.",
+    "more": "Añadir raza, señas y chip",
+    "backToData": "Volver a los datos",
+    "backToStart": "Volver",
+    "reviewCalm": "No hace falta que estés seguro: lo podrás mirar con calma después.",
+    "now": "Ahora, estas tres cosas",
+    "search": "{sex, select, female {Sal a buscarla} other {Sal a buscarlo}}",
+    "searchBody": "{species, select, DOG {Los perros suelen volver por donde se fueron.} other {Los gatos se esconden muy cerca de donde se perdieron.}}",
+    "searchMore": "{species, select, DOG {Dónde buscar a un perro} other {Dónde buscar a un gato}}",
+    "code": "Código:",
+    "seeSightings": "Ir a los avisos de {name}",
+    "hiddenEmail": "Tu correo.",
+    "hiddenPhone": "Tu teléfono: solo lo ve quien lo pida con un botón.",
+    "hiddenContact": "Tu teléfono y tu correo.",
+    "help": {
+      "species": {
+        "title": "No necesitas nada a mano",
+        "body": "Una foto suya, aunque sea vieja, y acordarte de por dónde se perdió. Lo demás se puede añadir después."
+      },
+      "photo": {
+        "title": "Qué foto elegir",
+        "body": "Una en la que se le vea la cara y el cuerpo entero, con luz. Si no tienes ninguna aquí, pídesela a alguien de casa."
+      },
+      "traits": {
+        "title": "Lo raro ayuda más",
+        "body": "Una mancha, una cicatriz o una cojera distinguen a un perro marrón de otro perro marrón."
+      },
+      "place": {
+        "title": "¿Y si no sabes el sitio exacto?",
+        "body": "Pon el último en el que lo viste. En la web sale una zona de 500 metros a la redonda, nunca tu portal."
+      },
+      "account": {
+        "title": "Por qué el correo",
+        "body": "Ahí te llegan los avisos en cuanto alguien vea a tu animal. No lo ve nadie más."
+      }
+    }
   },
   "mine": {
-    "signInTitle": "Tu anuncio",
-    "signInLead": "Entra con el correo con el que publicaste.",
     "loading": "Un momento…",
     "failed": "No hemos podido cargar tu anuncio",
     "retry": "Volver a intentarlo",
-    "noneTitle": "No tienes ningún anuncio abierto",
+    "noneTitle": "No tienes ningún anuncio abierto.",
     "noneLead": "Si se ha perdido tu animal, publícalo desde aquí.",
     "lost": "He perdido a mi animal",
     "animals": "Mis animales",
@@ -1144,7 +1338,41 @@
       "REQUESTED": "Preguntado a la protectora",
       "ACCEPTED": "Confirmado por la protectora",
       "REJECTED": "La protectora dice que no"
-    }
+    },
+    "title": "Mi anuncio",
+    "why": "Aquí llegan los avisos de la gente cuando has publicado que tu animal se ha perdido. Tú dices cuál es el tuyo.",
+    "gainsTitle": "Qué puedes hacer desde aquí",
+    "gains": {
+      "see": "Ver cada aviso con su foto, el sitio y la hora",
+      "phone": "Ver el contacto de quien tiene a tu animal, cuando dices que es el tuyo",
+      "edit": "Cambiar la foto, las señas o tu teléfono",
+      "poster": "Volver a imprimir el cartel y mandar el mensaje",
+      "close": "Cerrar el anuncio cuando vuelva a casa"
+    },
+    "steps": {
+      "publish": "Publicas el anuncio con tu correo",
+      "email": "Te llega un correo con cada aviso",
+      "enter": "Entras aquí con ese mismo correo"
+    },
+    "notYet": "¿Todavía no lo has publicado?",
+    "already": "¿Ya lo publicaste?",
+    "sameEmail": "El mismo con el que publicaste el anuncio.",
+    "example": {
+      "published": "Publicado el martes. 3 avisos",
+      "held": "Lo tiene una persona en Triana",
+      "heldWhen": "Jueves, 10:15",
+      "heldWhy": "El chip es el mismo.",
+      "seen": "Lo han visto en el puente de San Telmo",
+      "seenWhen": "Martes, 19:20",
+      "seenWhy": "Se parece mucho.",
+      "other": "Una perra en Los Remedios",
+      "otherWhen": "Martes, 19:10",
+      "otherWhy": "Se parece poco: es hembra y lleva collar.",
+      "accepted": "Ahora verías cómo contactar. Y si quien avisó dejó su correo, se lo decimos.",
+      "rejected": "Apartado. Lo puedes cambiar cuando quieras.",
+      "unsure": "Guardado para mirarlo luego."
+    },
+    "sightings": "Avisos que te han llegado"
   },
   "landing": {
     "title": "Un momento",
@@ -1160,9 +1388,8 @@
   },
   "zones": {
     "title": "Mis zonas",
-    "why": "Te avisamos cuando se pierde o se ve un animal cerca de ti.",
+    "why": "Dinos por dónde te mueves y te avisamos cuando se pierda o se vea un animal cerca. Así es como la gente del barrio ayuda.",
     "private": "Tus zonas solo las ves tú. Nadie sabe dónde están, ni quien ha perdido a su animal.",
-    "signIn": "Para guardar tus zonas necesitas entrar con tu correo.",
     "loading": "Abriendo tus zonas…",
     "failed": "No hemos podido abrir tus zonas",
     "retry": "Volver a intentarlo",
@@ -1214,12 +1441,31 @@
     "seenAlert": "{species, select, DOG {Perro} other {Gato}} {custody, select, yes {encontrado} other {visto}}",
     "inZone": "{zone, select, none {{when}} other {Zona {zone}, {when}}}",
     "ended": "Ya está en casa",
-    "closed": "Ya cerrado"
+    "closed": "Ya cerrado",
+    "gainsTitle": "Cómo funciona",
+    "gains": {
+      "places": "Hasta {max} zonas: tu casa, el trabajo, el pueblo",
+      "choose": "Tú eliges qué te avisamos: perdidos, vistos o los dos",
+      "night": "Por la noche no te molestamos, si lo activas",
+      "private": "Tus zonas solo las ves tú. Quien ha perdido a su animal no sabe quién recibe el aviso"
+    },
+    "steps": {
+      "enter": "Entras con tu correo",
+      "place": "Pones tu calle y eliges la distancia",
+      "hear": "Te avisamos cuando haga falta"
+    },
+    "emailNote": "Para guardar tus zonas y poder avisarte.",
+    "example": {
+      "map": "Ejemplo de zona en Madrid",
+      "title": "Se ha perdido Misi cerca de tu casa",
+      "what": "Gata joven, gris y canela. Hace 10 minutos",
+      "note": "Así es el aviso que te llega"
+    }
   },
   "push": {
-    "title": "¿Te avisamos en este móvil?",
-    "onTitle": "Notificaciones en este móvil",
-    "offTitle": "Sin notificaciones en este móvil",
+    "title": "¿Te avisamos en este dispositivo?",
+    "onTitle": "Notificaciones en este dispositivo",
+    "offTitle": "Sin notificaciones en este dispositivo",
     "why": {
       "report": "Te llega al momento cuando alguien lo vea. Sin esto, te lo mandamos por correo.",
       "zones": "Las alertas de tus zonas llegan como notificación.",
@@ -1228,7 +1474,7 @@
     "enable": "Avisadme aquí",
     "asking": "Activando…",
     "on": "Activadas. Cada una abre justo lo que cuenta.",
-    "disable": "Desactivarlas en este móvil",
+    "disable": "Desactivarlas en este dispositivo",
     "denied": "Las tienes bloqueadas para esta web. Para activarlas, abre los ajustes del sitio, en el icono junto a la dirección, y permite las notificaciones.",
     "unsupported": "Este navegador no puede recibir notificaciones.",
     "fallback": {
@@ -1243,8 +1489,8 @@
     "failed": "No hemos podido activarlas. Vuelve a intentarlo."
   },
   "saved": {
-    "title": "Guardados",
-    "why": "Para tenerlos a mano si los ves. Solo los ves tú.",
+    "title": "Mis guardados",
+    "why": "Los anuncios que quieres tener a mano, por si te cruzas con el animal. Si vuelve a casa, aquí lo ves.",
     "signIn": "Entra con tu correo y lo guardamos. Solo lo ves tú.",
     "loading": "Abriendo tus guardados…",
     "failed": "No hemos podido abrir tus guardados",
@@ -1258,42 +1504,91 @@
       "FOUND": "Ya está en casa",
       "CLOSED": "El anuncio se cerró",
       "ARCHIVED": "El anuncio está archivado"
+    },
+    "gainsTitle": "Para qué sirve",
+    "gains": {
+      "keep": "Abrir en un toque el anuncio de quien falta en tu barrio",
+      "ending": "Saber cómo acaba: si ya está en casa, lo pone",
+      "private": "Solo los ves tú, en cualquier móvil u ordenador donde entres"
+    },
+    "steps": {
+      "open": "Abres un anuncio del mapa",
+      "save": "Pulsas «Guardar»",
+      "enter": "Entras con tu correo, solo la primera vez"
+    },
+    "emailNote": "Para guardar tu lista y que solo la veas tú.",
+    "example": {
+      "label": "Dos anuncios guardados: Nala, que sigue perdida, y Toby, que ya está en casa",
+      "nala": "Perra mediana, canela y blanca",
+      "nalaPlace": "Nervión, Sevilla",
+      "nalaWhen": "Ayer, 20:10"
     }
   },
   "shelters": {
     "title": "Protectoras",
-    "why": "Para adoptar, o para llevar un animal que has encontrado.",
-    "near": "Cerca de {place}",
-    "nearYou": "Cerca de ti",
-    "change": "Cambiar de sitio",
-    "where": "Dinos dónde buscar. Tu ubicación solo se usa si la pides.",
+    "why": "Cuidan perros y gatos que nadie reclama y les buscan casa. Entra en cada una para ver quién busca casa, echar una mano o llevar un animal que te has encontrado.",
+    "near": "las más cercanas a {place}, primero",
+    "nearYou": "las más cercanas a ti, primero",
     "searching": "Buscando protectoras…",
     "directoryFailed": "No hemos podido buscar protectoras",
-    "none": "Todavía no hay protectoras verificadas cerca de este sitio.",
     "more": "Ver más",
-    "own": "¿Llevas una protectora? Pide la verificación",
+    "own": "Apuntar mi protectora",
     "loading": "Abriendo…",
     "failed": "No hemos podido abrir la ficha",
     "retry": "Volver a intentarlo",
     "goneTitle": "Esta ficha no está disponible",
     "goneBody": "Puede que ya no esté en adopción o que la protectora ya no publique aquí.",
-    "kind": {
-      "RESCUE": "Protectora",
-      "SANCTUARY": "Refugio",
-      "ASSOCIATION": "Asociación"
-    },
-    "verified": "{kind} verificada",
+    "verified": "{kind, select, SANCTUARY {Refugio verificado} RESCUE {Protectora verificada} other {Asociación verificada}}",
     "metaDescription": "{name}, en {brand}: sus animales en adopción y los encontrados que esperan a su familia.",
-    "adoption": "En adopción",
+    "adoption": "Buscan casa",
     "offeredBy": "En adopción en {name}",
-    "noAdoption": "Ahora no tiene animales en adopción.",
+    "noAdoption": "Ahora mismo no tiene a nadie en adopción. Llama y pregunta: puede haber animales que todavía no ha publicado.",
     "free": "Aquí no se vende ningún animal.",
-    "waiting": "Encontrados, esperando a su familia",
+    "waiting": "Encontrados que esperan a su familia",
     "noWaiting": "Ahora no tiene ninguno esperando.",
-    "foundAt": "{place, select, none {Encontrado {when}} other {Encontrado en {place}, {when}}}"
+    "search": "Busca por ciudad o por nombre",
+    "searchPlaceholder": "Ciudad, calle o nombre",
+    "found": "{count, plural, one {# protectora} other {# protectoras}}",
+    "inSpain": "en toda España",
+    "named": "con «{text}» en su nombre o su dirección",
+    "everywhere": "Ver toda España",
+    "moreThan": "Más de {count} protectoras",
+    "noneNamed": "Ninguna tiene «{text}» en su nombre ni en su dirección. Si es un sitio, elígelo en la lista de arriba y verás las más cercanas.",
+    "noneTitle": "Todavía no hay ninguna protectora",
+    "noneBody": "Si conoces una, cuéntale que puede apuntarse. Y si te has encontrado un animal, llama a la policía local.",
+    "mapLabel": "Mapa de protectoras",
+    "meansTitle": "Qué quiere decir «verificada»",
+    "meansWho": "Que una persona del proyecto ha comprobado que la protectora existe y que quien publica es de allí, con su dirección, su correo y su web o sus redes. Hasta entonces no puede publicar nada.",
+    "meansEnd": "Si una protectora vende animales o engaña a alguien, se le quita la verificación y su página desaparece.",
+    "ownTitle": "¿Llevas una protectora?",
+    "ownSteps": {
+      "enter": "Entras con tu correo",
+      "fill": "Rellenas quiénes sois y dónde estáis",
+      "review": "Lo revisamos a mano y te escribimos"
+    },
+    "ownGuide": "Cómo se usa",
+    "all": "Todas las protectoras",
+    "seeAdoption": "Ver quién busca casa",
+    "seeContact": "Visitar y llamar",
+    "photoOf": "{name}, en {shelter}",
+    "about": "Quiénes somos",
+    "filter": "Qué animales ver",
+    "filterAll": "Todos ({count})",
+    "filterDogs": "Perros ({count})",
+    "filterCats": "Gatos ({count})",
+    "waitingLead": "Aparecieron en la calle y los cuida la protectora. Si reconoces a alguno, ábrelo o llámala.",
+    "helpTitle": "Cómo ayudar",
+    "help": "Pregunta qué hace falta antes de ir: comida, mantas, paseos o una casa de acogida. Cada semana es distinto.",
+    "contact": "Visitar y llamar",
+    "hours": "Horario",
+    "noHours": "No ha puesto horario: llama o escribe antes de ir.",
+    "write": "Escribir un correo",
+    "placeLabel": "Dónde está {name}",
+    "publicAddress": "Su dirección es pública porque es la sede de una asociación.",
+    "private": "Tu ubicación solo se usa si la pides."
   },
   "adoption": {
-    "interested": "Me interesa",
+    "interested": "Me interesa {name}",
     "waitingList": "Apuntarme en lista de espera",
     "reserved": "Reservado",
     "adopted": "Ya adoptado",
@@ -1319,8 +1614,8 @@
     "years": "{count, plural, one {# año} other {# años}}"
   },
   "panel": {
-    "introTitle": "Protectoras",
-    "introLead": "El panel para animales encontrados, adopciones y traspasos. Antes, hay que verificar la asociación.",
+    "introTitle": "Mi protectora",
+    "introLead": "Aquí publicas los animales que habéis encontrado y los que buscan casa, y contestas los traspasos. Antes hay que verificar la asociación.",
     "loading": "Abriendo el panel…",
     "failed": "No hemos podido abrir el panel",
     "retry": "Volver a intentarlo",
@@ -2263,5 +2558,12 @@
       "question": "¿Cómo borro mi cuenta?",
       "answer": "Desde <account>Mi cuenta</account>, cuando quieras. Se borra al momento."
     }
+  },
+  "signedOut": {
+    "example": "Así se ve cuando entras",
+    "tag": "Ejemplo",
+    "tagTry": "Ejemplo, puedes tocarlo",
+    "start": "Cómo se empieza",
+    "toStart": "Ya tengo cuenta: entrar"
   }
 }

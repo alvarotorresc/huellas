@@ -1,0 +1,20 @@
+.head {
+  padding: clamp(20px, 3.4vw, 56px) var(--page-inline) 0;
+}
+
+.head h1 {
+  overflow-wrap: anywhere;
+}
+
+.head > p {
+  max-width: 46rem;
+  margin-top: 0.7rem;
+  color: var(--color-text-muted);
+  font: var(--type-lead);
+}
+
+/* The way back comes with its own room above. */
+.head > :is(nav, div):first-child {
+  margin: calc(-1 * var(--space-3)) 0 var(--space-2);
+  padding-inline: 0;
+}

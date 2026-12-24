@@ -139,7 +139,7 @@ export function MatchScreen({
   return (
     <>
       <TopBar onBack={onBack} />
-      <div className={styles.body}>
+      <div className={styles.match}>
         <p ref={problemRef} role="alert" className={styles.error}>
           {problem}
         </p>
@@ -179,16 +179,18 @@ export function MatchScreen({
             </Button>
           </section>
         )}
-        <MatchCard
-          report={report}
-          match={match}
-          level={accepted ? 'h2' : 'h1'}
-          canAccept={report.status === 'OPEN'}
-          busy={busy}
-          onDecide={(decision: Decision) => void decide(STATUS[decision])}
-          onChange={() => void decide('PENDING')}
-        />
-        <Complain target={{ sightingId: match.sighting.id }} />
+        <div className={styles.compared}>
+          <MatchCard
+            report={report}
+            match={match}
+            level={accepted ? 'h2' : 'h1'}
+            canAccept={report.status === 'OPEN'}
+            busy={busy}
+            onDecide={(decision: Decision) => void decide(STATUS[decision])}
+            onChange={() => void decide('PENDING')}
+          />
+          <Complain target={{ sightingId: match.sighting.id }} />
+        </div>
       </div>
       <ToastRegion toast={toast} onDismiss={() => setToast(null)} />
     </>

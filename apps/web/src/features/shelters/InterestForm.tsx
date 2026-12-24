@@ -39,8 +39,8 @@ export function InterestButton(props: Props) {
   return open ? (
     <InterestForm {...props} onSent={() => setSent(true)} onCancel={() => setOpen(false)} />
   ) : (
-    <Button onClick={() => setOpen(true)}>
-      {t(props.reserved ? 'waitingList' : 'interested')}
+    <Button inline onClick={() => setOpen(true)}>
+      {props.reserved ? t('waitingList') : t('interested', { name: props.name })}
     </Button>
   );
 }

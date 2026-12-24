@@ -8,16 +8,21 @@ import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { reducePhoto, toDataUrl } from '../../photos/reduce';
 import { Spinner } from '../../ui/Spinner';
+import { Problem } from './Problem';
 import styles from './Sighting.module.css';
 
 interface Props {
   onPhoto: (dataUrl: string, blob: Blob) => void;
   title?: string;
+  /** The only thing to do on its step, instead of one more field. */
+  large?: boolean;
+  detail?: string;
+  error?: string | false;
   /** While it is true, what is sent would go without the photo. */
   onPreparing?: (preparing: boolean) => void;
 }
 
-export function PhotoInput({ onPhoto, title, onPreparing }: Props) {
+export function PhotoInput({ onPhoto, title, large, detail, error, onPreparing }: Props) {
   const t = useTranslations('sighting');
   const [preparing, setPreparing] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -43,8 +48,8 @@ export function PhotoInput({ onPhoto, title, onPreparing }: Props) {
   };
 
   return (
-    <div>
-      <label className={styles.take}>
+    <div data-field>
+      <label className={styles.take} data-large={large || undefined}>
         <input
           type="file"
           accept="image/*"
@@ -54,7 +59,7 @@ export function PhotoInput({ onPhoto, title, onPreparing }: Props) {
         <Camera weight="bold" aria-hidden="true" />
         <span>
           <span className={styles.takeTitle}>{title ?? t('takePhoto')}</span>
-          <span className={styles.takeDetail}>{t('takeDetail')}</span>
+          <span className={styles.takeDetail}>{detail ?? t('takeDetail')}</span>
         </span>
       </label>
       <p role="status" className={styles.preparing}>
@@ -65,9 +70,7 @@ export function PhotoInput({ onPhoto, title, onPreparing }: Props) {
           </>
         )}
       </p>
-      <p role="alert" className={styles.error}>
-        {failed && t('photoFailed')}
-      </p>
+      <Problem>{failed ? t('photoFailed') : error}</Problem>
     </div>
   );
 }

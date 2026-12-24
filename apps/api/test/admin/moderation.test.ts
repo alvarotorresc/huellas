@@ -253,11 +253,12 @@ describe('taking something down', () => {
       admin
         .post(`/admin/cases/REPORT/${report.id}/resolve`)
         .send({ action: 'REMOVE', note: 'A dog for sale', reason: 'ANIMAL_FOR_SALE' }),
-      resolve(admin, 'REPORT', report.id, 'DISMISS', 'Checked', version),
     ]);
 
     const statuses = answers.map((answer) => answer.status).sort();
-    expect(statuses).toEqual([204, 409, 409]);
+    expect(statuses).toEqual([204, 409]);
+    // Dismissing late changes nothing: the other way round, both would be valid.
+    await resolve(admin, 'REPORT', report.id, 'DISMISS', 'Checked', version).expect(409);
     const record = (await recorded(world, report.id)).filter((action) =>
       ['CASE_REMOVE', 'CASE_DISMISS'].includes(action),
     );

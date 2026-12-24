@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ContactProblem } from '../../drafts/payload';
 import { ChipGroup } from '../../ui/ChipGroup';
 import { TextField } from '../../ui/TextField';
+import { Problem } from './Problem';
 import styles from './Sighting.module.css';
 
 interface Props {
@@ -39,7 +40,7 @@ export function ContactFields(props: Props) {
   return (
     <>
       {inCustody && (
-        <div>
+        <div data-field>
           <ChipGroup
             label={t('current')}
             showLabel
@@ -47,9 +48,7 @@ export function ContactFields(props: Props) {
             onChange={(next) => onChange({ currentLocation: next })}
             options={CURRENT_LOCATIONS.map((value) => ({ value, label: locations[value] }))}
           />
-          <p role="alert" className={styles.error}>
-            {missingLocation && t('currentMissing')}
-          </p>
+          <Problem>{missingLocation && t('currentMissing')}</Problem>
         </div>
       )}
       {contact && (

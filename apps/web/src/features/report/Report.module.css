@@ -1,134 +1,143 @@
 .report {
   display: grid;
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(36px, 4vw, 64px);
   width: 100%;
+  padding: var(--space-3) var(--page-inline) 0;
 }
 
-.column {
-  display: contents;
+/* The way back is part of the top, not another part of the page. */
+.report > nav {
+  margin-bottom: calc(var(--space-2) - clamp(36px, 4vw, 64px));
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5) clamp(26px, 4vw, 72px);
 }
 
 .pictures {
-  order: 1;
-}
-
-.story {
-  order: 2;
-}
-
-.actions {
-  order: 3;
-}
-
-.place {
-  order: 4;
-}
-
-.spread {
-  order: 5;
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
 }
 
 .hero {
   width: 100%;
-  height: min(400px, 48vh);
-  border-radius: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sheet);
 }
 
 .others {
   display: flex;
-  gap: var(--space-2);
-  overflow-x: auto;
-  padding: var(--space-2) var(--space-5) 0;
-  scroll-snap-type: x mandatory;
+  flex-wrap: wrap;
+  gap: 0.7rem;
 }
 
-.others li {
-  flex: none;
-  scroll-snap-align: start;
+.others button {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
 }
 
-.others li > span {
-  width: 88px;
-  height: 88px;
+.others button[aria-pressed='true'] {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
 }
 
-.story,
-.actions,
-.spread,
-.place {
+.others button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 5px;
+}
+
+.others li span {
+  display: block;
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-control);
+}
+
+.story {
   display: grid;
-  gap: var(--space-3);
-  justify-items: start;
-  padding: 0 var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
 }
 
-.actions,
-.place,
-.spread {
-  justify-items: stretch;
+.story > :first-child {
+  justify-self: start;
 }
 
 .story h1 {
   overflow-wrap: anywhere;
 }
 
-.when {
-  font: var(--type-data);
-  font-weight: 700;
+.lead {
+  font: var(--type-lead);
 }
 
-.quiet,
-.quietCentre {
+.actions,
+.passOn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.actions {
+  margin-top: 0.4rem;
+}
+
+.recognise {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.4rem;
+}
+
+.recognise h2 {
+  font: var(--type-subsection);
+}
+
+.quiet {
   color: var(--color-text-muted);
   font: var(--type-small);
 }
 
-.quietCentre {
-  text-align: center;
-}
-
-.map {
-  display: flex;
-  height: 210px;
-  overflow: hidden;
-  border-radius: var(--radius-photo);
-}
-
-.map > * {
-  flex: 1;
-}
-
-.zone {
-  display: flex;
-  gap: var(--space-2);
+.muted {
   color: var(--color-text-muted);
-  font: var(--type-small);
 }
 
-.zone svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.part > h2 + p {
+  margin-top: -0.5rem;
+}
+
+.part h3 {
+  margin-top: 0.7rem;
+}
+
+.part > button {
+  justify-self: start;
+  padding-inline: 0;
+}
+
+/* Alone in its row, so that the number and its warning have room. */
+.phone:has(a) {
+  flex-basis: 100%;
 }
 
 .phone {
   display: grid;
   gap: var(--space-3);
-}
-
-/* The two quiet actions side by side, under the one that matters. */
-.pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--space-2);
-}
-
-.pair:empty {
-  display: none;
-}
-
-.pair p:empty {
-  display: none;
 }
 
 .phone > p:empty,
@@ -144,19 +153,23 @@
 .textLink {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
   min-height: 48px;
-  color: inherit;
   font: var(--type-data);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+  font-weight: 700;
 }
 
-.textLink svg {
-  width: 22px;
-  height: 22px;
+.nearby {
+  --card-min: 21%;
+  display: grid;
+  gap: 1.2rem;
+}
+
+.nearbyHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0 2rem;
 }
 
 .neutral {
@@ -171,54 +184,39 @@
 }
 
 .homecoming {
-  display: grid;
-  gap: var(--space-5);
-  padding: var(--space-6) var(--page-inline);
+  padding: var(--space-6) var(--page-inline) 0;
 }
 
-.after {
-  display: grid;
-  gap: var(--space-3);
-  max-width: var(--reading-width);
+@media (max-width: 899px) {
+  .actions > a,
+  .actions > .phone {
+    flex: 1 1 100%;
+  }
+
+  .nearby {
+    --card-min: 40%;
+  }
 }
 
 @media (min-width: 900px) {
-  .report {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    align-items: start;
-    column-gap: clamp(28px, 4vw, 88px);
-    padding: var(--space-6) var(--page-inline) 0;
-  }
-
-  .column {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
+  .columns {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   }
 
   .hero {
-    height: min(70vh, 46rem);
-    border-radius: var(--radius-card);
-  }
-
-  .others {
-    padding-inline: 0;
-  }
-
-  .story,
-  .actions,
-  .spread,
-  .place {
-    padding: 0;
-  }
-
-  .map {
-    height: 320px;
+    aspect-ratio: 1;
+    max-height: min(78vh, 56rem);
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .textLink:hover {
-    background: var(--color-soft);
+@media (min-width: 2400px) {
+  .columns {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+
+  /* So wide that a single line of each would be mostly air. */
+  .recognise dl {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2.4rem;
   }
 }

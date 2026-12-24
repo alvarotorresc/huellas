@@ -32,10 +32,11 @@ async function photoOf(page: Page) {
 
 /** The first four questions of a loss told from scratch. */
 async function tellTheLoss(page: Page) {
-  await page.getByRole('button', { name: 'Un perro' }).click();
+  await page.getByText('Perro', { exact: true }).click();
+  await page.getByLabel('¿Cómo se llama?').fill(PET);
+  await page.getByRole('button', { name: 'Seguir' }).click();
   await page.locator('input[type=file]').setInputFiles(await photoOf(page));
   await page.getByRole('button', { name: 'Seguir' }).click();
-  await page.getByRole('textbox', { name: 'Nombre' }).fill(PET);
   await page.getByRole('button', { name: 'Marrón' }).click();
   await page.getByText('Mediano', { exact: true }).click();
   await page.getByRole('button', { name: 'Seguir' }).click();
@@ -43,7 +44,7 @@ async function tellTheLoss(page: Page) {
 }
 
 async function whereAndWhen(page: Page) {
-  await page.getByRole('button', { name: 'Aquí: usar mi ubicación' }).click();
+  await page.getByRole('button', { name: 'Estoy aquí' }).click();
   await expect(page.getByText('Donde estás ahora')).toBeVisible();
   await page.getByText('Hace una hora', { exact: true }).click();
 }
@@ -52,7 +53,7 @@ const publish = (page: Page) => page.getByRole('button', { name: 'Publicar el an
 
 /** Past the suggestions, if the database has something that looks like him. */
 async function published(page: Page) {
-  const done = page.getByRole('heading', { name: 'Publicado' });
+  const done = page.getByRole('heading', { name: /está publicado/ });
   const review = page.getByRole('heading', { name: 'Antes de publicar, mira esto' });
   await expect(done.or(review)).toBeVisible();
   if (await review.isVisible()) await publish(page);
@@ -83,10 +84,8 @@ async function sighting(
   const { context, page } = await anotherPhone(browser);
   await page.goto(`/${code}`);
   await page.getByRole('link', { name: 'Lo he visto' }).click();
-  await expect(page.getByText(`Sobre ${PET}`)).toBeVisible();
-  await page
-    .getByRole('button', { name: custody ? /Sí, está conmigo/ : /No, lo he visto/ })
-    .click();
+  await expect(page.getByText(`Vas a avisar a la familia de ${PET}.`)).toBeVisible();
+  await page.getByRole('button', { name: custody ? /Sí, he encontrado/ : /No, he visto/ }).click();
   await placeAndTime(page);
   await page.locator('input[type=file]').setInputFiles(await photoOf(page));
   // The photo is made small first: moving on before would send the sighting bare.
@@ -119,7 +118,7 @@ test('Marta loses her dog, two people see him and he comes home', async ({ page,
       .click();
     await tellTheLoss(page);
     await publish(page);
-    await expect(page.getByRole('heading', { name: 'Para publicar, tu correo' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tu correo, para publicar' })).toBeVisible();
     await enterWithCode(page, marta);
     await published(page);
     code = await codeOf(page);
@@ -279,7 +278,7 @@ test('the link of the email signs in another tab and the first one goes on', asy
   await mail.goto(await linkSentTo(address));
   await expect(
     mail
-      .getByRole('heading', { name: 'Publicado' })
+      .getByRole('heading', { name: /está publicado/ })
       .or(mail.getByRole('heading', { name: 'Antes de publicar, mira esto' })),
   ).toBeVisible();
 
@@ -287,7 +286,7 @@ test('the link of the email signs in another tab and the first one goes on', asy
   await page.bringToFront();
   await expect(
     page
-      .getByRole('heading', { name: 'Publicado' })
+      .getByRole('heading', { name: /está publicado/ })
       .or(page.getByRole('heading', { name: 'Antes de publicar, mira esto' })),
   ).toBeVisible();
 });

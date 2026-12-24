@@ -9,7 +9,8 @@ import {
 } from '../../drafts/sighting-draft';
 import type { SightingDraft } from '../../drafts/sighting-draft';
 
-export function useDraft(fromReportCode: string | undefined) {
+/** `inCustody` is the answer that some entries bring, over the one that was kept. */
+export function useDraft(fromReportCode: string | undefined, inCustody?: boolean) {
   // Only ever rendered on the client, so what was kept can be read at once.
   const [restored] = useState(() => {
     const kept = loadDraft();
@@ -17,7 +18,10 @@ export function useDraft(fromReportCode: string | undefined) {
     const same = !fromReportCode || kept?.fromReportCode === fromReportCode;
     return kept && isStarted(kept) && same ? kept : null;
   });
-  const [draft, setDraft] = useState<SightingDraft>(() => restored ?? emptyDraft(fromReportCode));
+  const [draft, setDraft] = useState<SightingDraft>(() => {
+    const start = restored ?? emptyDraft(fromReportCode);
+    return inCustody === undefined ? start : { ...start, inCustody };
+  });
   const [kept, setKept] = useState<'all' | 'without-photo' | 'nothing'>('all');
   const draftRef = useRef(draft);
 
@@ -27,6 +31,13 @@ export function useDraft(fromReportCode: string | undefined) {
     if (isStarted(draftRef.current)) setKept(saveDraft(draftRef.current));
   }, []);
 
+  /** The answer of an entry: on its own it is nothing that would be a pity to lose. */
+  const preset = useCallback((changes: Pick<SightingDraft, 'inCustody'>) => {
+    draftRef.current = { ...draftRef.current, ...changes };
+    setDraft(draftRef.current);
+    if (draftRef.current.species) setKept(saveDraft(draftRef.current));
+  }, []);
+
   /** Forgets everything, on screen and on the device. */
   const reset = useCallback((code?: string) => {
     clearDraft();
@@ -34,5 +45,5 @@ export function useDraft(fromReportCode: string | undefined) {
     setDraft(draftRef.current);
   }, []);
 
-  return { draft, draftRef, update, reset, restored: restored !== null, kept };
+  return { draft, draftRef, update, preset, reset, restored: restored !== null, kept };
 }

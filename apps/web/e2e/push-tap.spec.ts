@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { runClocks, sql } from './database';
 import { API_URL, MAIL_DIR, TRIANA, WEB_URL } from './environment';
-import { bigPhoto, codeSentTo, expect, placeAndTime, signInByCode, test } from './fixtures';
+import { bigPhoto, codeSentTo, expect, holds, placeAndTime, signInByCode, test } from './fixtures';
 import { phone } from './roles';
 
 test.use({ geolocation: TRIANA, permissions: ['geolocation', 'notifications'] });
@@ -78,8 +78,7 @@ async function hasADog(page: Page, email: string): Promise<string> {
   await signInByCode(page, email);
   await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
   await page.goto('/es/sighting');
-  await page.getByRole('radio', { name: 'Perro' }).check({ force: true });
-  await page.getByRole('button', { name: /Sí, está conmigo/ }).click();
+  await holds(page, 'Perro');
   await placeAndTime(page);
   await page.getByRole('button', { name: 'Seguir' }).click();
   await page.getByText('En mi casa', { exact: true }).click();
@@ -101,18 +100,19 @@ async function claims(page: Page, sighting: string): Promise<void> {
     .getByRole('main')
     .getByRole('link', { name: /He perdido a mi animal/ })
     .click();
-  await page.getByRole('button', { name: 'Un perro' }).click();
+  await page.getByRole('radio', { name: 'Perro' }).check({ force: true });
+  await page.getByLabel('¿Cómo se llama?').fill(PET);
+  await page.getByRole('button', { name: 'Seguir' }).click();
   await page.locator('input[type=file]').setInputFiles({
     name: 'dog.jpg',
     mimeType: 'image/jpeg',
     buffer: await bigPhoto(page, 900, 700),
   });
   await page.getByRole('button', { name: 'Seguir' }).click();
-  await page.getByRole('textbox', { name: 'Nombre' }).fill(PET);
   await page.getByRole('button', { name: 'Marrón' }).click();
   await page.getByText('Mediano', { exact: true }).click();
   await page.getByRole('button', { name: 'Seguir' }).click();
-  await page.getByRole('button', { name: 'Aquí: usar mi ubicación' }).click();
+  await page.getByRole('button', { name: 'Estoy aquí' }).click();
   await expect(page.getByText('Donde estás ahora')).toBeVisible();
   await page.getByText('Hace una hora', { exact: true }).click();
   const publish = page.getByRole('button', { name: 'Publicar el anuncio' });
@@ -120,7 +120,7 @@ async function claims(page: Page, sighting: string): Promise<void> {
   await page.getByLabel('Tu correo').fill(owner);
   await page.getByRole('button', { name: 'Mandadme un código' }).click();
   await page.getByLabel('Código de 6 cifras').fill(await codeSentTo(owner));
-  const done = page.getByRole('heading', { name: 'Publicado' });
+  const done = page.getByRole('heading', { name: /está publicado/ });
   const review = page.getByRole('heading', { name: 'Antes de publicar, mira esto' });
   await expect(done.or(review)).toBeVisible();
   if (await review.isVisible()) await publish.click();

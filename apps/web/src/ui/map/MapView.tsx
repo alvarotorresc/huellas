@@ -1,7 +1,7 @@
 'use client';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Cat, Dog, ArrowsOutSimple, Minus, Plus } from '@phosphor-icons/react/dist/ssr';
+import { Cat, Dog, ArrowsOutSimple, HouseLine, Minus, Plus } from '@phosphor-icons/react/dist/ssr';
 import type { LatLng } from '@huellas/shared';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
@@ -31,9 +31,10 @@ import { mapStyle, SOURCE } from './style';
 
 export interface MapItem {
   id: string;
-  /** The published point, already moved away from the real one. */
+  /** The published point, already moved away from the real one, except for a shelter. */
   point: LatLng;
-  status: 'lost' | 'seen' | 'inCustody';
+  /** A shelter is the one thing with a public address: it gets a house and no zone. */
+  status: 'lost' | 'seen' | 'inCustody' | 'shelter';
   name: string;
   /** Without one, the silhouette of its species is drawn. */
   photo?: PhotoSource;
@@ -198,7 +199,10 @@ export function MapView({
       .sort((a, b) => rank(a) - rank(b))
       .map((item) => {
         const at = view.project([item.point.lng, item.point.lat]);
-        const lift = photos ? ZONE_RADIUS_METERS / metersPerPixel(item.point.lat, z) : 0;
+        const lift =
+          photos && item.status !== 'shelter'
+            ? ZONE_RADIUS_METERS / metersPerPixel(item.point.lat, z)
+            : 0;
         return { id: item.id, x: at.x, y: at.y - lift };
       })
       // What is off screen needs no marker. Before there is a size, keep all.
@@ -216,9 +220,10 @@ export function MapView({
 
     for (const group of groupOverlapping(points, box.width, box.height)) {
       const first = byId.get(group.ids[0]!)!;
-      const shown = photos && (group.ids.length === 1 || first.id === selectedId);
+      const shelter = first.status === 'shelter';
+      const shown = (photos || shelter) && (group.ids.length === 1 || first.id === selectedId);
       // A photo hangs from the top of its zone; a number sits amid its members.
-      const top = northOf(first.point, ZONE_RADIUS_METERS);
+      const top = shelter ? first.point : northOf(first.point, ZONE_RADIUS_METERS);
       const middle = shown ? undefined : view.unproject([group.x, group.y]);
       const lngLat: [number, number] = middle ? [middle.lng, middle.lat] : [top.lng, top.lat];
       const key = `${shown ? 'photo' : 'number'}:${group.ids.join(' ')}`;
@@ -235,7 +240,7 @@ export function MapView({
       kept.add(key);
       next.push({ key, ids: group.ids, element: entry.element });
       spacers.push(lngLat);
-      if (shown) {
+      if (shown && !shelter) {
         if (first.id === selectedId) selected = first.point;
         else zones.push(first.point);
       }
@@ -468,6 +473,7 @@ export function MapView({
     if (!view) return;
     if (ids.length === 1) {
       onSelect?.(ids[0]!);
+      if (byId.get(ids[0]!)?.status === 'shelter') return;
       // A number says nothing about who it is: get close enough to see them.
       if (view.getZoom() < PHOTO_ZOOM) {
         const { lat, lng } = byId.get(ids[0]!)!.point;
@@ -590,10 +596,26 @@ function MarkerFace({ items, photo, selected, onOpen }: FaceProps) {
         className={styles.bubble}
         data-lost={lost || undefined}
         data-size={items.length > 9 ? 'large' : undefined}
-        aria-label={t('cluster', { count: items.length })}
+        aria-label={t(first.status === 'shelter' ? 'shelters' : 'cluster', {
+          count: items.length,
+        })}
         onClick={onOpen}
       >
         {items.length}
+      </button>
+    );
+  }
+
+  if (first.status === 'shelter') {
+    return (
+      <button
+        type="button"
+        className={`${styles.marker} ${styles.house}`}
+        aria-pressed={selected}
+        aria-label={first.name}
+        onClick={onOpen}
+      >
+        <HouseLine weight="fill" aria-hidden="true" />
       </button>
     );
   }

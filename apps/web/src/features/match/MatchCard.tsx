@@ -87,93 +87,98 @@ export function MatchCard({
           .join(' · ')}
       </p>
 
-      {mine && sighting.photo ? (
-        <PhotoCompare
-          photos={[
-            {
-              ...photoSource(mine),
-              alt: t('photoMine', { name }),
-              title: name,
-              detail: t('fromProfile'),
-            },
-            {
-              ...photoSource(sighting.photo),
-              alt: t('photoTheirs'),
-              title: t('theSighting'),
-              detail: moment,
-            },
-          ]}
-        />
-      ) : (
-        <div className={styles.lonely}>
-          {sighting.photo ? (
-            <Photo {...photoSource(sighting.photo)} alt={t('photoTheirs')} priority />
+      <div className={styles.sides}>
+        <div className={styles.photos}>
+          {mine && sighting.photo ? (
+            <PhotoCompare
+              photos={[
+                {
+                  ...photoSource(mine),
+                  alt: t('photoMine', { name }),
+                  title: name,
+                  detail: t('fromProfile'),
+                },
+                {
+                  ...photoSource(sighting.photo),
+                  alt: t('photoTheirs'),
+                  title: t('theSighting'),
+                  detail: moment,
+                },
+              ]}
+            />
           ) : (
-            <p>{t('noPhoto')}</p>
+            <div className={styles.lonely}>
+              {sighting.photo ? (
+                <Photo {...photoSource(sighting.photo)} alt={t('photoTheirs')} priority />
+              ) : (
+                <p>{t('noPhoto')}</p>
+              )}
+            </div>
           )}
         </div>
-      )}
-
-      {(match.fit.outOfTime || match.fit.outOfRange) && (
-        <ul className={styles.misfit}>
-          {match.fit.outOfTime && <li>{t('beforeLoss', { name })}</li>}
-          {match.fit.outOfRange && (
-            <li>{t('tooFar', { km: FILTERS.maxDistanceMeters / 1000, name })}</li>
+        <div className={styles.reasons}>
+          {(match.fit.outOfTime || match.fit.outOfRange) && (
+            <ul className={styles.misfit}>
+              {match.fit.outOfTime && <li>{t('beforeLoss', { name })}</li>}
+              {match.fit.outOfRange && (
+                <li>{t('tooFar', { km: FILTERS.maxDistanceMeters / 1000, name })}</li>
+              )}
+            </ul>
           )}
-        </ul>
-      )}
 
-      {match.score === null ? (
-        <p>{MATCHING_TEXTS[locale].reasons.NOT_COMPARABLE}</p>
-      ) : (
-        <MatchExplanation
-          score={match.score}
-          sameChip={match.chip === 'SAME'}
-          agrees={reasons.agrees}
-          doubts={reasons.doubts}
-        />
-      )}
+          {match.score === null ? (
+            <p>{MATCHING_TEXTS[locale].reasons.NOT_COMPARABLE}</p>
+          ) : (
+            <MatchExplanation
+              score={match.score}
+              sameChip={match.chip === 'SAME'}
+              agrees={reasons.agrees}
+              doubts={reasons.doubts}
+            />
+          )}
 
-      {described && <p>{[`${summary}.`, ...details].join(' ')}</p>}
-      {(sighting.comment || sighting.marksNote) && (
-        <blockquote className={styles.quote}>
-          {[sighting.marksNote, sighting.comment].filter(Boolean).map((words) => (
-            <p key={words}>«{words}»</p>
-          ))}
-        </blockquote>
-      )}
+          {described && <p>{[`${summary}.`, ...details].join(' ')}</p>}
+          {(sighting.comment || sighting.marksNote) && (
+            <blockquote className={styles.quote}>
+              {[sighting.marksNote, sighting.comment].filter(Boolean).map((words) => (
+                <p key={words}>«{words}»</p>
+              ))}
+            </blockquote>
+          )}
 
-      {/* Said before answering: here "it is mine" is a question to the shelter. */}
-      {sighting.shelter && match.status !== 'ACCEPTED' && (
-        <p>{t('atShelter', { shelter: sighting.shelter.name })}</p>
-      )}
+          {/* Said before answering: here "it is mine" is a question to the shelter. */}
+          {sighting.shelter && match.status !== 'ACCEPTED' && (
+            <p>{t('atShelter', { shelter: sighting.shelter.name })}</p>
+          )}
 
-      {match.status === 'BLOCKED' || match.status === 'CLOSED' ? (
-        <p className={styles.blocked}>
-          {match.status === 'BLOCKED'
-            ? MATCHING_TEXTS[locale].reasons.CONFIRMED_ELSEWHERE
-            : t('closed')}
-        </p>
-      ) : (
-        <div className={`${styles.answers} ${Heading === 'h1' ? styles.pinned : ''}`}>
-          {/* The contact may need a yes from whoever saw it, asked only once. */}
-          {match.contactRequest && (
-            <p className={styles.blocked} role="status">
-              {CONTACT_REQUEST_TEXTS[locale][match.contactRequest.state]}
+          {match.status === 'BLOCKED' || match.status === 'CLOSED' ? (
+            <p className={styles.blocked}>
+              {match.status === 'BLOCKED'
+                ? MATCHING_TEXTS[locale].reasons.CONFIRMED_ELSEWHERE
+                : t('closed')}
             </p>
+          ) : (
+            <div className={`${styles.answers} ${Heading === 'h1' ? styles.pinned : ''}`}>
+              {/* The contact may need a yes from whoever saw it, asked only once. */}
+              {match.contactRequest && (
+                <p className={styles.blocked} role="status">
+                  {CONTACT_REQUEST_TEXTS[locale][match.contactRequest.state]}
+                </p>
+              )}
+              <DecisionButtons
+                key={match.id}
+                name={name}
+                canAccept={canAccept && !match.contactRequest}
+                revealsContact={sighting.inCustody}
+                decision={DECISIONS[match.status]}
+                busy={busy}
+                onDecide={onDecide}
+                onChange={onChange}
+              />
+            </div>
           )}
-          <DecisionButtons
-            key={match.id}
-            name={name}
-            canAccept={canAccept && !match.contactRequest}
-            revealsContact={sighting.inCustody}
-            decision={DECISIONS[match.status]}
-            busy={busy}
-            onDecide={onDecide}
-            onChange={onChange}
-          />
         </div>
-      )}
+      </div>
     </article>
   );
 }

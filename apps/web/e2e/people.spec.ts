@@ -2,7 +2,7 @@
 // keep their own sighting alive and say that an animal came home.
 import { sql } from './database';
 import { SEEDED, TRIANA } from './environment';
-import { expect, linkSentTo, placeAndTime, signInByCode, test } from './fixtures';
+import { expect, linkSentTo, holds, placeAndTime, signInByCode, test } from './fixtures';
 import { phone, reportASighting, uniqueWord } from './roles';
 
 test.use({ geolocation: TRIANA, permissions: ['geolocation'] });
@@ -37,8 +37,7 @@ test('the owner recognises their dog in a sighting on the map', async ({ page, b
 test('whoever has the animal says it is still with them', async ({ page }) => {
   const email = `acoge-${Date.now()}@example.test`;
   await page.goto('/es/sighting');
-  await page.getByRole('radio', { name: 'Gato' }).check({ force: true });
-  await page.getByRole('button', { name: /Sí, está conmigo/ }).click();
+  await holds(page, 'Gato');
   await placeAndTime(page);
   await page.getByRole('button', { name: 'Seguir' }).click();
   await page.getByText('En mi casa', { exact: true }).click();

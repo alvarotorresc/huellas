@@ -1,0 +1,40 @@
+.kind {
+  --content-inline: 0px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.6rem;
+  padding: clamp(24px, 4vw, 60px) var(--space-5) var(--space-section);
+}
+
+.head p {
+  max-width: 42rem;
+  margin-top: 0.7rem;
+  color: var(--color-text-muted);
+  font: var(--type-lead);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.2rem;
+  max-width: 62rem;
+}
+
+.options > button {
+  align-items: flex-start;
+  padding: 1.5rem;
+  border-radius: var(--radius-card);
+}
+
+.switch button {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-color: var(--color-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}

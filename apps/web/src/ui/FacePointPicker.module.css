@@ -6,8 +6,8 @@
 .photo {
   position: relative;
   display: block;
-  width: 100%;
-  height: 420px;
+  width: fit-content;
+  max-width: 100%;
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -16,10 +16,10 @@
   cursor: crosshair;
 }
 
+/* The whole picture: a face at its edge has to be there to be touched. */
 .photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: auto;
+  max-height: min(56vh, 560px);
 }
 
 .ring {

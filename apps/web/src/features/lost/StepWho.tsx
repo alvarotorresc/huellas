@@ -17,18 +17,17 @@ interface Props {
   list: { data?: AnimalDto[]; error?: unknown };
   onPick: (animal: AnimalDto) => void;
   onOther: () => void;
-  onBack: () => void;
 }
 
 /** One tap on the face of who is missing. Another animal never has to wait. */
-export function StepWho({ list, onPick, onOther, onBack }: Props) {
+export function StepWho({ list, onPick, onOther }: Props) {
   const t = useTranslations('loss');
   const routes = useRoutes();
   const text = useAnimalText();
 
   return (
     <>
-      <StepHead title={t('who')} onBack={onBack} />
+      <StepHead title={t('who')} />
       <div className={styles.body}>
         {!list.data && !list.error && <ReportCardSkeleton />}
         {list.error !== undefined && !list.data && <p role="status">{t('whoFailed')}</p>}
@@ -70,7 +69,7 @@ export function StepWho({ list, onPick, onOther, onBack }: Props) {
             );
           })}
         </ul>
-        <Button variant="secondary" icon={<Plus weight="bold" />} onClick={onOther}>
+        <Button variant="secondary" inline icon={<Plus weight="bold" />} onClick={onOther}>
           {t('otherAnimal')}
         </Button>
       </div>

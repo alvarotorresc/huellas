@@ -12,14 +12,17 @@ interface Props {
   title: string;
   text: string;
   url: string;
+  small?: boolean;
 }
 
 /** A plain link, so that it works before and without any script. */
-export function WhatsappLink(shared: Props) {
+export function WhatsappLink({ small, ...shared }: Props) {
   const t = useTranslations('report');
 
   return (
     <ButtonLink
+      inline
+      small={small}
       variant="secondary"
       icon={<WhatsappLogo weight="fill" aria-hidden="true" />}
       href={whatsappUrl(shared)}
@@ -32,15 +35,17 @@ export function WhatsappLink(shared: Props) {
 }
 
 /** The sheet of the phone, or the link copied. */
-export function ShareButton(shared: Props) {
+export function ShareButton({ small, ...shared }: Props) {
   const t = useTranslations('report');
   const { share, message } = useShare();
   const ready = useHydrated();
 
   if (!ready) return null;
   return (
-    <div>
+    <div className={styles.share}>
       <Button
+        inline={small}
+        small={small}
         variant="secondary"
         icon={<ShareNetwork weight="bold" aria-hidden="true" />}
         onClick={() => void share(shared)}
@@ -48,15 +53,6 @@ export function ShareButton(shared: Props) {
         {t('share')}
       </Button>
       <p role="status">{message}</p>
-    </div>
-  );
-}
-
-export function ShareActions(shared: Props) {
-  return (
-    <div className={styles.share}>
-      <WhatsappLink {...shared} />
-      <ShareButton {...shared} />
     </div>
   );
 }

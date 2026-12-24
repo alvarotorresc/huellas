@@ -4,11 +4,10 @@
 // report saved.
 import { BookmarkSimple } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useState } from 'react';
 import { savedReports, saveReport, unsaveReport } from '../../api/saved';
 import { useFeedback } from '../../platform/FeedbackContext';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { useSession } from '../account/useSession';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
@@ -16,7 +15,7 @@ import { useHydrated } from '../shell/useHydrated';
 import { useLoad } from '../shell/useLoad';
 import styles from './Saved.module.css';
 
-export function SaveButton({ code }: { code: string }) {
+export function SaveButton({ code, small }: { code: string; small?: boolean }) {
   const t = useTranslations('saved');
   const routes = useRoutes();
   const session = useSession();
@@ -31,10 +30,15 @@ export function SaveButton({ code }: { code: string }) {
   if (!ready) return null;
   if (!session) {
     return (
-      <Link href={`${routes.saved}?add=${code}`} className={styles.save}>
-        <BookmarkSimple weight="bold" aria-hidden="true" />
+      <ButtonLink
+        inline={small}
+        small={small}
+        variant="secondary"
+        icon={<BookmarkSimple weight="bold" aria-hidden="true" />}
+        href={`${routes.saved}?add=${code}`}
+      >
         {t('save')}
-      </Link>
+      </ButtonLink>
     );
   }
 
@@ -56,6 +60,8 @@ export function SaveButton({ code }: { code: string }) {
   return (
     <div>
       <Button
+        inline={small}
+        small={small}
         variant="secondary"
         aria-pressed={saved}
         icon={<BookmarkSimple weight={saved ? 'fill' : 'bold'} aria-hidden="true" />}

@@ -28,6 +28,9 @@ export function routesFor(locale: string, target = process.env.BUILD_TARGET) {
     home: base,
     explore: `${base}/explore`,
     sighting: `${base}/sighting`,
+    /** The same form with the first answer given: it can be changed there. */
+    found: `${base}/sighting?kind=found`,
+    seen: `${base}/sighting?kind=seen`,
     lost: `${base}/lost`,
     account: `${base}/account`,
     animals: `${base}/animals`,
@@ -56,6 +59,7 @@ export function routesFor(locale: string, target = process.env.BUILD_TARGET) {
     poster: (code: string) =>
       packaged ? `${base}/report/poster?code=${code}` : `${base}/${code}/poster`,
     seenReport: (code: string) => `${base}/sighting?report=${code}`,
+    foundReport: (code: string) => `${base}/sighting?report=${code}&kind=found`,
     exploreSighting: (id: string) => `${base}/explore?sighting=${id}`,
   };
 }

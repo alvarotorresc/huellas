@@ -32,3 +32,23 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
+
+/* The animal beside the words, instead of pushing what can be done off the screen. */
+@media (min-width: 900px) {
+  .screen:has(.photo) {
+    grid-template-columns: minmax(0, var(--reading-width)) minmax(0, 34rem);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    column-gap: clamp(28px, 5vw, 160px);
+  }
+
+  .screen > .photo {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+  }
+
+  .screen > .photo > * {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+}

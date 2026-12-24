@@ -1,16 +1,17 @@
 'use client';
 
-import { PaperPlaneTilt } from '@phosphor-icons/react/dist/ssr';
+import { PaperPlaneTilt, Stethoscope } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { contactProblem } from '../../drafts/payload';
 import type { SightingDraft } from '../../drafts/sighting-draft';
 import { Button } from '../../ui/Button';
+import { Notice } from '../../ui/Notice';
 import { OfflineBanner } from '../../ui/States';
 import { useOnline } from '../shell/useMedia';
 import { ContactFields } from './ContactFields';
-import { StepHead } from '../shell/FlowFrame';
 import styles from './Sighting.module.css';
+import { StepForm } from './StepForm';
 
 interface Props {
   draft: SightingDraft;
@@ -29,16 +30,24 @@ export function StepContact({ draft, update, onBack, onSend, sending }: Props) {
   const missingLocation = inCustody && !draft.currentLocation;
 
   return (
-    <form
-      className={styles.step}
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
+    <StepForm
+      title={t(inCustody ? 'step4Custody' : 'step4')}
+      onBack={onBack}
+      onNext={() => {
         setTried(true);
         if (!problem && !missingLocation) onSend();
       }}
+      action={
+        <Button
+          type="submit"
+          loading={sending}
+          loadingLabel={t('sending')}
+          icon={<PaperPlaneTilt weight="bold" aria-hidden="true" />}
+        >
+          {t('send')}
+        </Button>
+      }
     >
-      <StepHead title={t(inCustody ? 'step4Custody' : 'step4')} onBack={onBack} />
       <div className={styles.body}>
         <ContactFields
           explain
@@ -50,18 +59,15 @@ export function StepContact({ draft, update, onBack, onSend, sending }: Props) {
           problem={tried ? problem : null}
           missingLocation={tried && missingLocation}
         />
+        {inCustody && (
+          <Notice icon={Stethoscope} tone="blue">
+            <p>
+              <strong>{t('chipTitle')}.</strong> {t('chipBody')}
+            </p>
+          </Notice>
+        )}
+        {!online && <OfflineBanner draft />}
       </div>
-      {!online && <OfflineBanner draft />}
-      <div className={styles.bottom}>
-        <Button
-          type="submit"
-          loading={sending}
-          loadingLabel={t('sending')}
-          icon={<PaperPlaneTilt weight="bold" aria-hidden="true" />}
-        >
-          {t('send')}
-        </Button>
-      </div>
-    </form>
+    </StepForm>
   );
 }

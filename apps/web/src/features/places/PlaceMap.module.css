@@ -1,0 +1,12 @@
+.map {
+  display: flex;
+  height: clamp(260px, 32vw, 460px);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-tint);
+}
+
+.map > * {
+  flex: 1;
+}

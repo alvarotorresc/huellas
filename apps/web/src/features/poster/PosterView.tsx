@@ -4,6 +4,7 @@ import type { OpenPublicLostReport, PublicLostReport } from '@huellas/shared';
 import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { Breadcrumbs } from '../../ui/Breadcrumbs';
 import { SharePosterSlot } from '../../native/slots';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
@@ -41,9 +42,9 @@ export function PosterView({ report, mono }: { report: PublicLostReport; mono: b
     <Shell tabs={false}>
       <div className={styles.screen}>
         <div className={styles.controls}>
-          <Link href={routes.report(report.code)} className={styles.back}>
-            {t('back')}
-          </Link>
+          <Breadcrumbs path={[{ label: t('back'), href: routes.report(report.code) }]} />
+          <h1>{t('heading')}</h1>
+          <p>{t('lead')}</p>
           <nav className={styles.versions} aria-label={t('version')}>
             <Link href={version(false)} replace aria-current={mono ? undefined : 'true'}>
               {t('color')}
@@ -55,6 +56,9 @@ export function PosterView({ report, mono }: { report: PublicLostReport; mono: b
           <PrintButton label={t('print')} />
           <SharePosterSlot />
           <p className={styles.hint}>{t('hint')}</p>
+          <p>
+            <Link href={routes.guide('posters')}>{t('how')}</Link>
+          </p>
         </div>
         <Sheet report={report} mono={mono} />
       </div>
@@ -83,7 +87,7 @@ function Sheet({ report, mono }: { report: OpenPublicLostReport; mono: boolean }
 
   return (
     <article className={`${styles.sheet} ${mono ? styles.mono : ''}`} data-poster>
-      <h1 className={styles.word}>
+      <h2 className={styles.word}>
         <svg viewBox="0 0 740 142" role="img" aria-label={`${word}: ${name}`}>
           <text
             x="370"
@@ -95,7 +99,7 @@ function Sheet({ report, mono }: { report: OpenPublicLostReport; mono: boolean }
             {word}
           </text>
         </svg>
-      </h1>
+      </h2>
       <div className={styles.photo}>
         {source ? (
           // Printing needs the picture itself, at once and as large as it is.

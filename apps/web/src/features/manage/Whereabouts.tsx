@@ -61,6 +61,7 @@ export function Whereabouts({ sighting, busy, onSave }: Props) {
     return (
       <Button
         variant="secondary"
+        inline
         icon={<MapPin weight="bold" aria-hidden="true" />}
         onClick={() => {
           setValue(valueOf(sighting, t('published')));
@@ -95,10 +96,10 @@ export function Whereabouts({ sighting, busy, onSave }: Props) {
         <p role="alert" className={styles.problem}>
           {problem ? t(`where.${problem}`) : ''}
         </p>
-        <Button loading={busy} loadingLabel={t('saving')} onClick={() => void save()}>
+        <Button inline loading={busy} loadingLabel={t('saving')} onClick={() => void save()}>
           {t('saveMove')}
         </Button>
-        <Button variant="text" onClick={() => setOpen(false)}>
+        <Button variant="text" inline onClick={() => setOpen(false)}>
           {t('closeCancelMove')}
         </Button>
       </div>

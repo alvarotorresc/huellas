@@ -143,7 +143,7 @@ function Go({ to }: { to: NonNullable<Block['go']> }) {
   const t = useTranslations('guides');
   const shell = useTranslations('shell');
   const routes = useRoutes();
-  const href = { lost: routes.lost, found: routes.sighting, panel: routes.panel }[to];
+  const href = { lost: routes.lost, found: routes.found, panel: routes.panel }[to];
   const Icon = { lost: MagnifyingGlass, found: HandHeart, panel: HouseLine }[to];
 
   return (

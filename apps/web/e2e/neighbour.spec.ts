@@ -8,19 +8,16 @@ test('the map lists what is around and opens a report by its code', async ({ pag
   await page.goto('/es/explore');
   await expect(page.getByRole('heading', { name: /animales? en esta zona/ })).toBeVisible();
 
-  await page.getByLabel('Dirección o código del cartel').fill('calle betis');
+  await page.getByLabel('Ciudad, calle o código de un cartel').fill('calle betis');
   await page.getByRole('button', { name: /CALLE BETIS/ }).click();
   await expect(page.getByRole('link', { name: new RegExp(SEEDED.name) })).toBeVisible();
-  const onlySightings = async () => {
-    await page.getByRole('button', { name: /^Filtros/ }).click();
-    await page.getByRole('button', { name: 'Vistos' }).click();
-    await page.getByRole('button', { name: /^Ver: / }).click();
-  };
-  await onlySightings();
+  await page.getByRole('button', { name: 'Vistos', exact: true }).click();
   await expect(page.getByRole('link', { name: new RegExp(SEEDED.name) })).toHaveCount(0);
-  await onlySightings();
+  await page.getByRole('button', { name: 'Filtros: 1 puesto' }).click();
+  await page.getByRole('button', { name: 'Quitar los filtros' }).click();
+  await page.getByRole('button', { name: /^Ver: / }).click();
 
-  await page.getByLabel('Dirección o código del cartel').fill(SEEDED.code);
+  await page.getByLabel('Ciudad, calle o código de un cartel').fill(SEEDED.code);
   await page.getByRole('button', { name: `Abrir el anuncio ${SEEDED.code}` }).click();
   await expect(page.getByRole('heading', { name: `¿Has visto a ${SEEDED.name}?` })).toBeVisible();
 });

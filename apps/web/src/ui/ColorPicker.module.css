@@ -5,28 +5,33 @@
 .legend {
   float: left;
   width: 100%;
-  margin-bottom: var(--space-2);
   font: var(--type-label);
 }
 
-.grid {
+.note {
   clear: both;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-2);
+  margin-bottom: 0.4rem;
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
 .option {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 86px;
-  padding: 9px 2px 7px;
-  border: 0;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0.35rem 1.05rem 0.35rem 0.8rem;
+  border: 2px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: transparent;
-  font: 600 1rem/1.1 var(--font-body);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: var(--type-data);
   transition: transform var(--duration-press) var(--ease-out);
 }
 
@@ -35,11 +40,13 @@
 }
 
 .option[aria-pressed='true'] {
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 2px var(--color-text);
+  border-color: var(--color-strong);
+  background: var(--color-strong);
+  color: var(--color-on-strong);
 }
 
 .option:disabled {
+  border-color: var(--color-line);
   color: var(--color-text-muted);
 }
 
@@ -47,19 +54,26 @@
   opacity: 0.45;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .option:hover:not([aria-pressed='true'], :disabled) {
+    background: var(--color-soft);
+  }
+}
+
 .swatch {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid light-dark(var(--color-border), rgb(255 222 208 / 0.6));
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2px light-dark(rgb(67 10 29 / 0.35), rgb(255 222 208 / 0.45));
   color: #430a1d;
 }
 
 .swatch svg {
-  width: 24px;
-  height: 24px;
+  width: 1rem;
+  height: 1rem;
   opacity: 0;
 }
 
@@ -91,7 +105,7 @@
 }
 
 .swatch[data-color='TABBY'] {
-  background: repeating-linear-gradient(115deg, #8a6a48 0 7px, #3f2d1e 7px 11px);
+  background: repeating-linear-gradient(115deg, #8a6a48 0 4px, #3f2d1e 4px 7px);
   color: #ffffff;
 }
 
@@ -107,13 +121,7 @@
 .swatch[data-color='TRICOLOR'] svg,
 .swatch[data-color='MIXED'] svg,
 .swatch[data-color='TABBY'] svg {
-  border-radius: 7px;
+  border-radius: 5px;
   background: #ffffff;
   color: #430a1d;
-}
-
-.note {
-  margin: var(--space-2) 0;
-  font: var(--type-small);
-  color: var(--color-text-muted);
 }

@@ -44,24 +44,31 @@ interface Props {
   onChange: (changes: Partial<TraitValues>) => void;
   /** Colours and size are asked in sight, for whoever needs both to publish. */
   essentials?: boolean;
+  /** Nothing is marked until it is answered. */
+  plain?: boolean;
   moreLabel?: string;
   /** Further questions, folded away with the rest. */
   children?: ReactNode;
 }
 
-/** A question with its answers and the one for "I do not know". */
-function Choice<Key extends string>({
+/**
+ * A question with its answers and the one for "I do not know". When it is `plain`, that
+ * one waits until there is an answer to take back; without words for it, there is none.
+ */
+export function Choice<Key extends string>({
   label,
   values,
   texts,
   absent,
   value,
   onChange,
+  plain = false,
 }: {
   label: string;
   values: readonly Key[];
   texts: Record<Key, string>;
-  absent: string;
+  absent?: string;
+  plain?: boolean;
   value: Key | undefined;
   onChange: (value: Key | undefined) => void;
 }) {
@@ -69,17 +76,18 @@ function Choice<Key extends string>({
     <ChipGroup
       label={label}
       showLabel
-      value={value ?? ''}
+      value={value ?? (plain ? undefined : '')}
       onChange={(next) => onChange(next === '' ? undefined : next)}
       options={[
         ...values.map((key) => ({ value: key, label: texts[key] })),
-        { value: '' as const, label: absent },
+        ...(absent && (value || !plain) ? [{ value: '' as const, label: absent }] : []),
       ]}
     />
   );
 }
 
-export function Traits({ value, onChange, essentials = false, moreLabel, children }: Props) {
+export function Traits(props: Props) {
+  const { value, onChange, essentials = false, plain, moreLabel, children } = props;
   const t = useTranslations('sighting');
   const texts = CATALOG_TEXTS[useLocale() as Locale];
   const [open, setOpen] = useState(false);
@@ -87,8 +95,9 @@ export function Traits({ value, onChange, essentials = false, moreLabel, childre
 
   const basics = (
     <>
-      <ColorPicker value={value.colors} onChange={(colors) => onChange({ colors })} />
+      <ColorPicker plain={plain} value={value.colors} onChange={(colors) => onChange({ colors })} />
       <Choice
+        plain={plain}
         label={t('size')}
         values={SIZES}
         texts={texts.sizes.values}
@@ -115,6 +124,7 @@ export function Traits({ value, onChange, essentials = false, moreLabel, childre
         <div className={styles.traitList}>
           {!essentials && basics}
           <Choice
+            plain={plain}
             label={t('coat')}
             values={COAT_LENGTHS}
             texts={texts.coatLengths.values}
@@ -123,6 +133,7 @@ export function Traits({ value, onChange, essentials = false, moreLabel, childre
             onChange={(coatLength) => onChange({ coatLength })}
           />
           <Choice
+            plain={plain}
             label={t('sex')}
             values={SEXES}
             texts={texts.sexes.values}
@@ -131,6 +142,7 @@ export function Traits({ value, onChange, essentials = false, moreLabel, childre
             onChange={(sex) => onChange({ sex })}
           />
           <Choice
+            plain={plain}
             label={t('collar')}
             values={COLLAR_STATUSES}
             texts={texts.collar.values}
@@ -140,6 +152,7 @@ export function Traits({ value, onChange, essentials = false, moreLabel, childre
           />
           {value.collar === 'YES' && (
             <Choice
+              plain={plain}
               label={t('collarColor')}
               values={COLLAR_COLORS}
               texts={texts.collarColors.values}

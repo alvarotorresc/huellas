@@ -102,20 +102,15 @@ export function AdoptionLinkScreen({ token }: { token: string }) {
     );
   };
 
+  const photo = face && !face.sensitive && (
+    <Photo {...photoSource(face)} alt={page('photoAlt', { name: animal!.name ?? '' })} priority />
+  );
+
   return (
-    <FlowFrame>
+    <FlowFrame wide={Boolean(photo)}>
       <LinkScreen
         title={title}
-        photo={
-          face &&
-          !face.sensitive && (
-            <Photo
-              {...photoSource(face)}
-              alt={page('photoAlt', { name: animal!.name ?? '' })}
-              priority
-            />
-          )
-        }
+        photo={photo}
         cast={animal ? HOME : spent ? ASLEEP : WAITING}
         actions={actions()}
       >

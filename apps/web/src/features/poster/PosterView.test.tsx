@@ -12,6 +12,10 @@ describe('the poster', () => {
   it('should carry the word, the name, the marks, the place and the way in, never a phone', () => {
     const { container } = renderWithTexts(<PosterView report={openReport} mono={false} />);
 
+    expect(screen.getByRole('heading', { level: 1, name: /El cartel/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Volver al anuncio' }).getAttribute('href')).toBe(
+      '/es/H-7K2QX',
+    );
     expect(screen.getByRole('img', { name: 'PERDIDO: Toby' })).toBeTruthy();
     expect(screen.getByText(/Cojea de la pata trasera izquierda/)).toBeTruthy();
     expect(screen.getByText(/por Triana/)).toBeTruthy();

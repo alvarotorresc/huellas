@@ -2,8 +2,9 @@
  * The panel: a menu with what is waiting, and the data next to it. Made for a
  * computer at the shelter, and usable on the phone in the yard.
  */
-.introHeader {
-  padding-inline: calc(var(--page-inline) - var(--space-5));
+.start {
+  display: grid;
+  gap: var(--space-5);
 }
 
 .intro {

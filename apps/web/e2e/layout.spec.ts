@@ -9,7 +9,7 @@ test.use({ geolocation: TRIANA, permissions: ['geolocation'] });
 /** The width the page really takes: a phone zooms out to fit anything wider. */
 const widthOfPage = () => document.documentElement.scrollWidth;
 
-test('the row of moments scrolls inside the page and does not widen it', async ({ page }) => {
+test('the moments fit inside the page and do not widen it', async ({ page }) => {
   await page.goto('/es/sighting');
   await sawADog(page);
   await expect(page.getByRole('radio', { name: 'Ahora mismo' })).toBeAttached();
@@ -186,12 +186,13 @@ test.describe('with a mouse', () => {
     await sawADog(page);
     await expect(page.getByRole('radio', { name: 'En otro momento' })).toBeAttached();
 
-    const rows = page.getByRole('group', { name: '¿Cuándo?' }).locator('label');
+    const rows = page.getByRole('group', { name: '¿Cuándo fue?' }).locator('label');
     expect(await rows.evaluateAll(outOfReach)).toBe(0);
   });
 
   test('every date of the map can be chosen', async ({ page }) => {
     await page.goto('/es/explore');
+    await page.getByText('Fecha y distancia').click();
     const dates = page.getByRole('group', { name: 'Desde cuándo' }).locator('label');
     await expect(dates.first()).toBeVisible();
 

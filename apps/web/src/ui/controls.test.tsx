@@ -109,6 +109,12 @@ describe('ColorPicker', () => {
     expect(screen.getByRole('button', { name: 'Gris' })).toHaveProperty('disabled', false);
   });
 
+  it('should do without "I could not say" where it is not an answer', () => {
+    renderWithTexts(<ColorPicker plain value={[]} onChange={() => undefined} />);
+
+    expect(screen.queryByRole('button', { name: 'No sabría decir el color' })).toBeNull();
+  });
+
   it('should clear them when the colour is unknown', async () => {
     renderWithTexts(<Colors initial={['TAN']} />);
 

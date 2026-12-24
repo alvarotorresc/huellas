@@ -1,0 +1,19 @@
+.problem:empty {
+  display: none;
+}
+
+.problem {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  color: var(--color-error);
+  font: var(--type-small);
+  font-weight: 700;
+}
+
+.problem svg {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.12em;
+}

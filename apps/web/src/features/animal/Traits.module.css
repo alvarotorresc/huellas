@@ -1,0 +1,27 @@
+.traits {
+  display: grid;
+}
+
+.traits > div {
+  display: grid;
+  grid-template-columns: var(--trait-name, 8.5rem) minmax(0, 1fr);
+  gap: 0.2rem 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.traits dt {
+  color: var(--color-text-muted);
+}
+
+.traits dd {
+  color: var(--color-heading);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .traits > div {
+    grid-template-columns: var(--trait-name, 6.5rem) minmax(0, 1fr);
+  }
+}

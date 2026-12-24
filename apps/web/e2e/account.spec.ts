@@ -13,7 +13,7 @@ test('the email changes and the account is deleted, each after a new code', asyn
   await page.getByRole('button', { name: 'Mandadme un código' }).click();
   const entry = await codeSentTo(first);
   await page.getByLabel('Código de 6 cifras').fill(entry);
-  await expect(page.getByText('Este dispositivo')).toBeVisible();
+  await expect(page.getByText('Este dispositivo', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Cambiar el correo' }).click();
   await page.getByRole('button', { name: 'Mandadme el código' }).click();

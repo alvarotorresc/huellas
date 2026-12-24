@@ -14,11 +14,15 @@ import type { LossDraft, LossStep } from '../../drafts/loss-draft';
 import { useFeedback } from '../../platform/FeedbackContext';
 import { OfflineBanner } from '../../ui/States';
 import { useSession } from '../account/useSession';
+import { useAnimalText, useWhen } from '../animal/describe';
+import { photoSource } from '../animal/photo';
 import { valuesOf } from '../animals/fields';
 import { FlowFrame, FlowHelp } from '../shell/FlowFrame';
 import { useRoutes } from '../shell/routes';
 import { useLoad } from '../shell/useLoad';
 import { useOnline } from '../shell/useMedia';
+import { Preview } from '../sighting/Preview';
+import { Recovered } from '../sighting/Recovered';
 import styles from './Lost.module.css';
 import { Published } from './Published';
 import { Review } from './Review';
@@ -50,6 +54,9 @@ function stepsOf(draft: LossDraft): LossStep[] {
 
 export function LossFlow() {
   const t = useTranslations('loss');
+  const flow = useTranslations('flow');
+  const text = useAnimalText();
+  const when = useWhen();
   const routes = useRoutes();
   const router = useRouter();
   const params = useSearchParams();
@@ -227,18 +234,10 @@ export function LossFlow() {
   } else {
     content = (
       <>
-        {recovered && step !== 'who' && (
-          <p className={styles.recovered} role="status">
-            {t('recovered')}
-            <button type="button" onClick={restart}>
-              {t('restart')}
-            </button>
-          </p>
-        )}
+        {recovered && step !== 'who' && <Recovered onRestart={restart} />}
         {step === 'who' && (
           <StepWho
             list={list}
-            onBack={() => router.push(routes.home)}
             onPick={pick}
             onOther={() => {
               setOther(true);
@@ -248,7 +247,9 @@ export function LossFlow() {
         )}
         {step === 'species' && (
           <StepSpecies
-            {...common}
+            draft={draft}
+            update={update}
+            onBack={fresh && other ? () => setOther(false) : undefined}
             signedIn={Boolean(session)}
             onSignIn={() => {
               update({ wanted: false });
@@ -265,9 +266,9 @@ export function LossFlow() {
           <StepPlace {...common} name={name} sending={sending} onPublish={publish} />
         )}
         {step === 'account' && (
-          <StepAccount wanted={draft.wanted} sending={sending} onBack={back} />
+          <StepAccount wanted={draft.wanted} name={name} sending={sending} onBack={back} />
         )}
-        {kept === 'nothing' && <p className={styles.recovered}>{t('notSaved')}</p>}
+        {kept === 'nothing' && <p className={styles.unsaved}>{t('notSaved')}</p>}
       </>
     );
   }
@@ -278,9 +279,16 @@ export function LossFlow() {
   // From a profile there is less to ask, and it is not always the same.
   const at = review || step === 'account' ? steps.length + 1 : STEPS.indexOf(step as never) + 1;
 
+  const { values, photo, location } = draft;
+  const [face] = list.data?.find((animal) => animal.id === draft.animalId)?.photos ?? [];
+  const help = review ? 'account' : step === 'who' ? 'species' : step;
+  /** What the web would say of it, with what there is. */
+  const shown = { ...values, species: values.species ?? 'DOG' };
   return (
     <FlowFrame
       ref={frameRef}
+      wide={screen === 'published'}
+      tabs={screen === 'published'}
       title={asking ? t('flowTitle') : undefined}
       lead={t('flowLead')}
       steps={
@@ -293,12 +301,37 @@ export function LossFlow() {
           : undefined
       }
       aside={
-        <FlowHelp
-          title={t('helpTitle')}
-          more={{ label: t('helpMore'), href: routes.guide('first-hour') }}
-        >
-          {t('helpBody')}
-        </FlowHelp>
+        <>
+          {step !== 'who' && (
+            <Preview
+              status="lost"
+              sex={values.sex}
+              photo={
+                photo
+                  ? { src: photo.dataUrl, focal: photo.focal }
+                  : face && photoSource(face, 'medium')
+              }
+              name={values.name.trim()}
+              missingName={flow('missing.name')}
+              description={values.species && text.summary(shown)}
+              details={text.details(shown)}
+              note={values.marksNote.trim()}
+              place={location && (location.areaLabel ?? flow('zone'))}
+              time={draft.occurredAt && when.short(draft.occurredAt, location)}
+              hidden={[
+                flow('hiddenPlace'),
+                ...(draft.showPhone ? [t('hiddenEmail'), t('hiddenPhone')] : [t('hiddenContact')]),
+                ...(values.chipNumber.trim() ? [flow('hiddenChip')] : []),
+              ]}
+            />
+          )}
+          <FlowHelp
+            title={t(`help.${help}.title`)}
+            more={{ label: t('helpMore'), href: routes.guide('first-hour') }}
+          >
+            {t(`help.${help}.body`)}
+          </FlowHelp>
+        </>
       }
     >
       {!online && screen !== 'published' && <OfflineBanner draft />}

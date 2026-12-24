@@ -36,7 +36,7 @@ export function AdoptionCard({ animal }: { animal: PublicShelterAnimal | ListedS
           <Silhouette weight="fill" aria-hidden="true" />
         </span>
       )}
-      <div className={styles.about}>
+      <div className={styles.info}>
         {reserved && <p className={styles.reserved}>{t('reserved')}</p>}
         {adopted ? (
           <p className={styles.reserved}>{t('adopted')}</p>

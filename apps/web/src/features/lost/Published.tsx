@@ -1,7 +1,8 @@
 'use client';
 
-// It is out. What to do now: send it to the neighbours and put it up in the street.
-import { Link as LinkIcon, Printer, WhatsappLogo } from '@phosphor-icons/react/dist/ssr';
+// It is out. What to do now: send it to the neighbours, put it up in the street and
+// go out to look.
+import { Copy, Printer, WhatsappLogo } from '@phosphor-icons/react/dist/ssr';
 import type { OwnerLostReport } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -9,19 +10,24 @@ import { useCallback, useState } from 'react';
 import { report as readReport } from '../../api/owner';
 import { Button, ButtonLink } from '../../ui/Button';
 import { PackCharacter } from '../../ui/pack/PackCharacter';
+import { ReportCard } from '../../ui/ReportCard';
 import { ErrorState, LoadingList } from '../../ui/States';
+import { useAnimalText, useWhen } from '../animal/describe';
+import { photoSource } from '../animal/photo';
 import { PushPrompt } from '../notifications/PushPrompt';
 import { whatsappUrl } from '../report/share';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
-import styles from './Lost.module.css';
+import styles from './Published.module.css';
 import { useLossMessage } from './share';
 
 export function Published({ id, report }: { id: string; report?: OwnerLostReport }) {
   const t = useTranslations('loss');
   const routes = useRoutes();
   const errorText = useErrorText();
+  const text = useAnimalText();
+  const when = useWhen();
   const load = useCallback((signal: AbortSignal) => readReport(id, signal), [id]);
   const read = useLoad(report ? null : load);
   const shown = report ?? read.data;
@@ -40,34 +46,50 @@ export function Published({ id, report }: { id: string; report?: OwnerLostReport
   }
 
   const name = shown.name ?? t('yourAnimal');
+  const [photo] = shown.photos;
   return (
-    <>
-      <div className={styles.done}>
+    <div className={styles.published}>
+      <div className={styles.words}>
         <div className={styles.mascot} aria-hidden="true">
           <PackCharacter character="mongrel" mood="attentive" look={[0.6, 0.4]} peek />
         </div>
-        <h1>{t('publishedTitle')}</h1>
-        <p>{t('publishedBody', { name })}</p>
-      </div>
-      <Spread report={shown} />
-      <div className={styles.body}>
+        <h1>{t('publishedTitle', { name })}</h1>
+        <p className={styles.lead}>{t('publishedBody')}</p>
+        <Spread report={shown} />
         <PushPrompt reason="report" />
       </div>
-      <div className={styles.bottom}>
-        <ButtonLink variant="secondary" href={`${routes.mine}?report=${shown.id}`}>
-          {t('seeSightings', { name })}
-        </ButtonLink>
-      </div>
-    </>
+      <aside className={styles.aside}>
+        <ReportCard
+          layout="tile"
+          status="lost"
+          sex={shown.sex}
+          species={shown.species}
+          name={shown.name ?? text.titleOf(shown)}
+          description={text.summary(shown)}
+          place={shown.areaLabel ?? ''}
+          time={shown.lostAt ? when.short(shown.lostAt, shown.location) : ''}
+          photo={photo && photoSource(photo)}
+          href={routes.report(shown.code)}
+          priority
+        />
+        <p className={styles.code}>
+          {t('code')} <b translate="no">{shown.code}</b>
+        </p>
+        <p>
+          <Link href={`${routes.mine}?report=${shown.id}`}>{t('seeSightings', { name })}</Link>
+        </p>
+      </aside>
+    </div>
   );
 }
 
-/** The message, ready to send, and the poster. */
+/** The three things that bring more eyes, in the order that costs least. */
 export function Spread({ report }: { report: OwnerLostReport }) {
   const t = useTranslations('loss');
   const routes = useRoutes();
   const message = useLossMessage()(report);
   const [copied, setCopied] = useState('');
+  const kind = { species: report.species, sex: report.sex === 'FEMALE' ? 'female' : 'other' };
 
   const copy = async () => {
     try {
@@ -79,37 +101,60 @@ export function Spread({ report }: { report: OwnerLostReport }) {
   };
 
   return (
-    <div className={styles.body}>
-      <h2>{t('spread')}</h2>
-      <p className={styles.message}>
-        {message.text} <span className={styles.url}>{message.url.replace(/^https?:\/\//, '')}</span>
-      </p>
-      <ButtonLink
-        icon={<WhatsappLogo weight="fill" aria-hidden="true" />}
-        href={whatsappUrl(message)}
-        target="_blank"
-        rel="noreferrer noopener"
-      >
-        {t('whatsapp')}
-      </ButtonLink>
-      <Button
-        variant="secondary"
-        icon={<LinkIcon weight="bold" aria-hidden="true" />}
-        onClick={() => void copy()}
-      >
-        {t('copy')}
-      </Button>
-      <p role="status" className={styles.hint}>
-        {copied}
-      </p>
-      <h2>{t('street')}</h2>
-      <Link className={styles.poster} href={routes.poster(report.code!)}>
-        <Printer weight="bold" aria-hidden="true" />
-        <span>
-          <span className={styles.petName}>{t('poster')}</span>
-          <span className={styles.petNote}>{t('posterDetail')}</span>
-        </span>
-      </Link>
-    </div>
+    <section className={styles.next} aria-labelledby="now">
+      <h2 id="now">{t('now')}</h2>
+      <ol>
+        <li>
+          <h3>{t('spread')}</h3>
+          <p className={styles.message}>
+            {message.text}{' '}
+            <span className={styles.url}>{message.url.replace(/^https?:\/\//, '')}</span>
+          </p>
+          <div className={styles.buttons}>
+            <ButtonLink
+              inline
+              icon={<WhatsappLogo weight="fill" aria-hidden="true" />}
+              href={whatsappUrl(message)}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {t('whatsapp')}
+            </ButtonLink>
+            <Button
+              variant="secondary"
+              inline
+              icon={<Copy weight="bold" aria-hidden="true" />}
+              onClick={() => void copy()}
+            >
+              {t('copy')}
+            </Button>
+          </div>
+          <p role="status" className={styles.copied}>
+            {copied}
+          </p>
+        </li>
+        <li>
+          <h3>{t('street')}</h3>
+          <p>{t('posterDetail')}</p>
+          <div className={styles.buttons}>
+            <ButtonLink
+              variant="secondary"
+              inline
+              icon={<Printer weight="bold" aria-hidden="true" />}
+              href={routes.poster(report.code!)}
+            >
+              {t('poster')}
+            </ButtonLink>
+          </div>
+        </li>
+        <li>
+          <h3>{t('search', kind)}</h3>
+          <p>
+            {t('searchBody', kind)}{' '}
+            <Link href={routes.guide('first-hour')}>{t('searchMore', kind)}</Link>
+          </p>
+        </li>
+      </ol>
+    </section>
   );
 }

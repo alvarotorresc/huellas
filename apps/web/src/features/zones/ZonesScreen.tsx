@@ -5,19 +5,28 @@
 // back button works and the packaged app needs no more pages.
 import { limits } from '@huellas/shared';
 import type { AlertZone } from '@huellas/shared';
-import { Bell, BellSlash, CaretRight, LockSimple, Plus } from '@phosphor-icons/react/dist/ssr';
+import {
+  Bell,
+  BellSlash,
+  CaretRight,
+  LockSimple,
+  MapPin,
+  Moon,
+  Plus,
+} from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { alertZones } from '../../api/zones';
 import { ButtonLink } from '../../ui/Button';
-import { Block, Question } from '../../ui/Block';
+import { PageHead } from '../../ui/PageHead';
 import { ErrorState, LoadingList } from '../../ui/States';
+import { SignedOut } from '../account/SignedOut';
 import { SignIn } from '../account/SignIn';
 import { PushPrompt } from '../notifications/PushPrompt';
 import { useSession } from '../account/useSession';
-import { FlowFrame } from '../shell/FlowFrame';
+import { WholeFrame } from '../shell/WholeFrame';
 import { useRoutes } from '../shell/routes';
 import { Shell } from '../shell/Shell';
 import { useErrorText } from '../shell/useErrorText';
@@ -25,6 +34,7 @@ import { useLoad } from '../shell/useLoad';
 import { LatestAlerts } from './LatestAlerts';
 import { QuietHoursBlock } from './QuietHoursBlock';
 import { useRadiusText } from './radius';
+import { ZonesExample } from './ZonesExample';
 import { ZoneEditor } from './ZoneEditor';
 import styles from './Zones.module.css';
 
@@ -60,7 +70,7 @@ export function ZonesScreen() {
   ) {
     const zones = list.data;
     return (
-      <FlowFrame>
+      <WholeFrame>
         <ZoneEditor
           key={editing?.id ?? 'new'}
           zone={editing}
@@ -79,23 +89,37 @@ export function ZonesScreen() {
             );
           }}
         />
-      </FlowFrame>
+      </WholeFrame>
+    );
+  }
+
+  if (session === null) {
+    return (
+      <Shell current="zones">
+        <SignedOut
+          title={t('title')}
+          lead={t('why')}
+          example={<ZonesExample />}
+          lively
+          gains={{
+            title: t('gainsTitle'),
+            items: [
+              { icon: MapPin, text: t('gains.places', { max: limits.alertZonesPerUser }) },
+              { icon: Bell, tone: 'amber', text: t('gains.choose') },
+              { icon: Moon, tone: 'amber', text: t('gains.night') },
+              { icon: LockSimple, tone: 'blue', text: t('gains.private') },
+            ],
+          }}
+          steps={[t('steps.enter'), t('steps.place'), t('steps.hear')]}
+        >
+          <SignIn returnTo={routes.zones} note={t('emailNote')} />
+        </SignedOut>
+      </Shell>
     );
   }
 
   let body;
-  if (session === null) {
-    body = (
-      <div className={styles.body}>
-        <p className={styles.private}>
-          <LockSimple weight="bold" aria-hidden="true" />
-          {t('private')}
-        </p>
-        <p>{t('signIn')}</p>
-        <SignIn returnTo={routes.zones} />
-      </div>
-    );
-  } else if (list.error && !list.data) {
+  if (list.error && !list.data) {
     body = (
       <ErrorState
         title={t('failed')}
@@ -128,9 +152,7 @@ export function ZonesScreen() {
 
   return (
     <Shell current="zones">
-      <Block className={styles.header}>
-        <Question title={t('title')}>{t('why')}</Question>
-      </Block>
+      <PageHead title={t('title')}>{t('why')}</PageHead>
       {body}
     </Shell>
   );

@@ -47,9 +47,13 @@ interface Props {
   /** Where the link of the email and Google bring the person back to. */
   returnTo: string;
   onSignedIn?: () => void;
+  /** Why the email is asked for there, before how it works. */
+  note?: string;
+  /** Something else is the thing to do on that screen. */
+  quiet?: boolean;
 }
 
-export function SignIn({ returnTo, onSignedIn }: Props) {
+export function SignIn({ returnTo, onSignedIn, note, quiet = false }: Props) {
   const t = useTranslations('account');
   const errorText = useErrorText();
   const [pending, setPending] = useState<Pending | null>(() => loadPending());
@@ -163,7 +167,7 @@ export function SignIn({ returnTo, onSignedIn }: Props) {
         autoComplete="email"
         autoCapitalize="none"
         enterKeyHint="send"
-        hint={t('noPassword')}
+        hint={[note, t('noPassword')].filter(Boolean).join(' ')}
         error={problem}
         onChange={(event) => {
           setEmail(event.target.value);
@@ -172,6 +176,7 @@ export function SignIn({ returnTo, onSignedIn }: Props) {
       />
       <Button
         type="submit"
+        variant={quiet ? 'secondary' : 'primary'}
         loading={busy === 'code'}
         icon={<EnvelopeSimple weight="bold" aria-hidden="true" />}
       >

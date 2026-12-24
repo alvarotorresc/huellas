@@ -2,7 +2,7 @@
 // more to the shelter, and somebody who wants to adopt.
 import type { Browser } from '@playwright/test';
 import { TRIANA } from './environment';
-import { bigPhoto, expect, isolate, placeAndTime, signInByCode, test } from './fixtures';
+import { bigPhoto, expect, isolate, holds, placeAndTime, signInByCode, test } from './fixtures';
 
 test.use({ geolocation: TRIANA, permissions: ['geolocation'] });
 
@@ -24,14 +24,13 @@ async function takeACatToTheShelter(browser: Browser) {
   await isolate(context);
   const page = await context.newPage();
   await page.goto('/es/sighting');
-  await page.getByRole('radio', { name: 'Gato' }).check({ force: true });
-  await page.getByRole('button', { name: /Sí, está conmigo/ }).click();
+  await holds(page, 'Gato');
   await placeAndTime(page);
   await page.getByRole('button', { name: 'Seguir' }).click();
   await page.getByText('En mi casa', { exact: true }).click();
   await page.getByRole('textbox', { name: /Correo/ }).fill(`vecina-${Date.now()}@example.test`);
   await page.getByRole('button', { name: 'Enviar el aviso' }).click();
-  const none = page.getByRole('button', { name: 'Ninguno me suena' });
+  const none = page.getByRole('button', { name: 'Ninguno se parece' });
   const thanks = page.getByRole('heading', { name: 'Gracias' });
   await expect(none.or(thanks)).toBeVisible();
   if (await none.isVisible()) await none.click();

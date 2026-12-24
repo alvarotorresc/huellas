@@ -3,16 +3,17 @@
 // What somebody is keeping an eye on. A report that ended stays with how it ended
 // until it is taken off.
 import type { SavedReportDto } from '@huellas/shared';
-import { BookmarkSimple, Trash } from '@phosphor-icons/react/dist/ssr';
+import { BookmarkSimple, HouseLine, LockSimple, Trash } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { savedReports, saveReport, unsaveReport } from '../../api/saved';
 import { ButtonLink } from '../../ui/Button';
-import { Block, Question } from '../../ui/Block';
+import { PageHead } from '../../ui/PageHead';
 import { ReportCard } from '../../ui/ReportCard';
 import { ErrorState, LoadingList } from '../../ui/States';
+import { SignedOut } from '../account/SignedOut';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
 import { useAnimalText, useWhen } from '../animal/describe';
@@ -22,6 +23,7 @@ import { Shell } from '../shell/Shell';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
 import styles from './Saved.module.css';
+import { SavedExample } from './SavedExample';
 
 export function SavedScreen() {
   const t = useTranslations('saved');
@@ -55,10 +57,36 @@ export function SavedScreen() {
     }
   };
 
-  let body;
   if (session === null) {
-    body = <SignIn returnTo={add ? `${routes.saved}?add=${add}` : routes.saved} />;
-  } else if (list.error && !list.data) {
+    return (
+      <Shell current="saved">
+        <SignedOut
+          title={t('title')}
+          // Whoever pressed "save" is half way through it.
+          lead={add ? t('signIn') : t('why')}
+          returning={add !== null}
+          example={<SavedExample />}
+          gains={{
+            title: t('gainsTitle'),
+            items: [
+              { icon: BookmarkSimple, text: t('gains.keep') },
+              { icon: HouseLine, tone: 'green', text: t('gains.ending') },
+              { icon: LockSimple, tone: 'blue', text: t('gains.private') },
+            ],
+          }}
+          steps={[t('steps.open'), t('steps.save'), t('steps.enter')]}
+        >
+          <SignIn
+            returnTo={add ? `${routes.saved}?add=${add}` : routes.saved}
+            note={t('emailNote')}
+          />
+        </SignedOut>
+      </Shell>
+    );
+  }
+
+  let body;
+  if (list.error && !list.data) {
     body = (
       <ErrorState
         title={t('failed')}
@@ -73,7 +101,9 @@ export function SavedScreen() {
     body = (
       <>
         <p>{t('empty')}</p>
-        <ButtonLink href={routes.explore}>{t('seeMap')}</ButtonLink>
+        <ButtonLink inline href={routes.explore}>
+          {t('seeMap')}
+        </ButtonLink>
       </>
     );
   } else {
@@ -90,9 +120,7 @@ export function SavedScreen() {
 
   return (
     <Shell current="saved">
-      <Block className={styles.header}>
-        <Question title={t('title')}>{session === null ? t('signIn') : t('why')}</Question>
-      </Block>
+      <PageHead title={t('title')}>{t('why')}</PageHead>
       <div className={styles.body}>
         <p role="alert" className={styles.error}>
           {problem}

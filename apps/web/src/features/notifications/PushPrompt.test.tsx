@@ -111,7 +111,7 @@ describe('asking for notifications', () => {
     show(phone, 'account');
 
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Desactivarlas en este móvil' }),
+      await screen.findByRole('button', { name: 'Desactivarlas en este dispositivo' }),
     );
 
     await waitFor(() => expect(phone.unsubscribe).toHaveBeenCalled());

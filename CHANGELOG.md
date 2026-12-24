@@ -33,6 +33,11 @@ All notable changes to this project are documented here. The format follows
 - A front page for whoever arrives without knowing what this is, how it works told with a case, a
   help that is searched with whole sentences, five guides, what is kept and for how long, and the
   credits of the photos.
+- The announcement drawn beside the form while it is written, with what stays out of the web said
+  under it, and an entry of its own for a found animal and for one that was only seen.
+- The map says what it shows and what each colour means, a report what to do when the animal is seen,
+  and the shelters have a directory with a search and a map, and a page each. Without a session, the
+  pages of one's own explain what they are for, with an example, before asking for an email.
 - Invented data for development.
 - Production setup with Docker Compose: small images that run without root, secrets in files,
   encrypted backups kept 35 days, restores that erase again what was erased since, and one command

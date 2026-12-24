@@ -38,7 +38,6 @@ test('going back from a page leaves the map screen as it was', async ({ page }) 
   await page.goBack();
 
   await expect(page).toHaveURL(/\/es\/explore\?type=lost$/);
-  await page.getByRole('button', { name: /Filtros/ }).click();
   await expect(page.getByRole('button', { name: 'Perdidos' })).toHaveAttribute(
     'aria-pressed',
     'true',

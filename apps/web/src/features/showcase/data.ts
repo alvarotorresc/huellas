@@ -4,7 +4,7 @@ import fixtures from './fixtures.json';
 import { placeholder } from './placeholders';
 import type { Animal } from './placeholders';
 
-type Status = MapItem['status'];
+type Status = Exclude<MapItem['status'], 'shelter'>;
 
 export const NEARBY = fixtures.nearby.map(({ animal, scene, lat, lng, status, sex, ...rest }) => ({
   ...rest,

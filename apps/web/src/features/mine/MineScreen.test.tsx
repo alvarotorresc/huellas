@@ -68,6 +68,8 @@ describe('the report of the missing animal', () => {
     localStorage.clear();
     renderWithTexts(<MineScreen />);
 
+    expect(screen.getByRole('heading', { level: 1, name: 'Mi anuncio' })).toBeTruthy();
+    expect(screen.getByText('Ejemplo, puedes tocarlo')).toBeTruthy();
     expect(screen.getByLabelText('Tu correo')).toBeTruthy();
   });
 
@@ -76,7 +78,8 @@ describe('the report of the missing animal', () => {
     fakeApi(routes({ [REPORTS]: { data: [] } }));
     renderWithTexts(<MineScreen />);
 
-    expect(await heading('No tienes ningún anuncio abierto')).toBeTruthy();
+    expect(await screen.findByText('No tienes ningún anuncio abierto.')).toBeTruthy();
+    expect(await heading('Mi anuncio')).toBeTruthy();
   });
 
   it('should list the sightings with what is left to look at', async () => {
@@ -87,6 +90,23 @@ describe('the report of the missing animal', () => {
     const card = screen.getByRole('link', { name: /Triana/ });
     expect(card.textContent).toContain('lo tiene alguien');
     expect(card.getAttribute('href')).toContain(`match=${matchId}`);
+  });
+
+  it('should put the list and the map side by side on a large screen', async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    fakeApi(routes());
+    renderWithTexts(<MineScreen />);
+
+    expect(await screen.findByRole('link', { name: /Triana/ })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Avisos de Toby en el mapa' })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'Mapa' })).toBeNull();
+    await press('Pasarlo y el cartel');
+    expect(screen.getByRole('link', { name: /WhatsApp/ })).toBeTruthy();
+    vi.unstubAllGlobals();
   });
 
   it('should name a shelter as such, never as somebody', async () => {
