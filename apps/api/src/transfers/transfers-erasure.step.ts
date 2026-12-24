@@ -1,13 +1,17 @@
 // What deleting an account takes from its transfers. An animal it brought to a
-// shelter stays there, and nothing of who brought it does.
+// shelter stays there, and nothing of who brought it does: neither how to reach
+// them nor what they wrote and photographed, which may show their home.
 import { Inject, Injectable } from '@nestjs/common';
 import { sightingsOfAccount } from '../common/account-sightings.js';
+import { removePhotos } from '../common/photos/photo-rows.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import { ErasureStepProvider } from '../common/ports/erasure-step.port.js';
 import type { ErasureStep } from '../common/ports/erasure-step.port.js';
 import type { Tx } from '../common/ports/tx.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { Prisma, Sighting } from '../generated/prisma/client.js';
+
+type Brought = Sighting & { photos: { storageKey: string }[] };
 
 /** Before the sightings are emptied, which is what tells which ones are theirs. */
 @ErasureStepProvider()
@@ -46,16 +50,59 @@ export class TransfersErasureStep implements ErasureStep {
 
     const held = await tx.sighting.findMany({
       where: { id: { in: ids }, shelterId: { not: null }, OR: brought },
-      select: { id: true, publicLat: true, publicLng: true },
+      include: { photos: { select: { storageKey: true } } },
     });
-    for (const { id, publicLat, publicLng } of held) {
-      await tx.sightingContact.deleteMany({ where: { sightingId: id } });
-      // The place stays as published: the exact one may be their doorstep.
-      await tx.sighting.update({
-        where: { id },
-        data: { exactLat: publicLat, exactLng: publicLng },
+    for (const sighting of held) await this.strip(tx, sighting);
+    await tx.transfer.updateMany({ where: { fromUserId: userId }, data: { fromUserId: null } });
+  }
+
+  /**
+   * What a profile made from the sighting copied and nobody has rewritten since.
+   * Such a profile is told by the pictures it shares, or by having no owner.
+   */
+  private async stripCopies(tx: Tx, sighting: Brought): Promise<void> {
+    const { animalId, marksNote, chipNumber, photos } = sighting;
+    const keys = photos.map((photo) => photo.storageKey);
+    const copies: Prisma.AnimalWhereInput = {
+      OR: [
+        { photos: { some: { storageKey: { in: keys } } } },
+        ...(animalId ? [{ id: animalId, owners: { none: {} } }] : []),
+      ],
+    };
+    if (marksNote) {
+      await tx.animal.updateMany({
+        where: { AND: [copies, { marksNote }] },
+        data: { marksNote: null },
       });
     }
-    await tx.transfer.updateMany({ where: { fromUserId: userId }, data: { fromUserId: null } });
+    if (chipNumber) {
+      await tx.animal.updateMany({
+        where: { AND: [copies, { chipNumber }] },
+        data: { chipNumber: null },
+      });
+    }
+  }
+
+  /**
+   * The files of the photos go with the clean-up of orphan files, once no row,
+   * here or in a profile that copied them, is left to use them.
+   */
+  private async strip(tx: Tx, sighting: Brought): Promise<void> {
+    const { id, publicLat, publicLng, photos } = sighting;
+    await tx.sightingContact.deleteMany({ where: { sightingId: id } });
+    await this.stripCopies(tx, sighting);
+    await removePhotos(tx, { storageKey: { in: photos.map((photo) => photo.storageKey) } });
+    // The place stays as published: the exact one may be their doorstep.
+    await tx.sighting.update({
+      where: { id },
+      data: {
+        exactLat: publicLat,
+        exactLng: publicLng,
+        comment: null,
+        marksNote: null,
+        chipNumber: null,
+        areaLabel: null,
+      },
+    });
   }
 }
