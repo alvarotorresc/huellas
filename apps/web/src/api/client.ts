@@ -4,7 +4,7 @@ import { SIGHTING_TOKEN_HEADER } from '@huellas/shared';
 import type { CursorMeta, ErrorCode, FieldError } from '@huellas/shared';
 import { z } from 'zod';
 import { API_URL } from './config';
-import { credentialHeaders, sessionEnded } from './credentials';
+import { credentialHeaders, credentialsReady, sessionEnded } from './credentials';
 import { deviceId } from './device';
 import { parseTolerant } from './tolerant';
 
@@ -101,6 +101,7 @@ async function attempt<Schema extends z.ZodType>(
   options: RequestOptions<Schema>,
 ): Promise<Answer<z.output<Schema>>> {
   const { method = 'GET', body, schema, signal, cache } = options;
+  await credentialsReady();
   const timeout = AbortSignal.timeout(
     options.timeoutMs ?? (method === 'GET' ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS),
   );
