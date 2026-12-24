@@ -235,7 +235,6 @@
   justify-items: start;
   width: 100%;
   max-width: 52rem;
-  margin-inline: auto;
   gap: var(--space-5);
   padding: clamp(16px, 3vw, 48px) var(--space-5) var(--space-section);
 }
