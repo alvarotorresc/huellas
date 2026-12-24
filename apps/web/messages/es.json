@@ -1243,6 +1243,7 @@
     "phoneInvalid": "Revisa el teléfono: nueve cifras, o con el prefijo del país.",
     "moreAbout": "Más datos",
     "clue": "Es una pista. Lo decide su familia.",
+    "clueClaim": "Es una pista. Compruébalo en persona.",
     "touchFace": "Toca su cara, para que no se corte",
     "thisAnimal": "este animal",
     "claim": {
