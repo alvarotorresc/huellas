@@ -4,12 +4,14 @@
 // details and the way to close it. Each is told apart by the address, so that the
 // back button works and the packaged app needs no more pages.
 import type { OwnerLostReport } from '@huellas/shared';
+import { Bell, CheckCircle, PencilSimple, Phone, Printer } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ButtonLink } from '../../ui/Button';
 import { OfflineBanner, ErrorState, LoadingList } from '../../ui/States';
-import { Block, Question } from '../../ui/Block';
+import { PageHead } from '../../ui/PageHead';
+import { SignedOut } from '../account/SignedOut';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
 import { FlowFrame } from '../shell/FlowFrame';
@@ -22,6 +24,7 @@ import { CameHome } from './CameHome';
 import { ClosedQuietly } from './ClosedQuietly';
 import { EditReport } from './EditReport';
 import { MatchScreen } from './MatchScreen';
+import { MineExample } from './MineExample';
 import styles from './Mine.module.css';
 import { Overview } from './Overview';
 import { keepMyReport, summaryOf } from './useMyReport';
@@ -60,15 +63,34 @@ export function MineScreen() {
 
   if (session === null) {
     return frame(
-      <>
-        <Block className={styles.header}>
-          <Question title={t('signInTitle')}>{t('signInLead')}</Question>
-        </Block>
-        <div className={styles.body}>
-          {/* The link of the email comes back to the same report. */}
-          <SignIn returnTo={params.size ? `${routes.mine}?${params.toString()}` : routes.mine} />
-        </div>
-      </>,
+      <SignedOut
+        title={t('title')}
+        lead={t('why')}
+        example={<MineExample />}
+        lively
+        gains={{
+          title: t('gainsTitle'),
+          items: [
+            { icon: Bell, text: t('gains.see') },
+            { icon: Phone, text: t('gains.phone') },
+            { icon: PencilSimple, text: t('gains.edit') },
+            { icon: Printer, text: t('gains.poster') },
+            { icon: CheckCircle, text: t('gains.close') },
+          ],
+        }}
+        steps={[t('steps.publish'), t('steps.email'), t('steps.enter')]}
+        returning={params.size > 0}
+      >
+        <h3>{t('notYet')}</h3>
+        <ButtonLink href={routes.lost}>{t('lost')}</ButtonLink>
+        <h3>{t('already')}</h3>
+        {/* The link of the email comes back to the same report. */}
+        <SignIn
+          returnTo={params.size ? `${routes.mine}?${params.toString()}` : routes.mine}
+          note={t('sameEmail')}
+          quiet
+        />
+      </SignedOut>,
     );
   }
   if (list.error && !list.data) {
@@ -86,12 +108,12 @@ export function MineScreen() {
   if (!report) {
     return frame(
       <>
-        <Block className={styles.header}>
-          <Question title={t('noneTitle')}>{t('noneLead')}</Question>
-        </Block>
-        <div className={styles.body}>
-          <ButtonLink href={routes.lost}>{t('lost')}</ButtonLink>
-          <ButtonLink variant="secondary" href={routes.animals}>
+        <PageHead title={t('noneTitle')}>{t('noneLead')}</PageHead>
+        <div className={styles.none}>
+          <ButtonLink inline href={routes.lost}>
+            {t('lost')}
+          </ButtonLink>
+          <ButtonLink inline variant="secondary" href={routes.animals}>
             {t('animals')}
           </ButtonLink>
         </div>

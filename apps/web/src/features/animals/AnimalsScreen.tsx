@@ -2,7 +2,16 @@
 
 // "My animals": the list and one profile at a time, told apart by the address so
 // that the back button of the phone works and the packaged app needs no more pages.
-import { Cat, Dog, Plus } from '@phosphor-icons/react/dist/ssr';
+import {
+  Camera,
+  Cat,
+  Clock,
+  Dog,
+  HandHeart,
+  HouseLine,
+  LockSimple,
+  Plus,
+} from '@phosphor-icons/react/dist/ssr';
 import type { AnimalDto } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -10,10 +19,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { animals } from '../../api/owner';
 import { ButtonLink } from '../../ui/Button';
-import { Block, Question, TopBar } from '../../ui/Block';
+import { TopBar } from '../../ui/Block';
+import { PageHead } from '../../ui/PageHead';
 import { Photo } from '../../ui/Photo';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { StatusTag } from '../../ui/StatusTag';
+import { SignedOut } from '../account/SignedOut';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
 import { useAnimalText } from '../animal/describe';
@@ -23,6 +34,7 @@ import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
 import { AdoptionCode } from './AdoptionCode';
+import { AnimalExample } from './AnimalExample';
 import { AnimalEditor } from './AnimalEditor';
 import styles from './Animals.module.css';
 
@@ -59,10 +71,33 @@ export function AnimalsScreen() {
         : t('editTitleUnnamed')
       : t('title');
 
-  let body;
   if (session === null) {
-    body = <SignIn returnTo={routes.animals} />;
-  } else if (list.error && !list.data) {
+    return (
+      <Shell current="animals">
+        <SignedOut
+          title={t('title')}
+          lead={t('why')}
+          example={<AnimalExample />}
+          lively
+          gains={{
+            title: t('gainsTitle'),
+            items: [
+              { icon: Clock, text: t('gains.calm') },
+              { icon: Camera, text: t('gains.photo') },
+              { icon: LockSimple, text: t('gains.private') },
+              { icon: HandHeart, text: t('gains.adopted') },
+            ],
+          }}
+          steps={[t('steps.enter'), t('steps.fill'), t('steps.save')]}
+        >
+          <SignIn returnTo={routes.animals} note={t('emailNote')} />
+        </SignedOut>
+      </Shell>
+    );
+  }
+
+  let body;
+  if (list.error && !list.data) {
     body = (
       <ErrorState
         title={t('failed')}
@@ -102,10 +137,12 @@ export function AnimalsScreen() {
 
   return (
     <Shell current="animals">
-      <Block className={styles.header}>
-        {inOne && <TopBar onBack={() => router.push(routes.animals)} />}
-        <Question title={title}>{inOne ? undefined : t('why')}</Question>
-      </Block>
+      <PageHead
+        title={title}
+        before={inOne && <TopBar onBack={() => router.push(routes.animals)} />}
+      >
+        {inOne ? undefined : t('why')}
+      </PageHead>
       <div className={styles.body}>{body}</div>
     </Shell>
   );
@@ -125,18 +162,29 @@ function AnimalList({ animals }: { animals: AnimalDto[] }) {
           const Silhouette = animal.species === 'CAT' ? Cat : Dog;
           return (
             <li key={animal.id}>
-              <Link href={`${routes.animals}?id=${animal.id}`} className={styles.row}>
+              <Link href={`${routes.animals}?id=${animal.id}`} className={styles.profile}>
                 {photo ? (
-                  <Photo {...photoSource(photo, 'thumb')} alt="" className={styles.thumb} />
+                  <Photo {...photoSource(photo)} alt="" className={styles.portrait} />
                 ) : (
-                  <span className={styles.thumb}>
+                  <span className={`${styles.portrait} ${styles.unpictured}`}>
                     <Silhouette weight="fill" aria-hidden="true" />
                   </span>
                 )}
-                <span>
+                <span className={styles.about}>
                   <span className={styles.name}>{animal.name ?? t('unnamed')}</span>
-                  <span className={styles.hint}>{text.summary(animal)}</span>
-                  {animal.status === 'LOST' && <StatusTag status="lost" sex={animal.sex} />}
+                  {animal.status === 'LOST' ? (
+                    <StatusTag status="lost" sex={animal.sex} />
+                  ) : (
+                    animal.status === 'AT_HOME' && (
+                      <span className={styles.home}>
+                        <HouseLine weight="bold" aria-hidden="true" />
+                        {t('atHome')}
+                      </span>
+                    )
+                  )}
+                  <span className={styles.hint}>
+                    {[`${text.summary(animal)}.`, ...text.details(animal)].join(' ')}
+                  </span>
                 </span>
               </Link>
             </li>
@@ -144,7 +192,7 @@ function AnimalList({ animals }: { animals: AnimalDto[] }) {
         })}
       </ul>
       <ButtonLink
-        variant="secondary"
+        inline
         icon={<Plus weight="bold" aria-hidden="true" />}
         href={`${routes.animals}?new=1`}
       >

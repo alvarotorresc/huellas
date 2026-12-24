@@ -1,24 +1,26 @@
-/* In line with the page: what is inside brings its own room at the sides. */
-.header {
-  padding-inline: calc(var(--page-inline) - var(--space-5));
-}
-
 .body {
   --content-inline: 0px;
   display: grid;
   align-content: start;
   gap: var(--space-4);
   width: 100%;
-  padding: var(--space-4) var(--page-inline) var(--space-6);
+  padding: var(--space-6) var(--page-inline) var(--space-5);
 }
 
-.body > * {
-  max-width: var(--reading-width);
+.body > a {
+  justify-self: start;
 }
 
 .list {
   display: grid;
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+  align-items: start;
+  gap: var(--space-4) 1.3rem;
+}
+
+.example {
+  display: grid;
+  gap: 0.75rem;
 }
 
 .remove {
@@ -27,7 +29,7 @@
   gap: var(--space-2);
   min-height: 48px;
   margin-left: auto;
-  padding: 0 var(--space-5);
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--color-text-muted);
@@ -45,7 +47,11 @@
   align-items: center;
   gap: var(--space-4);
   min-height: 84px;
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   color: inherit;
   text-decoration: none;
 }

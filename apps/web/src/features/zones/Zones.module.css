@@ -1,14 +1,9 @@
-/* In line with the page: what is inside brings its own room at the sides. */
-.header {
-  padding-inline: calc(var(--page-inline) - var(--space-5));
-}
-
 .columns {
   display: grid;
   align-content: start;
   gap: var(--space-5);
   width: 100%;
-  padding: 0 calc(var(--page-inline) - var(--space-5)) var(--space-6);
+  padding: var(--space-2) calc(var(--page-inline) - var(--space-5)) var(--space-6);
 }
 
 .body {
@@ -20,13 +15,39 @@
   padding: var(--space-5) var(--space-5) 0;
 }
 
-/* On its own, without the columns, it lines up with the page by itself. */
-main > .body {
-  padding-inline: var(--page-inline);
+/* How it looks, for who has not signed in. */
+.example {
+  display: grid;
+  gap: 1.2rem;
 }
 
-main > .body > * {
-  max-width: var(--reading-width);
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.noticePhoto {
+  width: 84px;
+  height: 84px;
+}
+
+.notice p > * {
+  display: block;
+}
+
+.notice :is(span, small) {
+  color: var(--color-text-muted);
+}
+
+.notice small {
+  font: var(--type-small);
 }
 
 .done:empty {

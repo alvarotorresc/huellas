@@ -6,7 +6,8 @@ import { fakeApi } from '../../testing/fake-api';
 import { me } from '../../testing/fixtures';
 import { renderWithTexts } from '../../testing/render';
 import { AccountScreen } from './AccountScreen';
-import { forgetCheck, signedIn } from './useSession';
+import { keepPending } from './pending';
+import { forgetCheck, signedIn, signedOut } from './useSession';
 
 vi.mock('next/navigation', () => import('../../testing/navigation'));
 
@@ -47,13 +48,45 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+describe('without a session', () => {
+  it('should say what an account is for, and what does not need one', async () => {
+    signedOut();
+    fakeApi({ 'GET /api/v1/me': { error: 'UNAUTHENTICATED', status: 401 } });
+    renderWithTexts(<AccountScreen />);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Entrar en mi cuenta' }),
+    ).toBeTruthy();
+    expect(screen.getByText(/No hace falta para avisar/)).toBeTruthy();
+    // The email comes after everything that explains it.
+    const field = screen.getByLabelText('Tu correo');
+    const steps = screen.getByText('Te llega un código de seis cifras');
+    expect(steps.compareDocumentPosition(field)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('should go straight to the field when a code is on its way', async () => {
+    const seen = vi.fn();
+    Element.prototype.scrollIntoView = seen;
+    signedOut();
+    keepPending({ email: 'a@b.test', requestId: 'r', sentAt: Date.now(), returnTo: '/es/account' });
+    fakeApi({ 'GET /api/v1/me': { error: 'UNAUTHENTICATED', status: 401 } });
+    renderWithTexts(<AccountScreen />);
+
+    await screen.findByLabelText('Código de 6 cifras');
+    expect(seen).toHaveBeenCalledWith({ block: 'start' });
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+  });
+});
+
 describe('the account', () => {
-  it('should lead to what is not on the bar of a phone', async () => {
+  it("should lead to everything that is one's own", async () => {
     fakeApi(routes());
     renderWithTexts(<AccountScreen />);
 
     const places = await screen.findByRole('navigation', { name: 'Tus cosas' });
     expect([...places.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
+      '/es/mine',
+      '/es/animals',
       '/es/zones',
       '/es/saved',
       '/es/shelters',
