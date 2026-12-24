@@ -1,13 +1,13 @@
-.short,
-.tall {
+/* It stands on the line below it, whoever draws that line. */
+.dog {
   display: flex;
-  margin: 0 var(--space-5) -1px;
+  height: 46px;
+  margin-bottom: -1px;
 }
 
-.short {
-  height: 58px;
-}
-
-.tall {
-  height: 132px;
+@media (max-width: 899px) {
+  .dog {
+    height: 38px;
+    margin-bottom: -2px;
+  }
 }

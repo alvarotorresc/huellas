@@ -10,8 +10,17 @@ company, look towards what there is to tap and never get in the way.
 | `alleycat`   | Tizón     | Coming home                                |
 | `loafcat`    | Siesta    | Nothing happening, night silence           |
 | `waterdog`   | Flequillo | Coming home, something that interests them |
-| `podenco`    | Antena    | The home screen: "what happened?"          |
+| `podenco`    | Antena    | Something that interests them, on colour   |
 | `dachshund`  | Metro     | Progress through a form, thanks            |
+
+## On which ground
+
+`mongrel`, `alleycat`, `dachshund` and `loafcat` read on any ground of the design, in
+both themes: garnet and ruby by day, coral and bright ruby at night. `waterdog` and
+`podenco` are white and pale: only on a ground with colour (`warm`, `home`, a photo).
+
+They are small and always stand on the edge of something: a card, a photo, the line of
+the foot. The photos of real animals are what is looked at, never the drawings.
 
 ## Where they never appear
 
@@ -29,11 +38,12 @@ Also never: on a sensitive photo, on top of or in place of a real photo of an
 animal, or as the icon of the product.
 
 The components of those moments are tested to render no character
-(`data-pack`). A new component for one of them gets the same test.
+(`data-pack`) and carry `data-grave`, which also clears the foot of the page. A new
+component for one of them gets both.
 
 ## Behaviour
 
-- They stand on the edge of a block; they do not float.
+- They stand on an edge; they do not float.
 - Nothing loops. They move once: peeking in, looking, blinking.
 - With reduced motion they are already in place and only fade in.
 - They are decoration for a screen reader unless the screen is about them.

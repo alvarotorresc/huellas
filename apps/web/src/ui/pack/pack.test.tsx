@@ -50,7 +50,7 @@ describe('pack characters', () => {
     const { container } = renderWithTexts(
       <>
         <StepDachshund step={1} />
-        <StepDachshund step={3} tall />
+        <StepDachshund step={3} />
       </>,
     );
 
@@ -89,15 +89,15 @@ describe('coming home', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Compartir' }));
 
     expect(feedback.play).not.toHaveBeenCalled();
-    expect(document.querySelectorAll('[data-pack][data-mood="happy"]')).toHaveLength(4);
+    expect(document.querySelectorAll('[data-pack][data-mood="happy"]')).toHaveLength(3);
   });
 
-  it('should seat one of them in the doorway when there is no photo', () => {
+  it('should stand on the floor of the house when there is no photo', () => {
     renderWithTexts(<Homecoming name="Misi">Gracias.</Homecoming>);
 
     const animals = document.querySelectorAll('[data-pack]');
-    expect(animals).toHaveLength(4);
-    expect(new Set([...animals].map((animal) => animal.getAttribute('data-pack'))).size).toBe(4);
+    expect(animals).toHaveLength(3);
+    expect(new Set([...animals].map((animal) => animal.getAttribute('data-pack'))).size).toBe(3);
     expect(document.querySelector('img')).toBeNull();
   });
 });

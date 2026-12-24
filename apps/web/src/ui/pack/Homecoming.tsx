@@ -9,15 +9,15 @@ import { Button } from '../Button';
 import { enter } from '../motion';
 import { Photo } from '../Photo';
 import type { PhotoSource } from '../Photo';
+import { StatusTag } from '../StatusTag';
 import styles from './Homecoming.module.css';
 import { PackCharacter } from './PackCharacter';
 
-/** Four of them look out from behind the door, one after another. */
+/** They stand on the edge of the photo, one after another. */
 const FRIENDS = [
-  { character: 'podenco', className: styles.first, look: [0.8, 0.9] },
-  { character: 'mongrel', className: styles.second, look: [-0.4, -0.2] },
-  { character: 'alleycat', className: styles.third, look: [-0.9, 0.8] },
-  { character: 'waterdog', className: styles.fourth, look: [0.3, -0.2] },
+  { character: 'mongrel', look: [0.5, 0.8] },
+  { character: 'dachshund', look: [0.3, 0.8] },
+  { character: 'alleycat', look: [-0.6, 0.8] },
 ] as const;
 
 interface Props {
@@ -33,9 +33,6 @@ interface Props {
   /** Sounds and vibrates once on appearing. Only at the moment it happens. */
   celebrate?: boolean;
 }
-
-/** Without a photo, this one sits in the doorway instead of standing behind it. */
-const INSIDE = 'alleycat';
 
 /**
  * The animal is home: the one celebration of the product. It is only for a
@@ -65,52 +62,51 @@ export function Homecoming({
   }, [celebrate, feedback]);
 
   return (
-    <section className={styles.home} data-surface="block">
-      <h1 className={styles.title}>{t('title', { name })}</h1>
-      <div className={styles.stage}>
-        <div className={[styles.door, !photo && styles.closed].filter(Boolean).join(' ')}>
-          {FRIENDS.filter((friend) => photo || friend.character !== INSIDE).map(
-            ({ character, className, look }, index) => (
-              <div key={character} className={className}>
-                <PackCharacter
-                  character={character}
-                  mood="happy"
-                  look={look}
-                  peek
-                  peekDelay={520 + index * 110}
-                />
-              </div>
-            ),
-          )}
-          <div ref={frameRef} className={styles.arch}>
-            {photo ? (
-              <Photo {...photo} alt={t('photo', { name })} className={styles.photo} priority />
-            ) : (
-              <div className={styles.resident}>
-                <PackCharacter character={INSIDE} mood="happy" look={[0, 0.2]} peek />
-              </div>
-            )}
+    <section className={styles.home}>
+      <div className={styles.inner}>
+        <div className={styles.stage}>
+          <div className={styles.friends}>
+            {FRIENDS.map(({ character, look }, index) => (
+              <PackCharacter
+                key={character}
+                character={character}
+                mood="happy"
+                look={look}
+                peek
+                peekDelay={520 + index * 110}
+              />
+            ))}
+          </div>
+          <div ref={frameRef} className={photo ? styles.photo : styles.floor}>
+            {photo && <Photo {...photo} alt={t('photo', { name })} priority />}
           </div>
         </div>
-      </div>
-      <div className={styles.foot}>
-        <p>{children}</p>
-        <div className={styles.actions}>
-          {actions}
-          {onShare && (
-            <Button onClick={onShare} icon={<ShareNetwork weight="bold" aria-hidden="true" />}>
-              {t('share')}
-            </Button>
-          )}
-          {onSave && (
-            <Button
-              variant="secondary"
-              onClick={onSave}
-              icon={<DownloadSimple weight="bold" aria-hidden="true" />}
-            >
-              {t('save')}
-            </Button>
-          )}
+        <div className={styles.words}>
+          <StatusTag status="home" />
+          <h1>{t('title', { name })}</h1>
+          <p>{children}</p>
+          <div className={styles.actions}>
+            {actions}
+            {onShare && (
+              <Button
+                inline
+                onClick={onShare}
+                icon={<ShareNetwork weight="bold" aria-hidden="true" />}
+              >
+                {t('share')}
+              </Button>
+            )}
+            {onSave && (
+              <Button
+                inline
+                variant="secondary"
+                onClick={onSave}
+                icon={<DownloadSimple weight="bold" aria-hidden="true" />}
+              >
+                {t('save')}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </section>
