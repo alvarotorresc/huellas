@@ -13,7 +13,8 @@ until then, so a row holds identifiers only.
 | `SIGHTING_CONFIRMED`, `LINKED_SIGHTING_UPDATED`              | `SIGHTING`       | `lostReportId`                            |
 | `SIGHTING_MAGIC_LINK`                                        | `SIGHTING`       | `token`                                   |
 | `SIGHTING_CONFIRMATION_REVERTED`, `CUSTODY_CHECK`            | `SIGHTING`       | none                                      |
-| `SHELTER_SIGHTING_CONFIRMED`                                 | `SIGHTING`       | `lostReportId`                            |
+| `SHELTER_CLAIM_REQUESTED`                                    | `SIGHTING`       | `lostReportId`                            |
+| `SHELTER_CLAIM_ANSWERED`                                     | `SIGHTING`       | `lostReportId`, `shelterId`               |
 | `CONTACT_PERMISSION_REQUESTED`                               | `SIGHTING`       | `lostReportId`, `token`                   |
 | `CONTACT_PERMISSION_GRANTED`                                 | `SIGHTING`       | `lostReportId`                            |
 | `SHELTER_REPORT_MATCH`                                       | `SIGHTING`       | `count`, optional                         |
@@ -28,7 +29,7 @@ until then, so a row holds identifiers only.
 | `SHELTER_ADOPTION_INTEREST`                                  | `INTEREST`       | none                                      |
 | `SHELTER_ANIMAL_RECLAIMED`                                   | `ANIMAL`         | none                                      |
 | `SHELTER_FROZEN`                                             | `SHELTER`        | none                                      |
-| `VERIFICATION_RESOLVED`                                      | `VERIFICATION`   | none                                      |
+| `VERIFICATION_RESOLVED`                                      | `VERIFICATION`   | `changeId`, for a change of a shelter     |
 | `ADMIN_ACCOUNT_FLAGGED`, `CONTENT_REMOVED`                   | `COMPLAINT`      | none                                      |
 
 - A key with several wordings also needs `params.variant`, one of the names in
@@ -56,6 +57,8 @@ only opens the application.
 - Critical messages go first, then sign-in codes.
 - A failed send waits longer each time, up to an hour, and is given up after a day
   (ten minutes for codes and links). While pending, `failedAt` is the first failure.
+- Past a few urgent messages a day about one report, those of each hour leave as one,
+  written when it is sent about whichever of its sightings still counts.
 - A row is locked while it is sent, so two processes never send it twice. A process
   that dies between the send and the commit repeats it with the same identifier,
   which the mail provider drops for a while.

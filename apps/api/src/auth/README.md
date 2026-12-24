@@ -24,11 +24,15 @@ before is "known" for it.
 | What                     | Unknown device                                                      | Known device           |
 | ------------------------ | ------------------------------------------------------------------- | ---------------------- |
 | Asking for a code        | 5 an hour per address and origin; 10 per origin; captcha from third | 5 an hour              |
-| Emails to one address    | 10 an hour and 20 a day, then one an hour; answered alike           | not counted            |
+| Emails to one address    | 10 an hour and 20 a day, then one an hour; answered alike           | 5 a day from the kept  |
+| Emails from one network  | 20 a day                                                            | 5 a day from the kept  |
 | All sign-in emails a day | 200, of which 50 are kept for addresses with a known device         | may use the reserve    |
 | Wrong codes per request  | 5                                                                   | 5                      |
 | Wrong codes per origin   | 20 every 15 minutes; 5 for one address                              | 5 for itself           |
 | Wrong codes per address  | 20 a day                                                            | 25 a day, all together |
+
+A known device past its share of the reserve is served like an unknown one, within
+the same limits, so that no connection spends what everybody shares.
 
 While a code lives, asking again gives the same one, so nobody can cancel what
 somebody else is typing. A code is compared only with the request that typing it
