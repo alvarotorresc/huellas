@@ -186,6 +186,9 @@ overrides:
   mysql2: ^3.25.0
   plist: ^5.0.1
 
+patchedDependencies:
+  '@capacitor/android@9.2.1': d8a8631fb8d4de18d65c1c6215a596a5cc29c3a8d88e60a37b7a061464340757
+
 importers:
 
   .:
@@ -234,7 +237,7 @@ importers:
     dependencies:
       '@capacitor/android':
         specifier: ^9.2.1
-        version: 9.2.1(@capacitor/core@9.2.1)
+        version: 9.2.1(patch_hash=d8a8631fb8d4de18d65c1c6215a596a5cc29c3a8d88e60a37b7a061464340757)(@capacitor/core@9.2.1)
       '@capacitor/app':
         specifier: ^9.0.3
         version: 9.0.3(@capacitor/core@9.2.1)
@@ -4223,7 +4226,7 @@ snapshots:
       hashery: 3.0.6
       keyv: 5.6.0
 
-  '@capacitor/android@9.2.1(@capacitor/core@9.2.1)':
+  '@capacitor/android@9.2.1(patch_hash=d8a8631fb8d4de18d65c1c6215a596a5cc29c3a8d88e60a37b7a061464340757)(@capacitor/core@9.2.1)':
     dependencies:
       '@capacitor/core': 9.2.1
 

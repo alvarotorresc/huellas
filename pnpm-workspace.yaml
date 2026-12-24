@@ -20,3 +20,8 @@ overrides:
   mysql2: ^3.25.0
   # From the Capacitor CLI.
   plist: ^5.0.1
+
+# Fixes that the library has not released yet. The install fails when the version
+# moves, so each one is looked at again then.
+patchedDependencies:
+  '@capacitor/android@9.2.1': patches/@capacitor__android@9.2.1.patch
