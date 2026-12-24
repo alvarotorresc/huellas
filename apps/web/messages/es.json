@@ -1004,6 +1004,7 @@
     "verified": "{kind} verificada",
     "metaDescription": "{name}, en {brand}: sus animales en adopción y los que tiene recogidos.",
     "adoption": "En adopción",
+    "offeredBy": "En adopción en {name}",
     "noAdoption": "Ahora no tiene animales en adopción.",
     "free": "Aquí no se vende ni se cobra por ningún animal. Si te piden dinero, denúncialo.",
     "waiting": "Recogidos, esperando a su familia",

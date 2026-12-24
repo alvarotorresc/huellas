@@ -230,6 +230,7 @@ describe('the page of a report', () => {
     expect(dataOf<CodeLookup>(offered)).toMatchObject({
       kind: 'adoption',
       animal: { name: 'Canela', status: 'ADOPTION_AVAILABLE', chipLast4: '5555' },
+      shelter: { id: shelter.id, name: 'Refugio Triana' },
     });
     expectNoPersonalData(offered.body, secret);
   });

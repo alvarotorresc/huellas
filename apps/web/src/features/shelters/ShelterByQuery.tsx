@@ -2,8 +2,10 @@
 
 // The page of a shelter or of an animal in adoption, read in the browser: inside
 // the packaged app, and for a code typed by hand.
-import type { PublicShelterAnimal, PublicShelterPage } from '@huellas/shared';
+import type { CodeLookup, PublicShelterPage } from '@huellas/shared';
+import { HouseLine } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useCallback } from 'react';
 import { ApiError } from '../../api/client';
 import { shelterPage } from '../../api/directory';
@@ -12,9 +14,12 @@ import { ErrorState, LoadingList } from '../../ui/States';
 import { Neutral, ReportFrame } from '../report/ReportView';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
+import { useRoutes } from '../shell/routes';
 import { AdoptionCard } from './AdoptionCard';
 import { ShelterView } from './ShelterView';
 import styles from './Shelters.module.css';
+
+type Adoption = Extract<CodeLookup, { kind: 'adoption' }>;
 
 function Loaded<Data>({
   load,
@@ -52,23 +57,29 @@ export function ShelterByQuery({ id }: { id: string }) {
   return <Loaded<PublicShelterPage> load={load} render={(page) => <ShelterView page={page} />} />;
 }
 
-/** The animal behind an adoption code. Its shelter is not told by the API. */
+/** The animal behind an adoption code, and who offers it. */
 export function AdoptionByCode({ code }: { code: string }) {
+  const t = useTranslations('shelters');
+  const routes = useRoutes();
   const load = useCallback(
     async (signal: AbortSignal) => {
       const found = await lookupCode(code, { signal });
       if (found.kind !== 'adoption') throw new ApiError('NOT_AVAILABLE', 404);
-      return found.animal;
+      return found;
     },
     [code],
   );
   return (
-    <Loaded<PublicShelterAnimal>
+    <Loaded<Adoption>
       load={load}
-      render={(animal) => (
+      render={({ animal, shelter }) => (
         <ReportFrame>
           <div className={styles.page}>
             <h1 className="visually-hidden">{animal.name ?? animal.code}</h1>
+            <Link href={routes.shelter(shelter.id)} className={styles.offeredBy}>
+              <HouseLine weight="bold" aria-hidden="true" />
+              {t('offeredBy', { name: shelter.name })}
+            </Link>
             <AdoptionCard animal={animal} />
           </div>
         </ReportFrame>
