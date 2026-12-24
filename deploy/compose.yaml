@@ -60,6 +60,8 @@ services:
       context: ..
       dockerfile: deploy/api.Dockerfile
       target: migrate
+    # Whoever owns the secrets, which nobody else can read.
+    user: '${APP_UID:?run it through deploy/stack}:${APP_GID:?}'
     restart: 'no'
     depends_on:
       db: { condition: service_healthy }
