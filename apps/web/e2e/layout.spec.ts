@@ -116,3 +116,30 @@ test.describe('with the text twice as big', () => {
     expect(await page.evaluate(widthOfPage)).toBe(390);
   });
 });
+
+test('nothing on the page asks for what the content policy forbids', async ({ page }) => {
+  await page.addInitScript(() => {
+    const blocked: string[] = [];
+    Object.assign(window, { blocked });
+    document.addEventListener('securitypolicyviolation', (event) =>
+      blocked.push(`${event.violatedDirective} ${event.blockedURI}`),
+    );
+  });
+  await page.goto('/es');
+  await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
+  await expect(page.getByRole('button', { name: 'Cambiar de sitio' })).toBeVisible();
+
+  expect(await page.evaluate(() => (window as unknown as { blocked: string[] }).blocked)).toEqual(
+    [],
+  );
+});
+
+test.describe('before any script has run', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the home page already says what it needs to show what is near', async ({ page }) => {
+    await page.goto('/es');
+
+    await expect(page.getByText('Para ver qué hay cerca, dinos dónde.')).toBeVisible();
+  });
+});
