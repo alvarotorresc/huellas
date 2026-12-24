@@ -62,9 +62,9 @@ describe('saved reports', () => {
     await setReport(closed, { status: 'CLOSED', closedAt: new Date(), closeReason: 'FOUND' });
 
     await save(person, closed.code!).expect(404);
-    await save(person, 'H-ZZZZZ').expect(404);
+    await save(person, 'L-ZZZZZ').expect(404);
     await save(person, 'nonsense').expect(404);
-    await forget(person, 'H-ZZZZZ').expect(404);
+    await forget(person, 'L-ZZZZZ').expect(404);
   });
 
   it('should take out of the open ones what closes, saying how it ended', async () => {

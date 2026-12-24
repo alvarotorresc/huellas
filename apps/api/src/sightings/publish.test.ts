@@ -422,7 +422,7 @@ describe('is it any of these?', () => {
     const { candidates } = created(response);
     expect(candidates).toHaveLength(1);
     expect(candidates[0]).toMatchObject({
-      report: { code: `H-${report.code}`, name: 'Toby', chipLast4: '5678' },
+      report: { code: `L-${report.code}`, name: 'Toby', chipLast4: '5678' },
       score: expect.any(Number) as number,
       explanation: { distanceBand: 'LT_1', matched: expect.arrayContaining(['SIZE']) as [] },
     });
@@ -460,11 +460,11 @@ describe('is it any of these?', () => {
     const response = await somebody
       .send('post', `/sightings/${sighting.id}/links`)
       .set('X-Sighting-Token', sightingToken)
-      .send({ reportCodes: [`H-${report.code}`] });
+      .send({ reportCodes: [`L-${report.code}`] });
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({
-      data: { links: [{ reportCode: `H-${report.code}`, reportName: 'Toby' }] },
+      data: { links: [{ reportCode: `L-${report.code}`, reportName: 'Toby' }] },
     });
     const messages = await messagesAbout(world, sighting.id);
     const about = (ownerUserId: string) =>
@@ -533,7 +533,7 @@ describe('from the page of a report', () => {
       notLinkedReason: undefined,
       candidates: [],
     });
-    expect(sighting.links).toEqual([{ reportCode: `H-${report.code}`, reportName: 'Toby' }]);
+    expect(sighting.links).toEqual([{ reportCode: `L-${report.code}`, reportName: 'Toby' }]);
     const matches = await matchesOf(world, sighting.id);
     expect(matches.find((match) => match.lostReportId === report.id)).toMatchObject({
       origin: 'LINKED_FROM_PUBLIC_PAGE',
@@ -591,7 +591,7 @@ describe('from the page of a report', () => {
   });
 
   it('should publish loose when the code leads to no open report', async () => {
-    const response = await visitor().publish(seenDog(somewhere(), { fromReportCode: 'H-ZZZZZ' }));
+    const response = await visitor().publish(seenDog(somewhere(), { fromReportCode: 'L-ZZZZZ' }));
 
     expect(response.status).toBe(201);
     expect(created(response).bornLinked).toBe(false);

@@ -50,7 +50,7 @@ const pinOf = ({ id, name, location }: Pick<typeof summary, 'id' | 'name' | 'loc
   location,
 });
 const luna = {
-  code: 'H-22222',
+  code: 'L-22222',
   status: 'ADOPTION_AVAILABLE' as const,
   name: 'Luna',
   species: 'DOG' as const,
@@ -87,7 +87,7 @@ const listed = {
 
 const PINS = 'GET /api/v1/public/shelters/pins';
 const ADOPTIONS = 'GET /api/v1/public/animals';
-const INTEREST = 'POST /api/v1/public/animals/H-22222/interests';
+const INTEREST = 'POST /api/v1/public/animals/L-22222/interests';
 const PAGE = `GET /api/v1/public/shelters/${SHELTER}`;
 const routes = (extra: Parameters<typeof fakeApi>[0] = {}) => ({
   'GET /api/v1/public/shelters': {
@@ -100,7 +100,7 @@ const routes = (extra: Parameters<typeof fakeApi>[0] = {}) => ({
     data: {
       shelter,
       sightings: [publicSighting],
-      animals: [luna, { ...luna, code: 'H-33333', name: 'Kira', status: 'ADOPTED' }],
+      animals: [luna, { ...luna, code: 'L-33333', name: 'Kira', status: 'ADOPTED' }],
     },
   },
   [INTEREST]: { status: 202, data: {} },
@@ -237,7 +237,7 @@ describe('the directory of shelters', () => {
 describe('the animals in adoption of all of Spain', () => {
   const simba = {
     ...listed,
-    code: 'H-44444',
+    code: 'L-44444',
     name: 'Simba',
     species: 'CAT' as const,
     status: 'ADOPTION_RESERVED' as const,
@@ -255,7 +255,7 @@ describe('the animals in adoption of all of Spain', () => {
     renderWithTexts(<SheltersPage />);
 
     const tile = await screen.findByRole('link', { name: /^Luna/ });
-    expect(tile.getAttribute('href')).toBe(`/es/shelters/${SHELTER}#animal-H-22222`);
+    expect(tile.getAttribute('href')).toBe(`/es/shelters/${SHELTER}#animal-L-22222`);
     expect(tile.textContent).toContain('3 años');
     expect(tile.textContent).toContain(shelter.name);
     expect(screen.getByRole('link', { name: /^Simba/ }).textContent).toContain('Reservado');
@@ -360,7 +360,7 @@ describe('the page of a shelter', () => {
   });
 
   it('should go to the animal the address names', async () => {
-    window.location.hash = 'animal-H-22222';
+    window.location.hash = 'animal-L-22222';
     fakeApi(routes());
     renderWithTexts(<SheltersPage />);
 
@@ -369,7 +369,7 @@ describe('the page of a shelter', () => {
   });
 
   it('should tell dogs from cats when it has both', async () => {
-    const animals = [luna, { ...luna, code: 'H-44444', name: 'Simba', species: 'CAT' as const }];
+    const animals = [luna, { ...luna, code: 'L-44444', name: 'Simba', species: 'CAT' as const }];
     fakeApi(routes({ [PAGE]: { data: { shelter, sightings: [], animals } } }));
     renderWithTexts(<SheltersPage />);
 
@@ -442,10 +442,10 @@ describe('the page of a shelter', () => {
 
 describe('an animal reached by its adoption code', () => {
   it('should show it and take an interest', async () => {
-    setQuery('animal=H-22222');
+    setQuery('animal=L-22222');
     const api = fakeApi({
       ...routes(),
-      'GET /api/v1/public/codes/H-22222': {
+      'GET /api/v1/public/codes/L-22222': {
         data: {
           kind: 'adoption',
           animal: { ...luna, status: 'ADOPTION_RESERVED' },
@@ -459,7 +459,7 @@ describe('an animal reached by its adoption code', () => {
       await screen.findByRole('button', { name: 'Apuntarme en lista de espera' }),
     );
     expect(screen.getByText(/Está reservado/)).toBeTruthy();
-    await waitFor(() => expect(api.of('GET /api/v1/public/codes/H-22222')).toHaveLength(1));
+    await waitFor(() => expect(api.of('GET /api/v1/public/codes/L-22222')).toHaveLength(1));
     expect(
       screen
         .getByRole('link', { name: 'En adopción en Protectora de muestra' })

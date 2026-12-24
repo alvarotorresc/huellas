@@ -142,7 +142,7 @@ describe('containsContact', () => {
     'Tiene dos años y pesa cinco kilos',
     'Se asusta con uno, dos o tres perros',
     'Lleva una mancha en un ojo y tiene 3 o 4 años',
-    'Su código es H-7K2QX',
+    'Su código es L-7K2QX',
     'Visto 3 veces: el 1, el 2 y el 3 de marzo',
     'Recompensa de 1.000 euros',
     'El punto es que no ladra.Es muy tímido',

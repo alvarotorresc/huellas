@@ -19,7 +19,7 @@ afterEach(() => localStorage.clear());
 describe('reporting something', () => {
   it('should ask for a reason and send it with the proof of work', async () => {
     const api = fakeApi({ [SEND]: { status: 202, data: {} } });
-    renderWithTexts(<Complain target={{ reportCode: 'H-7K2QX' }} />);
+    renderWithTexts(<Complain target={{ reportCode: 'L-7K2QX' }} />);
 
     await press('Denunciar este anuncio');
     await press('Enviar la denuncia');
@@ -31,7 +31,7 @@ describe('reporting something', () => {
 
     expect(await screen.findByText('Recibido. Lo vamos a revisar.')).toBeTruthy();
     expect(api.of(SEND)[0]!.body).toEqual({
-      reportCode: 'H-7K2QX',
+      reportCode: 'L-7K2QX',
       reason: 'SCAM',
       details: 'Pide dinero',
       captcha: 'solved',

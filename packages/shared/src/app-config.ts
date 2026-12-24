@@ -6,10 +6,10 @@
  * registered. The identifier cannot change once an app is published.
  */
 export const appConfig = {
-  displayName: 'Huellas',
+  displayName: 'Levy',
   /** Shown in front of short codes. Only the code itself is stored. */
-  codePrefix: 'H',
-  applicationId: 'org.example.huellas',
+  codePrefix: 'L',
+  applicationId: 'org.example.levy',
   domain: 'example.org',
   /** Where anybody can read the code, which its licence asks to be said. */
   sourceUrl: 'https://github.com/alvarotorresc/huellas',

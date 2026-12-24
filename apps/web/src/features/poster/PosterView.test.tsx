@@ -14,21 +14,21 @@ describe('the poster', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: /El cartel/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Volver al anuncio' }).getAttribute('href')).toBe(
-      '/es/H-7K2QX',
+      '/es/L-7K2QX',
     );
     expect(screen.getByRole('img', { name: 'PERDIDO: Toby' })).toBeTruthy();
     expect(screen.getByText(/Cojea de la pata trasera izquierda/)).toBeTruthy();
     expect(screen.getByText(/por Triana/)).toBeTruthy();
-    expect(screen.getByText('localhost:3100/H-7K2QX')).toBeTruthy();
+    expect(screen.getByText('localhost:3100/L-7K2QX')).toBeTruthy();
     expect(
-      screen.getByRole('img', { name: 'Código QR que lleva a localhost:3100/H-7K2QX' }),
+      screen.getByRole('img', { name: 'Código QR que lleva a localhost:3100/L-7K2QX' }),
     ).toBeTruthy();
     expect(container.textContent).not.toMatch(/\+34|\d{9}/);
     expect(screen.getByRole('link', { name: 'En color' }).getAttribute('aria-current')).toBe(
       'true',
     );
     expect(screen.getByRole('link', { name: 'En blanco y negro' }).getAttribute('href')).toBe(
-      '/es/H-7K2QX/poster?bn=1',
+      '/es/L-7K2QX/poster?bn=1',
     );
   });
 
@@ -48,7 +48,7 @@ describe('the poster', () => {
     expect(screen.getByRole('img', { name: 'PERDIDA: Gata' })).toBeTruthy();
     expect(screen.getByText(/Desde el lunes, 21 de diciembre a las 18:30$/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'En blanco y negro' }).getAttribute('href')).toBe(
-      '/es/report/poster?code=H-7K2QX&bn=1',
+      '/es/report/poster?code=L-7K2QX&bn=1',
     );
   });
 
@@ -65,7 +65,7 @@ describe('the poster', () => {
 
   it('should not exist for a report that closed', () => {
     renderWithTexts(
-      <PosterView report={{ code: 'H-7K2QX', state: 'CLOSED_FOUND', name: 'Toby' }} mono />,
+      <PosterView report={{ code: 'L-7K2QX', state: 'CLOSED_FOUND', name: 'Toby' }} mono />,
     );
 
     expect(screen.getByRole('heading', { name: /ya no tiene cartel/ })).toBeTruthy();
@@ -79,7 +79,7 @@ describe('the poster', () => {
   });
 
   it('should draw a square code', () => {
-    const qr = qrModules('https://example.org/H-7K2QX');
+    const qr = qrModules('https://example.org/L-7K2QX');
 
     expect(qr.size).toBeGreaterThanOrEqual(21);
     expect(qr.path.startsWith('M0 0h1v1h-1z')).toBe(true);

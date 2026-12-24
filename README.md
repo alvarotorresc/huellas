@@ -1,4 +1,4 @@
-# Huellas
+# Levy
 
 > Helping people find lost pets.
 
@@ -7,14 +7,15 @@
 
 ## What it is
 
-Huellas is a web and Android application for people who have lost a pet and for people who have seen
+Levy is a web and Android application for people who have lost a pet and for people who have seen
 or found one. It is meant to be free, non-profit and open source, starting in Spain and in Spanish.
 
 ## Status
 
 **In development and not deployed.** There is no public instance and nobody has used it with real
-data. The name, the domain and the application identifier are placeholders. To run an installation
-of your own, see [deploy/](./deploy/README.md).
+data. The domain and the application identifier are placeholders. The repository, the packages and the
+database still carry `huellas`, the first name of the project. To run an installation of your own, see
+[deploy/](./deploy/README.md).
 
 Running it on your own machine, you can:
 
@@ -81,7 +82,7 @@ curl http://localhost:3101/health
 
 and open <http://localhost:3100>.
 
-No email is sent in development. Each message is written as a file in the `org.example.huellas-mail`
+No email is sent in development. Each message is written as a file in the `org.example.levy-mail`
 folder of the temporary directory of the system (`/tmp` on Linux), or in `MAIL_SINK_DIR` if you set
 it. To sign in, ask for a code for any address and read it there; with the invented data,
 `marta@example.test` has a lost dog to look after.

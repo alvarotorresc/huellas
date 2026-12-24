@@ -58,7 +58,7 @@ test('a mistyped address says so, and only a code speaks of a report', async ({ 
   for (const [address, heading] of [
     ['/es/lo-que-sea', 'Esta página no está'],
     ['/es/lo-que-sea/poster', 'Esta página no está'],
-    ['/es/H-22222', 'Este anuncio no está disponible'],
+    ['/es/L-22222', 'Este anuncio no está disponible'],
   ] as const) {
     const response = await page.goto(address);
     expect(response?.status()).toBe(404);

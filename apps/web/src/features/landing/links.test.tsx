@@ -64,7 +64,7 @@ function answerFor(key: NotificationKey) {
       return { ...base, reportId, matchId, sightingId };
     case 'OWN_REPORT':
     case 'PUBLIC_REPORT':
-      return { ...base, reportId, reportCode: 'H-7K2QX' };
+      return { ...base, reportId, reportCode: 'L-7K2QX' };
     case 'OWN_SIGHTING':
     case 'PUBLIC_SIGHTING':
       return { ...base, sightingId };
@@ -104,7 +104,7 @@ describe('where the links of emails and pushes lead', () => {
           destination,
           state: 'CURRENT',
           reportId,
-          reportCode: 'H-7K2QX',
+          reportCode: 'L-7K2QX',
           sightingId,
           entity: { type: 'ANIMAL', id: reportId },
         },
@@ -128,7 +128,7 @@ describe('the links that carry a token', () => {
   });
 
   const view = {
-    code: 'H-7K2QX',
+    code: 'L-7K2QX',
     name: 'Toby',
     species: 'DOG',
     status: 'OPEN',

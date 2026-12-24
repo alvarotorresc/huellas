@@ -107,7 +107,7 @@ describe('POST /animals', () => {
     });
 
     expect(animal).toMatchObject({
-      code: expect.stringMatching(/^H-[2-9A-HJKMNP-Z]{5}$/) as string,
+      code: expect.stringMatching(/^L-[2-9A-HJKMNP-Z]{5}$/) as string,
       status: 'AT_HOME',
       name: 'Toby',
       size: null,
@@ -227,7 +227,7 @@ describe('GET /animals/:id', () => {
 
     expect((response.body as { data: AnimalDto }).data.reports).toEqual([
       { id: draft, code: null, status: 'DRAFT', lostAt: null },
-      { id: old, code: 'H-8QW7K', status: 'CLOSED', lostAt: expect.any(String) as string },
+      { id: old, code: 'L-8QW7K', status: 'CLOSED', lostAt: expect.any(String) as string },
     ]);
   });
 });

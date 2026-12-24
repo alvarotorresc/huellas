@@ -18,7 +18,7 @@ export const MAIL_DIR = join(scratch, 'mail');
 export const PHOTO_DIR = join(scratch, 'photos');
 
 /** The report that the seed of the database publishes. */
-export const SEEDED = { code: 'H-7K2QX', name: 'Toby' };
+export const SEEDED = { code: 'L-7K2QX', name: 'Toby' };
 export const TRIANA = { latitude: 37.3836, longitude: -6.0022 };
 
 export const DATABASE_URL =

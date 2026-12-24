@@ -16,7 +16,7 @@ test('the preview of the link carries the title and the text', async ({ request 
 });
 
 test('an unknown code answers a neutral page', async ({ page }) => {
-  const response = await page.goto('/H-22222');
+  const response = await page.goto('/L-22222');
 
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: /no está disponible/ })).toBeVisible();

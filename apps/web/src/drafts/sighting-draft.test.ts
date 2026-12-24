@@ -113,7 +113,7 @@ describe('payloadOf', () => {
   it('should carry everything that was answered', () => {
     const data = payloadOf({
       ...complete,
-      fromReportCode: 'H-7K2QX',
+      fromReportCode: 'L-7K2QX',
       inCustody: true,
       currentLocation: 'VET',
       phone: '600000000',
@@ -131,7 +131,7 @@ describe('payloadOf', () => {
       collarColor: 'BLACK',
       chipNumber: '941000000000001',
       sensitive: true,
-      fromReportCode: 'H-7K2QX',
+      fromReportCode: 'L-7K2QX',
     });
   });
 

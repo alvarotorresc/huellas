@@ -583,7 +583,7 @@ describe('the panel of a shelter', () => {
       within(articles[0]!)
         .getByRole('link', { name: /Ver el anuncio/ })
         .getAttribute('href'),
-    ).toBe('/es/H-7K2QX');
+    ).toBe('/es/L-7K2QX');
     expect(within(articles[1]!).getByText(/Su familia ha dicho que es suyo/)).toBeTruthy();
   });
 

@@ -1009,7 +1009,7 @@ describe('short codes', () => {
   rejects(
     'code with prefix',
     'ck_short_codes_alphabet',
-    sql`INSERT INTO short_codes (code, animal_id) VALUES ('H-7K2Q', pg_temp.id(11))`,
+    sql`INSERT INTO short_codes (code, animal_id) VALUES ('L-7K2Q', pg_temp.id(11))`,
   );
   rejects(
     'code for two things',

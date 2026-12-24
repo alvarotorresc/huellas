@@ -49,7 +49,7 @@
       "name": "Hache"
     },
     "alleycat": {
-      "name": "Tizón"
+      "name": "Levy"
     },
     "loafcat": {
       "name": "Siesta"
@@ -505,7 +505,7 @@
   },
   "code": {
     "label": "Código del cartel",
-    "placeholder": "H-7K2QX",
+    "placeholder": "L-7K2QX",
     "open": "Abrir",
     "opening": "Buscando…",
     "invalid": "Ese código no tiene la forma de los del cartel. Son como {example}.",

@@ -66,7 +66,7 @@ hidden without it.
 verified domain, a link can still be tried by hand:
 
 ```sh
-adb shell am start -a android.intent.action.VIEW -d 'https://<domain>/H-7K2QX' <applicationId>
+adb shell am start -a android.intent.action.VIEW -d 'https://<domain>/L-7K2QX' <applicationId>
 ```
 
 ## What the app may do

@@ -7,11 +7,15 @@ company, look towards what there is to tap and never get in the way.
 | Name in code | Shown as  | When it fits                               |
 | ------------ | --------- | ------------------------------------------ |
 | `mongrel`    | Hache     | A report has just been published, thanks   |
-| `alleycat`   | Tizón     | Coming home                                |
+| `alleycat`   | Levy      | Coming home                                |
 | `loafcat`    | Siesta    | Nothing happening, night silence           |
 | `waterdog`   | Flequillo | Coming home, something that interests them |
 | `podenco`    | Antena    | Something that interests them, on colour   |
 | `dachshund`  | Metro     | Progress through a form, thanks            |
+
+Levy is the black cat the product is named after. The tip of one of its ears is cut, as
+that of the cats of a colony that have been neutered: it is always drawn that way. The
+lying cat of the logo is another drawing, in `../brand/`.
 
 ## On which ground
 
@@ -35,7 +39,7 @@ is no exception, not even a small or a still one.
    that follows: the confirmation, the closed report and its page.
 
 Also never: on a sensitive photo, on top of or in place of a real photo of an
-animal, or as the icon of the product.
+animal, or in place of the logo.
 
 The components of those moments are tested to render no character
 (`data-pack`) and carry `data-grave`, which also clears the foot of the page. A new

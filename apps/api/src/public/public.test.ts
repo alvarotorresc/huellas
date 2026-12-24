@@ -136,7 +136,7 @@ describe('the page of a report', () => {
     await leaving.client.reauthenticate(leaving.session);
     await leaving.as(leaving.client.delete('/api/v1/me')).send({}).expect(204);
 
-    const codes = [long.code, archived.code, withdrawn.code, erased.code, 'H-22222', 'nonsense'];
+    const codes = [long.code, archived.code, withdrawn.code, erased.code, 'L-22222', 'nonsense'];
     const animal = await harness.prisma.animal.findUniqueOrThrow({
       where: { id: draft.animalId },
       include: { shortCode: true },
@@ -238,10 +238,10 @@ describe('the page of a report', () => {
   it('should limit searches by code', async () => {
     const client = visitor();
     for (let index = 0; index < 20; index += 1) {
-      await client.get('/api/v1/public/codes/H-22222').expect(404);
+      await client.get('/api/v1/public/codes/L-22222').expect(404);
     }
 
-    const response = await client.get('/api/v1/public/codes/H-22222').expect(429);
+    const response = await client.get('/api/v1/public/codes/L-22222').expect(429);
 
     expect(response.headers['retry-after']).toBeDefined();
   });

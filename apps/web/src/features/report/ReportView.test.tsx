@@ -21,7 +21,7 @@ vi.mock('../../api/captcha', () => ({
   solveCaptcha: () => Promise.resolve({ payload: 'solved', expiresAt: Date.now() + 60_000 }),
 }));
 
-const PHONE = 'POST /api/v1/public/lost-reports/H-7K2QX/phone';
+const PHONE = 'POST /api/v1/public/lost-reports/L-7K2QX/phone';
 const AROUND = 'GET /api/v1/public/explore';
 const press = (name: RegExp | string) => userEvent.click(screen.getByRole('button', { name }));
 
@@ -38,13 +38,13 @@ describe('the public page of an open report', () => {
       screen.getByText(/Se perdió el lunes, 21 de diciembre a las 18:30 por Triana/),
     ).toBeTruthy();
     expect(screen.getByRole('link', { name: /Lo he visto/ }).getAttribute('href')).toBe(
-      '/es/sighting?report=H-7K2QX',
+      '/es/sighting?report=L-7K2QX',
     );
     expect(screen.getByRole('link', { name: /tengo conmigo/ }).getAttribute('href')).toBe(
-      '/es/sighting?report=H-7K2QX&kind=found',
+      '/es/sighting?report=L-7K2QX&kind=found',
     );
     expect(screen.getByRole('link', { name: /Imprimir el cartel/ }).getAttribute('href')).toBe(
-      '/es/H-7K2QX/poster',
+      '/es/L-7K2QX/poster',
     );
     expect(screen.getByText('Lleva chip. El número termina en 0001')).toBeTruthy();
     expect(screen.getByText('Tamaño').nextElementSibling?.textContent).toBe('Mediano');
@@ -53,7 +53,7 @@ describe('the public page of an open report', () => {
     );
     const whatsapp = screen.getByRole('link', { name: /WhatsApp/ }).getAttribute('href');
     expect(decodeURIComponent(whatsapp!)).toBe(
-      'https://wa.me/?text=Toby se ha perdido por Triana. Si lo ves, avisa aquí, sin cuenta: http://localhost:3100/H-7K2QX',
+      'https://wa.me/?text=Toby se ha perdido por Triana. Si lo ves, avisa aquí, sin cuenta: http://localhost:3100/L-7K2QX',
     );
   });
 
@@ -152,7 +152,7 @@ describe('the public page of an open report', () => {
 
     await press('Compartir');
     expect(await screen.findByText('Enlace copiado.')).toBeTruthy();
-    expect(writeText).toHaveBeenCalledWith('http://localhost:3100/H-7K2QX');
+    expect(writeText).toHaveBeenCalledWith('http://localhost:3100/L-7K2QX');
     await press('Compartir');
     expect(await screen.findByText(/No hemos podido copiar/)).toBeTruthy();
   });
@@ -180,7 +180,7 @@ describe('the public page of an open report', () => {
 describe('the page of a closed report', () => {
   it('should celebrate only the animal that came home', () => {
     const { container } = renderWithTexts(
-      <ReportView report={{ code: 'H-7K2QX', state: 'CLOSED_FOUND', name: 'Toby' }} />,
+      <ReportView report={{ code: 'L-7K2QX', state: 'CLOSED_FOUND', name: 'Toby' }} />,
     );
 
     expect(screen.getByRole('heading', { name: 'Toby ya está en casa' })).toBeTruthy();
@@ -189,8 +189,8 @@ describe('the page of a closed report', () => {
   });
 
   it.each([
-    [{ code: 'H-7K2QX', state: 'CLOSED_OTHER', name: 'Toby' } as const, /ya no está activo/],
-    [{ code: 'H-7K2QX', state: 'CLOSED_FOUND', name: null } as const, /Ya está en casa/],
+    [{ code: 'L-7K2QX', state: 'CLOSED_OTHER', name: 'Toby' } as const, /ya no está activo/],
+    [{ code: 'L-7K2QX', state: 'CLOSED_FOUND', name: null } as const, /Ya está en casa/],
   ])('should say %o in words alone', (report, title) => {
     renderWithTexts(<ReportView report={report} />);
 
@@ -223,10 +223,10 @@ describe('the page of a closed report', () => {
 });
 
 describe('the pages of the packaged app', () => {
-  const REPORT = 'GET /api/v1/public/lost-reports/H-7K2QX';
+  const REPORT = 'GET /api/v1/public/lost-reports/L-7K2QX';
 
   it('should read the report named in the address', async () => {
-    setQuery('code=H-7K2QX');
+    setQuery('code=L-7K2QX');
     fakeApi({ [REPORT]: { data: openReport } });
     renderWithTexts(<PackagedReport />);
 
@@ -234,7 +234,7 @@ describe('the pages of the packaged app', () => {
   });
 
   it('should answer a neutral page for what is not there', async () => {
-    setQuery('code=H-7K2QX');
+    setQuery('code=L-7K2QX');
     fakeApi({ [REPORT]: { error: 'NOT_AVAILABLE', status: 404 } });
     renderWithTexts(<PackagedReport />);
 
@@ -242,7 +242,7 @@ describe('the pages of the packaged app', () => {
   });
 
   it('should try again after a failure, and print the poster the same way', async () => {
-    setQuery('code=H-7K2QX&bn=1');
+    setQuery('code=L-7K2QX&bn=1');
     fakeApi({ [REPORT]: [{ error: 'BAD_REQUEST' }, { data: openReport }] });
     renderWithTexts(<PackagedPoster />);
 

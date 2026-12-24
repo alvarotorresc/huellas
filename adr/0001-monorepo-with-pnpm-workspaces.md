@@ -5,7 +5,7 @@
 
 ## Context
 
-Huellas has a web application, an Android application, an API and things all of them must agree on:
+Levy has a web application, an Android application, an API and things all of them must agree on:
 types of the API contract, closed catalogues such as species or colours, and the names of
 notifications. One person maintains it.
 

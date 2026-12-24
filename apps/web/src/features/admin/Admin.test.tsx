@@ -139,7 +139,7 @@ describe('the administration', () => {
       [CASES]: [{ error: 'SECOND_FACTOR_REQUIRED', status: 401 }, { data: [] }],
       'POST /api/v1/admin/second-factor/enroll': {
         data: {
-          otpauthUri: 'otpauth://totp/Huellas:admin?secret=ABCDEFGH&issuer=Huellas',
+          otpauthUri: 'otpauth://totp/Levy:admin?secret=ABCDEFGH&issuer=Levy',
           recoveryCodes: ['aaaa-bbbb'],
         },
       },

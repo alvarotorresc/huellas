@@ -145,7 +145,7 @@ describe('my animals', () => {
     setQuery(`id=${animal.id}`);
     const open = {
       id: '01890000-0000-7000-8000-000000000031',
-      code: 'H-7K2QX',
+      code: 'L-7K2QX',
       status: 'OPEN' as const,
       lostAt: null,
     };

@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest something Huellas should do
+about: Suggest something Levy should do
 labels: enhancement
 ---
 

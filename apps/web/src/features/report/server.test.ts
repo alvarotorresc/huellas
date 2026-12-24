@@ -15,7 +15,7 @@ vi.mock('next/headers', () => ({
 }));
 vi.mock('next-intl/server', () => ({ getMessages: () => Promise.resolve(messages) }));
 
-const REPORT = 'GET /api/v1/public/lost-reports/H-7K2QX';
+const REPORT = 'GET /api/v1/public/lost-reports/L-7K2QX';
 
 beforeEach(() => {
   forwarded.value = '203.0.113.7';
@@ -23,16 +23,16 @@ beforeEach(() => {
 
 describe('reading a report on the server', () => {
   it('should only take codes written as on the posters', () => {
-    expect(codeOfPath('h-7k2qx')).toBe('H-7K2QX');
+    expect(codeOfPath('l-7k2qx')).toBe('L-7K2QX');
     expect(codeOfPath('7K2QX')).toBeNull();
-    expect(codeOfPath('H-000')).toBeNull();
+    expect(codeOfPath('L-000')).toBeNull();
     expect(codeOfPath('explore')).toBeNull();
   });
 
   it('should ask on behalf of the reader', async () => {
     const api = fakeApi({ [REPORT]: { data: openReport } });
 
-    await expect(loadReport('H-7K2QX')).resolves.toMatchObject({ name: 'Toby' });
+    await expect(loadReport('L-7K2QX')).resolves.toMatchObject({ name: 'Toby' });
     expect(api.of(REPORT)[0]!.headers.get('x-forwarded-for')).toBe('203.0.113.7');
   });
 
@@ -41,7 +41,7 @@ describe('reading a report on the server', () => {
     forwarded.value = '10.0.0.1, 203.0.113.7';
     const api = fakeApi({ [REPORT]: { data: openReport } });
 
-    await loadReport('H-7K2QX');
+    await loadReport('L-7K2QX');
 
     const sent = api.of(REPORT)[0]!.headers;
     expect(sent.get('x-web-server-key')).toBe('k'.repeat(32));
@@ -53,7 +53,7 @@ describe('reading a report on the server', () => {
     vi.stubEnv('API_INTERNAL_URL', 'http://api:3101');
     const api = fakeApi({ [REPORT]: { data: openReport } });
 
-    await loadReport('H-7K2QX');
+    await loadReport('L-7K2QX');
 
     expect(api.of(REPORT)).toHaveLength(1);
     expect((vi.mocked(fetch).mock.calls[0]![0] as URL).origin).toBe('http://api:3101');
@@ -64,19 +64,19 @@ describe('reading a report on the server', () => {
     forwarded.value = null;
     const api = fakeApi({ [REPORT]: { data: openReport } });
 
-    await loadReport('H-7K2QX');
+    await loadReport('L-7K2QX');
 
     expect(api.of(REPORT)[0]!.headers.get('x-forwarded-for')).toBeNull();
   });
 
   it('should answer nothing for what is not there, and fail for what is broken', async () => {
     fakeApi({ [REPORT]: { error: 'NOT_AVAILABLE', status: 404 } });
-    await expect(loadReport('H-7K2QX')).resolves.toBeNull();
+    await expect(loadReport('L-7K2QX')).resolves.toBeNull();
     await expect(loadReport('nothing')).resolves.toBeNull();
     await expect(requireReport('nothing')).rejects.toThrow('404');
 
     fakeApi({ [REPORT]: { error: 'BAD_REQUEST' } });
-    await expect(loadReport('H-7K2QX')).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await expect(loadReport('L-7K2QX')).rejects.toMatchObject({ code: 'BAD_REQUEST' });
   });
 });
 
@@ -88,10 +88,10 @@ describe('what a message shows of the link', () => {
     expect(metadata.description).toContain('Perro, marrón y blanco.');
     expect(metadata.description).toContain('a las 18:30 por Triana.');
     expect(metadata.robots).toBeUndefined();
-    expect(metadata.alternates?.canonical).toBe('http://localhost:3100/H-7K2QX');
+    expect(metadata.alternates?.canonical).toBe('http://localhost:3100/L-7K2QX');
     expect(metadata.openGraph?.images).toEqual([
       expect.objectContaining({
-        url: 'http://localhost:3100/es/H-7K2QX/image',
+        url: 'http://localhost:3100/es/L-7K2QX/image',
         type: 'image/jpeg',
       }),
     ]);
@@ -115,13 +115,13 @@ describe('what a message shows of the link', () => {
   it.each(['CLOSED_FOUND', 'CLOSED_OTHER'] as const)(
     'should keep a %s report out of search engines',
     async (state) => {
-      const metadata = await reportMetadata('es', { code: 'H-7K2QX', state, name: 'Toby' });
+      const metadata = await reportMetadata('es', { code: 'L-7K2QX', state, name: 'Toby' });
 
       expect(metadata.robots).toEqual({ index: false, follow: false });
-      expect(metadata.title).toBe('Toby · Huellas');
+      expect(metadata.title).toBe('Toby · Levy');
       await expect(
-        reportMetadata('es', { code: 'H-7K2QX', state, name: null }),
-      ).resolves.toMatchObject({ title: 'Huellas' });
+        reportMetadata('es', { code: 'L-7K2QX', state, name: null }),
+      ).resolves.toMatchObject({ title: 'Levy' });
     },
   );
 
@@ -164,7 +164,7 @@ describe('the picture of the preview', () => {
   it('should be served as a square JPEG', async () => {
     await withPhoto(openReport);
 
-    const response = await previewImage('H-7K2QX');
+    const response = await previewImage('L-7K2QX');
 
     expect(response.headers.get('content-type')).toBe('image/jpeg');
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -173,12 +173,12 @@ describe('the picture of the preview', () => {
   });
 
   it.each([
-    ['a closed report', { code: 'H-7K2QX', state: 'CLOSED_OTHER', name: null }, 200],
+    ['a closed report', { code: 'L-7K2QX', state: 'CLOSED_OTHER', name: null }, 200],
     ['a report without photos', { ...openReport, photos: [] }, 200],
     ['a photo that is gone', { ...openReport, photos: [photo] }, 404],
   ])('should not exist for %s', async (_name, report, status) => {
     await withPhoto(report, status);
 
-    await expect(previewImage('H-7K2QX')).resolves.toMatchObject({ status: 404 });
+    await expect(previewImage('L-7K2QX')).resolves.toMatchObject({ status: 404 });
   });
 });

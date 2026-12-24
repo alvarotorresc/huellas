@@ -12,11 +12,11 @@ import { SavedScreen } from './SavedScreen';
 vi.mock('next/navigation', () => import('../../testing/navigation'));
 
 const LIST = 'GET /api/v1/saved-reports';
-const SAVE = 'PUT /api/v1/saved-reports/H-7K2QX';
-const REMOVE = 'DELETE /api/v1/saved-reports/H-7K2QX';
+const SAVE = 'PUT /api/v1/saved-reports/L-7K2QX';
+const REMOVE = 'DELETE /api/v1/saved-reports/L-7K2QX';
 const savedAt = '2026-12-22T10:00:00.000Z';
 const open = { report: openReport, savedAt };
-const ended = { report: { code: 'H-8M3RT', name: 'Nala' }, outcome: 'FOUND', savedAt };
+const ended = { report: { code: 'L-8M3RT', name: 'Nala' }, outcome: 'FOUND', savedAt };
 
 const routes = (extra: Parameters<typeof fakeApi>[0] = {}) => ({
   'GET /api/v1/me': { data: me },
@@ -43,7 +43,7 @@ describe('the saved reports', () => {
     renderWithTexts(<SavedScreen />);
 
     expect((await screen.findByRole('link', { name: /Toby/ })).getAttribute('href')).toBe(
-      '/es/H-7K2QX',
+      '/es/L-7K2QX',
     );
     expect(screen.getByRole('link', { name: /Nala/ }).textContent).toContain('Ya está en casa');
   });
@@ -61,7 +61,7 @@ describe('the saved reports', () => {
 
   it('should save what was asked for before signing in, once', async () => {
     const api = fakeApi(routes({ [LIST]: { data: [] } }));
-    setQuery('add=H-7K2QX');
+    setQuery('add=L-7K2QX');
     renderWithTexts(<SavedScreen />);
 
     await waitFor(() => expect(api.of(SAVE)).toHaveLength(1));
@@ -80,16 +80,16 @@ describe('the saved reports', () => {
 describe('the button to save a report', () => {
   it('should lead somebody without an account to sign in and save it', () => {
     localStorage.clear();
-    renderWithTexts(<SaveButton code="H-7K2QX" />);
+    renderWithTexts(<SaveButton code="L-7K2QX" />);
 
     expect(screen.getByRole('link', { name: 'Guardar' }).getAttribute('href')).toBe(
-      '/es/saved?add=H-7K2QX',
+      '/es/saved?add=L-7K2QX',
     );
   });
 
   it('should show what is saved and change it, undoing what the API refuses', async () => {
     const api = fakeApi(routes({ [REMOVE]: { error: 'INTERNAL_ERROR', status: 500 } }));
-    renderWithTexts(<SaveButton code="H-7K2QX" />);
+    renderWithTexts(<SaveButton code="L-7K2QX" />);
 
     const button = await screen.findByRole('button', { name: 'Guardado' });
     expect(button.getAttribute('aria-pressed')).toBe('true');
@@ -102,7 +102,7 @@ describe('the button to save a report', () => {
 
   it('should save one that was not', async () => {
     const api = fakeApi(routes({ [LIST]: { data: [] } }));
-    renderWithTexts(<SaveButton code="H-7K2QX" />);
+    renderWithTexts(<SaveButton code="L-7K2QX" />);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Guardar' }));
 
