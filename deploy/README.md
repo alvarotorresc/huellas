@@ -21,8 +21,9 @@ Run everything as an ordinary user that may use Docker, not as root.
 
 ```bash
 git clone <your fork> && cd huellas
-./deploy/stack secrets     # creates deploy/.env and every secret that can be generated
-$EDITOR deploy/.env        # the two addresses, the sender, and how the proxy reaches it
+cp deploy/.env.example deploy/.env
+$EDITOR deploy/.env        # the two addresses, the sender, how the proxy reaches it, the folders
+./deploy/stack secrets     # creates every secret that can be generated, in SECRETS_DIR
 printf '%s' 'your-brevo-key' > ~/.config/huellas/secrets/brevo_api_key
 ./deploy/stack secrets     # says what is still missing
 ./deploy/stack update      # builds, migrates and starts
