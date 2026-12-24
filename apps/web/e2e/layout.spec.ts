@@ -1,4 +1,5 @@
 // What only a real browser can tell: that screens keep the width of a phone.
+import type { Page } from '@playwright/test';
 import { sql } from './database';
 import { SEEDED, TRIANA } from './environment';
 import { expect, sawADog, signInByCode, test } from './fixtures';
@@ -90,4 +91,28 @@ test('what is brought into view stays clear of the bar at the bottom', async ({ 
   const button = (await code.boundingBox())!;
   const bar = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!;
   expect(button.y + button.height).toBeLessThanOrEqual(bar.y);
+});
+
+test.describe('with the text twice as big', () => {
+  const bigger = async (page: Page) => page.addStyleTag({ content: 'html { font-size: 200% }' });
+
+  test('the bar at the bottom keeps every name whole', async ({ page }) => {
+    await page.goto('/es');
+    await bigger(page);
+
+    const cut = await page
+      .getByRole('navigation', { name: 'Principal' })
+      .locator('a span')
+      .evaluateAll((names) => names.filter((n) => n.scrollWidth > n.clientWidth).length);
+    expect(cut).toBe(0);
+  });
+
+  test('the panel of a shelter still fits the phone', async ({ page }) => {
+    await page.goto('/es/panel');
+    await signInByCode(page, 'protectora@example.test');
+    await expect(page.getByRole('heading', { name: 'Recogidos', level: 1 })).toBeVisible();
+    await bigger(page);
+
+    expect(await page.evaluate(widthOfPage)).toBe(390);
+  });
 });

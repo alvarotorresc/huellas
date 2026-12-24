@@ -1,5 +1,6 @@
 .segmented {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   min-width: 0;
   padding: 4px;

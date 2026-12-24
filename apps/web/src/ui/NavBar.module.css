@@ -23,7 +23,8 @@
   min-height: 56px;
   border-radius: 16px;
   color: var(--color-text-muted);
-  font: 600 0.875rem/1 var(--font-body);
+  /* Twice the text size must not push the names out of their places. */
+  font: 600 min(0.875rem, 4.4vw) / 1 var(--font-body);
   text-align: center;
   text-decoration: none;
   user-select: none;
