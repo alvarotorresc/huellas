@@ -1,6 +1,6 @@
 // Who does this, what it costs and what it keeps. Only what is so today: what does not
 // exist yet is said not to exist.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { Bell, Code, GithubLogo, HouseLine, ShareNetwork } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { ButtonLink } from '../../ui/Button';

@@ -1,6 +1,6 @@
 // Between what a person sends and the columns of a sighting, in both directions.
 // The public point is not here: whoever writes the exact one derives it.
-import type { CreateSighting } from '@huellas/shared';
+import type { CreateSighting } from '@levy/shared';
 import type { Sighting } from '../generated/prisma/client.js';
 import type { Contact } from './sighting-contact.js';
 

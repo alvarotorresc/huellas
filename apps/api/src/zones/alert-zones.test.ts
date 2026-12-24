@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { AlertZone } from '@huellas/shared';
+import type { AlertZone } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { dataOf, HOME } from '../common/testing/reports-fixtures.js';
 import { createReportsApp, newPerson } from '../common/testing/reports-app.js';

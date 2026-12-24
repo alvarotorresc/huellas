@@ -1,15 +1,15 @@
 # For a reverse proxy that runs in a container: the web and the API join its network,
-# where it reaches them as `huellas-web:3000` and `huellas-api:3101`, and no port of
+# where it reaches them as `levy-web:3000` and `levy-api:3101`, and no port of
 # the host is used. `deploy/stack` adds this file when PROXY_NETWORK is set.
 services:
   api:
     ports: !reset []
     networks:
-      proxy: { aliases: [huellas-api] }
+      proxy: { aliases: [levy-api] }
   web:
     ports: !reset []
     networks:
-      proxy: { aliases: [huellas-web] }
+      proxy: { aliases: [levy-web] }
 
 networks:
   proxy:

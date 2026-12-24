@@ -1,4 +1,4 @@
-import type { PhotoDto } from '@huellas/shared';
+import type { PhotoDto } from '@levy/shared';
 import type { Photo } from '../../generated/prisma/client.js';
 import type { PhotoStorage, PhotoVariant } from '../ports/photo-storage.port.js';
 

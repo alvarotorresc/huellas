@@ -1,4 +1,4 @@
-import type { Shelter, ShelterNeed, UpdateShelter } from '@huellas/shared';
+import type { Shelter, ShelterNeed, UpdateShelter } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';

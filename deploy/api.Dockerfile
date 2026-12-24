@@ -12,16 +12,16 @@ COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY apps/android/package.json apps/android/
-RUN pnpm install --frozen-lockfile --ignore-scripts --filter '@huellas/api...'
+RUN pnpm install --frozen-lockfile --ignore-scripts --filter '@levy/api...'
 # The engine that applies migrations is downloaded by an install script.
-RUN pnpm --filter @huellas/api rebuild @prisma/engines prisma
+RUN pnpm --filter @levy/api rebuild @prisma/engines prisma
 COPY packages/shared packages/shared
 COPY apps/api apps/api
-RUN pnpm --filter @huellas/shared build \
-  && pnpm --filter @huellas/api db:generate \
-  && pnpm --filter @huellas/api build \
-  && pnpm --filter @huellas/api deploy --prod /out/api \
-  && pnpm --filter @huellas/api deploy --dev /out/migrate
+RUN pnpm --filter @levy/shared build \
+  && pnpm --filter @levy/api db:generate \
+  && pnpm --filter @levy/api build \
+  && pnpm --filter @levy/api deploy --prod /out/api \
+  && pnpm --filter @levy/api deploy --dev /out/migrate
 # The client ships a query compiler for every database: only PostgreSQL's is used.
 RUN find /out/api/node_modules/.pnpm/@prisma+client@*/node_modules/@prisma/client/runtime \
     -name 'query_compiler_*' ! -name '*.postgresql.*' -delete

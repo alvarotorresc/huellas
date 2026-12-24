@@ -3,8 +3,8 @@
 // Whoever saw an animal answers a family from the link of an email, without an
 // account and maybe without knowing what this is: who asks and what each answer
 // does come before anything else, and the answers stay in reach.
-import { appConfig } from '@huellas/shared';
-import type { ContactUndo, FinderContact, OpenPublicLostReport } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
+import type { ContactUndo, FinderContact, OpenPublicLostReport } from '@levy/shared';
 import { Check, X } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

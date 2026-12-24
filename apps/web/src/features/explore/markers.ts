@@ -1,4 +1,4 @@
-import type { ExploreCard, MapPoint } from '@huellas/shared';
+import type { ExploreCard, MapPoint } from '@levy/shared';
 import type { MapItem } from '../../ui/map/MapView';
 import { photoSource } from '../animal/photo';
 import { cardKey } from '../animal/CardList';

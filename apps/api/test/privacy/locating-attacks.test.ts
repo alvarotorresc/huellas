@@ -1,7 +1,7 @@
 // Ways somebody tried to work out where a person lives, each one repeated here with
 // the real place at two ends of its cell: what the attacker learns has to be the same.
 import { randomUUID } from 'node:crypto';
-import { publicPoint } from '@huellas/shared';
+import { publicPoint } from '@levy/shared';
 import type {
   CreatedSighting,
   LatLng,
@@ -9,7 +9,7 @@ import type {
   OwnerLostReport,
   OwnerMatch,
   PublicSighting,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   ago,

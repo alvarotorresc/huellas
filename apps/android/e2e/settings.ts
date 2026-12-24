@@ -14,7 +14,7 @@ export const MAIL_DIR = join(scratch, 'mail');
 export const apiEnv: Record<string, string> = {
   NODE_ENV: 'development',
   API_PORT: String(API_PORT),
-  DATABASE_URL: process.env.DATABASE_URL ?? 'postgresql://huellas_app@localhost:5439/huellas',
+  DATABASE_URL: process.env.DATABASE_URL ?? 'postgresql://levy_app@localhost:5439/levy',
   CORS_ORIGINS: APP_URL,
   WEB_URL: 'http://localhost:3100',
   API_URL,

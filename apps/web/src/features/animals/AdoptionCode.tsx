@@ -4,7 +4,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import type { AnimalDto } from '@huellas/shared';
+import type { AnimalDto } from '@levy/shared';
 import { acceptAnimal } from '../../api/transfers';
 import { Button } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';

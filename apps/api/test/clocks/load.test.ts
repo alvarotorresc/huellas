@@ -2,7 +2,7 @@
 // ration of email, two processes at once, a scheduler that was stopped, a renewal
 // that meets the archive, and the nights the clocks change.
 import { randomUUID } from 'node:crypto';
-import { publicPoint } from '@huellas/shared';
+import { publicPoint } from '@levy/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClockScheduler } from '../../src/clocks/clock-scheduler.js';
 import { ENV } from '../../src/config/env.js';

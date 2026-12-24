@@ -12,7 +12,7 @@ import {
   LockSimple,
   Plus,
 } from '@phosphor-icons/react/dist/ssr';
-import type { AnimalDto } from '@huellas/shared';
+import type { AnimalDto } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';

@@ -1,4 +1,4 @@
-import { appConfig, DEFAULT_LOCALE } from '@huellas/shared';
+import { appConfig, DEFAULT_LOCALE } from '@levy/shared';
 import type { NextConfig } from 'next';
 import { apiUrlOf } from '../api/config';
 import { contentSecurityPolicy } from './csp';

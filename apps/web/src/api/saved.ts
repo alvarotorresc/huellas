@@ -1,5 +1,5 @@
 // The reports somebody keeps an eye on. Nobody else learns who saved what.
-import { savedReportSchema } from '@huellas/shared';
+import { savedReportSchema } from '@levy/shared';
 import { z } from 'zod';
 import { request } from './client';
 

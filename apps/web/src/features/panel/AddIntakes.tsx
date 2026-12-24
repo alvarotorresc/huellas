@@ -2,7 +2,7 @@
 
 // Several animals in one go: the photos are chosen together, and each one needs
 // only to say whether it is a dog or a cat. Where and when are said once.
-import { CATALOG_TEXTS, COLORS, catalog, SEXES, SIZES, SPECIES } from '@huellas/shared';
+import { CATALOG_TEXTS, COLORS, catalog, SEXES, SIZES, SPECIES } from '@levy/shared';
 import type {
   Color,
   LatLng,
@@ -12,7 +12,7 @@ import type {
   ShelterSightingData,
   Size,
   Species,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { ArrowLeft, Camera, Check, Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

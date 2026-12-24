@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { AnimalDto, PhotoDto } from '@huellas/shared';
+import type { AnimalDto, PhotoDto } from '@levy/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../test/app.js';

@@ -1,5 +1,5 @@
 // The packaged screens, one by one, and what only the app does with them.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import type { Page } from '@playwright/test';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';

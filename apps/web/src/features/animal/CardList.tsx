@@ -1,7 +1,7 @@
 // What is near: lost animals lead to their page, sightings open where the caller
 // says.
-import { MATCHING_TEXTS } from '@huellas/shared';
-import type { ExploreCard } from '@huellas/shared';
+import { MATCHING_TEXTS } from '@levy/shared';
+import type { ExploreCard } from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { ReportCard } from '../../ui/ReportCard';
 import { useRoutes } from '../shell/routes';

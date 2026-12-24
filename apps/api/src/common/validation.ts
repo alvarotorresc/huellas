@@ -1,10 +1,10 @@
 // Inputs and outputs of the API are checked against the schemas of
-// `@huellas/shared`, which the client uses too:
+// `@levy/shared`, which the client uses too:
 //
 //   @Post()
 //   @Respond(animalSchema)
 //   create(@Body(new ZodPipe(createAnimalSchema)) body: CreateAnimal) {}
-import type { FieldError, ErrorCode } from '@huellas/shared';
+import type { FieldError, ErrorCode } from '@levy/shared';
 import { UseInterceptors } from '@nestjs/common';
 import type { CallHandler, ExecutionContext, NestInterceptor, PipeTransform } from '@nestjs/common';
 import { map } from 'rxjs';

@@ -1,7 +1,7 @@
 // Sends a message to every device of a person, and forgets the devices that the
 // push services say will never receive again.
 import { createHash } from 'node:crypto';
-import { NOTIFICATION_TIMING } from '@huellas/shared';
+import { NOTIFICATION_TIMING } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import type { PushMessage, PushSender } from '../common/ports/push-sender.port.js';

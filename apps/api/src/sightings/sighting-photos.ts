@@ -1,7 +1,7 @@
 // The single photo of a sighting: files are written before their row, so that a
 // row never points to a file that is not there, and removed once no row uses them.
 import { randomBytes } from 'node:crypto';
-import type { PhotoDto } from '@huellas/shared';
+import type { PhotoDto } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { toPhotoDto } from '../common/photos/photo-dto.js';
 import { deleteUnusedFiles, removePhotos } from '../common/photos/photo-rows.js';

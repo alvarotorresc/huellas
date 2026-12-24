@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { FinderContact } from '@huellas/shared';
+import type { FinderContact } from '@levy/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeApi } from '../../testing/fake-api';
 import { openReport } from '../../testing/fixtures';

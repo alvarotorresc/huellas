@@ -2,8 +2,8 @@
 
 // Where the link of an email leads. The API says what it was about as things stand
 // now, and the screen of that opens.
-import { notificationDestinationSchema } from '@huellas/shared';
-import type { NotificationDestination, NotificationRule } from '@huellas/shared';
+import { notificationDestinationSchema } from '@levy/shared';
+import type { NotificationDestination, NotificationRule } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect } from 'react';

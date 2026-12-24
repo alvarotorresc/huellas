@@ -8,7 +8,7 @@ import {
   photoSchema,
   revealedContactSchema,
   updatedLostReportSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   CloseLostReport,
   CreateAnimal,
@@ -16,7 +16,7 @@ import type {
   MatchDecisionInput,
   UpdateAnimal,
   UpdateLostReport,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { z } from 'zod';
 import { request } from './client';
 

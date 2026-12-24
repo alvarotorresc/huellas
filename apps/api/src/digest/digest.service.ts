@@ -1,7 +1,7 @@
 // What has come into somebody's zones, as it stands now. It is read from what was
 // recorded when each thing was published, so drawing a zone shows nothing older.
-import { appConfig, formatCode } from '@huellas/shared';
-import type { ZoneAlert, ZoneDigestQuery } from '@huellas/shared';
+import { appConfig, formatCode } from '@levy/shared';
+import type { ZoneAlert, ZoneDigestQuery } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import { Page } from '../common/page.js';
 import { PUBLIC_SIGHTING } from '../common/views/public-sighting.js';

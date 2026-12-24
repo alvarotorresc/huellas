@@ -3,7 +3,7 @@
 // How the announcement is looking while it is being written: what everybody will read,
 // and under it what stays out. It never gets a phone number, an email or an address.
 import { Camera, CaretDown, Clock, LockSimple, MapPin } from '@phosphor-icons/react/dist/ssr';
-import type { Sex } from '@huellas/shared';
+import type { Sex } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Photo } from '../../ui/Photo';

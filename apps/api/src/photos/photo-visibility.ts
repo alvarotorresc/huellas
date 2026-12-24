@@ -1,5 +1,5 @@
-import { isReportPublic, isShelterPublic, isSightingPublic } from '@huellas/shared';
-import type { ShelterVisibilityInput } from '@huellas/shared';
+import { isReportPublic, isShelterPublic, isSightingPublic } from '@levy/shared';
+import type { ShelterVisibilityInput } from '@levy/shared';
 import type { Prisma } from '../generated/prisma/client.js';
 
 const shelter = {

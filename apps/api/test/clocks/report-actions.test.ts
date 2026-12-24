@@ -1,7 +1,7 @@
 // Renewing and bringing back: what the link of an email is good for and nothing
 // else, what the account can do, and the animal that turns up on its own.
 import { randomUUID } from 'node:crypto';
-import type { AnimalDto, OwnerLostReport } from '@huellas/shared';
+import type { AnimalDto, OwnerLostReport } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createWorld, dataOf, errorOf, summary } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

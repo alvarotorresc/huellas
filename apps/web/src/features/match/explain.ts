@@ -1,6 +1,6 @@
 // Why a sighting was put in front of the owner, in two short lists.
-import { formatText, MATCHING_TEXTS } from '@huellas/shared';
-import type { Attribute, Locale, OwnerMatch } from '@huellas/shared';
+import { formatText, MATCHING_TEXTS } from '@levy/shared';
+import type { Attribute, Locale, OwnerMatch } from '@levy/shared';
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 

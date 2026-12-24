@@ -8,8 +8,8 @@ import {
   appConfig,
   formatCode,
   isSightingPublic,
-} from '@huellas/shared';
-import type { PushKey, PushText } from '@huellas/shared';
+} from '@levy/shared';
+import type { PushKey, PushText } from '@levy/shared';
 import { CHALLENGE_SECRETS } from '../auth/index.js';
 import type { ChallengeSecrets } from '../auth/index.js';
 import type { PushAction } from '../common/ports/push-sender.port.js';

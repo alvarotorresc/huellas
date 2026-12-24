@@ -3,7 +3,7 @@
 // left with when somebody else has used it up.
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { limits, NOTIFICATION_TIMING } from '@huellas/shared';
+import { limits, NOTIFICATION_TIMING } from '@levy/shared';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LIMIT, LIMITS, MEDIA_LIMIT, QUOTAS } from './limits.js';
 

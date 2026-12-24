@@ -13,7 +13,7 @@ lives only in a service is one forgotten path away from being broken.
 
 - Those rules are check constraints, partial unique indexes and triggers, written in SQL migrations
   next to the ones Prisma generates from the schema.
-- The API connects as `huellas_app`, a role that owns nothing. It cannot disable a trigger, drop a
+- The API connects as `levy_app`, a role that owns nothing. It cannot disable a trigger, drop a
   constraint or truncate a table. Migrations run as the owner, with a connection string of their own.
 - Every refusal names its constraint. One file,
   [`constraint-errors.ts`](../apps/api/src/common/constraint-errors.ts), says which error code each

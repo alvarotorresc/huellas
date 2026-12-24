@@ -1,4 +1,4 @@
-import type { LatLng } from '@huellas/shared';
+import type { LatLng } from '@levy/shared';
 import type { MapItem } from '../../ui/map/MapView';
 import fixtures from './fixtures.json';
 import { placeholder } from './placeholders';

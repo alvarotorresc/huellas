@@ -1,5 +1,5 @@
 // The place of the device, asked only when the person asks for it.
-import type { LatLng } from '@huellas/shared';
+import type { LatLng } from '@levy/shared';
 
 export type LocationProblem = 'denied' | 'unavailable';
 

@@ -1,7 +1,7 @@
 // A draft is prepared from a profile, or from scratch, which creates the profile
 // too. It is nobody else's business until it is published.
-import { animalDescription, canTransition, machines, UNKNOWN_ANIMAL } from '@huellas/shared';
-import type { AnimalDto, CreateLostReport, OwnerLostReport } from '@huellas/shared';
+import { animalDescription, canTransition, machines, UNKNOWN_ANIMAL } from '@levy/shared';
+import type { AnimalDto, CreateLostReport, OwnerLostReport } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { ANIMAL_WITH_HISTORY, toAnimalDto } from '../common/animal-dto.js';
 import { AppError } from '../common/app-error.js';

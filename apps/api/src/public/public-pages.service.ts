@@ -6,8 +6,8 @@ import {
   isShelterPublic,
   isSightingPublic,
   parseCode,
-} from '@huellas/shared';
-import type { CodeLookup, PublicLostReport, PublicSighting } from '@huellas/shared';
+} from '@levy/shared';
+import type { CodeLookup, PublicLostReport, PublicSighting } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';

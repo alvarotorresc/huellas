@@ -5,7 +5,7 @@
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Share } from '@capacitor/share';
-import { DEFAULT_LOCALE } from '@huellas/shared';
+import { DEFAULT_LOCALE } from '@levy/shared';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';

@@ -1,6 +1,6 @@
 // Where an address of the product leads inside the application: the links of the
 // emails and of the posters, and the tap on a notification.
-import { appConfig, DEFAULT_LOCALE, formatCode, parseCode } from '@huellas/shared';
+import { appConfig, DEFAULT_LOCALE, formatCode, parseCode } from '@levy/shared';
 import { WEB_URL } from '../api/config';
 import { routesFor } from '../features/shell/routes';
 

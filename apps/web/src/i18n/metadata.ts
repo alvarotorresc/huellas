@@ -1,5 +1,5 @@
-import { appConfig } from '@huellas/shared';
-import type { Locale } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
+import type { Locale } from '@levy/shared';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { WEB_URL } from '../api/config';

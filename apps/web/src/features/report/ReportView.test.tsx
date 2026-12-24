@@ -1,4 +1,4 @@
-import { WARNING_TEXTS } from '@huellas/shared';
+import { WARNING_TEXTS } from '@levy/shared';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';

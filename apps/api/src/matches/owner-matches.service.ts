@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { hardFilters, THRESHOLDS } from '@huellas/shared';
-import type { OwnerMatch } from '@huellas/shared';
+import { hardFilters, THRESHOLDS } from '@levy/shared';
+import type { OwnerMatch } from '@levy/shared';
 import { AppError } from '../common/app-error.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';

@@ -5,7 +5,7 @@ import {
   shelterSchema,
   verificationRequestSchema,
   verificationSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   AdminReason,
   ApproveVerification,
@@ -13,7 +13,7 @@ import type {
   Shelter,
   Verification,
   VerificationRequestInput,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';

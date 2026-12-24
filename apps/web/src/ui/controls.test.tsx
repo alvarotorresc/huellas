@@ -1,5 +1,5 @@
-import { COLORS } from '@huellas/shared';
-import type { Color } from '@huellas/shared';
+import { COLORS } from '@levy/shared';
+import type { Color } from '@levy/shared';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';

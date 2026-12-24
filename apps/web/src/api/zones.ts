@@ -1,7 +1,7 @@
 // Alert zones, the hours of silence and what has come into the zones. All of it is
 // only ever answered to its owner.
-import { alertZoneSchema, meSchema, zoneAlertSchema } from '@huellas/shared';
-import type { CreateAlertZone, UpdateAlertZone, UpdateMe } from '@huellas/shared';
+import { alertZoneSchema, meSchema, zoneAlertSchema } from '@levy/shared';
+import type { CreateAlertZone, UpdateAlertZone, UpdateMe } from '@levy/shared';
 import { z } from 'zod';
 import { request } from './client';
 

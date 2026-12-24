@@ -1,4 +1,4 @@
-import type { OwnerLostReport, SavedReportDto } from '@huellas/shared';
+import type { OwnerLostReport, SavedReportDto } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { publishedReport } from '../common/testing/reports-fixtures.js';
 import { createReportsApp, newPerson } from '../common/testing/reports-app.js';

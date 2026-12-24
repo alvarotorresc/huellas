@@ -1,6 +1,6 @@
 // The description of an animal as a form holds it, and as the API takes it.
-import { UNKNOWN_ANIMAL } from '@huellas/shared';
-import type { AnimalDto, CreateAnimal, Species } from '@huellas/shared';
+import { UNKNOWN_ANIMAL } from '@levy/shared';
+import type { AnimalDto, CreateAnimal, Species } from '@levy/shared';
 import { chipOf } from '../../drafts/payload';
 import type { TraitValues } from '../sighting/Traits';
 

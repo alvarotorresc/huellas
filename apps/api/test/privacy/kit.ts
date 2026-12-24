@@ -1,7 +1,7 @@
 // What the privacy tests repeat: an owner publishing a report through the API, and
 // a log of answers in which only what differs from one run to another is blanked.
 import { randomUUID } from 'node:crypto';
-import type { LatLng, OwnerLostReport } from '@huellas/shared';
+import type { LatLng, OwnerLostReport } from '@levy/shared';
 import type { Visitor } from '../../src/sightings/testing/world.js';
 
 export const data = <T>(response: { body: unknown }) => (response.body as { data: T }).data;

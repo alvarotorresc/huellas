@@ -10,7 +10,7 @@ import {
   restoreCaseSchema,
   revealEntrySchema,
   revealQuerySchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   AccessedContact,
   CaseDetail,
@@ -22,7 +22,7 @@ import type {
   RestoreCase,
   RevealEntry,
   RevealQuery,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';

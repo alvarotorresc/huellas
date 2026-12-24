@@ -2,8 +2,8 @@
 
 // The animals that are missing: those of the whole country until somebody says where.
 // Nothing is asked of the device before that, and nothing here is invented.
-import { appConfig, formatCode, MAP_POINT_LIMIT, parseCode } from '@huellas/shared';
-import type { ExploreCard, MapPoint } from '@huellas/shared';
+import { appConfig, formatCode, MAP_POINT_LIMIT, parseCode } from '@levy/shared';
+import type { ExploreCard, MapPoint } from '@levy/shared';
 import { MapTrifold } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

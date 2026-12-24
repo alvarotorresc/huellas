@@ -1,8 +1,8 @@
 // Reports and sightings as the tests need them: reports made through the API,
 // sightings written as their module would leave them.
 import { randomUUID } from 'node:crypto';
-import { publicPoint } from '@huellas/shared';
-import type { OwnerLostReport } from '@huellas/shared';
+import { publicPoint } from '@levy/shared';
+import type { OwnerLostReport } from '@levy/shared';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { Person, ReportsApp } from './reports-app.js';
 

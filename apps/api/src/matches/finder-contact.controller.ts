@@ -5,8 +5,8 @@ import {
   contactLinkSchema,
   contactUndoSchema,
   finderContactSchema,
-} from '@huellas/shared';
-import type { ContactAnswer, ContactLink, ContactUndo, FinderContact } from '@huellas/shared';
+} from '@levy/shared';
+import type { ContactAnswer, ContactLink, ContactUndo, FinderContact } from '@levy/shared';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { NoStore } from '../common/no-store.js';
 import { Respond, ZodPipe } from '../common/validation.js';

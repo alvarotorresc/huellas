@@ -2,7 +2,7 @@
 // Each scene sits at its own point of the globe, so that test files running at
 // once never find each other's rows. Not part of the build.
 import { randomInt, randomUUID } from 'node:crypto';
-import type { LatLng } from '@huellas/shared';
+import type { LatLng } from '@levy/shared';
 import type { ContactCrypto } from '../../common/ports/contact-crypto.port.js';
 import { contactAad } from '../../crypto/encrypted-columns.js';
 import type { PrismaClient, Prisma } from '../../generated/prisma/client.js';

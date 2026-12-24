@@ -1,8 +1,8 @@
 // "I am still looking": renewing an open report, bringing back one that was put
 // away and saying that an animal nobody found came home. All of them can be asked
 // twice and happen once.
-import { dedupeKey } from '@huellas/shared';
-import type { AnimalDto, OwnerLostReport } from '@huellas/shared';
+import { dedupeKey } from '@levy/shared';
+import type { AnimalDto, OwnerLostReport } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { ANIMAL_WITH_HISTORY, toAnimalDto } from '../common/animal-dto.js';
 import { AppError } from '../common/app-error.js';

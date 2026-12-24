@@ -1,4 +1,4 @@
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';

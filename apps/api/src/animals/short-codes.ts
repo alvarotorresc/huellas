@@ -1,4 +1,4 @@
-import { generateCode, SHORT_CODE_LENGTHS } from '@huellas/shared';
+import { generateCode, SHORT_CODE_LENGTHS } from '@levy/shared';
 import type { ShortCodePort } from '../common/ports/short-code.port.js';
 import type { Tx } from '../common/ports/tx.js';
 

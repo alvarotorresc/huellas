@@ -1,6 +1,6 @@
 'use client';
 
-import type { ListedShelterAnimal } from '@huellas/shared';
+import type { ListedShelterAnimal } from '@levy/shared';
 import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

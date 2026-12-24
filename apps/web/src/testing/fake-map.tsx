@@ -1,6 +1,6 @@
 // The map as the screens see it: what they give it, and buttons for what a finger
 // would do on it. The real one has its own tests.
-import type { LatLng } from '@huellas/shared';
+import type { LatLng } from '@levy/shared';
 import type { MapItem, MapViewport } from '../ui/map/MapView';
 
 export const VIEWPORT: MapViewport = {

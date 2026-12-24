@@ -1,6 +1,6 @@
 // The fields that say who a shelter is, and who asked for each of those waiting.
 // What somebody asked for does not stay waiting once they are no longer a member.
-import type { ShelterKind } from '@huellas/shared';
+import type { ShelterKind } from '@levy/shared';
 import type { Tx } from '../common/ports/tx.js';
 
 export interface Identity {

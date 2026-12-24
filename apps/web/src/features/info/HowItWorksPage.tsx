@@ -1,6 +1,6 @@
 // What this does, told three times: the steps of each side, a whole case, and how it
 // can end.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { CheckCircle, Question } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { ButtonLink } from '../../ui/Button';

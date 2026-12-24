@@ -1,8 +1,8 @@
 'use client';
 
 // The map and the list of the same thing: what the map shows is what is listed.
-import { appConfig, formatCode, parseCode, SPECIES } from '@huellas/shared';
-import type { ExploreType, Species } from '@huellas/shared';
+import { appConfig, formatCode, parseCode, SPECIES } from '@levy/shared';
+import type { ExploreType, Species } from '@levy/shared';
 import { CaretDown, Cat, Crosshair, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

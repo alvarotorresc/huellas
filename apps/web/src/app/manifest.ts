@@ -1,6 +1,6 @@
 // What lets the web be added to the home screen, which is the only way an iPhone
 // gets notifications from it.
-import { appConfig, DEFAULT_LOCALE } from '@huellas/shared';
+import { appConfig, DEFAULT_LOCALE } from '@levy/shared';
 import type { MetadataRoute } from 'next';
 import { THEME_COLORS } from '../ui/theme-colors';
 

@@ -1,5 +1,5 @@
 // The reports of the signed-in person and the sightings put in front of each.
-import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
+import type { OwnerLostReport, OwnerMatch } from '@levy/shared';
 import { useCallback } from 'react';
 import { reportMatches, reports } from '../../api/owner';
 import { useLoad } from '../shell/useLoad';

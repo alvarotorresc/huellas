@@ -1,6 +1,6 @@
 // What the browser may keep for this application. Private windows and full disks
 // make every call fail, and nothing here is essential enough to stop for that.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 
 const keyOf = (name: string) => `${appConfig.applicationId}:${name}`;
 

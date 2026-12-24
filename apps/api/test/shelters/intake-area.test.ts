@@ -1,8 +1,8 @@
 // An animal held at the shelter says in which town it is, like any other sighting.
 // The address of the shelter is asked about by the published zone only.
 import { randomUUID } from 'node:crypto';
-import { publicPoint } from '@huellas/shared';
-import type { LatLng, ShelterSighting } from '@huellas/shared';
+import { publicPoint } from '@levy/shared';
+import type { LatLng, ShelterSighting } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GEOCODER } from '../../src/public/geocoder.js';
 import type { Geocoder } from '../../src/public/geocoder.js';

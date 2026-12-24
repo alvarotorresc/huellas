@@ -6,8 +6,8 @@ import {
   photoUpdateSchema,
   photoUploadSchema,
   updateAnimalSchema,
-} from '@huellas/shared';
-import type { AnimalDto, CreateAnimal, PhotoDto, PhotoUpdate, UpdateAnimal } from '@huellas/shared';
+} from '@levy/shared';
+import type { AnimalDto, CreateAnimal, PhotoDto, PhotoUpdate, UpdateAnimal } from '@levy/shared';
 import {
   Body,
   Controller,

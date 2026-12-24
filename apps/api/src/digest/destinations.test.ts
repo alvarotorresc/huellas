@@ -1,6 +1,6 @@
 // A tap on a notification: what it opens, for whom, and what it says when things
 // have changed since.
-import type { NotificationDestination } from '@huellas/shared';
+import type { NotificationDestination } from '@levy/shared';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPushApp } from '../push/testing/app.js';

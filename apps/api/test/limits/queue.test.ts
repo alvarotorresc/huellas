@@ -1,7 +1,7 @@
 // What one account can put in front of the administrator, and link by hand, is
 // bounded, and the bound is its own: nobody else's is touched.
 import { randomUUID } from 'node:crypto';
-import type { MatchDecisionResult } from '@huellas/shared';
+import type { MatchDecisionResult } from '@levy/shared';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CAPTCHA_CONFIG } from '../../src/captcha/captcha.service.js';
 import { QUOTAS } from '../../src/rate-limit/index.js';

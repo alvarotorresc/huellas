@@ -1,8 +1,8 @@
 // Turns what a person types into places. The only piece that knows which service
 // answers: CartoCiudad, the public geocoder of the Spanish administration. Queries
 // are addresses, so they are never logged.
-import { areaLabel } from '@huellas/shared';
-import type { GeocodingSuggestion, LatLng } from '@huellas/shared';
+import { areaLabel } from '@levy/shared';
+import type { GeocodingSuggestion, LatLng } from '@levy/shared';
 import { z } from 'zod';
 import { AppError } from '../common/app-error.js';
 

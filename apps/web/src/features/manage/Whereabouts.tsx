@@ -2,7 +2,7 @@
 
 // Correcting where and when an animal was seen: the same map and field as when it
 // was published, opened only when asked.
-import type { AuthorSighting, UpdateSighting } from '@huellas/shared';
+import type { AuthorSighting, UpdateSighting } from '@levy/shared';
 import { MapPin } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

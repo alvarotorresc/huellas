@@ -9,7 +9,7 @@ const safe = {
   APP_SECRET: random(),
   MEDIA_URL_SECRET: random(),
   WEB_SERVER_KEY: random(),
-  DATABASE_URL: 'postgresql://huellas_app@db:5432/huellas',
+  DATABASE_URL: 'postgresql://levy_app@db:5432/levy',
   PGPASSWORD: random(),
   WEB_URL: 'https://pets.test',
   API_URL: 'https://api.pets.test',
@@ -24,7 +24,7 @@ describe('the values of a production start', () => {
         ...safe,
         WEB_SERVER_KEY: undefined,
         PGPASSWORD: undefined,
-        DATABASE_URL: `postgresql://huellas_app:${random()}@db:5432/huellas`,
+        DATABASE_URL: `postgresql://levy_app:${random()}@db:5432/levy`,
       }),
     ).not.toThrow();
   });

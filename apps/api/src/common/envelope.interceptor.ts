@@ -1,4 +1,4 @@
-import type { ApiSuccess } from '@huellas/shared';
+import type { ApiSuccess } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import type { CallHandler, ExecutionContext, NestInterceptor } from '@nestjs/common';
 import { map } from 'rxjs';

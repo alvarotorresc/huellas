@@ -2,8 +2,8 @@
 // own, with invented people and reports and the requests the tests repeat. Not part of
 // the build.
 import { randomInt, randomUUID } from 'node:crypto';
-import { ALPHABET } from '@huellas/shared';
-import type { CreatedSighting, LatLng } from '@huellas/shared';
+import { ALPHABET } from '@levy/shared';
+import type { CreatedSighting, LatLng } from '@levy/shared';
 import { solveChallenge } from 'altcha-lib';
 import { deriveKey } from 'altcha-lib/algorithms/sha';
 import request from 'supertest';

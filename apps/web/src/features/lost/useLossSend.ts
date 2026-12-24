@@ -1,6 +1,6 @@
 // From what was told to a published report, one request at a time. Each one can be
 // repeated, so a lost signal halfway only means pressing again.
-import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
+import type { OwnerLostReport, OwnerMatch } from '@levy/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { ApiError } from '../../api/client';

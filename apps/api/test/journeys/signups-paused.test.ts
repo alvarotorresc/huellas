@@ -1,7 +1,7 @@
 // The last step of the ladder: no new accounts. Somebody who has just lost a cat
 // arrives without one, and is told what they can still do.
 import { randomUUID } from 'node:crypto';
-import type { CreatedSighting, Switches } from '@huellas/shared';
+import type { CreatedSighting, Switches } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DISK_PROBE } from '../../src/system-flags/spend.config.js';
 import { administrator, ALL_DOG, lose, NEARBY } from '../shelters/kit.js';

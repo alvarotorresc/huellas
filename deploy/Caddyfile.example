@@ -5,7 +5,7 @@
 # photo addresses.
 
 example.org {
-	# With the proxy in a container on PROXY_NETWORK: huellas-web:3000
+	# With the proxy in a container on PROXY_NETWORK: levy-web:3000
 	reverse_proxy 127.0.0.1:8081
 }
 
@@ -14,6 +14,6 @@ api.example.org {
 	request_body {
 		max_size 10MB
 	}
-	# With the proxy in a container on PROXY_NETWORK: huellas-api:3101
+	# With the proxy in a container on PROXY_NETWORK: levy-api:3101
 	reverse_proxy 127.0.0.1:8082
 }

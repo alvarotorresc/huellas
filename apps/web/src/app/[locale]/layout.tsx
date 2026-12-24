@@ -1,4 +1,4 @@
-import { LOCALES, isLocale } from '@huellas/shared';
+import { LOCALES, isLocale } from '@levy/shared';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';

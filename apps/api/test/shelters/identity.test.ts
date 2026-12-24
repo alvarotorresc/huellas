@@ -1,7 +1,7 @@
 // What says who a verified shelter is does not change until the administrator has
 // looked at it: otherwise the badge could be carried to any other name.
 import { randomUUID } from 'node:crypto';
-import type { CaseSummary, PublicShelterPage, Shelter, Verification } from '@huellas/shared';
+import type { CaseSummary, PublicShelterPage, Shelter, Verification } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, errorOf } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

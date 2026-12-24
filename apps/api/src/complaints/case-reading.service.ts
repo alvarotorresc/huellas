@@ -1,7 +1,7 @@
 // Everything the administrator reads about people. Each reading is written down, in
 // the same transaction, and a contact is never part of a list: it is read one at a
 // time, with the reason said.
-import { appConfig, formatCode } from '@huellas/shared';
+import { appConfig, formatCode } from '@levy/shared';
 import type {
   AccessedContact,
   CaseContent,
@@ -11,8 +11,8 @@ import type {
   CaseSummary,
   RevealEntry,
   RevealQuery,
-} from '@huellas/shared';
-import { ACTIONS_OF_CASE } from '@huellas/shared';
+} from '@levy/shared';
+import { ACTIONS_OF_CASE } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '../audit/index.js';
 import { AppError } from '../common/app-error.js';

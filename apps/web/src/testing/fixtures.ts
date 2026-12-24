@@ -10,7 +10,7 @@ import type {
   OwnerMatch,
   PhotoDto,
   PublicSighting,
-} from '@huellas/shared';
+} from '@levy/shared';
 
 export const photo: PhotoDto = {
   id: '01890000-0000-7000-8000-000000000001',

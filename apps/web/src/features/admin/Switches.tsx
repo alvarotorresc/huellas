@@ -2,7 +2,7 @@
 
 // What can be switched off while the moderation catches up or the disk fills:
 // new accounts, and reporting without one, in an area or everywhere.
-import type { Suspension, Switches as SwitchState } from '@huellas/shared';
+import type { Suspension, Switches as SwitchState } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import {

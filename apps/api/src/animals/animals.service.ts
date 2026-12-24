@@ -1,5 +1,5 @@
-import { animalDescription, UNKNOWN_ANIMAL } from '@huellas/shared';
-import type { AnimalDto, CreateAnimal, UpdateAnimal } from '@huellas/shared';
+import { animalDescription, UNKNOWN_ANIMAL } from '@levy/shared';
+import type { AnimalDto, CreateAnimal, UpdateAnimal } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { holdActiveAccount } from '../common/held-account.js';

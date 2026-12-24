@@ -1,7 +1,7 @@
 // What can be switched off, by hand or by the service when room runs short, and
 // that none of it reaches what an owner depends on.
 import { randomUUID } from 'node:crypto';
-import type { CreatedSighting, Suspension, Switches } from '@huellas/shared';
+import type { CreatedSighting, Suspension, Switches } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SPEND } from '../../src/common/ports/spend.port.js';
 import type { Spend } from '../../src/common/ports/spend.port.js';

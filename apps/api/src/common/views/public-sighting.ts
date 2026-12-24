@@ -1,8 +1,8 @@
 // A sighting as anybody sees it, the owner of a report it was matched with
 // included. Every field is listed one by one: an exact point, a contact or a whole
 // chip number has nowhere to travel in.
-import { isShelterPublic } from '@huellas/shared';
-import type { PublicSighting, ShelterVisibilityInput } from '@huellas/shared';
+import { isShelterPublic } from '@levy/shared';
+import type { PublicSighting, ShelterVisibilityInput } from '@levy/shared';
 import type { Prisma, Sighting } from '../../generated/prisma/client.js';
 import { madridDay } from '../days.js';
 import type { PhotoStorage } from '../ports/photo-storage.port.js';

@@ -1,7 +1,7 @@
 // What whoever saw an animal does from the link of an email, without an account.
 // The token travels in the body, so that no address or log keeps it.
-import { finderContactSchema } from '@huellas/shared';
-import type { ContactUndo } from '@huellas/shared';
+import { finderContactSchema } from '@levy/shared';
+import type { ContactUndo } from '@levy/shared';
 import { request } from './client';
 
 async function send(action: 'view' | 'answer' | 'undo', body: object) {

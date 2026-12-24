@@ -1,7 +1,7 @@
 // The photos of something that only one person may change: an animal profile or a
 // lost report. Uploading, reordering and removing them work the same for both.
 import { createHash, randomBytes } from 'node:crypto';
-import type { PhotoDto, PhotoUpdate } from '@huellas/shared';
+import type { PhotoDto, PhotoUpdate } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service.js';
 import { IdempotencyService } from '../../idempotency/index.js';

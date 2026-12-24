@@ -14,7 +14,7 @@ const provoked = new Set<string>();
 beforeAll(async () => {
   await client.connect();
   await client.query('BEGIN');
-  await client.query('SET ROLE huellas_app');
+  await client.query('SET ROLE levy_app');
   // Short identifiers: pg_temp.id(1) is 00000000-0000-0000-0000-000000000001.
   await client.query(sql`
     CREATE FUNCTION pg_temp.id(n int) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$

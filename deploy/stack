@@ -40,9 +40,9 @@ load_env() {
 load_env
 # Also names the images: two installations on one machine never share the web one,
 # which is built for its own addresses.
-export COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-huellas}
-export SECRETS_DIR=${SECRETS_DIR:-$HOME/.config/huellas/secrets}
-export DATA_DIR=${DATA_DIR:-$HOME/.local/share/huellas}
+export COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-levy}
+export SECRETS_DIR=${SECRETS_DIR:-$HOME/.config/levy/secrets}
+export DATA_DIR=${DATA_DIR:-$HOME/.local/share/levy}
 export APP_UID=${APP_UID:-$(id -u)} APP_GID=${APP_GID:-$(id -g)}
 [ "$APP_UID" != 0 ] || die 'Run this as an ordinary user: the containers run as whoever does.'
 if [ -s "$SECRETS_DIR/vapid_public_key" ]; then
@@ -221,7 +221,7 @@ rollback() {
   printf '%s\n%s\n' "$previous" "$current" >"$RELEASE_FILE"
   say "Running release $previous again."
 
-  newer=$(compose exec -T db psql -U huellas -d huellas -At \
+  newer=$(compose exec -T db psql -U levy -d levy -At \
     -c 'SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY 1' |
     grep -vxF -f <(docker run --rm --network none --entrypoint ls \
       "$COMPOSE_PROJECT_NAME-migrate:$previous" prisma/migrations) || true)

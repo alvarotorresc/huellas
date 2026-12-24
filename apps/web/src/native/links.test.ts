@@ -1,4 +1,4 @@
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { describe, expect, it } from 'vitest';
 import { targetOf, webAddressOf } from './links';
 

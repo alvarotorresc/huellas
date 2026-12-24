@@ -1,13 +1,13 @@
 'use client';
 
 // Becoming a verified shelter: everything asked at once, then what was decided.
-import { SHELTER_KINDS } from '@huellas/shared';
+import { SHELTER_KINDS } from '@levy/shared';
 import type {
   MemberInvitation,
   ShelterKind,
   Verification as Request,
   VerificationRequestInput,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { Clock, MapPin } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';

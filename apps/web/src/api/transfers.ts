@@ -1,6 +1,6 @@
 // The other side of the handovers: whoever takes an animal to a shelter, and
 // whoever adopts one.
-import { animalSchema, transferSchema } from '@huellas/shared';
+import { animalSchema, transferSchema } from '@levy/shared';
 import { z } from 'zod';
 import { request } from './client';
 

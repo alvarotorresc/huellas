@@ -1,5 +1,5 @@
 // Where the API pushes to for this session.
-import type { PushSubscriptionInput } from '@huellas/shared';
+import type { PushSubscriptionInput } from '@levy/shared';
 import { z } from 'zod';
 import { request } from './client';
 

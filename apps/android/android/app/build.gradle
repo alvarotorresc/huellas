@@ -5,7 +5,7 @@ apply plugin: 'com.android.application'
 def nativeProperties = new Properties()
 def nativePropertiesFile = rootProject.file('native.properties')
 if (!nativePropertiesFile.exists()) {
-    throw new GradleException('native.properties is missing. Run `pnpm --filter @huellas/android sync` first.')
+    throw new GradleException('native.properties is missing. Run `pnpm --filter @levy/android sync` first.')
 }
 nativePropertiesFile.withReader('UTF-8') { nativeProperties.load(it) }
 def setting = { String name ->
@@ -74,7 +74,7 @@ tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
     doFirst {
         if (setting('variant') != 'release' || !setting('apiUrl').startsWith('https://') ||
             !setting('webUrl').startsWith('https://')) {
-            throw new GradleException('The assets are a development build. Run `pnpm --filter @huellas/android sync:release` first.')
+            throw new GradleException('The assets are a development build. Run `pnpm --filter @levy/android sync:release` first.')
         }
     }
 }

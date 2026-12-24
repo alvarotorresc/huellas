@@ -1,4 +1,4 @@
-import * as shared from '@huellas/shared';
+import * as shared from '@levy/shared';
 import { describe, expect, it } from 'vitest';
 import * as database from '../src/generated/prisma/enums.js';
 

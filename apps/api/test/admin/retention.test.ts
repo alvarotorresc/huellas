@@ -1,7 +1,7 @@
 // Every period after which something is deleted, each with what must still be
 // there the day before.
 import { randomUUID } from 'node:crypto';
-import { publicPoint } from '@huellas/shared';
+import { publicPoint } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MATCH_PORT } from '../../src/common/ports/match.port.js';
 import type { MatchPort } from '../../src/common/ports/match.port.js';

@@ -7,8 +7,8 @@ import {
   mapPointSchema,
   publicLostReportSchema,
   publicSightingSchema,
-} from '@huellas/shared';
-import type { ExploreType, Species } from '@huellas/shared';
+} from '@levy/shared';
+import type { ExploreType, Species } from '@levy/shared';
 import { z } from 'zod';
 import { solveCaptcha } from './captcha';
 import { request } from './client';

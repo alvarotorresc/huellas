@@ -6,7 +6,7 @@ import {
   shelterMemberSchema,
   shelterSchema,
   updateShelterSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   InviteMember,
   MemberInvitation,
@@ -14,7 +14,7 @@ import type {
   Shelter,
   ShelterMember,
   UpdateShelter,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';

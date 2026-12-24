@@ -1,5 +1,5 @@
-import { geocodingQuerySchema, geocodingSuggestionSchema } from '@huellas/shared';
-import type { GeocodingSuggestion } from '@huellas/shared';
+import { geocodingQuerySchema, geocodingSuggestionSchema } from '@levy/shared';
+import type { GeocodingSuggestion } from '@levy/shared';
 import { Controller, Get, Inject, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';

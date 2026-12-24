@@ -1,7 +1,7 @@
 // The queue: who may use it, what enters it, and what resolving it does. Whoever
 // reports cannot take anything down, however many of them there are.
 import { randomUUID } from 'node:crypto';
-import type { PublicLostReport, PublicSighting, RevealEntry } from '@huellas/shared';
+import type { PublicLostReport, PublicSighting, RevealEntry } from '@levy/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, errorOf, hoursAgo, picture, summary } from '../journeys/world.js';

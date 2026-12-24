@@ -12,7 +12,7 @@ import {
   shelterTransferSchema,
   transferCodeSchema,
   verificationSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   CreateShelterAnimal,
   Handover,
@@ -20,7 +20,7 @@ import type {
   UpdateShelter,
   UpdateShelterAnimal,
   VerificationRequestInput,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { z } from 'zod';
 import { request } from './client';
 

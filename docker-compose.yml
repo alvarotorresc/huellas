@@ -4,15 +4,15 @@ services:
   db:
     image: postgis/postgis:19-3.7
     environment:
-      POSTGRES_USER: huellas
-      POSTGRES_DB: huellas
+      POSTGRES_USER: levy
+      POSTGRES_DB: levy
       POSTGRES_HOST_AUTH_METHOD: trust
     ports:
       - '127.0.0.1:${POSTGRES_PORT:-5439}:5432'
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
-      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'huellas', '-d', 'huellas']
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'levy', '-d', 'levy']
       interval: 2s
       timeout: 3s
       retries: 30

@@ -2,7 +2,7 @@
 
 // Asked where it makes sense, never on arriving: after publishing a loss, or with
 // a zone to hear about. A refusal and an iPhone get told what to do instead.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { BellRinging, Export, PlusSquare } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { Button } from '../../ui/Button';

@@ -1,6 +1,6 @@
 // The animals waiting for a home anywhere, the latest first. Only what a public
 // shelter offers: nothing adopted, taken down or of a shelter out of public.
-import type { AdoptionCard, AdoptionListQuery } from '@huellas/shared';
+import type { AdoptionCard, AdoptionListQuery } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { Page } from '../common/page.js';

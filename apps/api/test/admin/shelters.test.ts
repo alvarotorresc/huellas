@@ -8,7 +8,7 @@ import type {
   OwnerMatch,
   ShelterAnimal,
   ShelterSighting,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, errorOf, picture, summary } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

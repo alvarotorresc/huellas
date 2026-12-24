@@ -1,8 +1,8 @@
 // Finds who is listening where something has just been published. Only published
 // points are compared, so hearing about something tells no more about where it is
 // than its public page does.
-import { isCriticalMatch } from '@huellas/shared';
-import type { LatLng, ScoreResult } from '@huellas/shared';
+import { isCriticalMatch } from '@levy/shared';
+import type { LatLng, ScoreResult } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';

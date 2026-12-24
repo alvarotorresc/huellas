@@ -1,5 +1,5 @@
-import { complaintSchema } from '@huellas/shared';
-import type { ComplaintInput } from '@huellas/shared';
+import { complaintSchema } from '@levy/shared';
+import type { ComplaintInput } from '@levy/shared';
 import { Body, Controller, HttpCode, Inject, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { NoStore } from '../common/no-store.js';

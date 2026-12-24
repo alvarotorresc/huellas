@@ -1,5 +1,5 @@
-import { savedReportSchema, savedReportsQuerySchema } from '@huellas/shared';
-import type { SavedReportDto, SavedReportsQuery } from '@huellas/shared';
+import { savedReportSchema, savedReportsQuerySchema } from '@levy/shared';
+import type { SavedReportDto, SavedReportsQuery } from '@levy/shared';
 import { Controller, Delete, Get, HttpCode, Param, Put, Query } from '@nestjs/common';
 import type { Page } from '../common/page.js';
 import type { SessionUser } from '../common/ports/session.port.js';

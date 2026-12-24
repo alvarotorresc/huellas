@@ -37,7 +37,7 @@ jobs:
           cache: gradle
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       # Builds the web and copies it into the Android project.
-      - run: pnpm --filter @huellas/android sync
+      - run: pnpm --filter @levy/android sync
       - name: Build, test and lint
         run: ./gradlew assembleDebug testDebugUnitTest lintDebug
         working-directory: apps/android/android

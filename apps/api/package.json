@@ -1,5 +1,5 @@
 {
-  "name": "@huellas/api",
+  "name": "@levy/api",
   "version": "0.0.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
@@ -22,7 +22,7 @@
     "db:seed": "prisma db execute --file prisma/seed.sql && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env dist/database/seed-contacts.js"
   },
   "dependencies": {
-    "@huellas/shared": "workspace:*",
+    "@levy/shared": "workspace:*",
     "@nestjs/common": "^12.7.4",
     "@nestjs/core": "^12.7.4",
     "@nestjs/platform-express": "^12.7.4",

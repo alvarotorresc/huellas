@@ -1,6 +1,6 @@
 'use client';
 
-import { limits } from '@huellas/shared';
+import { limits } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { useFeedback } from '../platform/FeedbackContext';

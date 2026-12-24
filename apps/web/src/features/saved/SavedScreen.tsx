@@ -2,7 +2,7 @@
 
 // What somebody is keeping an eye on. A report that ended stays with how it ended
 // until it is taken off.
-import type { SavedReportDto } from '@huellas/shared';
+import type { SavedReportDto } from '@levy/shared';
 import { BookmarkSimple, HouseLine, LockSimple, Trash } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

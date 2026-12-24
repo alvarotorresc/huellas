@@ -2,7 +2,7 @@
 
 // The animals waiting for a home anywhere in Spain, on the page of the shelters.
 // Each one leads to the shelter that offers it.
-import type { AdoptionCard, Species } from '@huellas/shared';
+import type { AdoptionCard, Species } from '@levy/shared';
 import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

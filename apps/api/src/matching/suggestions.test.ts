@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { keepsSightingAlive } from '@huellas/shared';
+import { keepsSightingAlive } from '@levy/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../test/app.js';
 import type { TestApp } from '../../test/app.js';

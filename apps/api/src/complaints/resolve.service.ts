@@ -1,8 +1,8 @@
 // The one way of resolving a case, whatever it is. Every resolution is made under a
 // lock on the case, so of two at once only the first one changes anything, and it
 // is written down in the same transaction.
-import { ACTIONS_OF_CASE } from '@huellas/shared';
-import type { CaseKind, ResolveCase } from '@huellas/shared';
+import { ACTIONS_OF_CASE } from '@levy/shared';
+import type { CaseKind, ResolveCase } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '../audit/index.js';
 import { AppError } from '../common/app-error.js';

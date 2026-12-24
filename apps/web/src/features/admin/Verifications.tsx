@@ -2,7 +2,7 @@
 
 // Associations asking to publish as shelters, the longest waiting first, with what
 // is needed to check them by hand.
-import type { Verification } from '@huellas/shared';
+import type { Verification } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import { approveVerification, rejectVerification, verificationQueue } from '../../api/admin';

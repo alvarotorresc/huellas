@@ -3,7 +3,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import type { AnimalDto, OwnerLostReport, ShelterAnimal } from '@huellas/shared';
+import type { AnimalDto, OwnerLostReport, ShelterAnimal } from '@levy/shared';
 import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QUOTAS, LIMITS } from '../../src/rate-limit/index.js';

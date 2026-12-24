@@ -1,4 +1,4 @@
-import { WARNING_TEXTS } from '@huellas/shared';
+import { WARNING_TEXTS } from '@levy/shared';
 import { Clock, ShieldWarning } from '@phosphor-icons/react/dist/ssr';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';

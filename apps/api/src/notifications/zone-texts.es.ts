@@ -1,5 +1,5 @@
 // Spanish words of the zone alerts that the shared texts do not have.
-import type { PushText } from '@huellas/shared';
+import type { PushText } from '@levy/shared';
 
 const several = (title: string, body: string): PushText => ({ title, body, actions: ['Verlas'] });
 

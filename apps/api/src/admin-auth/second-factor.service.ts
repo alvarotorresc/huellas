@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import type { Request } from 'express';
 import { Secret, TOTP } from 'otpauth';
 import { PinoLogger } from 'nestjs-pino';

@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { PHOTO_MAX_BYTES } from '@huellas/shared';
-import type { PhotoDto } from '@huellas/shared';
+import { PHOTO_MAX_BYTES } from '@levy/shared';
+import type { PhotoDto } from '@levy/shared';
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeApi } from '../../testing/fake-api';

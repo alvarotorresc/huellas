@@ -1,8 +1,8 @@
 // What each picture says, from what anybody may already read of a report, a sighting or
 // a shelter. Something that is not public any more has no picture at all.
-import { DEFAULT_LOCALE } from '@huellas/shared';
-import type { Locale, PhotoDto, PublicShelterPage, PublicSighting } from '@huellas/shared';
-import type { OpenPublicLostReport } from '@huellas/shared';
+import { DEFAULT_LOCALE } from '@levy/shared';
+import type { Locale, PhotoDto, PublicShelterPage, PublicSighting } from '@levy/shared';
+import type { OpenPublicLostReport } from '@levy/shared';
 import { createTranslator } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { headFirst } from '../animal/photo';

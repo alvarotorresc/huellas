@@ -1,11 +1,11 @@
 // Asking to be a shelter, and what the administrator decides about it.
-import { canTransition, machines } from '@huellas/shared';
+import { canTransition, machines } from '@levy/shared';
 import type {
   Shelter,
   Verification,
   VerificationRequestInput,
   VerificationStatus,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '../audit/index.js';
 import { AppError } from '../common/app-error.js';

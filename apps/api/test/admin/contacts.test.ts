@@ -5,7 +5,7 @@ import type {
   OwnerMatch,
   PublicSighting,
   RevealedContactDto,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, summary } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

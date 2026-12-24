@@ -1,5 +1,5 @@
 // Apart from the rest of the theme, because the server writes it into the page.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 
 /** Under which the browser keeps the choice. */
 export const THEME_NAME = 'theme';

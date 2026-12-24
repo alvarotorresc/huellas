@@ -2,7 +2,7 @@
 // nothing until the shelter answers, and whatever is undone leaves everything as it
 // was.
 import { randomUUID } from 'node:crypto';
-import type { MatchDecisionResult, OwnerMatch, ShelterSighting } from '@huellas/shared';
+import type { MatchDecisionResult, OwnerMatch, ShelterSighting } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, errorOf, hoursAgo, picture } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

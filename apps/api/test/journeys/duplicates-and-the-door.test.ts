@@ -10,7 +10,7 @@ import type {
   MatchDecisionResult,
   OwnerLostReport,
   OwnerMatch,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { asSighter, linkReport, setClock } from '../clocks/kit.js';
 import { matchOf } from '../privacy/journey-kit.js';

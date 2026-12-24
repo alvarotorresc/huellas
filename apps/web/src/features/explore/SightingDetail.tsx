@@ -1,8 +1,8 @@
 'use client';
 
 // What a marker or a card opens without leaving the map.
-import { appConfig } from '@huellas/shared';
-import type { PublicLostReport, PublicSighting } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
+import type { PublicLostReport, PublicSighting } from '@levy/shared';
 import { ArrowLeft, Eye, ShareNetwork } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

@@ -1,7 +1,7 @@
 // The photo of a picture to share, asked for again each time to the API, which is who
 // knows whether it may still be seen.
-import { PHOTO_MAX_BYTES } from '@huellas/shared';
-import type { PhotoDto } from '@huellas/shared';
+import { PHOTO_MAX_BYTES } from '@levy/shared';
+import type { PhotoDto } from '@levy/shared';
 import sharp from 'sharp';
 import { apiCallUrl } from '../../api/config';
 

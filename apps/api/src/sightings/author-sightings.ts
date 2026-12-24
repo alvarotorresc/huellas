@@ -1,6 +1,6 @@
 // Reads sightings for their authors: the only place where a contact goes back to
 // whoever wrote it.
-import type { AuthorSighting } from '@huellas/shared';
+import type { AuthorSighting } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';

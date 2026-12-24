@@ -1,8 +1,8 @@
 // The zones of the signed-in person. Drawing or moving one tells nothing about
 // what was published before: alerts are only worked out when something is
 // published, so a zone cannot be moved around to find out where things are.
-import { limits } from '@huellas/shared';
-import type { AlertZone, CreateAlertZone, UpdateAlertZone } from '@huellas/shared';
+import { limits } from '@levy/shared';
+import type { AlertZone, CreateAlertZone, UpdateAlertZone } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { holdActiveAccount } from '../common/held-account.js';

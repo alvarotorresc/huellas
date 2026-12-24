@@ -2,7 +2,7 @@
 
 // The second factor: a code of the authenticator, or a recovery code. The first
 // time, the secret is shown once, with the codes to keep.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { FormEvent } from 'react';

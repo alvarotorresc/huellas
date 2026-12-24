@@ -2,8 +2,8 @@
 // a proof of work. Past its limits it answers as if there were no number, so that
 // nobody learns where the limit is. The ceiling for everybody slows down whoever
 // collects numbers, and never takes from a neighbour the one they came for.
-import { isReportPublic } from '@huellas/shared';
-import type { LostReportPhone } from '@huellas/shared';
+import { isReportPublic } from '@levy/shared';
+import type { LostReportPhone } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';

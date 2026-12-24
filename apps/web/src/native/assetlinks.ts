@@ -1,6 +1,6 @@
 // What the web serves at `/.well-known/assetlinks.json`, so that Android opens its
 // links in the application: the identifier and the certificates that sign it.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 
 const FINGERPRINT = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
 

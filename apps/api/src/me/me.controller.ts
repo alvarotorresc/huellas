@@ -4,8 +4,8 @@ import {
   confirmEmailSchema,
   meSchema,
   updateMeSchema,
-} from '@huellas/shared';
-import type { AccountSession, ChangeEmail, ConfirmEmail, Me, UpdateMe } from '@huellas/shared';
+} from '@levy/shared';
+import type { AccountSession, ChangeEmail, ConfirmEmail, Me, UpdateMe } from '@levy/shared';
 import {
   Body,
   Controller,

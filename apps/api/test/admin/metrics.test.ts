@@ -1,5 +1,5 @@
 // The ten figures, over one small story whose numbers can be told by heart.
-import type { Metrics, OwnerMatch } from '@huellas/shared';
+import type { Metrics, OwnerMatch } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

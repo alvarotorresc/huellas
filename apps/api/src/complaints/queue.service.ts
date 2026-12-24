@@ -1,8 +1,8 @@
 // The one queue of everything that waits for the administrator. Most cases are not
 // rows of their own: they are read from the state of what they are about, so they
 // leave the queue as soon as that state is resolved.
-import { ACTIONS_OF_CASE, CASE_URGENCIES } from '@huellas/shared';
-import type { CaseKind, CaseSummary, CaseUrgency } from '@huellas/shared';
+import { ACTIONS_OF_CASE, CASE_URGENCIES } from '@levy/shared';
+import type { CaseKind, CaseSummary, CaseUrgency } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { AppError } from '../common/app-error.js';

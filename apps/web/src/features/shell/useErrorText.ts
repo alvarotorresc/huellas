@@ -1,5 +1,5 @@
-import { ERROR_MESSAGES } from '@huellas/shared';
-import type { ErrorCode } from '@huellas/shared';
+import { ERROR_MESSAGES } from '@levy/shared';
+import type { ErrorCode } from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { ApiError } from '../../api/client';

@@ -2,12 +2,7 @@
 
 // A shelter close by and its animals, or those of others while it offers none, or what
 // shelters are here for while there is none.
-import type {
-  AdoptionCard,
-  ListedShelterAnimal,
-  PhotoDto,
-  PublicShelterPage,
-} from '@huellas/shared';
+import type { AdoptionCard, ListedShelterAnimal, PhotoDto, PublicShelterPage } from '@levy/shared';
 import { Cat, Dog, MapPin, PawPrint, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

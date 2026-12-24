@@ -1,6 +1,6 @@
 // The key to one's own sighting while the tab lives, so that reloading the page
 // does not lose it. The lasting way back is the link sent by email.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { z } from 'zod';
 
 const NAME = `${appConfig.applicationId}:sighting-session`;

@@ -1,7 +1,7 @@
 // A shelter can be talked into saying yes and then closing what it holds. The
 // administration puts it back as it was before that yes, and writes down why.
 import { randomUUID } from 'node:crypto';
-import type { CaseDetail, OwnerMatch } from '@huellas/shared';
+import type { CaseDetail, OwnerMatch } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, errorOf } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

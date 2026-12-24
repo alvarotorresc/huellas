@@ -2,7 +2,7 @@
 
 // Animals offered for adoption: how each one stands, who has asked about it and,
 // once adopted, how its profile reaches the new family. Nothing is ever charged.
-import type { AnimalStatus, Interest, ShelterAnimal } from '@huellas/shared';
+import type { AnimalStatus, Interest, ShelterAnimal } from '@levy/shared';
 import { Camera, Cat, Copy, Dog, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';

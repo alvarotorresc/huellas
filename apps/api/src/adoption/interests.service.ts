@@ -1,6 +1,6 @@
 // "I am interested", from anybody, sent to the shelter by email.
-import { appConfig, isShelterPublic, parseCode } from '@huellas/shared';
-import type { AdoptionInterestInput } from '@huellas/shared';
+import { appConfig, isShelterPublic, parseCode } from '@levy/shared';
+import type { AdoptionInterestInput } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';

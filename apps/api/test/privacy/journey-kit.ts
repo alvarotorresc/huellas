@@ -1,7 +1,7 @@
 // Steps over the whole application that several privacy tests repeat: somebody who
 // saw a dog, an owner with a report that looks like it, and the links of the emails.
 import { randomUUID } from 'node:crypto';
-import type { LatLng } from '@huellas/shared';
+import type { LatLng } from '@levy/shared';
 import { dataOf, hoursAgo, picture } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
 

@@ -1,13 +1,13 @@
 // What anybody sees of the shelters: the list by distance and the page of each.
 // A shelter that is frozen or revoked answers like one that never existed.
-import { distanceBand } from '@huellas/shared';
+import { distanceBand } from '@levy/shared';
 import type {
   PublicShelterPage,
   ShelterCard,
   ShelterDirectoryQuery,
   ShelterPin,
-} from '@huellas/shared';
-import { ADOPTION_STEPS } from '@huellas/shared';
+} from '@levy/shared';
+import { ADOPTION_STEPS } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { Page } from '../common/page.js';

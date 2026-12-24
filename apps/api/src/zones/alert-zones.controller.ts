@@ -1,5 +1,5 @@
-import { alertZoneSchema, createAlertZoneSchema, updateAlertZoneSchema } from '@huellas/shared';
-import type { AlertZone, CreateAlertZone, UpdateAlertZone } from '@huellas/shared';
+import { alertZoneSchema, createAlertZoneSchema, updateAlertZoneSchema } from '@levy/shared';
+import type { AlertZone, CreateAlertZone, UpdateAlertZone } from '@levy/shared';
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';

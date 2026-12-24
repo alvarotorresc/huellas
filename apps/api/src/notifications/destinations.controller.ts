@@ -1,5 +1,5 @@
-import { notificationDestinationSchema } from '@huellas/shared';
-import type { NotificationDestination } from '@huellas/shared';
+import { notificationDestinationSchema } from '@levy/shared';
+import type { NotificationDestination } from '@levy/shared';
 import { Controller, Get, HttpCode, Inject, Param, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';

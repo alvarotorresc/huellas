@@ -1,6 +1,6 @@
 // The token of the link of an email. It leaves the address bar as soon as the
 // screen is up, and is held while the tab lives so that reloading does not lose it.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 
 const NAME = `${appConfig.applicationId}:email-link`;
 

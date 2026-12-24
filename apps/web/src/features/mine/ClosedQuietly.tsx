@@ -2,7 +2,7 @@
 
 // Closed for another reason, which may be the worst one. Still text, and nothing
 // else: no drawing, no colour of celebration, no sound, nothing asked.
-import type { OwnerLostReport } from '@huellas/shared';
+import type { OwnerLostReport } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { ButtonLink } from '../../ui/Button';
 import { useRoutes } from '../shell/routes';

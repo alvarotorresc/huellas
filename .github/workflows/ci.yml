@@ -54,21 +54,21 @@ jobs:
       db:
         image: postgis/postgis:19-3.7
         env:
-          POSTGRES_USER: huellas
-          POSTGRES_DB: huellas
+          POSTGRES_USER: levy
+          POSTGRES_DB: levy
           # Throwaway database, reachable only from this job.
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5439:5432
         options: >-
-          --health-cmd "pg_isready -h 127.0.0.1 -U huellas -d huellas"
+          --health-cmd "pg_isready -h 127.0.0.1 -U levy -d levy"
           --health-interval 2s
           --health-timeout 3s
           --health-retries 30
     env:
       # The API connects with a role that owns nothing; the migrations create it.
-      DATABASE_URL: postgresql://huellas_app@localhost:5439/huellas
-      MIGRATION_DATABASE_URL: postgresql://huellas@localhost:5439/huellas
+      DATABASE_URL: postgresql://levy_app@localhost:5439/levy
+      MIGRATION_DATABASE_URL: postgresql://levy@localhost:5439/levy
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -100,7 +100,7 @@ jobs:
           require-lockfile: true
       # Builds the API and both versions of the web application.
       - run: pnpm build
-      - run: pnpm --filter @huellas/web check:builds
+      - run: pnpm --filter @levy/web check:builds
 
   journeys:
     name: Browser journeys
@@ -110,20 +110,20 @@ jobs:
       db:
         image: postgis/postgis:19-3.7
         env:
-          POSTGRES_USER: huellas
-          POSTGRES_DB: huellas
+          POSTGRES_USER: levy
+          POSTGRES_DB: levy
           # Throwaway database, reachable only from this job.
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5439:5432
         options: >-
-          --health-cmd "pg_isready -h 127.0.0.1 -U huellas -d huellas"
+          --health-cmd "pg_isready -h 127.0.0.1 -U levy -d levy"
           --health-interval 2s
           --health-timeout 3s
           --health-retries 30
     env:
-      DATABASE_URL: postgresql://huellas_app@localhost:5439/huellas
-      MIGRATION_DATABASE_URL: postgresql://huellas@localhost:5439/huellas
+      DATABASE_URL: postgresql://levy_app@localhost:5439/levy
+      MIGRATION_DATABASE_URL: postgresql://levy@localhost:5439/levy
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -136,7 +136,7 @@ jobs:
       - run: pnpm db:seed
       # Builds and starts the API and the web itself, and drives the Chrome that
       # the runner already has.
-      - run: pnpm --filter @huellas/web e2e
+      - run: pnpm --filter @levy/web e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

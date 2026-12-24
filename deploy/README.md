@@ -24,7 +24,7 @@ git clone <your fork> && cd huellas
 cp deploy/.env.example deploy/.env
 $EDITOR deploy/.env        # the two addresses, the sender, how the proxy reaches it, the folders
 ./deploy/stack secrets     # creates every secret that can be generated, in SECRETS_DIR
-printf '%s' 'your-brevo-key' > ~/.config/huellas/secrets/brevo_api_key
+printf '%s' 'your-brevo-key' > ~/.config/levy/secrets/brevo_api_key
 ./deploy/stack secrets     # says what is still missing
 ./deploy/stack update      # builds, migrates and starts
 ```
@@ -46,7 +46,7 @@ without the second, no backup can be opened.
 There is one, and it is made by hand. Sign in on the web with the address it will use, then:
 
 ```bash
-./deploy/stack compose exec db psql -U huellas -d huellas \
+./deploy/stack compose exec db psql -U levy -d levy \
   -c "UPDATE users SET is_admin = true WHERE email = 'you@example.org'"
 ```
 

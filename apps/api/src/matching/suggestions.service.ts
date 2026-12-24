@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { isCriticalMatch, isSuggestion, scoreMatch } from '@huellas/shared';
-import type { ScoreResult } from '@huellas/shared';
+import { isCriticalMatch, isSuggestion, scoreMatch } from '@levy/shared';
+import type { ScoreResult } from '@levy/shared';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
 import type { GeoQueries } from '../common/ports/geo-queries.port.js';
 import type { MatchingPort } from '../common/ports/matching.port.js';

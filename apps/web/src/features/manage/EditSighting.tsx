@@ -1,6 +1,6 @@
 'use client';
 
-import type { AuthorSighting } from '@huellas/shared';
+import type { AuthorSighting } from '@levy/shared';
 import { Info, SealCheck, Trash } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

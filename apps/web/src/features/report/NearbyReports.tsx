@@ -2,7 +2,7 @@
 
 // Who else is missing, found or seen around: whoever reads one announcement may have
 // seen another. Something extra, so when it cannot be read nothing is said.
-import type { PublicZone } from '@huellas/shared';
+import type { PublicZone } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCallback } from 'react';

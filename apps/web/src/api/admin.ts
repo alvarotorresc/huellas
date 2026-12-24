@@ -10,8 +10,8 @@ import {
   suspensionSchema,
   switchesSchema,
   verificationSchema,
-} from '@huellas/shared';
-import type { CaseKind, CreateSuspension, ResolveCase } from '@huellas/shared';
+} from '@levy/shared';
+import type { CaseKind, CreateSuspension, ResolveCase } from '@levy/shared';
 import { z } from 'zod';
 import { request } from './client';
 import { API_URL } from './config';

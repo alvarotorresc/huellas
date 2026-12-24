@@ -1,7 +1,7 @@
 // The name, the kind and the public contact of a verified shelter say who it is.
 // A member asks to change them and the administrator decides; until then the
 // shelter is seen as it was.
-import type { Shelter, Verification } from '@huellas/shared';
+import type { Shelter, Verification } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '../audit/index.js';
 import { AppError } from '../common/app-error.js';

@@ -20,8 +20,8 @@ CREATE TABLE erasure_log (
 CREATE INDEX erasure_log_erased_at_idx ON erasure_log (erased_at);
 
 -- The API never reads or writes it: the triggers do, as the owner.
-REVOKE ALL ON erasure_log FROM huellas_app;
-REVOKE ALL ON SEQUENCE erasure_log_seq_seq FROM huellas_app;
+REVOKE ALL ON erasure_log FROM levy_app;
+REVOKE ALL ON SEQUENCE erasure_log_seq_seq FROM levy_app;
 
 -- ================================================================ noting
 

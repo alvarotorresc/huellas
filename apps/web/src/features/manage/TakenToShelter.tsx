@@ -2,7 +2,7 @@
 
 // Whoever has the animal says which shelter it was taken to. The shelter confirms
 // that it arrived, and only then the sighting becomes theirs.
-import type { AuthorSighting } from '@huellas/shared';
+import type { AuthorSighting } from '@levy/shared';
 import { HandHeart, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

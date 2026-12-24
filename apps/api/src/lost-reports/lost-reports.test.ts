@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { distanceMeters } from '@huellas/shared';
-import type { AnimalDto, OwnerLostReport, PhotoDto, UpdatedLostReport } from '@huellas/shared';
+import { distanceMeters } from '@levy/shared';
+import type { AnimalDto, OwnerLostReport, PhotoDto, UpdatedLostReport } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createReportsApp, newPerson } from '../common/testing/reports-app.js';
 import type { Person, ReportsApp } from '../common/testing/reports-app.js';

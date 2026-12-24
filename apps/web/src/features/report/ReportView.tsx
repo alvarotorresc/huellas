@@ -1,7 +1,7 @@
 // The public page of a report, as it opens from a message. The same view serves
 // the server rendering of the web and the client of the packaged app.
-import { PUBLIC_PAGE_TEXTS } from '@huellas/shared';
-import type { Locale, OpenPublicLostReport, PublicLostReport } from '@huellas/shared';
+import { PUBLIC_PAGE_TEXTS } from '@levy/shared';
+import type { Locale, OpenPublicLostReport, PublicLostReport } from '@levy/shared';
 import { Eye, HandHeart, Printer } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

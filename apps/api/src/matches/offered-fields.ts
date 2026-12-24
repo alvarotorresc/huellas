@@ -1,5 +1,5 @@
-import { SUGGESTABLE_FIELDS } from '@huellas/shared';
-import type { SuggestableField } from '@huellas/shared';
+import { SUGGESTABLE_FIELDS } from '@levy/shared';
+import type { SuggestableField } from '@levy/shared';
 import type { LostReport, Sighting } from '../generated/prisma/client.js';
 
 /** What the sighting knows about the animal and the report does not yet. */

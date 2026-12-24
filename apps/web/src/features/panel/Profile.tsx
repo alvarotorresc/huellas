@@ -2,7 +2,7 @@
 
 // The public profile of the shelter. All of it is public on purpose, unlike
 // anything about a family: it is the seat of an organisation.
-import type { Shelter, UpdateShelter } from '@huellas/shared';
+import type { Shelter, UpdateShelter } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';

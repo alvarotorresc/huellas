@@ -1,6 +1,6 @@
 'use client';
 
-import type { PublicZone } from '@huellas/shared';
+import type { PublicZone } from '@levy/shared';
 import { PlaceMap } from '../places/PlaceMap';
 
 /** The zone of a report as a picture: the page scrolls over it. */

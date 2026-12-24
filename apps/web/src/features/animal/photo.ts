@@ -1,4 +1,4 @@
-import type { PhotoDto } from '@huellas/shared';
+import type { PhotoDto } from '@levy/shared';
 import { mediaUrl } from '../../api/config';
 import type { PhotoSource } from '../../ui/Photo';
 

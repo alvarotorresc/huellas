@@ -1,7 +1,7 @@
 'use client';
 
-import { CATALOG_TEXTS, MARKS } from '@huellas/shared';
-import type { Locale, Mark } from '@huellas/shared';
+import { CATALOG_TEXTS, MARKS } from '@levy/shared';
+import type { Locale, Mark } from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import styles from './MarksPicker.module.css';
 import { ToggleChip } from './ToggleChip';

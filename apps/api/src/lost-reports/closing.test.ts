@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { criticalDedupeKey, NOTIFICATION_TEXTS } from '@huellas/shared';
-import type { OwnerLostReport } from '@huellas/shared';
+import { criticalDedupeKey, NOTIFICATION_TEXTS } from '@levy/shared';
+import type { OwnerLostReport } from '@levy/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createReportsApp, newPerson } from '../common/testing/reports-app.js';
 import type { Person, ReportsApp } from '../common/testing/reports-app.js';

@@ -2,7 +2,7 @@
 
 // Finding a place by writing it. The suggestions are buttons under the field, so
 // that a keyboard and a screen reader reach them like anything else.
-import type { GeocodingSuggestion } from '@huellas/shared';
+import type { GeocodingSuggestion } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';

@@ -1,7 +1,7 @@
 // A stored report or sighting, as the matching rules of the shared package read it:
 // at its published point. Whatever is worked out from a subject is read by somebody
 // other than whoever gave the place, so the real one never goes in.
-import type { Subject, Traits } from '@huellas/shared';
+import type { Subject, Traits } from '@levy/shared';
 import type { LostReport, Sighting } from '../generated/prisma/client.js';
 
 type Described = Pick<

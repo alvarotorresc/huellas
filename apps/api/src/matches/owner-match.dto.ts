@@ -1,7 +1,7 @@
 // What the owner of a report reads about a match. Every field is listed: a
 // contact, an exact point or a distance in meters has nowhere to travel in.
-import { compareCandidates, hardFilters, matchDistance } from '@huellas/shared';
-import type { OwnerMatch, ScoreResult } from '@huellas/shared';
+import { compareCandidates, hardFilters, matchDistance } from '@levy/shared';
+import type { OwnerMatch, ScoreResult } from '@levy/shared';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import { toPublicSighting } from '../common/views/public-sighting.js';
 import { explanationOf } from '../matching/match-alerts.js';

@@ -1,6 +1,6 @@
 // Whether somebody is signed in here. The cookie cannot be read, so a mark is
 // kept beside it: every tab hears when it changes, and the API has the last word.
-import type { Me } from '@huellas/shared';
+import type { Me } from '@levy/shared';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { fetchMe, logout } from '../../api/account';
 

@@ -2,8 +2,8 @@
 
 // Everything that waits, in the order the API gives it: what puts a contact at
 // stake first, then what is in public view.
-import { CATALOG_TEXTS } from '@huellas/shared';
-import type { CaseKind, CaseSummary } from '@huellas/shared';
+import { CATALOG_TEXTS } from '@levy/shared';
+import type { CaseKind, CaseSummary } from '@levy/shared';
 import { CaretRight, Eye, Hourglass, Phone } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

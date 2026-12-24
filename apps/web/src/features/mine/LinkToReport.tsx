@@ -3,8 +3,8 @@
 // The owner recognises their animal in a sighting they came across. Linking it
 // only puts it on their report; deciding comes after, on its own screen. One that
 // does not fit by time or distance is explained first.
-import { FILTERS } from '@huellas/shared';
-import type { OwnerLostReport, PublicSighting } from '@huellas/shared';
+import { FILTERS } from '@levy/shared';
+import type { OwnerLostReport, PublicSighting } from '@levy/shared';
 import { LinkSimple } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';

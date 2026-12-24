@@ -1,7 +1,7 @@
 // The one door to the API: checks every answer against the shared schemas, turns
 // every failure into a code with a text, and repeats only what is safe to repeat.
-import { SIGHTING_TOKEN_HEADER } from '@huellas/shared';
-import type { CursorMeta, ErrorCode, FieldError } from '@huellas/shared';
+import { SIGHTING_TOKEN_HEADER } from '@levy/shared';
+import type { CursorMeta, ErrorCode, FieldError } from '@levy/shared';
 import { z } from 'zod';
 import { apiCallUrl } from './config';
 import { credentialHeaders, credentialsReady, sessionEnded, sessionUnread } from './credentials';

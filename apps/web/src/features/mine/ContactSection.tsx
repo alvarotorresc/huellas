@@ -1,7 +1,7 @@
 'use client';
 
 // How to reach whoever saw it, once confirmed.
-import type { OwnerMatch, RevealedContactDto } from '@huellas/shared';
+import type { OwnerMatch, RevealedContactDto } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../api/client';

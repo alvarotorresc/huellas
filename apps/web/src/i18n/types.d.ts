@@ -1,4 +1,4 @@
-import type { Locale } from '@huellas/shared';
+import type { Locale } from '@levy/shared';
 import type messages from '../../messages/es.json';
 import type reading from '../../messages/es.reading.json';
 import type showcase from '../features/showcase/messages.es.json';

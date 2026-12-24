@@ -1,7 +1,7 @@
 // Putting a report away for lack of news, and bringing it back. Unlike closing it,
 // neither is the end: its matches keep their state, and the sightings that went
 // with it return with it.
-import { criticalDedupeKey, keepsSightingAlive } from '@huellas/shared';
+import { criticalDedupeKey, keepsSightingAlive } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { copyPhotos } from '../common/photos/photo-rows.js';

@@ -1,5 +1,5 @@
-import { appConfig, formatCode } from '@huellas/shared';
-import type { ReportLinkView } from '@huellas/shared';
+import { appConfig, formatCode } from '@levy/shared';
+import type { ReportLinkView } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { PrismaService } from '../database/prisma.service.js';

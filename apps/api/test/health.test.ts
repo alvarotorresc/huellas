@@ -15,7 +15,7 @@ describe('GET /health', () => {
 
   it('should answer 503 without leaking the connection when the database is down', async () => {
     const { app, logs } = await createTestApp({
-      env: { DATABASE_URL: 'postgresql://huellas:pw@127.0.0.1:1/huellas' },
+      env: { DATABASE_URL: 'postgresql://levy:pw@127.0.0.1:1/levy' },
     });
 
     const response = await request(app.getHttpServer()).get('/health').expect(503);
@@ -28,7 +28,7 @@ describe('GET /health', () => {
       },
     });
     expect(logs.join()).toContain('Database check failed');
-    expect(logs.join()).not.toContain('huellas:pw');
+    expect(logs.join()).not.toContain('levy:pw');
     await app.close();
   });
 

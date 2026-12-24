@@ -1,8 +1,8 @@
 // A member publishes an animal the shelter took in, one after another: nothing
 // about the shelter is typed again, and no captcha nor contact is asked for.
 import { createHash } from 'node:crypto';
-import { publicPoint } from '@huellas/shared';
-import type { ShelterSightingData } from '@huellas/shared';
+import { publicPoint } from '@levy/shared';
+import type { ShelterSightingData } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';

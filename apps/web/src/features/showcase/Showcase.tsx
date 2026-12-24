@@ -17,7 +17,7 @@ import {
   LockSimple,
   MapPin,
 } from '@phosphor-icons/react/dist/ssr';
-import type { Color } from '@huellas/shared';
+import type { Color } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useFeedback } from '../../platform/FeedbackContext';

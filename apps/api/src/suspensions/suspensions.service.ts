@@ -1,7 +1,7 @@
 // Stopping whoever has no account from publishing, in an area or everywhere, while
 // the moderation catches up. It remembers who, when and why. Accounts, what is
 // already published and every message to an owner are untouched.
-import type { CreateSuspension, Suspension } from '@huellas/shared';
+import type { CreateSuspension, Suspension } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '../audit/index.js';
 import { AppError } from '../common/app-error.js';

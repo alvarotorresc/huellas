@@ -2,7 +2,7 @@
 
 // The photos of a saved animal or of a report: add, point at the face, remove.
 import { Trash } from '@phosphor-icons/react/dist/ssr';
-import type { PhotoDto } from '@huellas/shared';
+import type { PhotoDto } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { mediaUrl } from '../../api/config';

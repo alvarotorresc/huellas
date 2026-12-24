@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, isLocale } from '@huellas/shared';
+import { DEFAULT_LOCALE, isLocale } from '@levy/shared';
 import { getRequestConfig } from 'next-intl/server';
 
 // The locale comes from the route, so no middleware is needed and the same

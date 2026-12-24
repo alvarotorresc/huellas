@@ -1,5 +1,5 @@
 // The message that is sent around, ready to paste anywhere.
-import type { PublicLostReport } from '@huellas/shared';
+import type { PublicLostReport } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { publicUrl } from '../shell/routes';
 import { useAnimalText } from '../animal/describe';

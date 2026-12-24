@@ -2,7 +2,7 @@
 
 // What has come into the zones, as it stands now. A grouped notification opens
 // this list, from the moment it spoke of.
-import type { ZoneAlert } from '@huellas/shared';
+import type { ZoneAlert } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCallback } from 'react';

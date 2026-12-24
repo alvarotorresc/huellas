@@ -1,4 +1,4 @@
-import type { LatLng, ShelterPin } from '@huellas/shared';
+import type { LatLng, ShelterPin } from '@levy/shared';
 import type { Species } from '../../generated/prisma/client.js';
 import type { Tx } from './tx.js';
 

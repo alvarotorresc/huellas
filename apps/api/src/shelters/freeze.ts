@@ -1,6 +1,6 @@
 // A shelter that nobody runs any more: out of public until the administration
 // brings it back. Its animals stay its own.
-import { canTransition, machines } from '@huellas/shared';
+import { canTransition, machines } from '@levy/shared';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { withdrawIncomingTransfers } from '../transfers/transfer-notices.js';

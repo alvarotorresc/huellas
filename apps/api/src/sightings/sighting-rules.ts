@@ -1,6 +1,6 @@
 // The rules of a sighting that need no database.
-import { updateSightingSchema } from '@huellas/shared';
-import type { CreateSighting } from '@huellas/shared';
+import { updateSightingSchema } from '@levy/shared';
+import type { CreateSighting } from '@levy/shared';
 import { AppError } from '../common/app-error.js';
 import type { SightingStatus } from '../generated/prisma/client.js';
 

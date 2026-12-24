@@ -3,8 +3,8 @@
 // Every verified shelter, on a list and on a map: the nearest first once a place is
 // known, and by name or address while it is being written. Below, the animals they
 // have in adoption.
-import { MATCHING_TEXTS, SHELTER_PIN_LIMIT } from '@huellas/shared';
-import type { LatLng, ShelterCard } from '@huellas/shared';
+import { MATCHING_TEXTS, SHELTER_PIN_LIMIT } from '@levy/shared';
+import type { LatLng, ShelterCard } from '@levy/shared';
 import { MapPin, PawPrint, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

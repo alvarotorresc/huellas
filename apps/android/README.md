@@ -16,7 +16,7 @@ It needs Node 24, a JDK 21 and the Android SDK (`ANDROID_HOME`). From the root:
 
 ```sh
 pnpm install
-pnpm --filter @huellas/android apk:debug
+pnpm --filter @levy/android apk:debug
 ```
 
 The APK is left in `android/app/build/outputs/apk/debug/`. `sync` builds the web and copies it into

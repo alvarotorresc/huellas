@@ -1,7 +1,7 @@
 // The messages about somebody's zones, written when they are sent: one that has
 // nothing true left to say is not sent.
-import { CATALOG_TEXTS, NOTIFICATION_TEXTS } from '@huellas/shared';
-import type { PushText } from '@huellas/shared';
+import { CATALOG_TEXTS, NOTIFICATION_TEXTS } from '@levy/shared';
+import type { PushText } from '@levy/shared';
 import type { Tx } from '../common/ports/tx.js';
 import { PUBLIC_SIGHTING } from '../common/views/public-sighting.js';
 import type { Notification, NotificationKey } from '../generated/prisma/client.js';

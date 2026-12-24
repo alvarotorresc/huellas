@@ -5,8 +5,8 @@ import {
   magicLinkRequestSchema,
   sightingLinkExchangeSchema,
   sightingSessionSchema,
-} from '@huellas/shared';
-import type { AuthorSighting } from '@huellas/shared';
+} from '@levy/shared';
+import type { AuthorSighting } from '@levy/shared';
 import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';

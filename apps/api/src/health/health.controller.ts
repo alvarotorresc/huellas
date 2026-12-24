@@ -1,4 +1,4 @@
-import type { HealthStatus } from '@huellas/shared';
+import type { HealthStatus } from '@levy/shared';
 import { Controller, Get } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { AppError } from '../common/app-error.js';

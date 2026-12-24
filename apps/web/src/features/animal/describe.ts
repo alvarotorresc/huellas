@@ -1,5 +1,5 @@
 // An animal in words, from its closed fields. Grammar follows the sex when known.
-import { CATALOG_TEXTS } from '@huellas/shared';
+import { CATALOG_TEXTS } from '@levy/shared';
 import type {
   CoatLength,
   CollarColor,
@@ -10,7 +10,7 @@ import type {
   Sex,
   Size,
   Species,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { momentText, recencyText } from './time';
 

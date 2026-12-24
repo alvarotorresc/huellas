@@ -1,6 +1,6 @@
 // Moving the clock of the application, never the dates in the database, and what
 // the tests of its deadlines repeat.
-import { SIGHTING_TOKEN_HEADER } from '@huellas/shared';
+import { SIGHTING_TOKEN_HEADER } from '@levy/shared';
 import { vi } from 'vitest';
 import { dataOf } from '../journeys/world.js';
 import type { Mail, Person, World } from '../journeys/world.js';

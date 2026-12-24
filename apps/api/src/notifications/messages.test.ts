@@ -1,6 +1,6 @@
 // Every key, written and sent: who receives it and what it says.
 import { randomUUID } from 'node:crypto';
-import { NOTIFICATION_KEYS } from '@huellas/shared';
+import { NOTIFICATION_KEYS } from '@levy/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createIsolatedDatabase } from '../crypto/testing/isolated-database.js';
 import type { IsolatedDatabase } from '../crypto/testing/isolated-database.js';

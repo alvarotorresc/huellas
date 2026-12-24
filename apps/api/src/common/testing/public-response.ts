@@ -5,8 +5,8 @@
 //     exactPoints: [home],
 //     secrets: [ownerPhone, sighterEmail, chipNumber],
 //   });
-import { containsContact, distanceMeters } from '@huellas/shared';
-import type { LatLng } from '@huellas/shared';
+import { containsContact, distanceMeters } from '@levy/shared';
+import type { LatLng } from '@levy/shared';
 import { expect } from 'vitest';
 
 export interface PersonalData {

@@ -1,5 +1,5 @@
 import { Cat, Clock, Dog, MapPin } from '@phosphor-icons/react/dist/ssr';
-import type { Sex, Species } from '@huellas/shared';
+import type { Sex, Species } from '@levy/shared';
 import Link from 'next/link';
 import { Photo } from './Photo';
 import type { PhotoSource } from './Photo';

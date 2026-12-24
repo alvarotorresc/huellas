@@ -1,5 +1,5 @@
-import { metricsQuerySchema, metricsSchema } from '@huellas/shared';
-import type { Metrics, MetricsQuery } from '@huellas/shared';
+import { metricsQuerySchema, metricsSchema } from '@levy/shared';
+import type { Metrics, MetricsQuery } from '@levy/shared';
 import { Controller, Get, Query } from '@nestjs/common';
 import { NoStore } from '../common/no-store.js';
 import type { SessionUser } from '../common/ports/session.port.js';

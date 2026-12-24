@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ALPHABET } from '@huellas/shared';
+import { ALPHABET } from '@levy/shared';
 import type {
   CodeLookup,
   ExploreCard,
@@ -7,7 +7,7 @@ import type {
   OwnerLostReport,
   PublicLostReport,
   PublicSighting,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { encryptOwnerPhone } from '../common/owner-phone.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';

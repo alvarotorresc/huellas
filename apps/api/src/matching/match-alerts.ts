@@ -1,8 +1,8 @@
 // The messages the owner of a report gets about one of its matches. Both critical
 // notifications share a key per owner, report and sighting, so however often a
 // pair is announced, only one of them ever goes out.
-import { criticalDedupeKey } from '@huellas/shared';
-import type { ScoreResult } from '@huellas/shared';
+import { criticalDedupeKey } from '@levy/shared';
+import type { ScoreResult } from '@levy/shared';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import type { Match, NotificationKey } from '../generated/prisma/client.js';

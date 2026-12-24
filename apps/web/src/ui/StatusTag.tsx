@@ -8,7 +8,7 @@ import {
   Question,
   X,
 } from '@phosphor-icons/react/dist/ssr';
-import type { Sex } from '@huellas/shared';
+import type { Sex } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import styles from './StatusTag.module.css';
 

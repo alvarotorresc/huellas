@@ -3,7 +3,7 @@
 // told and photos get smaller and fewer; from 80 % old ones are purged sooner and
 // messages that can wait do; from 90 % new accounts stop and only what somebody
 // is waiting for is sent. Nothing about an owner's animal is ever held back.
-import { SPEND_STEPS_PERCENT } from '@huellas/shared';
+import { SPEND_STEPS_PERCENT } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Gauge, Spend } from '../common/ports/spend.port.js';
 import { madridDay } from '../common/days.js';

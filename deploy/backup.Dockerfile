@@ -11,6 +11,6 @@ COPY --chmod=755 deploy/backup/backup.sh /usr/local/bin/backup
 COPY --chmod=755 deploy/backup/restore.sh /usr/local/bin/restore
 COPY --chmod=755 deploy/backup/schedule.sh /usr/local/bin/schedule
 ENV RESTIC_REPOSITORY=/data/backups/restic RESTIC_CACHE_DIR=/tmp/restic PHOTO_DIR=/data/photos \
-  PGHOST=db PGUSER=huellas PGDATABASE=huellas
+  PGHOST=db PGUSER=levy PGDATABASE=levy
 ENTRYPOINT ["entrypoint"]
 CMD ["schedule"]

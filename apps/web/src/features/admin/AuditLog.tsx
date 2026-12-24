@@ -2,8 +2,8 @@
 
 // What the administration has done and read, newest first. Nothing here can be
 // changed; a case that was decided opens from its line, to put it back.
-import { CASE_KINDS } from '@huellas/shared';
-import type { CaseKind } from '@huellas/shared';
+import { CASE_KINDS } from '@levy/shared';
+import type { CaseKind } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCallback, useState } from 'react';

@@ -2,7 +2,7 @@
 // stays on a lock screen, so it must not carry what answers it: the application
 // asks for that once the account it was for has opened it.
 import { randomUUID } from 'node:crypto';
-import type { FinderContact, NotificationDestination, OwnerMatch } from '@huellas/shared';
+import type { FinderContact, NotificationDestination, OwnerMatch } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Person as Reporter } from '../../src/common/testing/reports-app.js';
 import { publishedReport } from '../../src/common/testing/reports-fixtures.js';

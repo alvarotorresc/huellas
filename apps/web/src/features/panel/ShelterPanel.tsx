@@ -15,7 +15,7 @@ import type {
   ShelterAnimal,
   ShelterSighting,
   ShelterTransfer,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';

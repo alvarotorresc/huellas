@@ -1,13 +1,13 @@
 {
-  "name": "@huellas/android",
+  "name": "@levy/android",
   "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "native:add": "cap add android",
-    "sync": "pnpm --filter @huellas/shared build && node scripts/sync.ts debug",
-    "sync:release": "pnpm --filter @huellas/shared build && node scripts/sync.ts release",
+    "sync": "pnpm --filter @levy/shared build && node scripts/sync.ts debug",
+    "sync:release": "pnpm --filter @levy/shared build && node scripts/sync.ts release",
     "apk:debug": "pnpm sync && cd android && ./gradlew assembleDebug",
     "apk:release": "pnpm sync:release && cd android && ./gradlew assembleRelease",
     "bundle:release": "pnpm sync:release && cd android && ./gradlew bundleRelease",
@@ -21,7 +21,7 @@
     "@capacitor/browser": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "@capacitor/share": "^9.0.3",
-    "@huellas/shared": "workspace:*"
+    "@levy/shared": "workspace:*"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",

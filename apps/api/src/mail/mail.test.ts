@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { parseMailConfig } from './mail.config.js';
 import { SinkMailer } from './sink.mailer.js';

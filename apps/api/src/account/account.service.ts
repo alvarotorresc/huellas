@@ -1,4 +1,4 @@
-import type { DeletionPreview } from '@huellas/shared';
+import type { DeletionPreview } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import { PinoLogger } from 'nestjs-pino';

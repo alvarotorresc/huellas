@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { z } from 'zod';
 
 export interface PhotosConfig {

@@ -1,8 +1,8 @@
 'use client';
 
 // The description of an animal in adoption, with what only those have.
-import { CATALOG_TEXTS, SEXES, SIZES, SPECIES } from '@huellas/shared';
-import type { Color, Locale, Sex, ShelterAnimal, Size, Species } from '@huellas/shared';
+import { CATALOG_TEXTS, SEXES, SIZES, SPECIES } from '@levy/shared';
+import type { Color, Locale, Sex, ShelterAnimal, Size, Species } from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChipGroup } from '../../ui/ChipGroup';
 import { ColorPicker } from '../../ui/ColorPicker';

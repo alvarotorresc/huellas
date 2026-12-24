@@ -1,7 +1,7 @@
 // Web Push needs the VAPID variables and the Android app the service account of a
 // Firebase project. Without them nothing is pushed and what has an email goes by it.
 import { readFileSync } from 'node:fs';
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { z } from 'zod';
 import type { FcmAccount } from './fcm.js';
 import type { VapidKeys } from './web-push.js';

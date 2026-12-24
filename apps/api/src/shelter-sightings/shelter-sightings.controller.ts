@@ -3,8 +3,8 @@ import {
   shelterSightingSchema,
   shelterSightingsQuerySchema,
   shelterSightingUploadSchema,
-} from '@huellas/shared';
-import type { ShelterSighting } from '@huellas/shared';
+} from '@levy/shared';
+import type { ShelterSighting } from '@levy/shared';
 import {
   Body,
   Controller,

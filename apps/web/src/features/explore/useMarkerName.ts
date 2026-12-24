@@ -1,4 +1,4 @@
-import type { ExploreCard, MapPoint } from '@huellas/shared';
+import type { ExploreCard, MapPoint } from '@levy/shared';
 import { useAnimalText } from '../animal/describe';
 
 export function useMarkerName() {

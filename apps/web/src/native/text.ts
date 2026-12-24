@@ -1,5 +1,5 @@
 // The texts that only the application needs, by key like every other.
-import { appConfig, DEFAULT_LOCALE } from '@huellas/shared';
+import { appConfig, DEFAULT_LOCALE } from '@levy/shared';
 import { createTranslator } from 'next-intl';
 import messages from './messages.es.json';
 

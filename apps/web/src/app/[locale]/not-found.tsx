@@ -1,4 +1,4 @@
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { NotFoundView } from '../../features/not-found/NotFoundView';
 

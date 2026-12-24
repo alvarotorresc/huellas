@@ -2,7 +2,7 @@
 
 // The only place that asks the device where it is, and only when pressed.
 import { Crosshair } from '@phosphor-icons/react/dist/ssr';
-import type { LatLng } from '@huellas/shared';
+import type { LatLng } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { currentPosition, LocationError } from '../../geo/location';

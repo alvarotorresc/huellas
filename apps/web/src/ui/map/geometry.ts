@@ -1,4 +1,4 @@
-import type { LatLng } from '@huellas/shared';
+import type { LatLng } from '@levy/shared';
 
 /** Every published place is a zone of this radius. It is not a setting. */
 export const ZONE_RADIUS_METERS = 500;

@@ -1,7 +1,7 @@
 // Whether the owner of a report may read the contact of whoever saw the animal, or
 // has to ask first. The first contact of an account in thirty days is shown at once;
 // after that, whoever left it says whether it may be given.
-import { compareChips, limits } from '@huellas/shared';
+import { compareChips, limits } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { madridDay } from '../common/days.js';
