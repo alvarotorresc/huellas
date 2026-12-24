@@ -354,7 +354,8 @@ describe('one’s own sighting', () => {
 
   it('should open the question of a family, and keep it through a reload', async () => {
     at('#c.match.signature');
-    const api = fakeApi({ 'POST /api/v1/contact-requests/view': { error: 'LINK_EXPIRED' } });
+    const VIEW_REQUEST = 'POST /api/v1/contact-requests/view';
+    const api = fakeApi({ [VIEW_REQUEST]: { error: 'LINK_EXPIRED' } });
     const first = renderWithTexts(<ManageSighting />);
     expect(await screen.findByRole('heading', { name: 'Este enlace ya no sirve' })).toBeTruthy();
     expect(window.location.hash).toBe('');
@@ -363,7 +364,8 @@ describe('one’s own sighting', () => {
     renderWithTexts(<ManageSighting />);
 
     expect(await screen.findByRole('heading', { name: 'Este enlace ya no sirve' })).toBeTruthy();
-    expect(api.calls.map((call) => call.body)).toEqual([
+    // Only these: the account signed in just before may still be asking who it is.
+    expect(api.of(VIEW_REQUEST).map((call) => call.body)).toEqual([
       { token: 'c.match.signature' },
       { token: 'c.match.signature' },
     ]);
