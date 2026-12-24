@@ -6,7 +6,8 @@ container that makes the backups. A reverse proxy of your own puts HTTPS in fron
 ## What you need
 
 - A Linux machine with Docker (Compose 2.24 or later, with Buildx), `git`, `bash` and `openssl`.
-  Building the web takes about 2 GB of memory; running takes under 500 MB with little traffic.
+  The images build within 2 GB of memory. Running takes about 250 MB at rest and under 1 GB
+  when busy, and the images about 2.5 GB of disk.
 - Two names pointing to it, for example `pets.example.org` and `api.pets.example.org`. Both must be
   under the same domain, or the browser will not send the session to the API.
 - An account with [Brevo](https://www.brevo.com) to send email, and a sender it has verified.
