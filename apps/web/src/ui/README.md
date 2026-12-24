@@ -56,7 +56,10 @@ reads on it: set `data-tone` and paint with `--tone-soft` and `--tone-ink`.
   is; `fill` is for a screen that takes the window, like the map.
 - `FlowFrame` is the shell of a form: title, steps, question and `aside`, where the
   preview and `FlowHelp` go. `StepHead` is the question. Without a title it is a single
-  column, for answers and goodbyes.
+  column, for answers and goodbyes; `wide` gives it the whole page.
+- `StepForm`, in `../features/sighting/`, is a step inside it: what is asked, the way back
+  beside the way on, and the reader taken to the first thing to put right. `Problem` says
+  what that is next to its question, and `Preview` draws the announcement as it is written.
 - What reaches the edges of the window lines up with the header by
   `padding-inline: var(--page-inline)`. Words stop at `--reading-width`.
 - What has its own room at the sides sets `--content-inline: 0px`, so that a list or a
