@@ -1318,7 +1318,7 @@ model CountryArea {
 // a backup can erase it again.
 model ErasureLogEntry {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  seq       BigInt   @unique @default(autoincrement())
+  seq       BigInt   @default(autoincrement())
   erasedAt  DateTime @default(now()) @map("erased_at") @db.Timestamptz(3)
   tableName String   @map("table_name")
   rowKey    Json     @map("row_key")

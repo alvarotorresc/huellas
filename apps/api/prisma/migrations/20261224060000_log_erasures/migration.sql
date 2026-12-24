@@ -17,7 +17,6 @@ CREATE TABLE erasure_log (
   changes jsonb,
   CONSTRAINT erasure_log_pkey PRIMARY KEY (id)
 );
-CREATE UNIQUE INDEX erasure_log_seq_key ON erasure_log (seq);
 CREATE INDEX erasure_log_erased_at_idx ON erasure_log (erased_at);
 
 -- The API never reads or writes it: the triggers do, as the owner.

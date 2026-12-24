@@ -5,7 +5,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 // is the backup: rolling back to it is the restore, which loses the notes too, so
 // they are copied out before, as the backup job does.
 
-const client = new pg.Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
+// A database of its own: it reads every note, and the other tests write their own.
+const client = new pg.Client({ connectionString: process.env.ERASURES_DATABASE_URL });
 
 /** Tables whose content expires within a day or names nobody. */
 const NOT_WATCHED = [
