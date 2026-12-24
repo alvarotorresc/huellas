@@ -25,7 +25,8 @@
   width: 100%;
 }
 
-@media (min-width: 700px) {
+/* A phone on its side is wide too, and has no height for a card. */
+@media (min-width: 700px) and (min-height: 600px) {
   .header {
     display: flex;
   }

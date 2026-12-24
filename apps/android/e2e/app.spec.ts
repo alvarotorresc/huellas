@@ -169,6 +169,30 @@ test('lets go of the bar at the bottom when the keyboard takes half the screen',
   await expect(bar).not.toBeInViewport();
 });
 
+test.describe('with the phone on its side', () => {
+  test.use({ viewport: { width: 866, height: 364 } });
+
+  test('shows the flows of a phone, not the card of a large screen', async ({ page }) => {
+    await page.goto(`${APP_URL}/es/sighting`);
+    await expect(page.locator('h1').first()).toBeVisible();
+
+    // The card of the large screens has the name of the product over it.
+    await expect(page.locator('header').first()).toBeHidden();
+  });
+
+  test('keeps the buttons of the map apart', async ({ page }) => {
+    await page.goto(`${APP_URL}/es/explore`);
+    const spain = await page.getByRole('button', { name: 'Toda España' }).boundingBox();
+    const filters = await page.getByRole('button', { name: /^Filtros/ }).boundingBox();
+
+    const apart =
+      spain!.x >= filters!.x + filters!.width ||
+      spain!.y >= filters!.y + filters!.height ||
+      spain!.y + spain!.height <= filters!.y;
+    expect(apart).toBe(true);
+  });
+});
+
 test('shares with the sheet of the phone and sends the poster as a picture', async ({ page }) => {
   await page.goto(`${APP_URL}/es/report/poster?code=${code}`);
   await page.getByRole('button', { name: 'Compartir el cartel' }).click();

@@ -59,6 +59,15 @@
   font: 700 1rem/1 var(--font-body);
 }
 
+/* With the phone on its side they would climb into what floats at the top left. */
+@media (max-height: 420px) {
+  .views {
+    right: var(--space-3);
+    left: auto;
+    align-items: flex-end;
+  }
+}
+
 /* The islands' own box: how many there are, and a way there. */
 .inset {
   display: flex;
