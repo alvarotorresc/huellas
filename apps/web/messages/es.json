@@ -874,7 +874,7 @@
     "retry": "Volver a intentarlo",
     "invited": "Si venías por una invitación a una protectora, entra con ese correo en el panel y la verás.",
     "toPanel": "Ir al panel de protectora",
-    "removed": "Lo hemos retirado tras revisar una denuncia. Si crees que es un error, responde al correo en el que te lo contamos y lo miramos otra vez."
+    "removed": "Lo hemos retirado tras revisar una denuncia. El correo en el que te lo contamos dice el motivo."
   },
   "zones": {
     "title": "Mis zonas",
@@ -1922,7 +1922,7 @@
         {
           "title": "Si has visto o encontrado uno",
           "text": [
-            "Avisas sin crear cuenta, en menos de un minuto. Si dejas un teléfono o un correo, solo lo verá la familia que diga que es su animal."
+            "Avisas sin crear cuenta, en menos de un minuto. Si dejas un teléfono o un correo, lo verá la familia que diga que es su animal. La administración del sitio también puede leerlo si tiene que revisar algo, diciendo por qué, y queda apuntado."
           ]
         },
         {
@@ -1958,7 +1958,7 @@
           "items": [
             "Tu correo, si creas una cuenta: para entrar sin contraseña y para avisarte.",
             "Lo que publicas: fotos, señas, fecha y lugar. En público solo sale una zona de unos 500 metros, nunca el punto exacto. El punto exacto lo ves tú y lo puede ver la administración.",
-            "El teléfono o el correo que dejas al avisar de un animal: cifrado. Lo ve la familia que marca tu aviso como su animal, y queda apuntado quién lo ha visto.",
+            "El teléfono o el correo que dejas al avisar de un animal: cifrado. Lo ve la familia que marca tu aviso como su animal. La administración del sitio también puede leerlo, diciendo por qué. Queda apuntado quién lo ha visto.",
             "El teléfono de quien ha perdido a su animal, solo si activa que se lo puedan pedir: está detrás de un botón.",
             "El número de chip: en público solo salen las cuatro últimas cifras.",
             "Las zonas de alerta que crees y lo necesario para mandarte avisos al móvil o al navegador.",
@@ -1997,13 +1997,13 @@
             "La página de un anuncio cerrado deja de verse a los 90 días.",
             "El enlace de un aviso archivado o cerrado deja de funcionar a los 12 meses.",
             "El teléfono o correo de un aviso se borra 30 días después de que el aviso se cierre, se archive o se retire. Si se archivó junto con un anuncio, 30 días después de que ese anuncio ya no se pueda volver a publicar.",
-            "Las fotos de anuncios cerrados o archivados y de avisos terminados se borran a los 12 meses, o a los 6 si nos queda poco espacio.",
+            "Las fotos de anuncios cerrados o archivados y de avisos terminados se borran a los 12 meses, o a los 6 si nos queda poco espacio. Las copias que haya en la ficha de un animal, tuya o de una protectora, se quedan mientras exista la ficha.",
             "El teléfono de quien publicó un anuncio se borra al cerrarlo, o a los 12 meses de archivarlo.",
             "El registro de quién ha visto un contacto se guarda 24 meses, también si se borra la cuenta, sin correo ni nombre.",
             "Lo que se retira por una denuncia, las denuncias resueltas y lo que hace la administración: 24 meses.",
             "Direcciones IP y dispositivos contados contra abusos: 30 días.",
             "Quién preguntó por una adopción y las solicitudes de protectora rechazadas: 12 meses.",
-            "El texto de los mensajes que te mandamos y lo que te llegó por tus zonas: 90 días.",
+            "El texto de los mensajes que te mandamos y lo que te llegó por tus zonas: 90 días. De un anuncio que sigue abierto, o que aún se puede volver a publicar, lo que te llegó se guarda hasta entonces, para no avisarte dos veces.",
             "Una cuenta borrada se borra al momento; las copias de seguridad no la guardan más de 35 días."
           ]
         },
@@ -2050,7 +2050,7 @@
         {
           "title": "Qué pasa si no se cumple",
           "text": [
-            "Cualquiera puede denunciar un anuncio, un aviso, una protectora o una ficha de adopción. Lo revisa una persona. Si retiramos algo tuyo y sabemos cómo avisarte, te decimos el motivo y puedes contestar a ese correo."
+            "Cualquiera puede denunciar un anuncio, un aviso, una protectora o una ficha de adopción. Lo revisa una persona. Si retiramos algo tuyo y sabemos cómo avisarte, te decimos el motivo."
           ]
         },
         {
