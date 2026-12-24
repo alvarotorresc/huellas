@@ -187,6 +187,7 @@ describe('a loss told from a profile', () => {
     renderWithTexts(<LossFlow />);
 
     expect(await heading('¿Por dónde se perdió Toby?')).toBeTruthy();
+    expect(screen.queryByText(/cuatro pasos/)).toBeNull();
   });
 
   it('should ask for what the profile lacks, and no more', async () => {

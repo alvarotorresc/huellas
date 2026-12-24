@@ -290,7 +290,7 @@ export function LossFlow() {
       wide={screen === 'published'}
       tabs={screen === 'published'}
       title={asking ? t('flowTitle') : undefined}
-      lead={t('flowLead')}
+      lead={t(draft.animalId ? 'flowLeadProfile' : 'flowLead')}
       steps={
         at > 0 && !draft.animalId
           ? {

@@ -1164,6 +1164,7 @@
     "haveAccount": "Si ya tienes cuenta, entra como siempre.",
     "flowTitle": "He perdido a mi animal",
     "flowLead": "Son cuatro pasos y unos tres minutos. Lo que escribes queda guardado en este navegador: puedes parar y seguir luego.",
+    "flowLeadProfile": "Su ficha ya está hecha: solo te preguntamos lo que falta.",
     "steps": {
       "species": "Qué animal es",
       "photo": "Su foto",
