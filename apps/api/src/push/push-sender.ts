@@ -19,6 +19,16 @@ import { sendWebPush } from './web-push.js';
 
 const HOUR = 3600;
 
+/** What an app files a message under, each with its own settings on the phone. */
+type Kind = 'urgent' | 'nearby' | 'updates';
+
+const isNearby = (key: NotificationKey) => key.startsWith('ZONE_');
+
+function kindOf(key: NotificationKey, critical: boolean): Kind {
+  if (critical) return 'urgent';
+  return isNearby(key) ? 'nearby' : 'updates';
+}
+
 /** How long a message is still worth showing to a device that was off. */
 function ttlOf(key: NotificationKey, critical: boolean): number {
   // By then the email has taken over.
@@ -57,10 +67,15 @@ export class DevicePushSender implements PushSender {
     const outgoing = {
       ttlSeconds: ttlOf(row.key, row.critical),
       urgent: row.critical,
-      collapseKey: createHash('sha256').update(tag).digest('base64url').slice(0, 32),
+      // Firebase keeps only four keys for a device that is off, and every critical
+      // message has a tag of its own: with a key, a fifth one could be lost.
+      ...(!row.critical && {
+        collapseKey: createHash('sha256').update(tag).digest('base64url').slice(0, 32),
+      }),
     };
+    const labels = { tag, kind: kindOf(row.key, row.critical) };
     const results = await Promise.allSettled(
-      sessions.map((session) => this.sendTo(session, message, tag, outgoing)),
+      sessions.map((session) => this.sendTo(session, message, labels, outgoing)),
     );
 
     if (results.some((result) => result.status === 'fulfilled' && result.value === 'accepted')) {
@@ -74,7 +89,7 @@ export class DevicePushSender implements PushSender {
   private async sendTo(
     session: DeviceSession,
     { notificationId, title, body, url }: PushMessage,
-    tag: string,
+    labels: { tag: string; kind: Kind },
     options: Omit<Outgoing, 'payload'>,
   ): Promise<Delivery | 'unsupported'> {
     const credential = credentialOf(session);
@@ -86,7 +101,7 @@ export class DevicePushSender implements PushSender {
         title,
         body,
         ...(url && { url }),
-        tag,
+        ...labels,
         token: ackToken(notificationId, session.id, credential.identity),
       },
     };

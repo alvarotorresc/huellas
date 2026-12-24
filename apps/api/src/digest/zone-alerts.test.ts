@@ -51,6 +51,7 @@ describe('a report published in somebody’s zone', () => {
 
     const [message] = alerts.heard(neighbour);
     expect(message).toMatchObject({
+      kind: 'nearby',
       title: 'Perdido cerca de ti',
       body: 'Se busca a Toby, cerca de tu zona «Casa».',
     });

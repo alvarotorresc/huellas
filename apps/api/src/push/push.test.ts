@@ -172,7 +172,8 @@ describe('pushing to a browser', () => {
       ttl: '180',
       urgency: 'high',
     });
-    expect(sent!.headers.topic).toMatch(/^[\w-]{32}$/);
+    // Nothing waiting is replaced by a critical message, nor replaces one.
+    expect(sent!.headers.topic).toBeUndefined();
     await expect(world.push.verifyVapid(sent!.headers.authorization!)).resolves.toMatchObject({
       sub: 'mailto:push@example.test',
     });
@@ -183,8 +184,10 @@ describe('pushing to a browser', () => {
       title: 'Alguien ha visto a Toby',
       url: `http://localhost:3100/n/${row!.id}`,
     });
+    expect(message.kind).toBe('urgent');
     expect(Object.keys(message).sort()).toEqual([
       'body',
+      'kind',
       'notificationId',
       'tag',
       'title',
@@ -206,9 +209,12 @@ describe('pushing to a browser', () => {
 
     await world.dispatch();
 
-    const { body } = browser.read(world.push.web[0]!.body);
+    const { body, kind } = browser.read(world.push.web[0]!.body);
     expect(body).toContain('denúncialo aquí.');
     expect(body).not.toContain('{');
+    expect(kind).toBe('updates');
+    // A later one about the same thing takes the place of one still waiting.
+    expect(world.push.web[0]!.headers.topic).toMatch(/^[\w-]{32}$/);
   });
 
   it('should reach every device of the person', async () => {
@@ -290,6 +296,21 @@ describe('pushing to the Android app', () => {
 
     expect(world.push.fcm).toHaveLength(2);
     expect(world.push.counts.tokens).toBeLessThanOrEqual(tokens + 1);
+  });
+
+  it('should say which kind each message is, and collapse only what may be replaced', async () => {
+    const owner = await registered('k'.repeat(40));
+    const { linked, confirmed } = await lossOf(owner);
+    await queue(linked);
+    await queue(confirmed);
+
+    await world.dispatch();
+
+    const sent = (kind: string) => world.push.fcm.find((message) => message.data.kind === kind)!;
+    expect(world.push.fcm).toHaveLength(2);
+    // Firebase keeps only four collapse keys for a device that is off.
+    expect(sent('urgent').android).not.toHaveProperty('collapse_key');
+    expect(sent('updates').android.collapse_key).toMatch(/^[\w-]{32}$/);
   });
 
   it('should forget a registration that Firebase no longer knows', async () => {
