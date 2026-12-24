@@ -1,28 +1,51 @@
-/* A page to read: one column and room between its parts. */
+/* A page to read: one column with room between its parts, and two where a line would
+   otherwise leave half of the page empty. */
 .page {
   display: grid;
-  gap: var(--space-6);
+  gap: 2rem 5rem;
   width: 100%;
-  padding: var(--space-7) var(--page-inline);
+  padding: var(--space-section) var(--page-inline);
   overflow-wrap: anywhere;
 }
 
 .page > * {
-  max-width: var(--reading-width);
+  max-width: 44rem;
+}
+
+.page header p {
+  margin-top: 0.7rem;
+  color: var(--color-text-muted);
+  font: var(--type-lead);
 }
 
 .page section {
   display: grid;
-  gap: var(--space-3);
+  align-content: start;
+  gap: 0.7rem;
 }
 
 .page ul {
   display: grid;
-  gap: var(--space-2);
-  padding-left: var(--space-5);
+  gap: 0.65rem;
+  padding-left: 1.4rem;
   list-style: disc;
 }
 
 .page li::marker {
   color: var(--color-underline);
+}
+
+@media (min-width: 1900px) {
+  .page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.4rem 5rem;
+  }
+
+  .page > :not(section) {
+    grid-column: 1 / -1;
+  }
+
+  .page > section {
+    max-width: none;
+  }
 }

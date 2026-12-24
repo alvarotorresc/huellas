@@ -26,7 +26,10 @@ export function LegalPage({ document }: { document: LegalDocument }) {
   return (
     <Shell>
       <article className={styles.page}>
-        <h1>{t(`${document}.title`, { brand: appConfig.displayName })}</h1>
+        <header>
+          <h1>{t(`${document}.title`, { brand: appConfig.displayName })}</h1>
+          <p>{t(`leads.${document}`)}</p>
+        </header>
         {document !== 'about' && (
           <Notice icon={Info} tone="amber">
             <p>{t('draft')}</p>
