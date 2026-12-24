@@ -6,7 +6,7 @@ does not work, that is a bug worth reporting.
 ## Before writing code
 
 Open an issue first for anything bigger than a small fix, so that nobody builds something that will
-not be merged. The project is at an early stage and large parts are still being defined.
+not be merged. The project is not deployed yet, and what it should do can still change.
 
 ## Branches and commits
 
@@ -47,6 +47,10 @@ Every change comes with tests. Coverage must stay at 85 % or above, and code tha
 authentication, contact details or matching reports is expected to reach 95 %.
 
 The API tests use a real database: run `pnpm db:up` and `pnpm db:migrate` first.
+
+CI also builds the web, walks the browser journeys and, when the Android app or what it packages
+changes, runs its unit tests and Android Lint. The commands are in the [README](./README.md) and in
+[apps/android](./apps/android/README.md).
 
 ## Architecture decisions
 

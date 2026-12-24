@@ -12,13 +12,29 @@ or found one. It is meant to be free, non-profit and open source, starting in Sp
 
 ## Status
 
-**Early development. There is nothing to use yet.** What exists is the foundation and the first part
-of the API: the data model with its rules enforced by the database, sign-in without passwords and
-account deletion, limits and protection against abuse, encrypted contacts, photo processing, email
-and an outbox of notifications, the geographic queries, the profiles of animals, lost reports,
-sightings with or without an account, the matches between both and the reveal of contacts, the
-public pages with the list, the map and the address search, and the scheduled rules. The web and
-Android applications are still being built on top of it.
+**In development and not deployed.** There is no public instance, the repository has no deployment
+setup yet, and nobody has used it with real data. The name, the domain and the application
+identifier are placeholders.
+
+Running it on your own machine, you can:
+
+- sign in with a code or a link sent by email, and delete the account;
+- publish a lost pet, with a page to share, a poster and a map;
+- say that you saw or found an animal, with or without an account;
+- match sightings with reports, and reach the other person only under the rules that protect their
+  contact;
+- set alert zones and get notices by email or push;
+- act as a shelter: verification, rescued animals, adoptions and transfers;
+- moderate what is reported, as the administrator;
+- build the Android app.
+
+The automated tests use stand-ins for the services outside the project. **None of this has been
+tried against the real thing:**
+
+- email through Brevo;
+- push through Firebase or through the push service of a browser;
+- signing in with Google;
+- the Android app on a phone, or the web on an iPhone.
 
 ## Tech stack
 
@@ -64,6 +80,11 @@ curl http://localhost:3101/health
 ```
 
 and open <http://localhost:3100>.
+
+No email is sent in development. Each message is written as a file in the `org.example.huellas-mail`
+folder of the temporary directory of the system (`/tmp` on Linux), or in `MAIL_SINK_DIR` if you set
+it. To sign in, ask for a code for any address and read it there; with the invented data,
+`marta@example.test` has a lost dog to look after.
 
 `pnpm dev` does not rebuild `packages/shared` when you edit it: restart it after a change there.
 
@@ -114,7 +135,8 @@ The rest have a local default. Production needs the ones marked, or the API does
 | `SIGNUPS_PAUSE_DISK_PERCENT` | Optional      | Disk use that stops new accounts, 90 in production           |
 
 The web offers push to browsers only when `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, the same
-value as `VAPID_PUBLIC_KEY`, is set in the environment that builds it.
+value as `VAPID_PUBLIC_KEY`, is set in the environment that builds it, and its Google button only
+when `GOOGLE_SIGN_IN=1` is.
 
 [crypto]: ./apps/api/src/crypto/README.md
 [push]: ./apps/api/src/push/README.md
@@ -135,6 +157,10 @@ value as `VAPID_PUBLIC_KEY`, is set in the environment that builds it.
 | `pnpm db:up`          | Starts the database                                 |
 | `pnpm db:down`        | Stops it, keeping the data                          |
 | `pnpm db:migrate`     | Applies pending migrations                          |
+
+The browser journeys need Chrome and a migrated and seeded database:
+`pnpm --filter @huellas/web e2e`. They write to that database, and `E2E_WEB_PORT`, `E2E_API_PORT`
+and `E2E_GEOCODER_PORT` move them to other ports.
 
 After `pnpm build`, run the built applications with `pnpm --filter @huellas/api start` and
 `pnpm --filter @huellas/web start`. `pnpm --filter @huellas/web check:builds` verifies what both web
@@ -207,7 +233,7 @@ code has its Spanish text there. The helpers are in
 [`apps/api/src/common`](./apps/api/src/common).
 
 The same web code produces two builds: one served, for browsers and search engines, and one static
-that travels inside the Android application. Both will talk to one API, which owns the database. The
+that travels inside the Android application. Both talk to one API, which owns the database. The
 reasons behind each choice are in [`adr/`](./adr):
 
 1. [Monorepo with pnpm workspaces](./adr/0001-monorepo-with-pnpm-workspaces.md)
