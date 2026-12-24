@@ -151,8 +151,8 @@ describe('the panel of a shelter', () => {
     );
     // It takes back a yes, so what that does is said first.
     expect(api.of(REOPEN)).toHaveLength(0);
-    expect(screen.getAllByText(/no podrá volver a pedirlo/).length).toBeGreaterThan(0);
-    await userEvent.click(screen.getAllByRole('button', { name: 'Sí, reabrirlo' })[0]!);
+    expect(screen.getAllByText(/volverá a publicarse en el mapa/).length).toBeGreaterThan(0);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Sí, volver a publicarlo' })[0]!);
 
     await waitFor(() => expect(api.of(REOPEN)).toHaveLength(1));
   });

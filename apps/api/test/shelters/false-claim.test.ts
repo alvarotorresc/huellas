@@ -120,6 +120,24 @@ describe('a sighting closed after a false claim', () => {
     expect((await row(shelter)).status).toBe('CONFIRMED');
   });
 
+  it('never hears the liar from a new report either, after closing as found', async () => {
+    const { shelter, liar } = await fooled();
+    await liar.owner
+      .post(`/lost-reports/${liar.report.id}/close`)
+      .send({ reason: 'FOUND', resolvingMatchId: liar.matchId })
+      .expect(200);
+    await reopen(shelter.sighting).expect(204);
+
+    const report = await lose(liar.owner, { ...ALL_DOG, name: 'Toby' });
+    const proposed = await liar.owner
+      .post(`/lost-reports/${report.id}/matches`)
+      .send({ sightingId: shelter.sighting, acknowledgeMismatch: true });
+    const again = { ...liar, report, matchId: dataOf<{ id: string }>(proposed).id };
+    await decide(again, 'ACCEPTED').expect(200);
+
+    expect((await seenBy(again)).shelterClaim).toEqual({ state: 'REJECTED' });
+  });
+
   it('writes down who did it and why', async () => {
     const { shelter } = await fooled();
 
