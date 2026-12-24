@@ -26,6 +26,8 @@ export class ExpiredRecordsClock implements Clock {
     await this.prisma.authChallenge.deleteMany({
       where: { createdAt: before(CODES_AND_LINKS_MS), expiresAt: before(0) },
     });
+    // Numbers asked for by the app and never brought back in a token.
+    await this.prisma.googleNonce.deleteMany({ where: { expiresAt: before(0) } });
     // Links of sightings. A live one lasts as long as its sighting.
     await this.prisma.magicLink.deleteMany({
       where: { revokedAt: before(CODES_AND_LINKS_MS) },

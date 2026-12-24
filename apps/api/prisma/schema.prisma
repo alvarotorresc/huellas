@@ -434,6 +434,16 @@ model AuthChallenge {
   @@map("auth_challenges")
 }
 
+/// A number the app asks Google to put in a token, good for one sign-in. Only its
+/// hash is kept, until it is used or it expires.
+model GoogleNonce {
+  hash      String   @id @map("nonce_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("google_nonces")
+}
+
 /// A browser or phone that has signed in to an inbox before.
 model KnownDevice {
   id         String   @id @default(uuid(7)) @db.Uuid

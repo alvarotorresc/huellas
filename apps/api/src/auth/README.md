@@ -1,8 +1,9 @@
 # Accounts
 
 Passwordless sign-in: a six-digit code, a one-use link or Google (authorization
-code with PKCE, run by the server). Sessions are opaque tokens: a `__Host-` cookie
-for the web and a bearer token for Android.
+code with PKCE, run by the server, on the web; a token the phone gets in the app).
+Sessions are opaque tokens: a `__Host-` cookie for the web and a bearer token for
+Android.
 
 ## What a client does
 
@@ -12,6 +13,11 @@ for the web and a bearer token for Android.
 - The email with a code carries a link too, exchanged like any other link.
 - Signing in from Android returns `deviceKey`. Keep it, also after signing out,
   and send it as `X-Known-Device`. A browser gets it as a cookie.
+- Google in the Android app: `POST /auth/google/nonce` answers `{ nonce }`, good
+  for one sign-in within ten minutes. Ask Google for a token that carries it and
+  send `{ idToken, nonce, platform: "ANDROID", timeZone, deviceLabel? }` to
+  `POST /auth/google/token`, which answers like `code/verify`. A token or number
+  that does not hold answers `401 INVALID_GOOGLE_TOKEN`.
 - After `POST /auth/session/refresh`, store the new token before using it: the
   old one works for one more minute and, used later, ends the session.
 
@@ -30,6 +36,9 @@ before is "known" for it.
 | Wrong codes per request  | 5                                                                   | 5                      |
 | Wrong codes per origin   | 20 every 15 minutes; 5 for one address                              | 5 for itself           |
 | Wrong codes per address  | 20 a day                                                            | 25 a day, all together |
+
+One connection also gets 10 trips to Google or tokens from the app an hour, and
+20 numbers for the app.
 
 A known device past its share of the reserve is served like an unknown one, within
 the same limits, so that no connection spends what everybody shares.

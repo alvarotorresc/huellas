@@ -77,14 +77,14 @@ export class SignInService {
 
   /**
    * Signs in the account linked to a Google identity, or the one with its email,
-   * which is then linked. Web only: the session travels in the cookie.
+   * which is then linked. The same rules on the web and in the app.
    */
   async signInWithGoogle(
     request: Request,
     response: Response,
     { subject, email }: GoogleIdentity,
-    timeZone: string,
-  ): Promise<void> {
+    device: Device,
+  ): Promise<SignIn> {
     const linked = await this.prisma.user.findFirst({
       where: { googleSubject: subject, status: 'ACTIVE' },
       select: { email: true },
@@ -97,13 +97,14 @@ export class SignInService {
       // Same address, another Google account: the address may have changed hands.
       if (holder?.googleSubject) throw new AppError('INVALID_GOOGLE_TOKEN', 401);
     }
-    await this.signIn(request, response, linked?.email ?? email, { platform: 'WEB', timeZone });
+    const signedIn = await this.signIn(request, response, linked?.email ?? email, device);
     if (!linked) {
       await this.prisma.user.updateMany({
         where: { email, googleSubject: null },
         data: { googleSubject: subject },
       });
     }
+    return signedIn;
   }
 
   private async findOrCreate(request: Request, email: string) {

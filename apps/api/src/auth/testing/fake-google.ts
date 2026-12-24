@@ -19,6 +19,9 @@ export interface Grant {
   forged?: boolean;
 }
 
+/** A token as the phone gets it, without any browser in between. */
+export type TokenGrant = Omit<Grant, 'challenge'> & { algorithm?: 'HS256' | 'none' };
+
 export async function startFakeGoogle() {
   const keys = await generateKeyPair('RS256');
   const other = await generateKeyPair('RS256');
@@ -26,6 +29,23 @@ export async function startFakeGoogle() {
   const grants = new Map<string, Grant>();
   const exchanges: URLSearchParams[] = [];
   let issuer = '';
+
+  const sign = (grant: TokenGrant) => {
+    const token = new SignJWT(grant.claims)
+      .setIssuer(grant.issuer ?? issuer)
+      .setAudience(grant.audience ?? CLIENT_ID)
+      .setIssuedAt()
+      .setExpirationTime(grant.expiresAt ?? Math.floor(Date.now() / 1000) + 300);
+    // What somebody forging a token would try: the public key as a shared secret.
+    if (grant.algorithm === 'HS256') {
+      return token
+        .setProtectedHeader({ alg: 'HS256', kid: 'one' })
+        .sign(new TextEncoder().encode(JSON.stringify(jwk)));
+    }
+    return token
+      .setProtectedHeader({ alg: 'RS256', kid: 'one' })
+      .sign(grant.forged ? other.privateKey : keys.privateKey);
+  };
 
   const server = createServer((request, response) => {
     const answer = (status: number, body: object) => {
@@ -48,14 +68,7 @@ export async function startFakeGoogle() {
       if (!grant || grant.challenge !== proof || form.get('client_secret') !== CLIENT_SECRET) {
         return answer(400, { error: 'invalid_grant' });
       }
-      void new SignJWT(grant.claims)
-        .setProtectedHeader({ alg: 'RS256', kid: 'one' })
-        .setIssuer(grant.issuer ?? issuer)
-        .setAudience(grant.audience ?? CLIENT_ID)
-        .setIssuedAt()
-        .setExpirationTime(grant.expiresAt ?? Math.floor(Date.now() / 1000) + 300)
-        .sign(grant.forged ? other.privateKey : keys.privateKey)
-        .then((idToken) => answer(200, { id_token: idToken, token_type: 'Bearer' }));
+      void sign(grant).then((idToken) => answer(200, { id_token: idToken, token_type: 'Bearer' }));
     });
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -73,6 +86,13 @@ export async function startFakeGoogle() {
   return {
     config,
     exchanges,
+    /** The token Android hands to the app. */
+    async idToken(grant: TokenGrant): Promise<string> {
+      const signed = await sign(grant);
+      if (grant.algorithm !== 'none') return signed;
+      const header = Buffer.from('{"alg":"none"}').toString('base64url');
+      return `${header}.${signed.split('.')[1]!}.`;
+    },
     /** What happens on Google's screen: the person accepts and gets a code. */
     grant(grant: Grant): string {
       const code = randomUUID();

@@ -54,6 +54,19 @@ export type ViewLink = z.infer<typeof viewLinkSchema>;
 export const verifyReauthSchema = z.strictObject({ code: emailedCode });
 export type VerifyReauth = z.infer<typeof verifyReauthSchema>;
 
+/**
+ * `POST /auth/google/token`: the token Google gave the phone, and the number it
+ * was asked for with, which `POST /auth/google/nonce` gave. The web never sends
+ * this: it goes to Google itself.
+ */
+export const googleTokenSchema = z.strictObject({
+  ...device,
+  platform: z.literal('ANDROID'),
+  idToken: z.string().min(1).max(8192),
+  nonce: z.string().regex(/^[\w-]{43}$/),
+});
+export type GoogleToken = z.infer<typeof googleTokenSchema>;
+
 /** The query of the address the browser goes to. */
 export const googleStartSchema = z.strictObject({
   returnTo: z.string().max(512).optional(),

@@ -1,6 +1,17 @@
-import { googleStartSchema } from '@huellas/shared';
-import type { GoogleStart } from '@huellas/shared';
-import { Controller, Get, Inject, Query, Req, Res } from '@nestjs/common';
+import { googleStartSchema, googleTokenSchema } from '@huellas/shared';
+import type { GoogleStart, GoogleToken } from '@huellas/shared';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  Inject,
+  Post,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { z } from 'zod';
@@ -11,6 +22,7 @@ import { AUTH_CONFIG } from './config.js';
 import type { AuthConfig } from './config.js';
 import { GoogleService } from './google.service.js';
 import { SignInService } from './sign-in.service.js';
+import type { SignIn } from './sign-in.service.js';
 
 /** What Google sends back, which may carry more than what is read here. */
 const googleCallback = z.object({
@@ -28,7 +40,7 @@ const COOKIE = {
   path: '/',
 } as const;
 
-/** The two browser navigations of "Sign in with Google". */
+/** "Sign in with Google": the two browser navigations, and the two calls of the app. */
 @Controller('v1/auth/google')
 export class GoogleController {
   constructor(
@@ -79,7 +91,37 @@ export class GoogleController {
     if (!code) return flow.returnTo;
 
     const identity = await this.google.identify(code, flow);
-    await this.signIns.signInWithGoogle(request, response, identity, flow.timeZone);
+    await this.signIns.signInWithGoogle(request, response, identity, {
+      platform: 'WEB',
+      timeZone: flow.timeZone,
+    });
     return flow.returnTo;
+  }
+
+  /** The app: a number to use once, which the token it gets from Google carries. */
+  @Post('nonce')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  async nonce(@Req() request: Request): Promise<{ nonce: string }> {
+    this.google.assertConfigured();
+    await this.limiter.enforce(
+      request,
+      this.limiter.forOrigin(request, LIMITS.googleNoncePerOrigin),
+    );
+    return { nonce: await this.google.issueNonce() };
+  }
+
+  @Post('token')
+  @HttpCode(200)
+  async token(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+    @Body(new ZodPipe(googleTokenSchema)) body: GoogleToken,
+  ): Promise<SignIn> {
+    const { idToken, nonce, ...device } = body;
+    this.google.assertConfigured();
+    await this.limiter.enforce(request, this.limiter.forOrigin(request, LIMITS.googlePerOrigin));
+    const identity = await this.google.identifyToken(idToken, nonce);
+    return this.signIns.signInWithGoogle(request, response, identity, device);
   }
 }

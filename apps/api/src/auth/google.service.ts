@@ -5,6 +5,7 @@ import type { JWTPayload } from 'jose';
 import { PinoLogger } from 'nestjs-pino';
 import { z } from 'zod';
 import { AppError } from '../common/app-error.js';
+import { PrismaService } from '../database/prisma.service.js';
 import { appKey } from '../rate-limit/index.js';
 import { AUTH_CONFIG } from './config.js';
 import type { AuthConfig } from './config.js';
@@ -29,6 +30,7 @@ export interface GoogleIdentity {
 }
 
 const random = () => randomBytes(32).toString('base64url');
+const hashed = (value: string) => createHash('sha256').update(value).digest('base64url');
 
 /** A path of the web application, never an address somewhere else. */
 export function safeReturnPath(path: string | undefined, webUrl: string): string {
@@ -40,7 +42,11 @@ export function safeReturnPath(path: string | undefined, webUrl: string): string
     : '/';
 }
 
-/** Authorization code flow with PKCE, run by the server. Nothing of Google loads before. */
+/**
+ * The two ways of proving a Google identity: on the web, the authorization code
+ * flow with PKCE, run by the server, so nothing of Google loads before; in the
+ * Android app, a token the phone gets and hands over.
+ */
 @Injectable()
 export class GoogleService {
   private readonly key = appKey('google-flow');
@@ -48,6 +54,7 @@ export class GoogleService {
 
   constructor(
     private readonly logger: PinoLogger,
+    private readonly prisma: PrismaService,
     @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
   ) {}
 
@@ -87,22 +94,38 @@ export class GoogleService {
 
   /** Trades the code for an identity Google vouches for. */
   async identify(code: string, { verifier, nonce }: Flow): Promise<GoogleIdentity> {
-    const google = this.settings();
-    const claims = await this.claims(code, verifier);
-    const email = typeof claims.email === 'string' ? claims.email.toLowerCase() : '';
-    if (claims.nonce !== nonce || !claims.sub || !email || claims.email_verified !== true) {
-      throw invalid();
-    }
-    // Google only answers for who holds an address today in its own domains. For
-    // any other, an old owner could still have a Google account under it.
-    const domain = email.slice(email.lastIndexOf('@') + 1);
-    const hosted = typeof claims.hd === 'string' && claims.hd.toLowerCase() === domain;
-    if (domain !== 'gmail.com' && domain !== 'googlemail.com' && !hosted) throw invalid();
-    this.logger.debug({ issuer: google.issuers[0] }, 'Google identity verified');
-    return { subject: claims.sub, email };
+    return this.identityOf(await this.verified(await this.exchange(code, verifier)), nonce);
   }
 
-  private async claims(code: string, verifier: string): Promise<JWTPayload> {
+  /** A number for the app to have Google put in its token. */
+  async issueNonce(): Promise<string> {
+    this.settings();
+    const nonce = random();
+    await this.prisma.googleNonce.create({
+      data: { hash: hashed(nonce), expiresAt: new Date(Date.now() + FLOW_SECONDS * 1000) },
+    });
+    return nonce;
+  }
+
+  /**
+   * The identity in a token of the app, which must carry a number given here that
+   * nobody has used: of two requests with it, only one gets through.
+   */
+  async identifyToken(idToken: string, nonce: string): Promise<GoogleIdentity> {
+    const identity = this.identityOf(await this.verified(idToken), nonce);
+    const { count } = await this.prisma.googleNonce.deleteMany({
+      where: { hash: hashed(nonce), expiresAt: { gt: new Date() } },
+    });
+    if (count !== 1) throw invalid();
+    return identity;
+  }
+
+  /** Whether "Sign in with Google" can be used at all, answering 503 if not. */
+  assertConfigured(): void {
+    this.settings();
+  }
+
+  private async exchange(code: string, verifier: string): Promise<string> {
     const google = this.settings();
     try {
       const response = await fetch(google.tokenUrl, {
@@ -119,8 +142,16 @@ export class GoogleService {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (!response.ok) throw new Error(`Token endpoint answered ${response.status}`);
-      const { id_token: idToken } = z.object({ id_token: z.string() }).parse(await response.json());
+      return z.object({ id_token: z.string() }).parse(await response.json()).id_token;
+    } catch (error) {
+      throw this.rejected(error);
+    }
+  }
 
+  /** Signed by Google, for this application and still current. */
+  private async verified(idToken: string): Promise<JWTPayload> {
+    const google = this.settings();
+    try {
       this.jwks ??= createRemoteJWKSet(new URL(google.jwksUrl), { timeoutDuration: TIMEOUT_MS });
       const { payload } = await jwtVerify(idToken, this.jwks, {
         issuer: google.issuers,
@@ -130,9 +161,27 @@ export class GoogleService {
       });
       return payload;
     } catch (error) {
-      this.logger.warn({ err: error }, 'Google sign-in failed');
+      throw this.rejected(error);
+    }
+  }
+
+  private identityOf(claims: JWTPayload, nonce: string): GoogleIdentity {
+    const email = typeof claims.email === 'string' ? claims.email.toLowerCase() : '';
+    if (claims.nonce !== nonce || !claims.sub || !email || claims.email_verified !== true) {
       throw invalid();
     }
+    // Google only answers for who holds an address today in its own domains. For
+    // any other, an old owner could still have a Google account under it.
+    const domain = email.slice(email.lastIndexOf('@') + 1);
+    const hosted = typeof claims.hd === 'string' && claims.hd.toLowerCase() === domain;
+    if (domain !== 'gmail.com' && domain !== 'googlemail.com' && !hosted) throw invalid();
+    this.logger.debug({ issuer: claims.iss }, 'Google identity verified');
+    return { subject: claims.sub, email };
+  }
+
+  private rejected(error: unknown): AppError {
+    this.logger.warn({ err: error }, 'Google sign-in failed');
+    return invalid();
   }
 
   private settings() {

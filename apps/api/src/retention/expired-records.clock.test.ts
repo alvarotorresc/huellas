@@ -116,6 +116,17 @@ describe('purging what has expired', () => {
     expect(left.map(({ id }) => id).sort()).toEqual(kept.sort());
   });
 
+  it('should delete the numbers for Google once they expire', async () => {
+    const nonce = (expiresAt: Date) =>
+      prisma.googleNonce.create({ data: { hash: randomUUID(), expiresAt } });
+    await nonce(ago(HOUR));
+    const { hash } = await nonce(ahead(HOUR));
+
+    await round();
+
+    expect(await prisma.googleNonce.findMany()).toMatchObject([{ hash }]);
+  });
+
   it('should delete the idempotency keys whose day is over', async () => {
     const key = (expiresAt: Date) =>
       prisma.idempotencyKey.create({

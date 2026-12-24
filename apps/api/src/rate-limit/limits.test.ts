@@ -32,6 +32,7 @@ const WINDOWS: Record<keyof typeof LIMITS, Entry> = {
   wrongCodesWithKnownDevice: own('an address on devices that signed in to it'),
   wrongCodesBeforeWarning: ['an address', ['anybody who types it', 'the link it asks for']],
   googlePerOrigin: ['a connection', [SAME_CONNECTION, 'signing in by email']],
+  googleNoncePerOrigin: ['a connection', [SAME_CONNECTION, 'signing in by email']],
   signupPerOrigin: ['a connection', [SAME_CONNECTION, ELSEWHERE]],
   anonymousSightingPerHour: ['a connection', [SAME_CONNECTION, 'publishing with an account']],
   anonymousSightingPerDay: ['a connection', [SAME_CONNECTION, 'publishing with an account']],

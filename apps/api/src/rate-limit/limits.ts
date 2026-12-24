@@ -69,7 +69,10 @@ export const LIMITS = {
   wrongCodes: rule('code-failed-day', 20, DAY),
   wrongCodesWithKnownDevice: rule('code-failed-day', 25, DAY),
   wrongCodesBeforeWarning: rule('code-warning', 1, DAY),
+  /** Trips to Google on the web and tokens from the app. */
   googlePerOrigin: rule('google-origin', 10, HOUR),
+  /** Numbers asked for before the app goes to Google, which the sheet may abandon. */
+  googleNoncePerOrigin: rule('google-nonce-origin', 20, HOUR),
   signupPerOrigin: rule('signup-origin', 3, DAY),
   anonymousSightingPerHour: rule('sighting-anon-hour', 3, HOUR),
   anonymousSightingPerDay: rule('sighting-anon-day', 5, DAY),
