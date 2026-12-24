@@ -584,6 +584,21 @@ describe('messages', () => {
     expect(notifications.mailer.sent[0]!.replyTo).toBe(people.interest.email);
   });
 
+  it.each(['available', 'reserved'])(
+    'should put no full stop after what an interested person wrote: %s',
+    async (kind) => {
+      const people = await cast();
+      await database.prisma.adoptionInterest.update({
+        where: { id: people.interest.id },
+        data: { message: 'Tengo jardín.' },
+      });
+
+      await send(await CASES[`SHELTER_ADOPTION_INTEREST ${kind}`]!.request(people));
+
+      expect(notifications.mailer.sent[0]!.text).toContain('Tengo jardín.\n');
+    },
+  );
+
   it('should write to the addresses the shelter chose, leaving out any stranger', async () => {
     const people = await cast();
     await database.prisma.shelterMember.create({
