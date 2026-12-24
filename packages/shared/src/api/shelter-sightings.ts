@@ -1,7 +1,7 @@
 // The animals a shelter takes in, published by its members, and what it is told
 // about them. A shelter is reached at its public contact, so none is asked for.
 import { z } from 'zod';
-import { ANIMAL_STATUSES, SPECIES } from '../domain/enums.js';
+import { ANIMAL_STATUSES, SHELTER_CLAIM_STATES, SPECIES } from '../domain/enums.js';
 import { animalShape, checkDescription } from './animals.js';
 import { areaLabel, instant, jsonField, locationInput, optionalText } from './fields.js';
 import { matchExplanationSchema } from './matches.js';
@@ -48,7 +48,20 @@ export const shelterMatchSchema = z.strictObject({
   report: openPublicLostReportSchema,
   score: z.number().int().min(0).max(100).nullable(),
   explanation: matchExplanationSchema.nullable(),
+  /** The shelter said the animal is theirs, or had it confirmed before taking it in. */
   confirmed: z.boolean(),
+  /**
+   * Present once the owner says it is theirs: the shelter accepts or rejects it,
+   * and may change its answer. `matchId` names it in those two routes.
+   */
+  claim: z
+    .strictObject({
+      matchId: z.uuid(),
+      state: z.enum(SHELTER_CLAIM_STATES),
+      /** The owner gave the whole chip number of the animal. */
+      chipMatch: z.boolean(),
+    })
+    .optional(),
 });
 export type ShelterMatch = z.infer<typeof shelterMatchSchema>;
 

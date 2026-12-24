@@ -1,7 +1,12 @@
 // Matches between a sighting and a lost report, as the owner of the report reads
 // and decides them.
 import { z } from 'zod';
-import { CURRENT_LOCATIONS, MATCH_ORIGINS, MATCH_STATUSES } from '../domain/enums.js';
+import {
+  CURRENT_LOCATIONS,
+  MATCH_ORIGINS,
+  MATCH_STATUSES,
+  SHELTER_CLAIM_STATES,
+} from '../domain/enums.js';
 import type { DistanceBand, TimeBand } from '../geo/bands.js';
 import { ATTRIBUTES } from '../matching/constants.js';
 import { contactRequestSchema } from './contact-requests.js';
@@ -43,6 +48,11 @@ export const ownerMatchSchema = z.strictObject({
   blockedByAnotherReport: z.boolean(),
   /** Present while, or after, permission for the contact had to be asked. */
   contactRequest: contactRequestSchema.optional(),
+  /**
+   * The animal is held by a shelter, which has to agree that it is theirs. Until
+   * it does, accepting takes the sighting away from nobody.
+   */
+  shelterClaim: z.strictObject({ state: z.enum(SHELTER_CLAIM_STATES) }).optional(),
 });
 export type OwnerMatch = z.infer<typeof ownerMatchSchema>;
 

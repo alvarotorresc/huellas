@@ -221,7 +221,12 @@ describe('a shelter from beginning to end', () => {
       .send({ status: 'ACCEPTED' })
       .expect(200);
     expect(dataOf<MatchDecisionResult>(decided).contact).toMatchObject({ kind: 'SHELTER' });
-    expect(summary(await world.deliver())).toEqual([`SHELTER_SIGHTING_CONFIRMED → ${INBOXES}`]);
+    expect(summary(await world.deliver())).toEqual([`SHELTER_CLAIM_REQUESTED → ${INBOXES}`]);
+    // The shelter has the dog in front of it, so it answers before handing it over.
+    await lucia
+      .post(`/shelters/${shelterId}/sightings/${taken[1]!.id}/claims/${match!.id}/accept`)
+      .expect(200);
+    expect(summary(await world.deliver())).toContain('SHELTER_CLAIM_ANSWERED → owner');
 
     // Giving the dog back closes the sighting; the owner then closes the report.
     const closed = await lucia

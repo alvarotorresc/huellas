@@ -205,7 +205,7 @@ describe('accepting', () => {
     });
   });
 
-  it('should give what a shelter publishes, with nothing to record or count', async () => {
+  it('should give the public contact of what a shelter publishes, asking it to confirm', async () => {
     const report = await world.report();
     const shelterId = await world.shelter();
     const sighting = await world.sighting({ shelterId });
@@ -221,7 +221,7 @@ describe('accepting', () => {
     expect(result.match.sighting.shelter).toMatchObject({ id: shelterId });
     expect(await revealsOf(sighting)).toEqual([]);
     expect(await world.messages(sighting)).toEqual([
-      { key: 'SHELTER_SIGHTING_CONFIRMED', status: 'PENDING', to: shelterId },
+      { key: 'SHELTER_CLAIM_REQUESTED', status: 'PENDING', to: shelterId },
     ]);
 
     // Undoing it tells nobody that it was undone.

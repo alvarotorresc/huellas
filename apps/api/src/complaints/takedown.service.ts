@@ -13,6 +13,7 @@ import type { MatchingPort } from '../common/ports/matching.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort, NotificationRecipient } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
+import type { LostReport, Sighting } from '../generated/prisma/client.js';
 import type { ContentKind } from './targets.js';
 
 export type RemovableKind = Exclude<ContentKind, 'SHELTER'>;
@@ -26,6 +27,16 @@ export interface Removal {
 const gone = () => new AppError('INVALID_TRANSITION', 409);
 const notFound = () => new AppError('NOT_FOUND', 404);
 const notWithdrawn = () => new AppError('NOT_WITHDRAWN', 409);
+
+/** Whether ending this report is what took the sighting out of sight. */
+function putAwayBy(report: LostReport, matchId: string, sighting: Sighting): boolean {
+  const closedFor =
+    sighting.status === 'ARCHIVED' ||
+    (sighting.status === 'CLOSED' && sighting.closeCause === 'REPORT_CLOSED');
+  if (report.resolvingMatchId === matchId) return closedFor;
+  const ended = report.closedAt ?? report.archivedAt;
+  return sighting.status === 'ARCHIVED' && sighting.archivedAt?.getTime() === ended?.getTime();
+}
 
 @Injectable()
 export class Takedown {
@@ -70,24 +81,26 @@ export class Takedown {
    * A report that was taken down holds nothing: what it had confirmed goes back to
    * everybody, and whoever saw the animal is told before anybody calls them.
    */
-  private async releaseSightings(
-    tx: Tx,
-    lostReportId: string,
-    report: { ownerUserId: string | null; animalId: string },
-  ): Promise<void> {
+  private async releaseSightings(tx: Tx, lostReportId: string, report: LostReport): Promise<void> {
     const matches = await tx.match.findMany({
       where: { lostReportId },
       include: { sighting: { include: { contact: { select: { emailDigest: true } } } } },
       orderBy: { sightingId: 'asc' },
     });
-    for (const { id, status, sightingId, sighting } of matches) {
+    for (const { id, status, holdsSighting, sightingId, sighting } of matches) {
       if (report.ownerUserId) {
         await this.notifications.cancel(
           tx,
           criticalDedupeKey(report.ownerUserId, lostReportId, sightingId),
         );
       }
-      if (status !== 'ACCEPTED' || sighting.status !== 'CONFIRMED') continue;
+      if (status !== 'ACCEPTED' || !holdsSighting || sighting.status !== 'CONFIRMED') {
+        // What closing or archiving the report put away comes back as well.
+        if (putAwayBy(report, id, sighting)) {
+          await this.matches.release(tx, sightingId, report.animalId, { putAway: true });
+        }
+        continue;
+      }
 
       await tx.match.update({ where: { id }, data: { status: 'PENDING' } });
       const { id: decisionId } = await tx.matchDecision.create({
@@ -218,7 +231,9 @@ export class Takedown {
       },
     });
     // The report that had confirmed it may have ended in the meantime.
-    const held = await tx.match.count({ where: { sightingId: id, status: 'ACCEPTED' } });
+    const held = await tx.match.count({
+      where: { sightingId: id, status: 'ACCEPTED', holdsSighting: true },
+    });
     if (previous === 'CONFIRMED' && held === 0) {
       await tx.sighting.update({ where: { id }, data: { status: 'ACTIVE' } });
     }

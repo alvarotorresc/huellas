@@ -2,6 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { canBeBornLinked, hardFilters, scoreMatch, THRESHOLDS } from '@huellas/shared';
 import { AppError } from '../common/app-error.js';
 import type { MatchPort } from '../common/ports/match.port.js';
+import { SHELTER_CUSTODY } from '../common/ports/shelter-custody.port.js';
+import type { ShelterCustody } from '../common/ports/shelter-custody.port.js';
 import { MATCHING_PORT } from '../common/ports/matching.port.js';
 import type { MatchingPort } from '../common/ports/matching.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
@@ -44,12 +46,19 @@ export class MatchRecords implements MatchPort {
   constructor(
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
     @Inject(MATCHING_PORT) private readonly matching: MatchingPort,
+    @Inject(SHELTER_CUSTODY) private readonly custody: ShelterCustody,
   ) {}
 
-  async release(tx: Tx, sightingId: string, reportAnimalId: string): Promise<void> {
+  async release(
+    tx: Tx,
+    sightingId: string,
+    reportAnimalId: string,
+    { putAway = false, byShelter = false } = {},
+  ): Promise<void> {
     const linked = await this.unblock(tx, sightingId);
     const sighting = await tx.sighting.findUniqueOrThrow({ where: { id: sightingId } });
     const takenByAReport =
+      putAway ||
       sighting.status === 'CONFIRMED' ||
       // Put away as found through this report.
       (sighting.status === 'ARCHIVED' && sighting.animalId === reportAnimalId) ||
@@ -61,6 +70,9 @@ export class MatchRecords implements MatchPort {
         sighting.inCustody &&
         !sighting.shelterId &&
         (await tx.sightingContact.count({ where: { sightingId } })) === 0;
+      const before = await this.custody.confirmationUndone(tx, sightingId, reportAnimalId, {
+        byShelter,
+      });
       await tx.sighting.update({
         where: { id: sightingId },
         data: {
@@ -70,8 +82,10 @@ export class MatchRecords implements MatchPort {
           archivedAt: null,
           ...(unreachable && { inCustody: false, currentLocation: null }),
           ...(sighting.animalId === reportAnimalId && { animalId: null }),
+          ...(before !== undefined && { animalId: before }),
         },
       });
+      await this.restoreClaims(tx, sightingId);
     }
     // Whoever was waiting behind gets the sighting back, and hears about it if
     // they never did.
@@ -149,6 +163,27 @@ export class MatchRecords implements MatchPort {
     return blocked.filter(
       (match) => match.statusBeforeBlock === 'PENDING' && match.endorsedBySighterAt !== null,
     );
+  }
+
+  /** Whoever was waiting for a shelter to answer is waiting again, not merely unsure. */
+  private async restoreClaims(tx: Tx, sightingId: string): Promise<void> {
+    const waiting = await tx.match.findMany({
+      where: {
+        sightingId,
+        status: 'UNSURE',
+        lostReport: { status: 'OPEN' },
+        shelterClaim: { status: 'REQUESTED' },
+      },
+      include: WITH_OWNER,
+      orderBy: { id: 'asc' },
+    });
+    for (const match of waiting) {
+      await this.move(tx, match, {
+        status: 'ACCEPTED',
+        statusBeforeBlock: null,
+        holdsSighting: false,
+      });
+    }
   }
 
   async endorse(tx: Tx, sightingId: string, lostReportIds: string[]): Promise<void> {

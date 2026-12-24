@@ -42,7 +42,9 @@ export class ApplyFieldsService {
       async (tx) => {
         const match = await lockOwnMatch(tx, userId, matchId);
         // Before accepting, a sighting only shows the end of its chip number.
-        if (match.status !== 'ACCEPTED') throw new AppError('MATCH_NOT_ACCEPTED', 409);
+        // Nor before a shelter agrees: a claim would be a way of reading what it wrote.
+        const claim = match.sighting.shelterId !== null && !match.holdsSighting;
+        if (match.status !== 'ACCEPTED' || claim) throw new AppError('MATCH_NOT_ACCEPTED', 409);
         if (match.lostReport.status !== 'OPEN') throw new AppError('REPORT_NOT_EDITABLE', 409);
 
         const offered = offeredFields(match.lostReport, match.sighting);

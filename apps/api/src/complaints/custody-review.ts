@@ -106,6 +106,8 @@ export class CustodyReview {
 
   /** The profile the shelter made stays with the shelter, out of the sighting. */
   private async detachProfile(tx: Tx, sightingId: string, shelterId: string): Promise<void> {
+    // Nobody is left to answer what was being asked of the shelter.
+    await tx.shelterClaim.deleteMany({ where: { match: { sightingId } } });
     await tx.sighting.updateMany({
       where: { id: sightingId, animal: { shelterId } },
       data: { animalId: null },

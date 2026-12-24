@@ -181,13 +181,23 @@ describe('from a doorway to a shelter, and then home', () => {
       publicContacts: ['hola@ribera.example', '+34976000111'],
     });
     expect(await world.prisma.contactReveal.count()).toBe(0);
+    // It is a claim: nothing changes until the shelter, which has the dog, agrees.
     expect(summary(await world.deliver())).toEqual([
-      'SHELTER_ANIMAL_RECLAIMED → hola@ribera.example',
-      'SHELTER_SIGHTING_CONFIRMED → hola@ribera.example',
+      'SHELTER_CLAIM_REQUESTED → hola@ribera.example',
     ]);
+    expect((await publicSighting(sighting.sighting.id)).status).toBe('ACTIVE');
+    expect(await panelAnimals()).toMatchObject([{ status: 'AT_SHELTER' }]);
   });
 
-  it('should close the profile the shelter made, leaving one for the dog', async () => {
+  it('should close the profile the shelter made once it agrees, leaving one for the dog', async () => {
+    await pedro
+      .post(`/shelters/${shelterId}/sightings/${sighting.sighting.id}/claims/${matchId}/accept`)
+      .expect(200);
+    expect(summary(await world.deliver())).toEqual([
+      'SHELTER_ANIMAL_RECLAIMED → hola@ribera.example',
+      'SHELTER_CLAIM_ANSWERED → diego',
+    ]);
+
     const [shelterAnimal] = await panelAnimals();
     const stored = await world.prisma.sighting.findUniqueOrThrow({
       where: { id: sighting.sighting.id },

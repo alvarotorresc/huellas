@@ -29,6 +29,7 @@ import { parseInput } from '../common/validation.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Animal, Prisma } from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
+import { assertNoPendingClaim } from '../shelter-sightings/pending-claims.js';
 import { ShelterAccess } from '../shelters/shelter-access.js';
 
 /** As many photos as the profile of a person's animal. */
@@ -117,6 +118,7 @@ export class ShelterAnimalsService {
       if (!status || status === animal.status) return;
       // Offering one taken in goes through `create`, which checks nobody claimed it.
       if (animal.status === 'AT_SHELTER') throw new AppError('INVALID_TRANSITION', 409);
+      if (status === 'ADOPTED') await assertNoPendingClaim(tx, { animalId });
       await this.animals.setStatus(tx, animalId, status, 'MEMBER');
       if (status === 'ADOPTED') await this.closeSightings(tx, animalId);
     });

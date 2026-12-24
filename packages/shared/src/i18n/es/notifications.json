@@ -111,9 +111,33 @@
     "title": "Alguien ha llevado un animal a tu protectora",
     "body": "Revisad la solicitud y aceptadla o rechazadla desde el panel. Si no respondéis, caduca en 7 días."
   },
-  "SHELTER_SIGHTING_CONFIRMED": {
-    "title": "Han reconocido a un animal vuestro",
-    "body": "La persona que busca a {name} dice que es el animal que tenéis. Se pondrá en contacto con vosotros para la entrega."
+  "SHELTER_CLAIM_REQUESTED": {
+    "plain": {
+      "title": "Alguien dice que un animal vuestro es suyo",
+      "body": "La persona que busca a {name} ({code}) dice que es el animal que tenéis. Aceptad o rechazad la solicitud desde el panel. Hasta entonces nada cambia."
+    },
+    "chip": {
+      "title": "Urgente: el chip coincide con un animal vuestro",
+      "body": "La persona que busca a {name} ({code}) ha dado el número de chip entero de un animal que tenéis. Revisad la solicitud cuanto antes y aceptadla o rechazadla desde el panel."
+    },
+    "withdrawn": {
+      "title": "Una confirmación ha quedado sin efecto",
+      "body": "La confirmación de que un animal vuestro es {name} ({code}) ha quedado sin efecto. Revisad su ficha en el panel."
+    }
+  },
+  "SHELTER_CLAIM_ANSWERED": {
+    "accepted": {
+      "title": "{shelter} ha aceptado tu solicitud",
+      "body": "Confirman que el animal que tienen es {name}. Acordad la entrega con su contacto público."
+    },
+    "rejected": {
+      "title": "{shelter} no ha aceptado tu solicitud",
+      "body": "No creen que el animal que tienen sea {name}. Si no lo ves claro, habla con ellos por su contacto público."
+    },
+    "withdrawn": {
+      "title": "{shelter} ha retirado su confirmación",
+      "body": "El aviso ya no figura como {name}. Habla con ellos por su contacto público si no lo esperabas."
+    }
   },
   "SHELTER_REPORT_MATCH": {
     "title": "Anuncios que coinciden con animales vuestros",

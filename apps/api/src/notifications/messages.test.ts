@@ -184,6 +184,24 @@ const withPhoto =
     return request(people);
   };
 
+/** A claim that still waits for the shelter, which is what it is asked about. */
+const claimed =
+  (request: (people: Cast) => QueuedRequest) =>
+  async (people: Cast): Promise<QueuedRequest> => {
+    await database.prisma.match.update({
+      where: { id: people.match.id },
+      data: { status: 'ACCEPTED', holdsSighting: false, shelterClaim: { create: {} } },
+    });
+    return request(people);
+  };
+
+const answered = (variant: string) =>
+  about('owner', 'SHELTER_CLAIM_ANSWERED', 'SIGHTING', (people) => ({
+    variant,
+    lostReportId: people.report.id,
+    shelterId: people.shelter.id,
+  }));
+
 const CASES: Record<string, Case> = {
   LOGIN_CODE: { request: () => signIn('LOGIN_CODE'), says: () => ['123456', 'Tu código'] },
   LOGIN_LINK: {
@@ -334,10 +352,37 @@ const CASES: Record<string, Case> = {
     to: shelterEmail,
     says: () => ['solicitud'],
   },
-  SHELTER_SIGHTING_CONFIRMED: {
-    request: about('shelter', 'SHELTER_SIGHTING_CONFIRMED', 'SIGHTING', pair),
+  'SHELTER_CLAIM_REQUESTED plain': {
+    request: claimed(
+      about('shelter', 'SHELTER_CLAIM_REQUESTED', 'SIGHTING', worded('plain', pair)),
+    ),
     to: shelterEmail,
-    says: () => ['Toby'],
+    says: (people) => ['Toby', `H-${people.code}`, 'Aceptad o rechazad'],
+  },
+  'SHELTER_CLAIM_REQUESTED chip': {
+    request: claimed(about('shelter', 'SHELTER_CLAIM_REQUESTED', 'SIGHTING', worded('chip', pair))),
+    to: shelterEmail,
+    says: () => ['Urgente', 'Toby'],
+  },
+  'SHELTER_CLAIM_REQUESTED withdrawn': {
+    request: about('shelter', 'SHELTER_CLAIM_REQUESTED', 'SIGHTING', worded('withdrawn', pair)),
+    to: shelterEmail,
+    says: () => ['ha quedado sin efecto', 'Toby'],
+  },
+  'SHELTER_CLAIM_ANSWERED accepted': {
+    request: answered('accepted'),
+    to: owner,
+    says: () => ['Refugio Uno ha aceptado', 'Toby'],
+  },
+  'SHELTER_CLAIM_ANSWERED rejected': {
+    request: answered('rejected'),
+    to: owner,
+    says: () => ['no ha aceptado'],
+  },
+  'SHELTER_CLAIM_ANSWERED withdrawn': {
+    request: answered('withdrawn'),
+    to: owner,
+    says: () => ['ha retirado su confirmación'],
   },
   SHELTER_REPORT_MATCH: {
     request: about('shelter', 'SHELTER_REPORT_MATCH', 'SIGHTING'),

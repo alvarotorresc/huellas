@@ -233,7 +233,13 @@ INSERT INTO animal_owners (animal_id, user_id) VALUES (pg_temp.id(111), pg_temp.
     'trg_animals_reclaimed_is_final',
     sql`INSERT INTO animals (id, species, status, shelter_id, updated_at)
   VALUES (pg_temp.id(112), 'DOG', 'RECLAIMED', pg_temp.id(31), now());
-UPDATE animals SET status = 'ADOPTION_AVAILABLE' WHERE id = pg_temp.id(112)`,
+UPDATE animals SET status = 'AT_HOME', shelter_id = NULL WHERE id = pg_temp.id(112)`,
+  );
+  accepts(
+    'a reclaimed animal going back to its shelter',
+    sql`INSERT INTO animals (id, species, status, shelter_id, updated_at)
+  VALUES (pg_temp.id(113), 'DOG', 'RECLAIMED', pg_temp.id(31), now());
+UPDATE animals SET status = 'ADOPTION_AVAILABLE' WHERE id = pg_temp.id(113)`,
   );
   rejects(
     'hard delete of an animal with reports',
@@ -443,6 +449,30 @@ VALUES (pg_temp.id(151), pg_temp.id(41), pg_temp.id(25), 'PROPOSED_BY_SIGHTER', 
     'trg_matches_accept_open_report',
     sql`INSERT INTO matches (id, sighting_id, lost_report_id, origin, status, updated_at)
 VALUES (pg_temp.id(152), pg_temp.id(42), pg_temp.id(24), 'SUGGESTED', 'ACCEPTED', now())`,
+  );
+});
+
+describe('claims of what a shelter holds', () => {
+  accepts(
+    'a claim that waits for its shelter',
+    sql`INSERT INTO matches (id, sighting_id, lost_report_id, origin, status, holds_sighting, updated_at)
+VALUES (pg_temp.id(159), pg_temp.id(44), pg_temp.id(22), 'PROPOSED_BY_OWNER', 'ACCEPTED', false, now());
+INSERT INTO shelter_claims (match_id) VALUES (pg_temp.id(159))`,
+  );
+  rejects(
+    'confirmed without the answer of its shelter',
+    'trg_matches_confirmed_by_shelter',
+    sql`UPDATE matches SET holds_sighting = true WHERE id = pg_temp.id(159)`,
+  );
+  rejects(
+    'answered without a date',
+    'ck_shelter_claims_answered',
+    sql`UPDATE shelter_claims SET status = 'ACCEPTED' WHERE match_id = pg_temp.id(159)`,
+  );
+  accepts(
+    'confirmed once its shelter says yes',
+    sql`UPDATE shelter_claims SET status = 'ACCEPTED', resolved_at = now() WHERE match_id = pg_temp.id(159);
+UPDATE matches SET holds_sighting = true WHERE id = pg_temp.id(159)`,
   );
 });
 

@@ -104,6 +104,13 @@ const animal: Transition<AnimalStatus>[] = [
     'reclaim',
     ['SYSTEM'],
   ),
+  // Only when the confirmation that closed the profile is undone.
+  ...between<AnimalStatus>(
+    ['RECLAIMED'],
+    ['AT_SHELTER', 'ADOPTION_AVAILABLE', 'ADOPTION_RESERVED'],
+    'undo-reclaim',
+    ['SYSTEM'],
+  ),
   ...between<AnimalStatus>(['ADOPTION_AVAILABLE'], ['ADOPTION_RESERVED'], 'reserve', ['MEMBER']),
   ...between<AnimalStatus>(['ADOPTION_RESERVED'], ['ADOPTION_AVAILABLE'], 'unreserve', ['MEMBER']),
   ...between<AnimalStatus>(['ADOPTION_RESERVED'], ['ADOPTED'], 'adopt', ['MEMBER']),

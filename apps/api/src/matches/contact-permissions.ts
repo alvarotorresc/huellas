@@ -185,8 +185,9 @@ export class ContactPermissions {
   }
 
   /**
-   * The sightings whose contact was read or asked for in a day, and those taken
-   * from everybody else with or without one, are limited together.
+   * The sightings whose contact was read or asked for in a day, those taken from
+   * everybody else with or without one, and those claimed from a shelter, are
+   * limited together.
    */
   async assertRoomToday(tx: Tx, viewer: Viewer, matchId: string): Promise<void> {
     const now = new Date();
@@ -205,7 +206,8 @@ export class ContactPermissions {
       where: {
         actorUserId: viewer.userId,
         toStatus: 'ACCEPTED',
-        match: { holdsSighting: true },
+        // Claims of what a shelter holds count, though they take nothing yet.
+        match: { OR: [{ holdsSighting: true }, { sighting: { shelterId: { not: null } } }] },
         decidedAt: { gt: new Date(now.getTime() - 2 * DAY_MS) },
       },
       select: { matchId: true, decidedAt: true },

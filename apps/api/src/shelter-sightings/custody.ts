@@ -7,6 +7,7 @@ import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { ShelterCustody } from '../common/ports/shelter-custody.port.js';
 import type { Tx } from '../common/ports/tx.js';
+import { tellShelter, undoneYes } from '../matches/shelter-claims.js';
 import type { AnimalStatus } from '../generated/prisma/client.js';
 
 /** In the shelter's hands: taken in or offered, and not handed to anybody yet. */
@@ -23,21 +24,79 @@ export class ShelterCustodyService implements ShelterCustody {
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
   ) {}
 
-  async ownerAppeared(tx: Tx, sightingId: string, ownerAnimalId: string): Promise<boolean> {
-    const sighting = await tx.sighting.findUniqueOrThrow({
-      where: { id: sightingId },
-      select: { shelterId: true, animal: { select: { id: true, shelterId: true, status: true } } },
+  async ownerConfirmed(tx: Tx, matchId: string, ownerAnimalId: string): Promise<void> {
+    const { sighting } = await tx.match.findUniqueOrThrow({
+      where: { id: matchId },
+      select: {
+        sighting: {
+          select: {
+            id: true,
+            shelterId: true,
+            animal: { select: { id: true, shelterId: true, status: true } },
+          },
+        },
+      },
     });
-    const { shelterId, animal } = sighting;
-    if (!shelterId || !animal || animal.id === ownerAnimalId) return false;
-    if (animal.shelterId !== shelterId || !HELD.includes(animal.status)) return false;
+    const { id: sightingId, shelterId, animal } = sighting;
+    const held =
+      animal !== null &&
+      animal.id !== ownerAnimalId &&
+      animal.shelterId === shelterId &&
+      HELD.includes(animal.status);
 
+    await tx.shelterClaim.update({
+      where: { matchId },
+      data: {
+        restoreAnimalId: animal?.id ?? null,
+        restoreAnimalStatus: held ? animal.status : null,
+      },
+    });
+    // From now on the sighting is known to be of the animal of the owner.
+    await tx.sighting.update({
+      where: { id: sightingId },
+      data: {
+        status: 'CONFIRMED',
+        animalId: held ? ownerAnimalId : (animal?.id ?? ownerAnimalId),
+      },
+    });
+    if (!held) return;
     await this.animals.setStatus(tx, animal.id, 'RECLAIMED', 'SYSTEM');
     await this.notifications.notify(tx, {
       key: 'SHELTER_ANIMAL_RECLAIMED',
-      recipient: { shelterId },
+      recipient: { shelterId: shelterId! },
       entity: { type: 'ANIMAL', id: animal.id },
+      occurrence: `${Date.now()}`,
     });
-    return true;
+  }
+
+  async confirmationUndone(
+    tx: Tx,
+    sightingId: string,
+    ownerAnimalId: string,
+    { byShelter = false } = {},
+  ): Promise<string | null | undefined> {
+    const claim = await tx.shelterClaim.findFirst({
+      where: { status: 'ACCEPTED', match: { sightingId, lostReport: { animalId: ownerAnimalId } } },
+      include: {
+        restoreAnimal: true,
+        match: { select: { lostReportId: true, sighting: { select: { shelterId: true } } } },
+      },
+    });
+    if (!claim) return undefined;
+
+    const { restoreAnimal: animal, restoreAnimalStatus: before } = claim;
+    if (before && animal?.status === 'RECLAIMED' && !animal.anonymizedAt) {
+      // A listing taken down meanwhile is not offered again.
+      const offered = before !== 'AT_SHELTER' && animal.withdrawnAt === null;
+      await this.animals.setStatus(tx, animal.id, offered ? before : 'AT_SHELTER', 'SYSTEM');
+    }
+    const { shelterId } = claim.match.sighting;
+    if (!byShelter && shelterId) {
+      const { matchId, match, resolvedAt } = claim;
+      const subject = { matchId, shelterId, sightingId, lostReportId: match.lostReportId };
+      await tellShelter(tx, this.notifications, subject, 'withdrawn', undoneYes(resolvedAt!));
+    }
+    await tx.shelterClaim.delete({ where: { matchId: claim.matchId } });
+    return claim.restoreAnimalId;
   }
 }

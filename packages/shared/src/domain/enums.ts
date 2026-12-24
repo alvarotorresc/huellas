@@ -156,6 +156,10 @@ export type TransferKind = (typeof TRANSFER_KINDS)[number];
 export const TRANSFER_STATUSES = ['REQUESTED', 'ACCEPTED', 'REJECTED', 'EXPIRED'] as const;
 export type TransferStatus = (typeof TRANSFER_STATUSES)[number];
 
+/** Where "it is mine" stands about an animal that a shelter holds. */
+export const SHELTER_CLAIM_STATES = ['REQUESTED', 'ACCEPTED', 'REJECTED'] as const;
+export type ShelterClaimState = (typeof SHELTER_CLAIM_STATES)[number];
+
 export const INTEREST_STATUSES = ['SENT'] as const;
 export type InterestStatus = (typeof INTEREST_STATUSES)[number];
 
@@ -183,7 +187,7 @@ export const NOTIFICATION_KEYS = [
   'ZONE_QUIET_DIGEST',
   'SHELTER_MEMBER_INVITE',
   'TRANSFER_REQUESTED',
-  'SHELTER_SIGHTING_CONFIRMED',
+  'SHELTER_CLAIM_REQUESTED',
   'SHELTER_REPORT_MATCH',
   'SHELTER_ANIMAL_RECLAIMED',
   'SHELTER_ADOPTION_INTEREST',
@@ -194,6 +198,7 @@ export const NOTIFICATION_KEYS = [
   'CONTENT_REMOVED',
   'CONTACT_PERMISSION_REQUESTED',
   'CONTACT_PERMISSION_GRANTED',
+  'SHELTER_CLAIM_ANSWERED',
 ] as const;
 export type NotificationKey = (typeof NOTIFICATION_KEYS)[number];
 

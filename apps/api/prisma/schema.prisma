@@ -248,7 +248,7 @@ enum NotificationKey {
   ZONE_QUIET_DIGEST
   SHELTER_MEMBER_INVITE
   TRANSFER_REQUESTED
-  SHELTER_SIGHTING_CONFIRMED
+  SHELTER_CLAIM_REQUESTED
   SHELTER_REPORT_MATCH
   SHELTER_ANIMAL_RECLAIMED
   SHELTER_ADOPTION_INTEREST
@@ -259,6 +259,7 @@ enum NotificationKey {
   CONTENT_REMOVED
   CONTACT_PERMISSION_REQUESTED
   CONTACT_PERMISSION_GRANTED
+  SHELTER_CLAIM_ANSWERED
 }
 
 enum NotificationChannel {
@@ -302,6 +303,12 @@ enum ComplaintReason {
   OTHER
   DAILY_LIMIT_EXCEEDED
   CONTACT_LIMIT_EXCEEDED
+}
+
+enum ShelterClaimStatus {
+  REQUESTED
+  ACCEPTED
+  REJECTED
 }
 
 enum ContactRequestStatus {
@@ -368,6 +375,7 @@ model User {
   reveals           ContactReveal[]
   contactRequests   ContactRequest[]
   matchDecisions    MatchDecision[]
+  answeredClaims    ShelterClaim[]
   secondFactor      AdminSecondFactor?
   zoneAlerts        ZoneAlert[]
 
@@ -489,6 +497,7 @@ model Animal {
   interests  AdoptionInterest[]
   complaints Complaint[]
   shortCode  ShortCode?
+  claims     ShelterClaim[]
 
   @@index([shelterId, status])
   @@map("animals")
@@ -709,6 +718,7 @@ model Match {
   reveals        ContactReveal[]
   contactRequest ContactRequest?
   resolvedBy     LostReport?     @relation("ResolvingMatch")
+  shelterClaim   ShelterClaim?
 
   @@unique([sightingId, lostReportId])
   @@index([lostReportId, status])
@@ -795,6 +805,24 @@ model ContactRequest {
   @@index([requesterDigest, createdAt])
   @@index([createdAt])
   @@map("contact_requests")
+}
+
+// "It is mine" about an animal that a shelter holds, which only the shelter can
+// confirm. A no is kept with the pair.
+model ShelterClaim {
+  matchId          String             @id @map("match_id") @db.Uuid
+  match            Match              @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  status           ShelterClaimStatus @default(REQUESTED)
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt       DateTime?          @map("resolved_at") @db.Timestamptz(3)
+  resolvedByUserId String?            @map("resolved_by_user_id") @db.Uuid
+  resolvedBy       User?              @relation(fields: [resolvedByUserId], references: [id], onDelete: SetNull)
+  // How the sighting and the profile of the shelter were before it said yes.
+  restoreAnimalId     String?       @map("restore_animal_id") @db.Uuid
+  restoreAnimal       Animal?       @relation(fields: [restoreAnimalId], references: [id], onDelete: SetNull)
+  restoreAnimalStatus AnimalStatus? @map("restore_animal_status")
+
+  @@map("shelter_claims")
 }
 
 // ---------------------------------------------------------------- Shelter

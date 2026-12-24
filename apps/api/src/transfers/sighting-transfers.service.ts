@@ -39,7 +39,11 @@ const FOR_SHELTER = {
     include: {
       ...PUBLIC_SIGHTING,
       matches: {
-        where: { status: 'ACCEPTED' },
+        // Confirmed, or asked of the shelter and not turned down.
+        where: {
+          status: 'ACCEPTED',
+          OR: [{ shelterClaim: null }, { shelterClaim: { status: { not: 'REJECTED' } } }],
+        },
         select: { lostReport: { select: { name: true, shortCode: true, anonymizedAt: true } } },
       },
     },

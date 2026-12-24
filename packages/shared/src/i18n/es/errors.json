@@ -70,6 +70,8 @@
   "TRANSFER_RESOLVED": "Este traspaso ya está resuelto.",
   "TRANSFER_CODE_INVALID": "El código no sirve. Pide uno nuevo a la protectora.",
   "FINDER_CAN_REQUEST": "Quien publicó el aviso puede pedir el traspaso: espera su solicitud.",
+  "CLAIM_PENDING": "Hay una solicitud sin responder sobre este animal. Aceptadla o rechazadla antes.",
+  "CLAIM_WITHDRAWN": "Esa persona ya no dice que el animal sea suyo.",
   "SIGHTING_NOT_OWNED": "Este aviso no es de tu protectora.",
   "INVALID_TRANSITION": "Ese cambio no se puede hacer desde el estado actual.",
   "ANIMAL_NOT_ADOPTED": "Antes hay que marcar el animal como adoptado.",

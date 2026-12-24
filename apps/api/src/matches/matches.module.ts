@@ -14,6 +14,7 @@ import { MatchesController } from './matches.controller.js';
 import { OwnerMatches } from './owner-matches.service.js';
 import { OwnerProposals } from './owner-proposals.service.js';
 import { RevealService } from './reveal.service.js';
+import { ShelterClaims } from './shelter-claims.js';
 
 // Global: whoever needs MatchPort and RevealPort injects the port without importing this module.
 @Global()
@@ -27,6 +28,7 @@ import { RevealService } from './reveal.service.js';
     OwnerMatches,
     OwnerProposals,
     DecisionsService,
+    ShelterClaims,
     ApplyFieldsService,
     ContactLinks,
     ContactPermissions,

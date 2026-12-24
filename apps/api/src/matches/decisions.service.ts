@@ -11,8 +11,6 @@ import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
 import type { GeoQueries } from '../common/ports/geo-queries.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
-import { SHELTER_CUSTODY } from '../common/ports/shelter-custody.port.js';
-import type { ShelterCustody } from '../common/ports/shelter-custody.port.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
@@ -27,6 +25,7 @@ import { logDecision, MatchRecords } from './match-records.service.js';
 import { OwnerMatches } from './owner-matches.service.js';
 import { offeredFields } from './offered-fields.js';
 import { RevealService } from './reveal.service.js';
+import { ShelterClaims } from './shelter-claims.js';
 
 type Decision = MatchDecisionInput['status'];
 
@@ -55,7 +54,8 @@ function assertDecidable({ status, lostReport, sighting }: MatchInContext, decis
  * takes the sighting away from every other report and shows its contact, unless
  * whoever left it has to be asked first: then nothing changes until they say yes.
  * When its author could never find out, it only shows the contact to this owner
- * and the sighting stays as it was.
+ * and the sighting stays as it was. About an animal a shelter holds, accepting is
+ * a claim that the shelter answers: nothing changes until it does.
  */
 @Injectable()
 export class DecisionsService {
@@ -66,10 +66,10 @@ export class DecisionsService {
     private readonly matches: OwnerMatches,
     private readonly permissions: ContactPermissions,
     private readonly links: ContactLinks,
+    private readonly claims: ShelterClaims,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
     @Inject(GEO_QUERIES) private readonly geo: GeoQueries,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
-    @Inject(SHELTER_CUSTODY) private readonly custody: ShelterCustody,
   ) {}
 
   decide(userId: string, matchId: string, decision: Decision): Promise<MatchDecisionResult> {
@@ -81,13 +81,16 @@ export class DecisionsService {
           if (decision === 'ACCEPTED' && !(await this.mayRead(tx, userId, match))) {
             return { match: await this.matches.one(userId, matchId, tx) };
           }
-          const holds = decision === 'ACCEPTED' && (await this.permissions.canBeTold(tx, match));
+          const claimed = match.sighting.shelterId !== null;
+          const holds =
+            !claimed && decision === 'ACCEPTED' && (await this.permissions.canBeTold(tx, match));
           // Repeating a decision changes nothing and writes to nobody, unless
           // whoever could not be told about it can be now.
           if (decision !== match.status || (holds && !match.holdsSighting)) {
             if (decision === 'ACCEPTED') {
-              if (holds) await this.assertRoomToday(tx, userId, matchId);
-              await this.accept(tx, userId, match, holds);
+              if (holds || claimed) await this.assertRoomToday(tx, userId, matchId);
+              if (claimed) await this.claim(tx, userId, match);
+              else await this.accept(tx, userId, match, holds);
             } else if (match.status === 'ACCEPTED') {
               await this.revert(tx, userId, match, decision);
             } else await this.change(tx, userId, match, decision);
@@ -141,6 +144,23 @@ export class DecisionsService {
     await this.permissions.assertRoomToday(tx, viewer, matchId);
   }
 
+  /** Says it is theirs and takes nothing: the shelter that has the animal answers. */
+  private async claim(tx: Tx, userId: string, match: MatchInContext): Promise<void> {
+    const { id, sightingId, lostReportId } = match;
+    await this.assertAcceptsToday(tx, id);
+    await tx.match.update({ where: { id }, data: { status: 'ACCEPTED', holdsSighting: false } });
+    await logDecision(tx, match, 'ACCEPTED', userId);
+    await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });
+    await this.claims.open(tx, userId, match);
+  }
+
+  private async assertAcceptsToday(tx: Tx, matchId: string): Promise<void> {
+    const earlier = await tx.matchDecision.count({
+      where: { matchId, toStatus: 'ACCEPTED', decidedAt: { gt: new Date(Date.now() - DAY_MS) } },
+    });
+    if (earlier >= ACCEPTS_PER_MATCH_PER_DAY) throw new AppError('TOO_MANY_REQUESTS', 429);
+  }
+
   /** The match first, then everything else: the order the database expects. */
   private async accept(
     tx: Tx,
@@ -149,14 +169,7 @@ export class DecisionsService {
     holds: boolean,
   ): Promise<void> {
     const { id, sightingId, lostReportId, lostReport, sighting } = match;
-    const earlier = await tx.matchDecision.count({
-      where: {
-        matchId: id,
-        toStatus: 'ACCEPTED',
-        decidedAt: { gt: new Date(Date.now() - DAY_MS) },
-      },
-    });
-    if (earlier >= ACCEPTS_PER_MATCH_PER_DAY) throw new AppError('TOO_MANY_REQUESTS', 429);
+    await this.assertAcceptsToday(tx, id);
 
     await tx.match.update({ where: { id }, data: { status: 'ACCEPTED', holdsSighting: holds } });
     // A question still waiting for its answer has been overtaken.
@@ -169,31 +182,21 @@ export class DecisionsService {
       return;
     }
     await this.records.block(tx, sightingId, id);
-    // A shelter that had made a profile of its own for the animal closes it.
-    const reclaimed =
-      sighting.shelterId !== null &&
-      (await this.custody.ownerAppeared(tx, sightingId, lostReport.animalId));
     await tx.sighting.update({
       where: { id: sightingId },
       // From now on the sighting is known to be of this animal.
-      data: {
-        status: 'CONFIRMED',
-        animalId: reclaimed ? lostReport.animalId : (sighting.animalId ?? lostReport.animalId),
-      },
+      data: { status: 'CONFIRMED', animalId: sighting.animalId ?? lostReport.animalId },
     });
     await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });
 
-    // A shelter is told at its addresses; a person, at the contact they left or,
-    // without one, at their account.
+    // At the contact they left or, without one, at their account.
     await this.notifications.notify(tx, {
-      key: sighting.shelterId ? 'SHELTER_SIGHTING_CONFIRMED' : 'SIGHTING_CONFIRMED',
-      recipient: sighting.shelterId
-        ? { shelterId: sighting.shelterId }
-        : await this.authorOf(tx, match),
+      key: 'SIGHTING_CONFIRMED',
+      recipient: await this.authorOf(tx, match),
       entity: { type: 'SIGHTING', id: sightingId },
       occurrence: decision.id,
       // Whoever saw the animal can take it back from the message.
-      params: { lostReportId, ...(!sighting.shelterId && { token: this.links.token(id) }) },
+      params: { lostReportId, token: this.links.token(id) },
     });
   }
 
@@ -206,6 +209,7 @@ export class DecisionsService {
     const { id, sightingId, lostReportId, lostReport, sighting } = match;
     await tx.match.update({ where: { id }, data: { status: decision, holdsSighting: true } });
     const logged = await logDecision(tx, match, decision, userId);
+    await this.claims.withdraw(tx, match);
     // One that never held the sighting has nothing to give back nor to take back.
     if (match.holdsSighting) await this.records.release(tx, sightingId, lostReport.animalId);
     if (match.holdsSighting && !sighting.shelterId) {
@@ -235,14 +239,16 @@ export class DecisionsService {
   private async afterAccepting(tx: Tx, userId: string, match: MatchInContext) {
     const contact = await this.reveals.reveal(tx, match.id, userId);
     const empty = contact.kind === 'PERSON' && !contact.phone && !contact.email;
-    const suggestedFields = offeredFields(match.lostReport, match.sighting);
+    // Until a shelter agrees, the sighting is not known to be of their animal.
+    const claimed = match.sighting.shelterId !== null;
+    const suggestedFields = claimed ? [] : offeredFields(match.lostReport, match.sighting);
 
     return {
       // A sighting without contact has nothing to show.
       ...(!empty && { contact }),
       similar: await this.similarTo(tx, userId, match),
       ...(suggestedFields.length > 0 && { suggestedFields }),
-      suggestClose: match.sighting.inCustody,
+      suggestClose: !claimed && match.sighting.inCustody,
     };
   }
 

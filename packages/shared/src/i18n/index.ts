@@ -99,6 +99,8 @@ export interface Message {
 /** Notifications worded differently depending on what happened or who reads. */
 interface MessageVariants {
   REPORT_REMINDER: 'first' | 'second';
+  SHELTER_CLAIM_REQUESTED: 'plain' | 'chip' | 'withdrawn';
+  SHELTER_CLAIM_ANSWERED: 'accepted' | 'rejected' | 'withdrawn';
   REPORT_CLOSED_THANKS: 'found' | 'other';
   TRANSFER_RESOLVED: 'accepted' | 'rejected' | 'expired';
   ZONE_NEW_SIGHTING: 'seen' | 'inCustody';

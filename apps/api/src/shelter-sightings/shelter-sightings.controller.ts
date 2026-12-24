@@ -25,6 +25,8 @@ import type { SessionUser } from '../common/ports/session.port.js';
 import { CurrentUser, SignedIn } from '../common/session.js';
 import { Respond, ZodPipe } from '../common/validation.js';
 import { idempotencyKey } from '../idempotency/index.js';
+import { ShelterClaimAnswers } from './claims.service.js';
+import type { Answering, ClaimAnswer } from './claims.service.js';
 import { ShelterPanelService } from './panel.service.js';
 import { PublishShelterSightingService } from './publish.service.js';
 
@@ -37,6 +39,7 @@ export class ShelterSightingsController {
   constructor(
     private readonly publishing: PublishShelterSightingService,
     private readonly panel: ShelterPanelService,
+    private readonly claims: ShelterClaimAnswers,
   ) {}
 
   @Post()
@@ -88,5 +91,36 @@ export class ShelterSightingsController {
     @Param('sightingId', id) sightingId: string,
   ): Promise<ShelterSighting> {
     return this.panel.close(user.userId, shelterId, sightingId);
+  }
+
+  /** The owner who says it is theirs is right. */
+  @Post(':sightingId/claims/:matchId/accept')
+  @HttpCode(200)
+  @Respond(shelterSightingSchema)
+  accept(
+    @CurrentUser() user: SessionUser,
+    @Param('id', id) shelterId: string,
+    @Param('sightingId', id) sightingId: string,
+    @Param('matchId', id) matchId: string,
+  ): Promise<ShelterSighting> {
+    return this.answer({ userId: user.userId, shelterId, sightingId, matchId }, 'ACCEPTED');
+  }
+
+  /** They are not, or were not after all. */
+  @Post(':sightingId/claims/:matchId/reject')
+  @HttpCode(200)
+  @Respond(shelterSightingSchema)
+  reject(
+    @CurrentUser() user: SessionUser,
+    @Param('id', id) shelterId: string,
+    @Param('sightingId', id) sightingId: string,
+    @Param('matchId', id) matchId: string,
+  ): Promise<ShelterSighting> {
+    return this.answer({ userId: user.userId, shelterId, sightingId, matchId }, 'REJECTED');
+  }
+
+  private async answer(answering: Answering, answer: ClaimAnswer): Promise<ShelterSighting> {
+    await this.claims.answer(answering, answer);
+    return this.panel.one(answering.userId, answering.shelterId, answering.sightingId);
   }
 }

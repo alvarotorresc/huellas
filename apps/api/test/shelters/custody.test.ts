@@ -111,15 +111,20 @@ describe('a dog claimed before it reaches the shelter', () => {
     undoToken = /#(c\.[\w.-]+)/.exec(mails.find((mail) => mail.to === 'vera')!.text)![1]!;
   });
 
-  it('should pass without a second profile, and tell the owner where it is now', async () => {
+  it('should become a claim the shelter answers, and tell the owner where it is now', async () => {
     const profiles = await world.prisma.animal.count();
     const accepted = await accept(await handIn(finder, found));
 
     expect(accepted.confirmedBy).toMatchObject([{ reportName: 'Nala' }]);
-    expect(await world.prisma.animal.count()).toBe(profiles);
+    // The shelter has its own profile of the dog until it agrees whose it is.
+    expect(await world.prisma.animal.count()).toBe(profiles + 1);
+    expect((await matchOf(owner, report.id, found.sighting.id)).shelterClaim).toEqual({
+      state: 'REQUESTED',
+    });
     const mails = await world.deliver();
     expect(summary(mails)).toEqual([
       'ANIMAL_NOW_AT_SHELTER → carlos',
+      'SHELTER_CLAIM_REQUESTED → hola@ribera.example',
       'TRANSFER_REQUESTED → hola@ribera.example',
       'TRANSFER_RESOLVED → vera',
     ]);

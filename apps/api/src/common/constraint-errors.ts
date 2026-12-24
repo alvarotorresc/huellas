@@ -104,6 +104,9 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   trg_matches_accept_open_report: { status: 409, code: 'REPORT_NOT_OPEN' },
   trg_matches_blocked_while_accepted: { status: 409, code: 'MATCH_BLOCKED' },
   trg_matches_closed_is_final: { status: 409, code: 'MATCH_CLOSED' },
+  // The service asks the shelter first: reaching the database is a defect.
+  trg_matches_confirmed_by_shelter: null,
+  ck_shelter_claims_answered: null,
   trg_matches_not_own: { status: 409, code: 'OWN_SIGHTING' },
   trg_matches_pair_immutable: null,
   trg_matches_same_species: { status: 409, code: 'SPECIES_MISMATCH' },

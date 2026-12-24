@@ -49,6 +49,7 @@ export function toOwnerMatch(match: MatchInContext, storage: PhotoStorage): Owne
     sighting: toPublicSighting(match.sighting, storage),
     blockedByAnotherReport: match.status === 'BLOCKED',
     ...(contactRequest && { contactRequest }),
+    ...(match.shelterClaim && { shelterClaim: { state: match.shelterClaim.status } }),
   };
 }
 

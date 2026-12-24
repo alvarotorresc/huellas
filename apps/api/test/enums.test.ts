@@ -35,6 +35,7 @@ const mirrors: Record<keyof typeof database, readonly string[]> = {
   ReportStatus: shared.REPORT_STATUSES,
   RevealViewer: shared.REVEAL_VIEWERS,
   Sex: shared.SEXES,
+  ShelterClaimStatus: shared.SHELTER_CLAIM_STATES,
   ShelterKind: shared.SHELTER_KINDS,
   ShelterStatus: shared.SHELTER_STATUSES,
   SightingCloseCause: shared.SIGHTING_CLOSE_CAUSES,

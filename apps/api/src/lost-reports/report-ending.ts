@@ -73,13 +73,15 @@ export class ReportEnding {
     const resolving = reason === 'FOUND' ? resolvingMatchId : undefined;
     const thanked = new Set<string>();
     const released: string[] = [];
+    // What is put away with the report carries its moment, to be told apart later.
+    const now = new Date();
 
     for (const match of matches) {
       const { sighting } = match;
       const live = keepsSightingAlive(match);
       const ending = endingOf(match, match.id === resolving);
       if (ending === 'RELEASE') released.push(sighting.id);
-      else await this.end(tx, sighting.id, ending);
+      else await this.end(tx, sighting.id, ending, now);
       // Whoever only got a suggestion from the system never spoke about this animal,
       // and what moderation withdrew gets no thanks.
       if (live && sighting.status !== 'WITHDRAWN') {
@@ -100,7 +102,7 @@ export class ReportEnding {
       where: { id: report.id },
       data: {
         status: 'CLOSED',
-        closedAt: new Date(),
+        closedAt: now,
         closeReason: reason,
         matchingPendingAt: null,
       },
@@ -113,11 +115,16 @@ export class ReportEnding {
     await this.releaseAnimal(tx, report.animalId, reason, actor);
   }
 
-  private async end(tx: Tx, sightingId: string, ending: Exclude<Ending, 'RELEASE'>): Promise<void> {
+  private async end(
+    tx: Tx,
+    sightingId: string,
+    ending: Exclude<Ending, 'RELEASE'>,
+    now: Date,
+  ): Promise<void> {
     if (ending === 'KEEP') return;
     await tx.sighting.update({
       where: { id: sightingId },
-      data: { status: 'ARCHIVED', archivedAt: new Date() },
+      data: { status: 'ARCHIVED', archivedAt: now },
     });
   }
 

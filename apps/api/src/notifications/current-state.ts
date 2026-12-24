@@ -46,6 +46,7 @@ export async function isOutdated(tx: Tx, row: Notification): Promise<boolean> {
     if (report.renewedAt && report.renewedAt > createdAt) return true;
     return key === 'REPORT_REMINDER' && report.status !== 'OPEN';
   }
+  if (key === 'SHELTER_CLAIM_REQUESTED') return claimTakenBack(tx, row);
   if (key !== 'CUSTODY_CHECK') return false;
   const sighting = await tx.sighting.findUnique({ where: { id: entityId! } });
   return (
@@ -53,4 +54,17 @@ export async function isOutdated(tx: Tx, row: Notification): Promise<boolean> {
     sighting.shelterId !== null ||
     sighting.expiryAnchorAt > createdAt
   );
+}
+
+/** A claim somebody no longer makes, or already answered, asks the shelter nothing. */
+async function claimTakenBack(tx: Tx, { entityId, params }: Notification): Promise<boolean> {
+  const { lostReportId, variant } = params as { lostReportId: string; variant: string };
+  if (variant === 'withdrawn') return false;
+  const waiting = await tx.shelterClaim.count({
+    where: {
+      status: 'REQUESTED',
+      match: { sightingId: entityId!, lostReportId, status: 'ACCEPTED' },
+    },
+  });
+  return waiting === 0;
 }

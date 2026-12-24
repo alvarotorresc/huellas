@@ -14,21 +14,36 @@ import { openPublicReport, PUBLIC_REPORT } from '../common/views/public-report.j
 import { PUBLIC_SIGHTING, toPublicSighting } from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { sameChip } from '../matches/shelter-claims.js';
 import { explanationOf } from '../matching/match-alerts.js';
 import { ShelterAccess } from '../shelters/shelter-access.js';
 import { HELD } from './custody.js';
+import { assertNoPendingClaim } from './pending-claims.js';
 
 const WITH_MATCHES = {
   ...PUBLIC_SIGHTING,
   matches: {
     // What an owner turned down, or was closed, is no business of the shelter.
     where: { status: { in: ['PENDING', 'UNSURE', 'ACCEPTED'] }, lostReport: { status: 'OPEN' } },
-    include: { lostReport: { include: PUBLIC_REPORT } },
+    include: { lostReport: { include: PUBLIC_REPORT }, shelterClaim: true },
     orderBy: [{ score: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
   },
 } as const satisfies Prisma.SightingInclude;
 
 type Row = Prisma.SightingGetPayload<{ include: typeof WITH_MATCHES }>;
+
+/**
+ * A claim waiting for an answer comes first, and among those the one that gave
+ * the whole chip number; then everything else, in the order it came.
+ */
+function rank(sighting: Row, match: Row['matches'][number]): number {
+  const waiting = match.status === 'ACCEPTED' && match.shelterClaim?.status === 'REQUESTED';
+  if (!waiting) return 2;
+  return sameChip(match.lostReport, sighting) ? 0 : 1;
+}
+
+const urgency = (sighting: Row) =>
+  Math.min(2, ...sighting.matches.map((match) => rank(sighting, match)));
 
 @Injectable()
 export class ShelterPanelService {
@@ -40,7 +55,7 @@ export class ShelterPanelService {
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
 
-  /** Newest first. */
+  /** Those somebody is waiting for an answer about, then the newest first. */
   async list(userId: string, shelterId: string, withMatches: boolean): Promise<ShelterSighting[]> {
     await this.access.operatingMember(this.prisma, userId, shelterId);
     const sightings = await this.prisma.sighting.findMany({
@@ -48,7 +63,9 @@ export class ShelterPanelService {
       include: WITH_MATCHES,
       orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
     });
-    return sightings.map((sighting) => this.view(sighting, withMatches));
+    return sightings
+      .sort((a, b) => urgency(a) - urgency(b))
+      .map((sighting) => this.view(sighting, withMatches));
   }
 
   async one(userId: string, shelterId: string, sightingId: string): Promise<ShelterSighting> {
@@ -78,6 +95,7 @@ export class ShelterPanelService {
       if (sighting.status === 'CLOSED') return;
       if (sighting.status === 'WITHDRAWN') throw new AppError('CONTENT_WITHDRAWN', 409);
       if (sighting.status === 'ARCHIVED') throw new AppError('SIGHTING_NOT_EDITABLE', 409);
+      await assertNoPendingClaim(tx, { id: sightingId });
 
       await tx.sighting.update({
         where: { id: sightingId },
@@ -117,11 +135,15 @@ export class ShelterPanelService {
       ...toPublicSighting(sighting, this.storage),
       publishedAt: sighting.publishedAt.toISOString(),
       animal: held ? { id: animal.id, status: animal.status } : null,
-      ...(withMatches && { matches: sighting.matches.map((match) => this.match(match)) }),
+      ...(withMatches && {
+        matches: [...sighting.matches]
+          .sort((a, b) => rank(sighting, a) - rank(sighting, b))
+          .map((match) => this.match(sighting, match)),
+      }),
     };
   }
 
-  private match(match: Row['matches'][number]): ShelterMatch {
+  private match(sighting: Row, match: Row['matches'][number]): ShelterMatch {
     const stored = explanationOf(match);
     let explanation: ShelterMatch['explanation'] = null;
     if (stored) {
@@ -132,7 +154,14 @@ export class ShelterPanelService {
       report: openPublicReport(match.lostReport, this.storage),
       score: match.score,
       explanation,
-      confirmed: match.status === 'ACCEPTED',
+      confirmed: match.status === 'ACCEPTED' && match.holdsSighting,
+      ...(match.shelterClaim && {
+        claim: {
+          matchId: match.id,
+          state: match.shelterClaim.status,
+          chipMatch: sameChip(match.lostReport, sighting),
+        },
+      }),
     };
   }
 }
