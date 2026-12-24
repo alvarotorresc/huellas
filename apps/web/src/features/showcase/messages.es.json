@@ -116,7 +116,7 @@
     "failTitle": "El anuncio no ha salido",
     "failBody": "La conexión se ha cortado mientras subía la foto. No has perdido nada: está todo guardado.",
     "unsent": "Sin publicar",
-    "draft": "Foto, señas y zona guardadas en este móvil."
+    "draft": "Foto, señas y zona guardadas en este dispositivo."
   },
   "blocks": {
     "question": "¿Cómo se le reconoce?",
