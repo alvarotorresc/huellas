@@ -213,7 +213,7 @@ function decode(body: string, encoding: string): string {
 }
 
 /** Just enough of an `.eml` file: the address, the subject and the plain text. */
-function parseMail(raw: string) {
+export function parseMail(raw: string) {
   const header = (from: string, name: string) =>
     new RegExp(`^${name}: (.*(?:\\r?\\n[ \\t].*)*)`, 'im').exec(from)?.[1] ?? '';
   const subject = header(raw, 'Subject')
@@ -223,8 +223,10 @@ function parseMail(raw: string) {
         ? decode(text, 'base64')
         : decode(text.replaceAll('_', ' '), 'quoted-printable'),
     );
+  // A line cut by the encoding ends in `=`: what follows is no boundary, even if a
+  // token happens to go on with two dashes.
   const part =
-    raw.split(/\r?\n--/).find((piece) => /Content-Type: text\/plain/i.test(piece)) ?? raw;
+    raw.split(/(?<!=\r?)\r?\n--/).find((piece) => /Content-Type: text\/plain/i.test(piece)) ?? raw;
   const body = part.slice(part.search(/\r?\n\r?\n/)).trim();
   return {
     to: header(raw, 'To').trim(),
