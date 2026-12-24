@@ -70,7 +70,6 @@ export class GoogleController {
     @Query() query: unknown,
     @Res() response: Response,
   ): Promise<void> {
-    response.clearCookie(FLOW_COOKIE, COOKIE);
     response.setHeader('Cache-Control', 'no-store');
     let path: string;
     try {
@@ -83,10 +82,13 @@ export class GoogleController {
   }
 
   private async complete(request: Request, response: Response, query: unknown): Promise<string> {
-    await this.limiter.enforce(request, this.limiter.forOrigin(request, LIMITS.googlePerOrigin));
+    // Any page can send a browser here. Nothing is counted nor forgotten until
+    // what it brings is the flow this browser started.
     const { state, code } = parseInput(googleCallback, query);
     const cookies = request.cookies as Record<string, string> | undefined;
     const flow = this.google.resume(cookies?.[FLOW_COOKIE], state);
+    response.clearCookie(FLOW_COOKIE, COOKIE);
+    await this.limiter.enforce(request, this.limiter.forOrigin(request, LIMITS.googlePerOrigin));
     // No code means the person said no on Google's screen.
     if (!code) return flow.returnTo;
 

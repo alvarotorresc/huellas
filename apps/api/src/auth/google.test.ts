@@ -5,6 +5,7 @@ import { createHarness, WEB_URL } from './testing/app.js';
 import type { Client, Harness } from './testing/app.js';
 import { startFakeGoogle } from './testing/fake-google.js';
 import type { FakeGoogle, Grant } from './testing/fake-google.js';
+import { LIMITS } from '../rate-limit/index.js';
 
 const gmail = () => `person-${randomUUID()}@gmail.com`;
 
@@ -185,6 +186,27 @@ describe('sign in with Google', { timeout: 30_000 }, () => {
     });
     expect(response.headers.location).toContain('authError=INVALID_GOOGLE_TOKEN');
     expect(await userOf(email)).toBeNull();
+  });
+
+  it('should not let another page use up the tries, nor the flow under way', async () => {
+    const email = gmail();
+    const client = harness.client();
+    const { params, cookie } = await press(client);
+    // What a page of somebody else can make the browser load, again and again.
+    for (let index = 0; index < LIMITS.googlePerOrigin.limit + 2; index += 1) {
+      const forged = await callback(client, cookie, { state: 'forged', code: 'any' });
+      expect(forged.headers.location).toContain('authError=INVALID_GOOGLE_TOKEN');
+      expect(forged.headers['set-cookie']).toBeUndefined();
+    }
+    const code = google.grant({
+      challenge: params.get('code_challenge')!,
+      claims: { nonce: params.get('nonce'), sub: email, email, email_verified: true },
+    });
+
+    const response = await callback(client, cookie, { state: params.get('state')!, code });
+
+    expect(response.headers.location).not.toContain('authError');
+    expect(await userOf(email)).not.toBeNull();
   });
 
   it('should not take a tampered flow', async () => {
