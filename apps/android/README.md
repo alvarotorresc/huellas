@@ -6,8 +6,9 @@ the camera and the photo picker, App Links, the session sealed by the Keystore, 
 an offline notice. The web side of it is in [`../web/src/native`](../web/src/native).
 
 The name, the identifier, the domain and the code prefix come from
-[`app-config.ts`](../../packages/shared/src/app-config.ts). The only drawing to replace once there is
-a logo is [`ic_mark.xml`](android/app/src/main/res/drawable/ic_mark.xml).
+[`app-config.ts`](../../packages/shared/src/app-config.ts). The brand is three drawings in
+[`res/drawable`](android/app/src/main/res/drawable): the cat of the launcher icon and the splash
+screen, the same in one ink, and the mark of the notifications. See [BRAND.md](../../BRAND.md).
 
 ## Build
 
