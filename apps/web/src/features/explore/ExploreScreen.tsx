@@ -218,7 +218,8 @@ export function ExploreScreen() {
   const count = listed.hasMore
     ? t('countMore', { count: cards.length })
     : t('count', { count: cards.length });
-  const title = !listed.cards ? t('searching') : count;
+  // A list that could not be read says nothing about what is in the area.
+  const title = listed.error ? t('title') : !listed.cards ? t('searching') : count;
 
   const narrowing = (
     <div className={styles.more}>
@@ -319,7 +320,7 @@ export function ExploreScreen() {
       <h1 className="visually-hidden">{t('title')}</h1>
       {!online && <OfflineBanner />}
       <p className="visually-hidden" role="status">
-        {listed.cards && !listed.loading ? count : ''}
+        {listed.cards && !listed.loading && !listed.error ? count : ''}
       </p>
       {wide ? (
         <div className={styles.split}>
@@ -354,7 +355,12 @@ export function ExploreScreen() {
             <p role="alert" className={styles.problem}>
               {locationProblem}
             </p>
-            <FiltersDialog active={active} result={title} onClear={clearFilters}>
+            <FiltersDialog
+              active={active}
+              // It follows a colon.
+              result={title.charAt(0).toLowerCase() + title.slice(1)}
+              onClear={clearFilters}
+            >
               {filters}
               {narrowing}
             </FiltersDialog>

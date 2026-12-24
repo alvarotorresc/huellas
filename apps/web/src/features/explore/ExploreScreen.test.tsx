@@ -103,7 +103,7 @@ describe('the map and the list', () => {
     await waitFor(() => expect(calls.of(LIST).at(-1)!.query.get('type')).toBeNull());
     await press('Quitar los filtros');
     await waitFor(() => expect(calls.of(LIST).at(-1)!.query.get('since')).toBeNull());
-    await press(/^Ver: /);
+    await press(/^Ver: \d|^Ver: [a-záéíóúñ]/);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('button', { name: 'Filtros' })).toBeTruthy();
   });
@@ -261,6 +261,7 @@ describe('the map and the list', () => {
     renderWithTexts(<ExploreScreen />);
 
     expect(await screen.findByText('No hemos podido cargar la lista')).toBeTruthy();
+    expect(screen.queryByText('Nada en esta zona')).toBeNull();
     setOnline(false);
     expect(await screen.findByText('Sin conexión.')).toBeTruthy();
     await press('Volver a intentarlo');
