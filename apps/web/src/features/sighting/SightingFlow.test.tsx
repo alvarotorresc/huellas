@@ -88,6 +88,10 @@ describe('telling that an animal was seen', () => {
 
     await press('Seguir');
     expect(screen.getByText(/Falta decir dónde/)).toBeTruthy();
+    // With no place there is no map in the way: it is asked for.
+    expect(screen.queryByRole('group', { name: 'Mapa para marcar dónde lo viste' })).toBeNull();
+    await press('Marcarlo en el mapa');
+    expect(screen.queryByRole('button', { name: 'Marcarlo en el mapa' })).toBeNull();
     await press('fly there');
     await press('point from far away');
     await press('Seguir');
@@ -101,6 +105,19 @@ describe('telling that an animal was seen', () => {
     await press('Seguir');
     expect(await heading('¿Tienes una foto?')).toBeTruthy();
     expect(loadDraft()?.location).toMatchObject({ source: 'ADDRESS', lat: 37.39 });
+  });
+
+  it('should show the map once there is a place', async () => {
+    renderWithTexts(<SightingFlow />);
+    await userEvent.click(screen.getByRole('radio', { name: 'Gato' }));
+    await press(/No, lo he visto suelto/);
+    expect(screen.queryByRole('group', { name: 'Mapa para marcar dónde lo viste' })).toBeNull();
+
+    await press('Aquí: usar mi ubicación');
+
+    expect(
+      await screen.findByRole('group', { name: 'Mapa para marcar dónde lo viste' }),
+    ).toBeTruthy();
   });
 
   it('should take a chosen address and a typed moment', async () => {

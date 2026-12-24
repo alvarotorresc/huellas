@@ -2,15 +2,16 @@
 
 // Where and when: the map under its circle, the three ways of saying the place
 // and a few words for the moment.
-import { MapPin } from '@phosphor-icons/react/dist/ssr';
+import { MapPin, MapTrifold } from '@phosphor-icons/react/dist/ssr';
 import { distanceMeters } from '@huellas/shared';
 import type { LatLng } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { momentOf } from '../../drafts/payload';
 import type { SightingDraft, TimeChoice } from '../../drafts/sighting-draft';
 import { rememberedArea } from '../../geo/remembered';
+import { Button } from '../../ui/Button';
 import { ChipGroup } from '../../ui/ChipGroup';
 import { MapView } from '../../ui/map/MapView';
 import type { MapFocus } from '../../ui/map/MapView';
@@ -79,7 +80,17 @@ export function PlaceFields({
   const [area] = useState(rememberedArea);
   const [focus, setFocus] = useState<MapFocus>();
   const [searching, setSearching] = useState(!value.location);
+  /** Asked for, to mark a place by hand before there is one. */
+  const [byHand, setByHand] = useState(false);
+  const mapRef = useRef<HTMLDivElement>(null);
   const { location, timeChoice, occurredAt } = value;
+  // A map of the whole country says nothing: none is drawn until there is a place.
+  const mapShown = Boolean(location) || byHand;
+
+  // It opens above the button that asked for it.
+  useEffect(() => {
+    if (byHand) mapRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [byHand]);
   // The latest moment the field offers: when the step was opened.
   const [latest] = useState(() => toLocalInput(new Date().toISOString()));
 
@@ -104,15 +115,17 @@ export function PlaceFields({
 
   return (
     <>
-      <div className={styles.picker}>
-        <MapView
-          label={mapLabel}
-          center={location ?? area ?? SPAIN}
-          zoom={location ? 14 : area ? 13 : 5}
-          focus={focus}
-          onPick={picked}
-        />
-      </div>
+      {mapShown && (
+        <div ref={mapRef} className={styles.picker}>
+          <MapView
+            label={mapLabel}
+            center={location ?? area ?? SPAIN}
+            zoom={location ? 14 : area ? 13 : 5}
+            focus={focus}
+            onPick={picked}
+          />
+        </div>
+      )}
       <div className={styles.body}>
         <div className={styles.where}>
           <p className={styles.chosen} role="status">
@@ -141,10 +154,19 @@ export function PlaceFields({
                 choose({ lat, lng, label, areaLabel, source: 'ADDRESS' })
               }
             />
+            {!mapShown && (
+              <Button
+                variant="text"
+                icon={<MapTrifold weight="bold" aria-hidden="true" />}
+                onClick={() => setByHand(true)}
+              >
+                {t('byHand')}
+              </Button>
+            )}
           </>
         )}
         {/* One instruction about the map, the one that fits what there is. */}
-        <p className={styles.hint}>{t(location ? 'adjustMap' : 'moveMap')}</p>
+        {mapShown && <p className={styles.hint}>{t(location ? 'adjustMap' : 'moveMap')}</p>}
         <p className={styles.hint}>{note}</p>
         <ChipGroup
           className={styles.row}
