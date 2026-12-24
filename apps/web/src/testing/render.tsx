@@ -2,9 +2,13 @@ import { render } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement, ReactNode } from 'react';
 import { vi } from 'vitest';
-import messages from '../../messages/es.json';
+import texts from '../../messages/es.json';
+import reading from '../../messages/es.reading.json';
 import type { Feedback } from '../platform/feedback';
 import { FeedbackProvider } from '../platform/FeedbackContext';
+
+/** Every text of the web, as the server has them. */
+export const messages = { ...texts, ...reading };
 
 /** A feedback that only remembers what it was asked. */
 export const fakeFeedback = () => ({ play: vi.fn(), vibrate: vi.fn() }) satisfies Feedback;

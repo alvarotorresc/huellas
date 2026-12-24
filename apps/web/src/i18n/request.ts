@@ -6,9 +6,13 @@ import { getRequestConfig } from 'next-intl/server';
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;
   const locale = isLocale(requested) ? requested : DEFAULT_LOCALE;
-  const messages = (await import(`../../messages/${locale}.json`)) as {
-    default: typeof import('../../messages/es.json');
-  };
+  const [messages, reading] = (await Promise.all([
+    import(`../../messages/${locale}.json`),
+    import(`../../messages/${locale}.reading.json`),
+  ])) as [
+    { default: typeof import('../../messages/es.json') },
+    { default: typeof import('../../messages/es.reading.json') },
+  ];
 
-  return { locale, messages: messages.default };
+  return { locale, messages: { ...messages.default, ...reading.default } };
 });
