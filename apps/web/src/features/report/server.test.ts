@@ -156,6 +156,7 @@ describe('the picture of the preview', () => {
     const response = await previewImage('H-7K2QX');
 
     expect(response.headers.get('content-type')).toBe('image/jpeg');
+    expect(response.headers.get('cache-control')).toBe('no-store');
     const metadata = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
     expect(metadata).toMatchObject({ format: 'jpeg', width: 600, height: 600 });
   });

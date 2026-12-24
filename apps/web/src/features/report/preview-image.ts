@@ -32,7 +32,8 @@ export async function previewImage(segment: string): Promise<Response> {
   const image = report?.state === 'OPEN' ? await jpegOf(report.photos) : null;
   if (!image) return new Response(null, { status: 404 });
 
+  // Nobody may keep it: a photo that is taken down has to stop being served now.
   return new Response(new Uint8Array(image), {
-    headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600' },
+    headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' },
   });
 }
