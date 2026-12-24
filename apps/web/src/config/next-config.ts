@@ -63,7 +63,10 @@ export function nextConfig(
     redirects: () =>
       Promise.resolve([{ source: '/', destination: `/${DEFAULT_LOCALE}`, permanent: false }]),
     rewrites: () =>
-      Promise.resolve([{ source: SHORT_LINK, destination: `/${DEFAULT_LOCALE}/:code` }]),
+      Promise.resolve([
+        { source: SHORT_LINK, destination: `/${DEFAULT_LOCALE}/:code` },
+        { source: `${SHORT_LINK}/poster`, destination: `/${DEFAULT_LOCALE}/:code/poster` },
+      ]),
     headers: () =>
       Promise.resolve([
         {
