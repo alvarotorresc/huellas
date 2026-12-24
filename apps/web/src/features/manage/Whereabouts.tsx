@@ -17,12 +17,17 @@ interface Props {
   onSave: (changes: UpdateSighting) => Promise<void>;
 }
 
-const valueOf = ({ exactLocation, locationSource, areaLabel, occurredAt }: AuthorSighting) => ({
+const valueOf = (
+  { exactLocation, locationSource, areaLabel, occurredAt }: AuthorSighting,
+  unnamed: string,
+) => ({
   location: exactLocation
     ? {
         ...exactLocation,
         source: locationSource ?? ('ADDRESS' as const),
-        ...(areaLabel && { areaLabel, label: areaLabel }),
+        // Said as what it is: not where the phone is now.
+        label: areaLabel ?? unnamed,
+        ...(areaLabel && { areaLabel }),
       }
     : undefined,
   timeChoice: 'other' as const,
@@ -48,7 +53,7 @@ export function movedTo(
 export function Whereabouts({ sighting, busy, onSave }: Props) {
   const t = useTranslations('manage');
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState<PlaceValue>(() => valueOf(sighting));
+  const [value, setValue] = useState<PlaceValue>(() => valueOf(sighting, t('published')));
   const [tried, setTried] = useState(false);
   const problem = tried ? placeProblem(value) : null;
 
@@ -58,7 +63,7 @@ export function Whereabouts({ sighting, busy, onSave }: Props) {
         variant="secondary"
         icon={<MapPin weight="bold" aria-hidden="true" />}
         onClick={() => {
-          setValue(valueOf(sighting));
+          setValue(valueOf(sighting, t('published')));
           setOpen(true);
         }}
       >

@@ -85,6 +85,18 @@
   text-decoration: none;
 }
 
+/* Six places in two rows on a phone, each name on one line. */
+@media (max-width: 420px) {
+  .menu {
+    padding-inline: var(--space-2);
+  }
+
+  .menu a {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+}
+
 .menu a[aria-current] {
   background: var(--color-action);
   color: var(--color-on-action);

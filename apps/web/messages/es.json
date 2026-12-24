@@ -538,7 +538,8 @@
       "time": "Falta decir cuándo.",
       "date": "Pon el día y la hora.",
       "future": "Esa hora todavía no ha llegado."
-    }
+    },
+    "published": "El sitio que publicaste"
   },
   "errors": {
     "OFFLINE": "Sin conexión.",
@@ -1083,7 +1084,7 @@
     "closeExplain": "Dejará de salir en el mapa. No se puede deshacer.",
     "closeConfirm": "Sí, cerrarlo",
     "cancel": "Cancelar",
-    "ownersLead": "Anuncios que se parecen a un recogido vuestro. Decide cada familia.",
+    "ownersLead": "Anuncios que se parecen a un recogido vuestro. Si una familia dice que es suyo, contestáis vosotros.",
     "noOwners": "Ningún anuncio se parece a vuestros recogidos ahora mismo.",
     "takenWhen": "Recogido {when}",
     "lostWhen": "Se perdió {when}",

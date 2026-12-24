@@ -81,7 +81,8 @@ function Gauge({
     <div className={styles.gauge}>
       <span>
         {label}: {t('switches.used', { used: amount(gauge.used), of: amount(gauge.capacity) })} (
-        {gauge.percent} %)
+        {gauge.percent}
+        {'\u00a0'}%)
       </span>
       <meter min={0} max={100} high={80} optimum={0} value={gauge.percent} aria-label={label} />
     </div>

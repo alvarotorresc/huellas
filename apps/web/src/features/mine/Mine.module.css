@@ -1,5 +1,7 @@
 .body {
   display: grid;
+  /* A long number must not widen the column past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-4);
   width: 100%;
@@ -227,6 +229,7 @@
 
 .reach {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding-bottom: var(--space-5);
   border-bottom: 1px solid var(--color-line);
@@ -263,6 +266,8 @@
 /* Why a sighting does not fit, before the owner adds it anyway. */
 .misfit {
   display: grid;
+  justify-self: stretch;
+  width: 100%;
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-card);

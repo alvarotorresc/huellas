@@ -45,16 +45,17 @@
 }
 
 .menu {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-1);
 }
 
 .menu a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   min-height: 48px;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-1);
   border-radius: var(--radius-control);
   color: inherit;
   font: var(--type-data);
@@ -169,6 +170,17 @@
   height: 18px;
 }
 
+/* Five places: one row where there is room for them. */
+@media (min-width: 600px) {
+  .menu {
+    display: flex;
+  }
+
+  .menu a {
+    padding: 0 var(--space-3);
+  }
+}
+
 .muted {
   color: var(--color-text-muted);
   font: var(--type-small);
@@ -272,7 +284,7 @@
 .contact {
   display: grid;
   gap: var(--space-2);
-  font: var(--type-section);
+  font: var(--type-button);
 }
 
 .done:empty,
