@@ -8,9 +8,10 @@ import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QUOTAS, LIMITS } from '../../src/rate-limit/index.js';
 import { DISK_PROBE } from '../../src/system-flags/spend.config.js';
+import { publishSeen, seen } from '../admin/kit.js';
 import { createWorld, dataOf, errorOf, minutesFromNow, picture } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
-import { administrator, foundShelter } from '../shelters/kit.js';
+import { administrator, foundShelter, takenIn } from '../shelters/kit.js';
 
 let world: World;
 /** The other stories are about their own limits, not about what a fuller disk gives up. */
@@ -62,6 +63,10 @@ const pace = () => {
 };
 
 const signed = (name: string) => world.person(`${name}-${randomUUID().slice(0, 6)}`).signUp();
+
+/** There is only one, and more than one story needs it. */
+let admin: Promise<Person> | undefined;
+const theAdmin = () => (admin ??= administrator(world));
 
 function newAnimal(person: Person, path = '/animals', body: object = { species: 'DOG' }) {
   pace();
@@ -189,9 +194,96 @@ describe('one account on its own', () => {
   }, 180_000);
 });
 
+describe('the photos of what an account saw', () => {
+  const quota = QUOTAS.picturesPerAccount;
+  /** A small total, so that it is reached in three requests. */
+  beforeAll(() => {
+    Reflect.set(QUOTAS, 'picturesPerAccount', 2);
+  });
+  afterAll(() => {
+    Reflect.set(QUOTAS, 'picturesPerAccount', quota);
+  });
+
+  const withPhoto = async (person: Person, key: string = randomUUID()) => {
+    pace();
+    return person
+      .post('/sightings')
+      .set('Idempotency-Key', key)
+      .field('data', JSON.stringify(seen(person)))
+      .attach('photo', await picture(), 'photo.jpg');
+  };
+  const putPhoto = async (person: Person, sightingId: string) => {
+    pace();
+    return person.put(`/sightings/${sightingId}/photo`).attach('photo', await picture(), 'p.jpg');
+  };
+
+  /** An account whose two pictures are those of two sightings. */
+  async function full(name: string) {
+    const person = await signed(name);
+    const first = await publishSeen(person);
+    await publishSeen(person);
+    return { person, sightingId: first.sighting.id };
+  }
+
+  it('count in its total, and it can always tell without one', async () => {
+    aDay();
+    const { person } = await full('walker');
+    const before = await world.prisma.sighting.count();
+
+    const key = randomUUID();
+    const refused = await withPhoto(person, key);
+    expect([refused.status, errorOf(refused).code]).toEqual([409, 'PHOTO_LIMIT_REACHED']);
+    expect(await world.prisma.sighting.count()).toBe(before);
+
+    // The same request without its photo, under the same key.
+    await person
+      .post('/sightings')
+      .set('Idempotency-Key', key)
+      .field('data', JSON.stringify(seen(person)))
+      .expect(201);
+
+    const { id } = dataOf<AnimalDto>(await newAnimal(person).expect(201));
+    const added = await newPhoto(person, `/animals/${id}/photos`, await picture());
+    expect([added.status, errorOf(added).code]).toEqual([409, 'PHOTO_LIMIT_REACHED']);
+  });
+
+  it('can be replaced when full, and not added to one that had none', async () => {
+    aDay();
+    const { person, sightingId } = await full('keeper');
+    const bare = dataOf<{ sighting: { id: string } }>(
+      await person.report(seen(person)).then((response) => response),
+    ).sighting.id;
+
+    await putPhoto(person, sightingId).then((response) => expect(response.status).toBe(200));
+    const added = await putPhoto(person, bare);
+    expect([added.status, errorOf(added).code]).toEqual([409, 'PHOTO_LIMIT_REACHED']);
+
+    await person.delete(`/sightings/${sightingId}/photo`).expect(204);
+    await putPhoto(person, bare).then((response) => expect(response.status).toBe(200));
+  });
+
+  it('are not counted for a member when the shelter published them', async () => {
+    aDay();
+    const admin = await theAdmin();
+    const member = await signed('volunteer');
+    const { shelterId } = await foundShelter(world, admin, member);
+    await takenIn(member, shelterId);
+    await takenIn(member, shelterId);
+
+    expect((await withPhoto(member)).status).toBe(201);
+  });
+
+  it('are not counted for whoever has no account', async () => {
+    aDay();
+    const passerby = world.person('passerby');
+
+    for (let n = 0; n < 3; n += 1) await publishSeen(passerby);
+  });
+});
+
 describe('a shelter the day it arrives', () => {
   it('records eighty animals with their photos', async () => {
-    const admin = await administrator(world);
+    const admin = await theAdmin();
     const member = await signed('refuge');
     const { shelterId } = await foundShelter(world, admin, member);
     const animals = `/shelters/${shelterId}/animals`;

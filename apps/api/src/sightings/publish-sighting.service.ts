@@ -34,6 +34,7 @@ import type { Tx } from '../common/ports/tx.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import { openPublicReport, PUBLIC_REPORT } from '../common/views/public-report.js';
+import { StorageAllowance } from '../common/storage-allowance.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Sighting } from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
@@ -95,6 +96,7 @@ export class PublishSightingService {
     private readonly captcha: CaptchaService,
     private readonly limits: RateLimitService,
     private readonly photos: SightingPhotos,
+    private readonly storageAllowance: StorageAllowance,
     private readonly authored: AuthorSightings,
     private readonly magicLinks: MagicLinksService,
     private readonly tokens: SightingTokens,
@@ -163,7 +165,7 @@ export class PublishSightingService {
    * spent of the daily or hourly allowance.
    */
   private async admit(
-    { userId, request, data }: Publication,
+    { userId, request, data, upload }: Publication,
     flight: string,
     asked: string,
   ): Promise<bigint[]> {
@@ -172,6 +174,8 @@ export class PublishSightingService {
       throw new AppError('OUTSIDE_ACTIVE_COUNTRY', 400);
     }
     if (userId) {
+      // Only the photo is refused: the same sighting without it always goes.
+      if (upload) await this.storageAllowance.assertRoomForPhoto(this.prisma, { userId });
       return takeAllowance(this.limits, this.logger, request, [
         { rule: LIMITS.sightingPerAccount, subject: userId },
       ]);

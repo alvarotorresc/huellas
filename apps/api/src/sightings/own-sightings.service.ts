@@ -25,6 +25,7 @@ import type { MatchingPort } from '../common/ports/matching.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
+import { StorageAllowance } from '../common/storage-allowance.js';
 import { parseInput } from '../common/validation.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { AuthorSightings } from './author-sightings.js';
@@ -79,6 +80,7 @@ export class OwnSightingsService {
     private readonly prisma: PrismaService,
     private readonly authored: AuthorSightings,
     private readonly photos: SightingPhotos,
+    private readonly allowance: StorageAllowance,
     private readonly magicLinks: MagicLinksService,
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
     @Inject(GEO_QUERIES) private readonly geo: GeoQueries,
@@ -232,6 +234,11 @@ export class OwnSightingsService {
       await this.prisma.$transaction(async (tx) => {
         const sighting = await this.lock(tx, sightingId);
         assertEditable(sighting.status);
+        // A replacement takes no more room, so a full account can still change it.
+        const { authorUserId: userId, shelterId, photos } = sighting;
+        if (userId && !shelterId && photos.length === 0) {
+          await this.allowance.assertRoomForPhoto(tx, { userId });
+        }
         unused.push(...(await this.photos.attach(tx, sightingId, photo)));
         await this.tellOwners(tx, sighting);
       });

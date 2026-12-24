@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { StorageAllowance } from '../common/storage-allowance.js';
 import { AuthorSightings } from './author-sightings.js';
 import { AuthorController } from './author.controller.js';
 import { CustodyQuestionClock } from './custody-question.clock.js';
@@ -23,6 +24,7 @@ import { SightingsController } from './sightings.controller.js';
     SightingAccess,
     SightingPhotos,
     SightingTokens,
+    StorageAllowance,
     SightingsErasureStep,
     SeenExpiryClock,
     CustodyQuestionClock,

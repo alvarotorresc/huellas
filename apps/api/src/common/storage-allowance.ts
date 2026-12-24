@@ -74,6 +74,8 @@ export class StorageAllowance {
           OR: [
             { animal: { owners: { some: { userId: holder.userId } } } },
             { lostReport: { ownerUserId: holder.userId } },
+            // What a shelter publishes is not the member's own.
+            { sighting: { authorUserId: holder.userId, shelterId: null } },
           ],
         }
       : { animal: { shelterId: holder.shelterId } };
