@@ -14,6 +14,8 @@ export interface SecretStore {
   remove: (name: string) => void;
   /** A store that has to be read first says when it can be asked. */
   ready?: Promise<void>;
+  /** Whether a secret that is not there may still be kept, unread. */
+  unread?: (name: string) => boolean;
 }
 
 let secrets: SecretStore = { read: readStored, write: writeStored, remove: removeStored };
@@ -23,6 +25,9 @@ export function keepSecretsIn(store: SecretStore): void {
 }
 
 export const credentialsReady = (): Promise<void> => secrets.ready ?? Promise.resolve();
+
+/** The session may be there without this page having it: nothing can be said about it. */
+export const sessionUnread = (): boolean => secrets.unread?.(TOKEN) ?? false;
 
 export function credentialHeaders(): [string, string][] {
   if (typeof window === 'undefined') return [];

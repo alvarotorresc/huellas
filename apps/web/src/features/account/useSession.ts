@@ -4,7 +4,7 @@ import type { Me } from '@huellas/shared';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { fetchMe, logout } from '../../api/account';
 
-import { forgetToken, SESSION_ENDED } from '../../api/credentials';
+import { credentialsReady, forgetToken, SESSION_ENDED, sessionUnread } from '../../api/credentials';
 import { readStored, removeStored, writeStored } from '../../api/storage';
 import { clearLoss } from '../../drafts/loss-draft';
 import { clearDraft } from '../../drafts/sighting-draft';
@@ -55,6 +55,8 @@ export async function checkSession(): Promise<void> {
 
 function subscribe(changed: () => void): () => void {
   listeners.add(changed);
+  // Whether the phone handed the session over is known once it has been read.
+  void credentialsReady().then(changed);
   window.addEventListener('storage', changed);
   // Coming back from the mail application: the link may have signed in elsewhere.
   document.addEventListener('visibilitychange', changed);
@@ -75,7 +77,8 @@ export interface Session {
 export function useSession(): Session | null | undefined {
   const mark = useSyncExternalStore(
     subscribe,
-    () => readStored(MARK),
+    // Signed out for this visit if the phone never handed the session over.
+    () => (sessionUnread() ? null : readStored(MARK)),
     () => undefined,
   );
   const session = useMemo(

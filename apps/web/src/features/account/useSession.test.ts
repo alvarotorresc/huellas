@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sessionEnded } from '../../api/credentials';
+import { fetchMe } from '../../api/account';
+import { keepSecretsIn, sessionEnded } from '../../api/credentials';
 import { emptyLoss, loadLoss, saveLoss } from '../../drafts/loss-draft';
 import { loadDraft, saveDraft } from '../../drafts/sighting-draft';
 import { fakeApi } from '../../testing/fake-api';
@@ -54,5 +55,46 @@ describe('leaving an account', () => {
     expect(result.current).toBeNull();
     expect(loadLoss()?.phone).toBe('+34611000000');
     expect(loadDraft()?.phone).toBe('+34622000000');
+  });
+});
+
+describe('a session that the phone has not handed over', () => {
+  const unread = { read: () => null, write: () => true, remove: vi.fn(), unread: () => true };
+
+  afterEach(() => {
+    keepSecretsIn({ read: () => null, write: () => true, remove: () => undefined });
+  });
+
+  it('should show as signed out as soon as it is given up', async () => {
+    let unanswered = false;
+    let giveUp = () => undefined as void;
+    const ready = new Promise<void>((resolve) => (giveUp = resolve));
+    keepSecretsIn({ ...unread, ready, unread: () => unanswered });
+    fakeApi({ 'GET /api/v1/me': { status: 401, error: 'UNAUTHORIZED' } });
+    signedIn({ email: 'marta@example.test' });
+    const { result } = renderHook(() => useSession());
+    expect(result.current).toEqual({ email: 'marta@example.test' });
+
+    await act(async () => {
+      unanswered = true;
+      giveUp();
+      await ready;
+    });
+
+    expect(result.current).toBeNull();
+  });
+
+  it('should show as signed out without ending it', async () => {
+    fakeApi({ 'GET /api/v1/me': { status: 401, error: 'UNAUTHORIZED' } });
+    keepSecretsIn(unread);
+    signedIn({ email: 'marta@example.test' });
+    const { result } = renderHook(() => useSession());
+
+    await expect(fetchMe()).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+
+    expect(result.current).toBeNull();
+    expect(unread.remove).not.toHaveBeenCalled();
+    // The mark stays, so that the next opening finds the person signed in.
+    expect(Object.values(localStorage).join()).toContain('marta@example.test');
   });
 });

@@ -4,7 +4,7 @@ import { SIGHTING_TOKEN_HEADER } from '@huellas/shared';
 import type { CursorMeta, ErrorCode, FieldError } from '@huellas/shared';
 import { z } from 'zod';
 import { API_URL } from './config';
-import { credentialHeaders, credentialsReady, sessionEnded } from './credentials';
+import { credentialHeaders, credentialsReady, sessionEnded, sessionUnread } from './credentials';
 import { deviceId } from './device';
 import { parseTolerant } from './tolerant';
 
@@ -106,6 +106,8 @@ async function attempt<Schema extends z.ZodType>(
 ): Promise<Answer<z.output<Schema>>> {
   const { method = 'GET', body, schema, signal, cache } = options;
   await credentialsReady();
+  // Asked now: a session read while the request travels was not shown by it.
+  const unshown = sessionUnread();
   const timeout = AbortSignal.timeout(
     options.timeoutMs ?? (method === 'GET' ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS),
   );
@@ -141,7 +143,8 @@ async function attempt<Schema extends z.ZodType>(
       );
     }
     const { code, details } = parsed.data.error;
-    if (code === 'UNAUTHORIZED') sessionEnded();
+    // A session that was not shown has not ended: ending it would erase it.
+    if (code === 'UNAUTHORIZED' && !unshown) sessionEnded();
     throw new ApiError(code as ErrorCode, response.status, details);
   }
 

@@ -4,6 +4,7 @@ import { googleNonceSchema, signInSchema } from '@huellas/shared';
 import type { SignIn } from '@huellas/shared';
 import { deviceInfo } from '../api/account';
 import { request } from '../api/client';
+import { inTime, PERSON } from './answer';
 import type { GoogleSignInPlugin } from './plugins';
 
 /** `null` when the person closes the sheet. */
@@ -15,7 +16,7 @@ export async function signInWithGoogle(
     method: 'POST',
     schema: googleNonceSchema,
   });
-  const { idToken } = await google.signIn({ clientId, nonce: data.nonce });
+  const { idToken } = await inTime(() => google.signIn({ clientId, nonce: data.nonce }), PERSON);
   if (!idToken) return null;
   const answer = await request('/api/v1/auth/google/token', {
     method: 'POST',
