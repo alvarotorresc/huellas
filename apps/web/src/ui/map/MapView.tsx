@@ -1,6 +1,5 @@
 'use client';
 
-import 'maplibre-gl/dist/maplibre-gl.css';
 import { Cat, Dog, ArrowsOutSimple, HouseLine, Minus, Plus } from '@phosphor-icons/react/dist/ssr';
 import type { LatLng } from '@levy/shared';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
@@ -312,7 +311,7 @@ export function MapView({
     void (async () => {
       try {
         // Loaded only where there is a map: it is the heaviest part of the app.
-        const maplibre = await import('maplibre-gl');
+        const maplibre = await import('./library');
         if (cancelled) return;
         maplibre.setWorkerUrl(
           new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href,
