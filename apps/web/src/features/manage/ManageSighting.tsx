@@ -17,6 +17,7 @@ import { ErrorState, LoadingList } from '../../ui/States';
 import { forgetPending, loadPending, requestedHere } from '../account/pending';
 import { SignIn } from '../account/SignIn';
 import { signedIn } from '../account/useSession';
+import { Waitlist } from '../account/Waitlist';
 import { AdoptionLinkScreen } from '../adoption-link/AdoptionLinkScreen';
 import { useWhen } from '../animal/describe';
 import { FinderScreen } from '../finder/FinderScreen';
@@ -37,7 +38,7 @@ import styles from './Manage.module.css';
 type State =
   | { phase: 'opening' }
   | { phase: 'ready'; sighting: AuthorSighting; token: string }
-  | { phase: 'expired' | 'none' | 'entered' | 'staleSignIn' }
+  | { phase: 'expired' | 'none' | 'entered' | 'staleSignIn' | 'paused' }
   /** A sign-in link that this browser did not ask for: nothing without a tap. */
   | { phase: 'confirm'; email: string; current?: string }
   /** The link of a sighting that was not published from here. */
@@ -45,6 +46,7 @@ type State =
   | { phase: 'failed'; error: unknown };
 
 function signInFailed(error: unknown): State {
+  if (error instanceof ApiError && error.code === 'SIGNUPS_PAUSED') return { phase: 'paused' };
   const expired = error instanceof ApiError && error.code === 'LINK_EXPIRED';
   if (!expired) return { phase: 'failed', error };
   // Pressed a second time, by somebody who is already in.
@@ -140,6 +142,7 @@ const TITLES = {
   staleSignIn: 'expiredTitle',
   confirm: 'enterTitle',
   theirs: 'theirsTitle',
+  paused: 'pausedTitle',
 } as const;
 
 export function ManageSighting() {
@@ -294,6 +297,11 @@ function OwnLink({ fragment }: { fragment: string }) {
           <Link href={routes.home} onClick={releaseFragment} className={styles.home}>
             {t('theirsCancel')}
           </Link>
+        </div>
+      )}
+      {state.phase === 'paused' && (
+        <div className={styles.body}>
+          <Waitlist />
         </div>
       )}
       {state.phase === 'staleSignIn' && (

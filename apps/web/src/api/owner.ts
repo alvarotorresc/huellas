@@ -46,6 +46,12 @@ export const updateAnimal = (id: string, body: UpdateAnimal) =>
     (answer) => answer.data,
   );
 
+/** An animal that was not found came home on its own. */
+export const cameBack = (id: string) =>
+  request(`${animalPath(id)}/came-back`, { method: 'POST', schema: animalSchema }).then(
+    (answer) => answer.data,
+  );
+
 export async function deleteAnimal(id: string) {
   await request(animalPath(id), { method: 'DELETE', schema: nothing });
 }
@@ -165,6 +171,14 @@ export async function removeOwnerPhone(id: string) {
 
 export const reportMatches = (id: string, signal?: AbortSignal) =>
   read(`${reportPath(id)}/matches`, z.array(ownerMatchSchema), signal);
+
+/** The owner links a sighting they came across; `anyway` after being told it does not fit. */
+export const proposeMatch = (reportId: string, sightingId: string, anyway: boolean) =>
+  request(`${reportPath(reportId)}/matches`, {
+    method: 'POST',
+    body: { sightingId, ...(anyway && { acknowledgeMismatch: true }) },
+    schema: ownerMatchSchema,
+  }).then((answer) => answer.data);
 
 export const decideMatch = (id: string, status: MatchDecisionInput['status']) =>
   request(`${matchPath(id)}/decision`, {

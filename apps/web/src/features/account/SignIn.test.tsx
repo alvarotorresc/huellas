@@ -8,7 +8,10 @@ import { keepPending, loadPending } from './pending';
 import { googleAddress, SignIn } from './SignIn';
 
 const captcha = vi.hoisted(() => ({ take: vi.fn() }));
-vi.mock('../../api/captcha', () => ({ captchaSource: () => captcha }));
+vi.mock('../../api/captcha', () => ({
+  captchaSource: () => captcha,
+  solveCaptcha: () => Promise.resolve({ payload: 'solved', expiresAt: Date.now() + 60_000 }),
+}));
 
 const CODE = 'POST /api/v1/auth/code';
 const VERIFY = 'POST /api/v1/auth/code/verify';
@@ -24,6 +27,29 @@ const type = (label: string, text: string) => userEvent.type(screen.getByLabelTe
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }));
 
 describe('signing in', () => {
+  it('should offer to leave the address when no new account can be made', async () => {
+    const WAIT = 'POST /api/v1/signup-waitlist';
+    const api = fakeApi({
+      [CODE]: { status: 202, data: { requestId: 'r1' } },
+      [VERIFY]: { error: 'SIGNUPS_PAUSED', status: 403 },
+      [WAIT]: { status: 202, data: {} },
+    });
+    renderWithTexts(<SignIn returnTo="/es/lost" />);
+
+    await type('Tu correo', 'nueva@example.test');
+    await press('Mandadme un código');
+    await screen.findByLabelText('Código de 6 cifras');
+    await type('Código de 6 cifras', '123456');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Ahora no se pueden crear cuentas nuevas' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Avisar de un animal sin cuenta' })).toBeTruthy();
+    await press('Avisadme cuando abran');
+    expect(await screen.findByText(/Apuntado/)).toBeTruthy();
+    expect(api.of(WAIT)[0]!.body).toEqual({ email: 'nueva@example.test', captcha: 'solved' });
+  });
+
   it('should send a code and enter with its sixth digit', async () => {
     const api = fakeApi({ [CODE]: { status: 202, data: { requestId: 'r1' } }, [VERIFY]: signIn });
     const done = vi.fn();

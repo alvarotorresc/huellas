@@ -59,3 +59,14 @@ h2.title {
   border-top: 1px solid var(--color-line);
   background: var(--color-background);
 }
+
+/* Said before the answers: this one does not fit by time or distance. */
+.misfit {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+  font: var(--type-data);
+  font-weight: 700;
+}

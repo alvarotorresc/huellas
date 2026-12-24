@@ -9,6 +9,7 @@ import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   addAnimalPhoto,
+  cameBack,
   createAnimal,
   deleteAnimal,
   deleteAnimalPhoto,
@@ -118,6 +119,7 @@ export function AnimalEditor({ animal, onSaved, onDeleted, justCreated = false }
           {t('openReport')}
         </Link>
       )}
+      {animal?.status === 'UNRESOLVED' && <CameBack animal={animal} onSaved={onSaved} />}
 
       {animal ? (
         <PhotoManager
@@ -194,6 +196,51 @@ export function AnimalEditor({ animal, onSaved, onDeleted, justCreated = false }
         </section>
       )}
     </div>
+  );
+}
+
+/** The search ended without finding it, and it turned up. */
+function CameBack({ animal, onSaved }: { animal: AnimalDto; onSaved: (next: AnimalDto) => void }) {
+  const t = useTranslations('animals');
+  const errorText = useErrorText();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string>();
+  const name = animal.name ?? t('thisAnimal');
+
+  const confirm = async () => {
+    setBusy(true);
+    setProblem(undefined);
+    try {
+      onSaved(await cameBack(animal.id));
+    } catch (error) {
+      setProblem(errorText(error));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className={styles.fields} aria-labelledby="back-title">
+      <h2 id="back-title">{t('unresolved', { name })}</h2>
+      {asking ? (
+        <>
+          <p>{t('backExplain', { name })}</p>
+          <Button loading={busy} onClick={() => void confirm()}>
+            {t('backConfirm')}
+          </Button>
+          <Button variant="text" onClick={() => setAsking(false)}>
+            {t('backCancel')}
+          </Button>
+        </>
+      ) : (
+        <Button variant="secondary" onClick={() => setAsking(true)}>
+          {t('back', { name })}
+        </Button>
+      )}
+      <p role="alert" className={styles.error}>
+        {problem}
+      </p>
+    </section>
   );
 }
 

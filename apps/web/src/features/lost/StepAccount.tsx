@@ -1,11 +1,14 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { signupsPaused } from '../../api/signups';
 import { Block, Question, TopBar } from '../../ui/Block';
 import { Spinner } from '../../ui/Spinner';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
+import { Waitlist } from '../account/Waitlist';
 import { useRoutes } from '../shell/routes';
+import { useLoad } from '../shell/useLoad';
 import styles from './Lost.module.css';
 import type { Sending } from './useLossSend';
 
@@ -20,6 +23,8 @@ export function StepAccount({ wanted, sending, onBack }: Props) {
   const t = useTranslations('loss');
   const routes = useRoutes();
   const session = useSession();
+  // Said before the email is asked for, not after the code.
+  const paused = useLoad(session === null ? signupsPaused : null).data;
 
   return (
     <>
@@ -36,7 +41,11 @@ export function StepAccount({ wanted, sending, onBack }: Props) {
             {t(`sending.${sending ?? 'draft'}`)}
           </p>
         ) : (
-          <SignIn returnTo={routes.lost} />
+          <>
+            {paused && <Waitlist />}
+            {paused && <p>{t('haveAccount')}</p>}
+            <SignIn returnTo={routes.lost} />
+          </>
         )}
       </div>
     </>

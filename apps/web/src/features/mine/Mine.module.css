@@ -259,3 +259,24 @@
   background: var(--color-home-soft);
   font: var(--type-data);
 }
+
+/* Why a sighting does not fit, before the owner adds it anyway. */
+.misfit {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-soft);
+}
+
+.misfit h2 {
+  font: var(--type-section);
+}
+
+.misfit ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  font: var(--type-data);
+  list-style: disc;
+}

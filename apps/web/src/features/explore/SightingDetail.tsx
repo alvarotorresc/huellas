@@ -15,6 +15,8 @@ import { SensitivePhoto } from '../../ui/SensitivePhoto';
 import { Skeleton } from '../../ui/Skeleton';
 import { StatusTag } from '../../ui/StatusTag';
 import { useAnimalText, useWhen } from '../animal/describe';
+import { Complain } from '../complaints/Complain';
+import { LinkToReport } from '../mine/LinkToReport';
 import { photoSource } from '../animal/photo';
 import { sightingUrl, useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
@@ -60,7 +62,7 @@ export function Detail({ selection, onBack }: { selection: Selection; onBack: ()
 
   return (
     <div className={styles.detail}>
-      <button type="button" className={styles.back} onClick={onBack}>
+      <button type="button" className={styles.back} onClick={onBack} data-back>
         <ArrowLeft weight="bold" aria-hidden="true" />
         {t('toList')}
       </button>
@@ -170,6 +172,7 @@ function SightingBody({ sighting }: { sighting: PublicSighting }) {
       {sighting.location && (
         <p className={styles.muted}>{[sighting.areaLabel, t('zone')].filter(Boolean).join('. ')}</p>
       )}
+      <LinkToReport sighting={sighting} />
       <Button
         variant="secondary"
         icon={<ShareNetwork weight="bold" aria-hidden="true" />}
@@ -184,6 +187,7 @@ function SightingBody({ sighting }: { sighting: PublicSighting }) {
         {view('share')}
       </Button>
       <p role="status">{share.message}</p>
+      <Complain target={{ sightingId: sighting.id }} />
     </>
   );
 }

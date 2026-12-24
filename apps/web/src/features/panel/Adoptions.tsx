@@ -23,7 +23,7 @@ import { Photo } from '../../ui/Photo';
 import { Segmented } from '../../ui/Segmented';
 import { TextField } from '../../ui/TextField';
 import { useAnimalText, useWhen } from '../animal/describe';
-import { photoSource } from '../animal/photo';
+import { headFirst, photoSource } from '../animal/photo';
 import { useAgeText } from '../shelters/age';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
@@ -177,7 +177,7 @@ function Tile({
     <article className={styles.tile} aria-label={name}>
       {photo ? (
         <Photo
-          {...photoSource(photo)}
+          {...headFirst(photo)}
           alt={t('photoOf', { animal: name })}
           className={styles.large}
         />

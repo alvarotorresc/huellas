@@ -10,6 +10,7 @@ import {
   closeSighting,
   deleteSightingPhoto,
   ownSighting,
+  renewSighting,
   setSightingPhoto,
   updateSighting,
 } from '../../api/sightings';
@@ -28,6 +29,7 @@ import { PhotoInput } from '../sighting/PhotoInput';
 import { Traits } from '../sighting/Traits';
 import { changesOf, editOf } from './changes';
 import { TakenToShelter } from './TakenToShelter';
+import { Whereabouts } from './Whereabouts';
 import styles from './Manage.module.css';
 
 interface Props {
@@ -38,7 +40,13 @@ interface Props {
   onExpired: () => void;
 }
 
-type Busy = 'save' | 'photo' | 'close';
+type Busy = 'save' | 'photo' | 'close' | 'renew';
+
+/** A date without time, said as people say it. */
+const dayOf = (date: string): string =>
+  new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
+    new Date(date),
+  );
 
 export function EditSighting({ sighting, token, onChange, onExpired }: Props) {
   const t = useTranslations('manage');
@@ -132,6 +140,24 @@ export function EditSighting({ sighting, token, onChange, onExpired }: Props) {
       )}
       {confirmed && <p className={styles.notice}>{t('confirmed')}</p>}
       {!live && <p className={styles.notice}>{t('closedStatus')}</p>}
+      {/* Whoever has the animal is asked every so often; this answers it. */}
+      {live && sighting.inCustody && (
+        <section className={styles.ask} aria-labelledby="still-here">
+          <h2 id="still-here">{t('stillHere')}</h2>
+          <p>
+            {sighting.expiresOn && t('stillHereUntil', { date: dayOf(sighting.expiresOn) })}{' '}
+            {t('stillHereLead')}
+          </p>
+          <Button
+            variant="secondary"
+            loading={busy === 'renew'}
+            loadingLabel={t('saving')}
+            onClick={() => void run('renew', () => renewSighting(sighting.id, token), t('renewed'))}
+          >
+            {t('renew')}
+          </Button>
+        </section>
+      )}
       {/* Above the form: whoever comes from the thanks screen comes for this. */}
       {live && <TakenToShelter sighting={sighting} token={token} />}
 
@@ -152,6 +178,17 @@ export function EditSighting({ sighting, token, onChange, onExpired }: Props) {
             </Button>
           )}
         </div>
+      )}
+
+      {live && can('location') && (
+        <Whereabouts
+          key={`${sighting.occurredAt}-${sighting.exactLocation?.lat}`}
+          sighting={sighting}
+          busy={busy === 'save'}
+          onSave={(changes) =>
+            run('save', () => updateSighting(sighting.id, changes, token), t('saved'))
+          }
+        />
       )}
 
       {live && (

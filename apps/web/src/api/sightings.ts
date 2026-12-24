@@ -67,6 +67,16 @@ export async function closeSighting(id: string, sightingToken: string) {
   return data;
 }
 
+/** "It is still with me": the days start over. */
+export async function renewSighting(id: string, sightingToken: string) {
+  const { data } = await request(`${own(id)}/renew`, {
+    method: 'POST',
+    sightingToken,
+    schema: authorSightingSchema,
+  });
+  return data;
+}
+
 export async function setSightingPhoto(
   id: string,
   photo: Blob,

@@ -102,3 +102,13 @@
   width: 26px;
   height: 26px;
 }
+
+.plain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  color: inherit;
+  font: var(--type-data);
+  text-underline-offset: 4px;
+}

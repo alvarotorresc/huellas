@@ -12,6 +12,7 @@ import { captchaSource } from '../../api/captcha';
 import { ApiError } from '../../api/client';
 import { API_URL } from '../../api/config';
 import { keepCredentials } from '../../api/credentials';
+import { GoogleSlot } from '../../native/slots';
 import { Button } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';
 import { useErrorText } from '../shell/useErrorText';
@@ -19,6 +20,7 @@ import { CodeField } from './CodeField';
 import { CODE_MINUTES, forgetPending, keepPending, loadPending } from './pending';
 import type { Pending } from './pending';
 import { signedIn } from './useSession';
+import { Waitlist } from './Waitlist';
 import styles from './Account.module.css';
 
 const captcha = captchaSource();
@@ -54,6 +56,8 @@ export function SignIn({ returnTo, onSignedIn }: Props) {
   const [email, setEmail] = useState(pending?.email ?? '');
   const [busy, setBusy] = useState<'code' | 'link' | 'check' | null>(null);
   const [problem, setProblem] = useState<string>();
+  /** The address was proven, and no account can be made for it for now. */
+  const [paused, setPaused] = useState<string>();
   // Read once: the clock of the page is enough to say that a code is old.
   const [now] = useState(() => Date.now());
 
@@ -91,7 +95,10 @@ export function SignIn({ returnTo, onSignedIn }: Props) {
       signedIn(result.me);
       onSignedIn?.();
     } catch (error) {
-      setProblem(errorText(error));
+      if (error instanceof ApiError && error.code === 'SIGNUPS_PAUSED') {
+        forgetPending();
+        setPaused(pending.email);
+      } else setProblem(errorText(error));
     } finally {
       setBusy(null);
     }
@@ -102,6 +109,8 @@ export function SignIn({ returnTo, onSignedIn }: Props) {
     setPending(null);
     setProblem(undefined);
   };
+
+  if (paused) return <Waitlist email={paused} />;
 
   if (pending) {
     const old = pending.requestId && now - pending.sentAt > CODE_MINUTES * 60_000;
@@ -177,6 +186,7 @@ export function SignIn({ returnTo, onSignedIn }: Props) {
           {t('google')}
         </a>
       )}
+      <GoogleSlot onSignedIn={onSignedIn} />
     </form>
   );
 }

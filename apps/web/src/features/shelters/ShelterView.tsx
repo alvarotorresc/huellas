@@ -13,7 +13,8 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Photo } from '../../ui/Photo';
 import { useAnimalText, useWhen } from '../animal/describe';
-import { photoSource } from '../animal/photo';
+import { Complain } from '../complaints/Complain';
+import { headFirst } from '../animal/photo';
 import { ReportFrame } from '../report/ReportView';
 import { useRoutes } from '../shell/routes';
 import { AdoptionCard } from './AdoptionCard';
@@ -98,6 +99,7 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
             </ul>
           )}
         </section>
+        <Complain target={{ shelterId: shelter.id }} />
       </div>
     </ReportFrame>
   );
@@ -112,7 +114,7 @@ function Waiting({ sighting }: { sighting: PublicSighting }) {
   return (
     <Link href={routes.exploreSighting(sighting.id)} className={styles.waitingCard}>
       {sighting.photo && (
-        <Photo {...photoSource(sighting.photo, 'thumb')} alt="" className={styles.thumb} />
+        <Photo {...headFirst(sighting.photo, 'thumb')} alt="" className={styles.thumb} />
       )}
       <span>
         <span className={styles.name}>{text.summary(sighting)}</span>

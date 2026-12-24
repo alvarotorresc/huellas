@@ -6,7 +6,8 @@ import { useTranslations } from 'next-intl';
 import { Photo } from '../../ui/Photo';
 import { StatusTag } from '../../ui/StatusTag';
 import { useAnimalText } from '../animal/describe';
-import { photoSource } from '../animal/photo';
+import { Complain } from '../complaints/Complain';
+import { headFirst } from '../animal/photo';
 import { useAgeText } from './age';
 import { InterestButton } from './InterestForm';
 import styles from './Shelters.module.css';
@@ -29,7 +30,7 @@ export function AdoptionCard({ animal }: { animal: PublicShelterAnimal | ListedS
   return (
     <article className={styles.animal} aria-label={name}>
       {photo ? (
-        <Photo {...photoSource(photo)} alt={t('photoAlt', { name })} className={styles.picture} />
+        <Photo {...headFirst(photo)} alt={t('photoAlt', { name })} className={styles.picture} />
       ) : (
         <span className={`${styles.picture} ${styles.unpictured}`}>
           <Silhouette weight="fill" aria-hidden="true" />
@@ -57,6 +58,7 @@ export function AdoptionCard({ animal }: { animal: PublicShelterAnimal | ListedS
           <p className={styles.hint}>{t('chip', { digits: animal.chipLast4 })}</p>
         )}
         {!adopted && <InterestButton code={animal.code} name={name} reserved={reserved} />}
+        <Complain target={{ adoptionCode: animal.code }} />
       </div>
     </article>
   );

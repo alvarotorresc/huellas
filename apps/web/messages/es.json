@@ -13,7 +13,10 @@
     "savedTitle": "Guardados · {brand}",
     "panelTitle": "Panel de protectora · {brand}",
     "sheltersTitle": "Protectoras cerca de ti · {brand}",
-    "adminTitle": "Administración · {brand}"
+    "adminTitle": "Administración · {brand}",
+    "aboutTitle": "Qué es {brand}",
+    "privacyTitle": "Privacidad · {brand}",
+    "termsTitle": "Condiciones · {brand}"
   },
   "notFound": {
     "title": "No hemos encontrado esta página.",
@@ -98,7 +101,10 @@
     "fromProfile": "Tu foto",
     "theSighting": "El aviso",
     "noPhoto": "El aviso no tiene foto.",
-    "closed": "Este aviso ya está cerrado."
+    "closed": "Este aviso ya está cerrado.",
+    "beforeLoss": "No encaja: se vio antes de que {name} se perdiera.",
+    "tooFar": "No encaja: se vio a más de {km} km de donde se perdió {name}.",
+    "atShelter": "Lo tiene {shelter}. Si dices que es el tuyo, se lo preguntamos y lo confirma."
   },
   "decision": {
     "group": "¿Es {name}?",
@@ -201,7 +207,11 @@
     "osm": "Mapa: © colaboradores de OpenStreetMap",
     "openfreemap": "Teselas: OpenFreeMap",
     "ign": "Límites: © Instituto Geográfico Nacional, CC BY 4.0",
-    "cartociudad": "Direcciones: CartoCiudad"
+    "cartociudad": "Direcciones: CartoCiudad",
+    "about": "Qué es",
+    "privacy": "Privacidad",
+    "terms": "Condiciones",
+    "pages": "Sobre esta web"
   },
   "place": {
     "search": "Buscar una dirección",
@@ -509,7 +519,26 @@
     "theirsHeld": "Aviso de {species, select, DOG {un perro} other {un gato}} recogido el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
     "theirsWarning": "No se ha publicado desde este dispositivo. Si no lo publicaste tú, no escribas nada: quien te haya mandado el enlace podría leerlo.",
     "theirsOpen": "Sí, es mío",
-    "theirsCancel": "No es mío"
+    "theirsCancel": "No es mío",
+    "pausedTitle": "Altas paradas",
+    "stillHere": "¿Sigue contigo?",
+    "stillHereUntil": "Si no dices nada, el aviso sale del mapa el {date}.",
+    "stillHereLead": "Con un toque vuelve a contar el plazo.",
+    "renew": "Sigue conmigo",
+    "renewed": "Anotado. Sigue en el mapa.",
+    "moveIt": "Corregir dónde o cuándo",
+    "dayAndTime": "Día y hora",
+    "mapLabel": "Mapa para corregir dónde fue",
+    "when": "¿Cuándo fue?",
+    "zoneNote": "Se publica una zona de 500 m, nunca el punto exacto.",
+    "saveMove": "Guardar el sitio y la hora",
+    "closeCancelMove": "Dejarlo como estaba",
+    "where": {
+      "place": "Falta decir dónde.",
+      "time": "Falta decir cuándo.",
+      "date": "Pon el día y la hora.",
+      "future": "Esa hora todavía no ha llegado."
+    }
   },
   "errors": {
     "OFFLINE": "Sin conexión.",
@@ -622,7 +651,12 @@
     "adopted": "Tengo un código de adopción",
     "adoptionCode": "Código de adopción",
     "codeMissing": "Escribe el código que te dio la protectora.",
-    "addAdopted": "Añadir su ficha"
+    "addAdopted": "Añadir su ficha",
+    "unresolved": "No llegó a aparecer",
+    "back": "{name} ha vuelto a casa",
+    "backExplain": "Su ficha vuelve a «en casa». Los anuncios anteriores no cambian.",
+    "backConfirm": "Sí, ha vuelto",
+    "backCancel": "Todavía no"
   },
   "loss": {
     "opening": "Un momento…",
@@ -698,7 +732,8 @@
     "poster": "El cartel, para imprimir",
     "posterDetail": "Ponlo en los cruces de alrededor.",
     "seeSightings": "Ir a los avisos de {name}",
-    "earlier": "Antes"
+    "earlier": "Antes",
+    "haveAccount": "Si ya tienes cuenta, entra como siempre."
   },
   "mine": {
     "signInTitle": "Tu anuncio",
@@ -812,7 +847,20 @@
     "archivedTitle": "El anuncio de {name} está archivado",
     "archivedBody": "Ya no sale en el mapa. Si sigues buscando, vuelve a abrirlo.",
     "reopen": "Volver a abrirlo",
-    "reopened": "El anuncio de {name} vuelve a estar en marcha."
+    "reopened": "El anuncio de {name} vuelve a estar en marcha.",
+    "claim": {
+      "REQUESTED": "Se lo hemos preguntado a la protectora",
+      "REQUESTEDBody": "Hasta que lo confirme no es seguro que sea {name}. Puedes llamarla ya.",
+      "ACCEPTED": "La protectora confirma que es {name}",
+      "ACCEPTEDBody": "Quedad para recogerle. Aquí no se paga nada por recuperar un animal.",
+      "REJECTED": "La protectora dice que no es {name}",
+      "REJECTEDBody": "Si crees que se equivoca, habla con ella. No le volveremos a preguntar por este animal."
+    },
+    "claimAt": {
+      "REQUESTED": "Preguntado a la protectora",
+      "ACCEPTED": "Confirmado por la protectora",
+      "REJECTED": "La protectora dice que no"
+    }
   },
   "landing": {
     "title": "Un momento",
@@ -1168,7 +1216,7 @@
     "publicEmail": "Correo público",
     "description": "Sobre vosotros",
     "interestEmails": "Correos para los «Me interesa»",
-    "interestEmailsHint": "Hasta cinco, separados por comas. No son públicos.",
+    "interestEmailsHint": "Hasta cinco, de miembros o el correo público. No se publican.",
     "emailsInvalid": "Revisa los correos: hasta cinco, separados por comas.",
     "matchEmails": "Avisarnos de posibles dueños",
     "matchEmailsDetail": "Un correo cuando un anuncio se parece a un recogido.",
@@ -1178,7 +1226,37 @@
     "moreAbout": "Más datos",
     "clue": "Es una pista. Lo decide su familia.",
     "touchFace": "Toca su cara, para que no se corte",
-    "thisAnimal": "este animal"
+    "thisAnimal": "este animal",
+    "claim": {
+      "badge": "Alguien dice que es suyo",
+      "chip": "Urgente: ha dado el número de chip entero.",
+      "REQUESTED": "Su familia dice que es {name}. ¿Es este animal?",
+      "ACCEPTED": "Habéis confirmado que es {name}.",
+      "REJECTED": "Habéis dicho que no es {name}.",
+      "accept": "Es suyo",
+      "reject": "No es suyo",
+      "changeToYes": "Corregir: sí es suyo",
+      "changeToNo": "Corregir: no es suyo",
+      "acceptEffects": "Avisamos a la familia de que lo confirmáis. La ficha queda como reclamada y el recogido como reconocido. Quedad para la entrega.",
+      "rejectEffects": "Avisamos a la familia de que no es su animal. El vuestro sigue buscando a la suya. Podéis corregirlo después.",
+      "acceptConfirm": "Sí, es suyo",
+      "rejectConfirm": "Sí, no es suyo"
+    },
+    "pendingTitle": "Cambios pendientes de revisión",
+    "pendingLead": "Mientras no se revisen, la ficha se ve como estaba.",
+    "pendingValue": "{next} (ahora: {now})",
+    "pendingNone": "nada",
+    "pendingKind": "Qué sois",
+    "pendingWithdraw": "Retirar la solicitud",
+    "reviewed": "El nombre y el contacto público los revisamos antes de publicarlos.",
+    "savedPending": "Guardado. El nombre y el contacto se publican cuando los revisemos.",
+    "emailsNotMembers": "Solo correos de miembros o el correo público. Para un buzón compartido, invitadlo como miembro.",
+    "removeNote": "Al quitar a alguien se anulan sus invitaciones y los códigos de adopción sin usar que pidió.",
+    "kind": {
+      "RESCUE": "Protectora",
+      "SANCTUARY": "Refugio",
+      "ASSOCIATION": "Asociación"
+    }
   },
   "verify": {
     "loading": "Mirando vuestra solicitud…",
@@ -1442,7 +1520,8 @@
       "publicEmail": "Correo público",
       "publicPhone": "Teléfono público",
       "contactEmail": "Correo de contacto",
-      "contactPhone": "Teléfono de contacto"
+      "contactPhone": "Teléfono de contacto",
+      "kind": "Qué es"
     },
     "case": {
       "back": "Volver a la cola",
@@ -1642,7 +1721,13 @@
       "reason": "Motivo del rechazo",
       "reasonHint": "Lo lee quien la pidió.",
       "rejectConfirm": "Sí, rechazarla",
-      "rejected": "Solicitud de {name} rechazada."
+      "rejected": "Solicitud de {name} rechazada.",
+      "isChange": "Cambio en una protectora ya verificada",
+      "change": "{now} pasa a {next}",
+      "changeEffects": "La ficha pública pasa a mostrar los datos nuevos. Avisamos a la protectora.",
+      "keepEffects": "La ficha sigue como está. Avisamos a la protectora con tu motivo.",
+      "changeConfirm": "Sí, publicar el cambio",
+      "changed": "Cambio de {name} publicado."
     },
     "switches": {
       "title": "Interruptores",
@@ -1761,8 +1846,223 @@
         "SECOND_FACTOR_PASSED": "Pasó el segundo factor",
         "SECOND_FACTOR_LOCKED": "Se bloqueó el segundo factor",
         "CONTACT_KEYS_ROTATED": "Cambió las claves de cifrado",
-        "CONTACT_KEY_RETIRED": "Retiró una clave"
+        "CONTACT_KEY_RETIRED": "Retiró una clave",
+        "SHELTER_CHANGE_APPROVED": "Aprobó un cambio de ficha",
+        "SHELTER_CHANGE_REJECTED": "Rechazó un cambio de ficha"
       }
+    }
+  },
+  "complain": {
+    "open": {
+      "report": "Denunciar este anuncio",
+      "sighting": "Denunciar este aviso",
+      "shelter": "Denunciar esta protectora",
+      "listing": "Denunciar esta ficha"
+    },
+    "title": {
+      "report": "Denunciar el anuncio",
+      "sighting": "Denunciar el aviso",
+      "shelter": "Denunciar la protectora",
+      "listing": "Denunciar la ficha"
+    },
+    "lead": "Lo revisa una persona. No te contestaremos sobre esto, y quien lo publicó no sabrá que has sido tú.",
+    "reason": "¿Qué pasa?",
+    "reasonMissing": "Elige un motivo.",
+    "details": "Cuéntalo si quieres (opcional)",
+    "send": "Enviar la denuncia",
+    "sending": "Enviando…",
+    "cancel": "Dejarlo",
+    "sent": "Recibido. Lo vamos a revisar."
+  },
+  "waitlist": {
+    "title": "Ahora no se pueden crear cuentas nuevas",
+    "lead": "Las hemos parado un tiempo. Sin cuenta puedes ver todo y avisar de un animal que hayas visto.",
+    "email": "Tu correo",
+    "hint": "Te escribimos una sola vez, cuando se abran, y lo borramos.",
+    "invalid": "Revisa el correo.",
+    "send": "Avisadme cuando abran",
+    "sending": "Enviando…",
+    "sent": "Apuntado. Te escribiremos cuando se puedan crear.",
+    "sighting": "Avisar de un animal sin cuenta"
+  },
+  "link": {
+    "isIt": "¿Es {name}? Añadirlo a su anuncio",
+    "yourAnimal": "tu animal",
+    "species": "{species, select, DOG {Es un perro y tu anuncio es de un gato: no se pueden relacionar.} other {Es un gato y tu anuncio es de un perro: no se pueden relacionar.}}",
+    "misfitTitle": "No encaja del todo",
+    "beforeLoss": "Se vio antes de que {name} se perdiera.",
+    "tooFar": "Se vio a más de {km} km de donde se perdió {name}.",
+    "yourCall": "Si le reconoces, puedes añadirlo igual y decidir después.",
+    "anyway": "Añadirlo de todos modos",
+    "leave": "Dejarlo"
+  },
+  "legal": {
+    "draft": "Borrador. Todavía no lo ha revisado nadie y puede cambiar.",
+    "toContent": "Saltar al contenido",
+    "about": {
+      "title": "Qué es {brand}",
+      "sections": [
+        {
+          "title": "Para encontrar animales perdidos",
+          "text": [
+            "{brand} es una web para que los perros y gatos perdidos en España vuelvan a casa. Es como un cartel que no se puede arrancar y que llega a la gente de alrededor."
+          ]
+        },
+        {
+          "title": "Si se ha perdido tu animal",
+          "text": [
+            "Publicas su anuncio con una foto, sus señas y la zona. Cualquiera puede verlo, compartirlo e imprimir su cartel. Cuando alguien avisa de un animal que se parece, te lo decimos y tú decides si es el tuyo."
+          ]
+        },
+        {
+          "title": "Si has visto o encontrado uno",
+          "text": [
+            "Avisas sin crear cuenta, en menos de un minuto. Si dejas un teléfono o un correo, solo lo verá la familia que diga que es su animal."
+          ]
+        },
+        {
+          "title": "Si eres una protectora",
+          "text": [
+            "Pides la verificación y, una vez comprobada, publicas los animales que recoges y los que das en adopción."
+          ]
+        },
+        {
+          "title": "Lo que no hacemos",
+          "text": [
+            "No cobramos, no ponemos publicidad y no vendemos datos. Aquí no se vende ningún animal. Nunca pagues por recuperar o adoptar uno."
+          ]
+        },
+        {
+          "title": "El código es abierto",
+          "text": [
+            "El programa de {brand} se publica con licencia AGPL: cualquiera puede leerlo y comprobar lo que hace."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacidad",
+      "sections": [
+        {
+          "title": "Quién responde de tus datos",
+          "text": ["[Pendiente: nombre del responsable y correo de privacidad]"]
+        },
+        {
+          "title": "Qué guardamos y para qué",
+          "text": [],
+          "items": [
+            "Tu correo, si creas una cuenta: para entrar sin contraseña y para avisarte.",
+            "Lo que publicas: fotos, señas, fecha y lugar. En público solo sale una zona de unos 500 metros, nunca el punto exacto. El punto exacto lo ves tú y lo puede ver la administración.",
+            "El teléfono o el correo que dejas al avisar de un animal: cifrado. Lo ve la familia que marca tu aviso como su animal, y queda apuntado quién lo ha visto.",
+            "El teléfono de quien ha perdido a su animal, solo si activa que se lo puedan pedir: está detrás de un botón.",
+            "El número de chip: en público solo salen las cuatro últimas cifras.",
+            "Las zonas de alerta que crees y lo necesario para mandarte avisos al móvil o al navegador.",
+            "Tu dirección IP y un identificador de tu dispositivo, para frenar abusos.",
+            "Si preguntas por un animal en adopción: tu nombre, correo, teléfono y mensaje, que enviamos a la protectora."
+          ]
+        },
+        {
+          "title": "Cuándo se enseña tu contacto",
+          "text": [
+            "La primera vez en 30 días que una cuenta pide un contacto, se enseña al momento. A partir de la segunda, preguntamos antes a quien lo dejó, salvo que coincida entero el número de chip.",
+            "Cada cuenta puede marcar como suyos cinco avisos al día."
+          ]
+        },
+        {
+          "title": "Quién más interviene",
+          "text": [],
+          "items": [
+            "El mapa se carga desde OpenFreeMap: tu navegador le pide los trozos de mapa y con ello ve tu dirección IP.",
+            "Las direcciones que escribes para buscar un sitio las consulta nuestro servidor en CartoCiudad, del Instituto Geográfico Nacional.",
+            "Los correos se envían a través de Brevo.",
+            "Los avisos al móvil o al navegador pasan por el servicio de tu navegador o por el de Google.",
+            "Si eliges entrar con Google, Google sabe que has entrado en esta web."
+          ]
+        },
+        {
+          "title": "Lo que no hay",
+          "text": [
+            "No hay publicidad, ni programas de medición de terceros, ni venta de datos. Las cookies son solo las necesarias para mantener tu sesión y reconocer tu dispositivo. En tu móvil se guardan además tus borradores, para que no se pierdan sin conexión."
+          ]
+        },
+        {
+          "title": "Cuánto tiempo",
+          "text": [],
+          "items": [
+            "La página de un anuncio cerrado deja de verse a los 90 días.",
+            "El enlace de un aviso archivado o cerrado deja de funcionar a los 12 meses.",
+            "El teléfono o correo de un aviso se borra 30 días después de que el aviso se cierre, se archive o se retire. Si se archivó junto con un anuncio, 30 días después de que ese anuncio ya no se pueda volver a publicar.",
+            "Las fotos de anuncios archivados y de avisos terminados se borran a los 12 meses, o a los 6 si nos queda poco espacio.",
+            "El registro de quién ha visto un contacto se guarda 24 meses, también si se borra la cuenta, sin correo ni nombre.",
+            "Lo que se retira por una denuncia, las denuncias resueltas y lo que hace la administración: 24 meses.",
+            "Direcciones IP y dispositivos contados contra abusos: 30 días.",
+            "Quién preguntó por una adopción y las solicitudes de protectora rechazadas: 12 meses.",
+            "El texto de los mensajes que te mandamos y lo que te llegó por tus zonas: 90 días.",
+            "Una cuenta borrada se borra al momento; las copias de seguridad no la guardan más de 35 días."
+          ]
+        },
+        {
+          "title": "Lo que se queda",
+          "text": [
+            "Al borrar tu cuenta se borran tu correo, tus zonas y tu contacto, tus anuncios abiertos se cierran y las fichas de tus animales se vacían de nombre, fotos y chip. Los avisos que publicaste se quedan sin tu nombre ni tu contacto."
+          ]
+        },
+        {
+          "title": "Tus derechos",
+          "text": [
+            "Puedes ver y corregir lo tuyo desde la web y borrar tu cuenta desde «Tu cuenta». Para pedir una copia, oponerte a algo o si publicaste sin cuenta, escríbenos al correo de privacidad de arriba. Si crees que no hacemos bien las cosas, puedes reclamar ante la Agencia Española de Protección de Datos."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Condiciones",
+      "sections": [
+        {
+          "title": "Qué es el servicio",
+          "text": [
+            "{brand} sirve para publicar y encontrar avisos de animales perdidos, y para que las protectoras verificadas publiquen los suyos. Es gratis."
+          ]
+        },
+        {
+          "title": "Quién puede usarlo",
+          "text": [
+            "Para tener cuenta tienes que haber cumplido 14 años. Si eres menor y encuentras un animal, pide a una persona adulta que deje su contacto."
+          ]
+        },
+        {
+          "title": "Lo que se pide",
+          "text": [],
+          "items": [
+            "Publica solo lo que sea verdad y fotos tuyas o que puedas compartir.",
+            "No vendas animales ni pidas dinero por devolverlos o darlos en adopción.",
+            "No escribas teléfonos, correos ni enlaces en los textos, ni datos de otras personas.",
+            "Si una foto puede ser desagradable, márcalo."
+          ]
+        },
+        {
+          "title": "Qué pasa si no se cumple",
+          "text": [
+            "Cualquiera puede denunciar un anuncio, un aviso, una protectora o una ficha de adopción. Lo revisa una persona. Si retiramos algo tuyo y sabemos cómo avisarte, te decimos el motivo y puedes contestar a ese correo."
+          ]
+        },
+        {
+          "title": "Las protectoras",
+          "text": [
+            "Se verifican a mano antes de publicar. El cambio de su nombre o de su contacto público se revisa antes de verse. Se les puede retirar la verificación."
+          ]
+        },
+        {
+          "title": "Lo que no podemos prometer",
+          "text": [
+            "No podemos asegurar que un animal aparezca ni que lo que publica otra persona sea cierto. Antes de entregar o recibir un animal, compruébalo en persona. No pagues nada antes de verlo."
+          ]
+        },
+        {
+          "title": "Si esto cambia",
+          "text": ["[Pendiente: cómo se avisará de los cambios]"]
+        }
+      ]
     }
   }
 }

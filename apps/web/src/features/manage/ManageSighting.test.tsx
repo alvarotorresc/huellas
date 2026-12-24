@@ -116,6 +116,20 @@ describe('one’s own sighting', () => {
     expect(api.of(OWN)[0]!.headers.get('x-sighting-token')).toBeNull();
   });
 
+  it('should start the days over for whoever still has the animal', async () => {
+    keepSession({ sightingId, sightingToken: 'kept' });
+    const held = { ...ownSighting, inCustody: true, expiresOn: '2027-02-01' };
+    const RENEW = `POST /api/v1/sightings/${sightingId}/renew`;
+    const api = fakeApi({ [OWN]: { data: held }, [RENEW]: { data: held } });
+    renderWithTexts(<ManageSighting />);
+
+    expect(await screen.findByText(/sale del mapa el 1 de febrero/)).toBeTruthy();
+    await press('Sigue conmigo');
+
+    expect(await screen.findByText('Anotado. Sigue en el mapa.')).toBeTruthy();
+    expect(api.of(RENEW)[0]!.headers.get('x-sighting-token')).toBe('kept');
+  });
+
   it('should save what was corrected', async () => {
     keepSession({ sightingId, sightingToken: 'kept' });
     const corrected = { ...ownSighting, comment: 'En la clínica.' };

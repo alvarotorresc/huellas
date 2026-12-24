@@ -95,6 +95,25 @@ describe('my animals', () => {
     await waitFor(() => expect(api.of(`POST /api/v1/animals/${animal.id}/photos`)).toHaveLength(1));
   });
 
+  it('should say that an animal nobody found came home, after asking', async () => {
+    const BACK = `POST /api/v1/animals/${animal.id}/came-back`;
+    const api = fakeApi({
+      [LIST]: { data: [{ ...animal, status: 'UNRESOLVED' }] },
+      [BACK]: { data: { ...animal, status: 'AT_HOME' } },
+      [ME]: { data: me },
+    });
+    setQuery(`id=${animal.id}`);
+    renderWithTexts(<AnimalsScreen />);
+
+    await screen.findByRole('heading', { name: 'No llegó a aparecer' });
+    await press(/ha vuelto a casa/);
+    expect(api.of(BACK)).toHaveLength(0);
+    await press('Sí, ha vuelto');
+
+    await waitFor(() => expect(screen.queryByText('No llegó a aparecer')).toBeNull());
+    expect(api.of(BACK)).toHaveLength(1);
+  });
+
   it('should ask which animal it is', async () => {
     setQuery('new=1');
     fakeApi({ [LIST]: { data: [] }, [ME]: { data: me } });

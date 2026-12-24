@@ -2,7 +2,7 @@
 
 // One sighting beside the animal that was lost: the two photos, why it was put
 // here, what was said, and the three answers. Nothing here celebrates.
-import { CONTACT_REQUEST_TEXTS, MATCHING_TEXTS } from '@huellas/shared';
+import { CONTACT_REQUEST_TEXTS, FILTERS, MATCHING_TEXTS } from '@huellas/shared';
 import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { DecisionButtons } from '../../ui/DecisionButtons';
@@ -111,6 +111,15 @@ export function MatchCard({
         </div>
       )}
 
+      {(match.fit.outOfTime || match.fit.outOfRange) && (
+        <ul className={styles.misfit}>
+          {match.fit.outOfTime && <li>{t('beforeLoss', { name })}</li>}
+          {match.fit.outOfRange && (
+            <li>{t('tooFar', { km: FILTERS.maxDistanceMeters / 1000, name })}</li>
+          )}
+        </ul>
+      )}
+
       {match.score === null ? (
         <p>{MATCHING_TEXTS[locale].reasons.NOT_COMPARABLE}</p>
       ) : (
@@ -129,6 +138,11 @@ export function MatchCard({
             <p key={words}>«{words}»</p>
           ))}
         </blockquote>
+      )}
+
+      {/* Said before answering: here "it is mine" is a question to the shelter. */}
+      {sighting.shelter && match.status !== 'ACCEPTED' && (
+        <p>{t('atShelter', { shelter: sighting.shelter.name })}</p>
       )}
 
       {match.status === 'BLOCKED' || match.status === 'CLOSED' ? (

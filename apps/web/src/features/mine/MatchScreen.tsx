@@ -18,6 +18,7 @@ import type { Decision } from '../../ui/DecisionButtons';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { ToastRegion } from '../../ui/Toast';
 import type { ToastMessage } from '../../ui/Toast';
+import { Complain } from '../complaints/Complain';
 import { placeOf } from '../match/explain';
 import { MatchCard } from '../match/MatchCard';
 import { useWhen } from '../animal/describe';
@@ -62,6 +63,8 @@ export function MatchScreen({
   const name = report.name ?? t('yourAnimal');
   const when = useWhen();
   const accepted = match?.status === 'ACCEPTED';
+  /** An animal a shelter holds is asked for: it is theirs once the shelter says so. */
+  const claim = accepted ? match.shelterClaim?.state : undefined;
   const reachRef = useRef<HTMLHeadingElement>(null);
   // The answer that was expected comes into sight, wherever the screen was.
   useEffect(() => {
@@ -138,8 +141,9 @@ export function MatchScreen({
         {accepted && (
           <section className={styles.reach} aria-labelledby="reach-title">
             <h1 id="reach-title" ref={reachRef} tabIndex={-1}>
-              {t('reachTitle')}
+              {claim ? t(`claim.${claim}`, { name }) : t('reachTitle')}
             </h1>
+            {claim && <p>{t(`claim.${claim}Body`, { name })}</p>}
             <ContactSection match={match} given={result?.contact} />
             {result?.suggestedFields && (
               <SuggestedFields matchId={match.id} fields={result.suggestedFields} />
@@ -163,9 +167,11 @@ export function MatchScreen({
                 </ul>
               </section>
             )}
-            <Button variant="secondary" onClick={onClose}>
-              {t('alreadyHome', { name })}
-            </Button>
+            {claim !== 'REJECTED' && (
+              <Button variant="secondary" onClick={onClose}>
+                {t('alreadyHome', { name })}
+              </Button>
+            )}
             <Button variant="text" onClick={() => void decide('PENDING')}>
               {t('notMine', { name })}
             </Button>
@@ -180,6 +186,7 @@ export function MatchScreen({
           onDecide={(decision: Decision) => void decide(STATUS[decision])}
           onChange={() => void decide('PENDING')}
         />
+        <Complain target={{ sightingId: match.sighting.id }} />
       </div>
       <ToastRegion toast={toast} onDismiss={() => setToast(null)} />
     </>

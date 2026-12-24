@@ -10,6 +10,7 @@ import { Wordmark } from '../../ui/brand/Wordmark';
 import { Homecoming } from '../../ui/pack/Homecoming';
 import { Photo } from '../../ui/Photo';
 import { StatusTag } from '../../ui/StatusTag';
+import { Complain } from '../complaints/Complain';
 import { SaveButton } from '../saved/SaveButton';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
@@ -189,6 +190,7 @@ function OpenReport({ report }: { report: OpenPublicLostReport }) {
               {t('poster')}
             </Link>
             <p className={styles.quiet}>{t('code', { code: report.code })}</p>
+            <Complain target={{ reportCode: report.code }} />
           </div>
         </div>
       </article>
