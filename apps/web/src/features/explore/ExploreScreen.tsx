@@ -281,6 +281,7 @@ export function ExploreScreen() {
     <div className={styles.more}>
       <ChipGroup
         label={t('since')}
+        showLabel
         value={since}
         onChange={setSince}
         options={SINCE.map((value) => ({
@@ -291,6 +292,7 @@ export function ExploreScreen() {
       {place && (
         <ChipGroup
           label={t('radius')}
+          showLabel
           value={radius}
           onChange={changeRadius}
           options={RADII.map((value) => ({
