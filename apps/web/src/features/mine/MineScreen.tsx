@@ -73,11 +73,11 @@ export function MineScreen() {
         gains={{
           title: t('gainsTitle'),
           items: [
-            { icon: Bell, text: t('gains.see') },
+            { icon: Bell, tone: 'amber', text: t('gains.see') },
             { icon: Phone, text: t('gains.phone') },
             { icon: PencilSimple, text: t('gains.edit') },
             { icon: Printer, text: t('gains.poster') },
-            { icon: CheckCircle, text: t('gains.close') },
+            { icon: CheckCircle, tone: 'green', text: t('gains.close') },
           ],
         }}
         steps={[t('steps.publish'), t('steps.email'), t('steps.enter')]}

@@ -120,6 +120,7 @@
 .places svg {
   width: 1.7rem;
   height: 1.7rem;
+  color: light-dark(currentColor, var(--tone-ink));
 }
 
 .places svg:last-child {

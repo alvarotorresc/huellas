@@ -10,6 +10,7 @@ import { Card } from '../../ui/Card';
 import { ExampleTag } from '../../ui/ExampleTag';
 import { NumberedSteps } from '../../ui/NumberedSteps';
 import { PageHead } from '../../ui/PageHead';
+import type { Tone } from '../../ui/tone';
 import { loadPending } from './pending';
 import styles from './SignedOut.module.css';
 
@@ -21,7 +22,7 @@ interface Props {
   example: ReactNode;
   /** The example answers when it is touched. */
   lively?: boolean;
-  gains: { title: string; items: readonly { icon: Icon; text: string }[] };
+  gains: { title: string; items: readonly { icon: Icon; text: string; tone?: Tone }[] };
   steps: readonly string[];
   /** Whoever comes from an email, or half way through something, knows what it is. */
   returning?: boolean;
@@ -65,8 +66,8 @@ export function SignedOut({
         <section className={styles.gains} aria-labelledby="gains-title">
           <h2 id="gains-title">{gains.title}</h2>
           <ul>
-            {gains.items.map(({ icon: Glyph, text }) => (
-              <li key={text}>
+            {gains.items.map(({ icon: Glyph, text, tone = 'coral' }) => (
+              <li key={text} data-tone={tone}>
                 <Glyph weight="bold" aria-hidden="true" />
                 <span>{text}</span>
               </li>

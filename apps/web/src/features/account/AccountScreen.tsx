@@ -44,8 +44,8 @@ export function AccountScreen() {
           gains={{
             title: t('gainsTitle'),
             items: [
-              { icon: CheckCircle, text: t('gains.needed') },
-              { icon: XCircle, text: t('gains.free') },
+              { icon: CheckCircle, tone: 'green', text: t('gains.needed') },
+              { icon: XCircle, tone: 'ruby', text: t('gains.free') },
               { icon: Trash, text: t('gains.erase') },
             ],
           }}

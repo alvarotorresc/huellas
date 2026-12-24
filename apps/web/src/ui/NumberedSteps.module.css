@@ -18,8 +18,8 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 50%;
-  background: var(--color-soft);
-  color: var(--color-heading);
+  background: light-dark(var(--color-soft), var(--color-coral-soft));
+  color: light-dark(var(--color-heading), var(--color-coral-ink));
   font: 800 1.25rem/1 var(--font-display);
   content: counter(step);
 }

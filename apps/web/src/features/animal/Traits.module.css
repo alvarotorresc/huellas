@@ -15,6 +15,7 @@
 }
 
 .traits dd {
+  color: var(--color-heading);
   font-weight: 650;
   overflow-wrap: anywhere;
 }

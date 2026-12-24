@@ -105,9 +105,9 @@ export function ZonesScreen() {
             title: t('gainsTitle'),
             items: [
               { icon: MapPin, text: t('gains.places', { max: limits.alertZonesPerUser }) },
-              { icon: Bell, text: t('gains.choose') },
-              { icon: Moon, text: t('gains.night') },
-              { icon: LockSimple, text: t('gains.private') },
+              { icon: Bell, tone: 'amber', text: t('gains.choose') },
+              { icon: Moon, tone: 'amber', text: t('gains.night') },
+              { icon: LockSimple, tone: 'blue', text: t('gains.private') },
             ],
           }}
           steps={[t('steps.enter'), t('steps.place'), t('steps.hear')]}

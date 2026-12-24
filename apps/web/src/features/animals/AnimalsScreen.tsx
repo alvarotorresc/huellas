@@ -84,8 +84,8 @@ export function AnimalsScreen() {
             items: [
               { icon: Clock, text: t('gains.calm') },
               { icon: Camera, text: t('gains.photo') },
-              { icon: LockSimple, text: t('gains.private') },
-              { icon: HandHeart, text: t('gains.adopted') },
+              { icon: LockSimple, tone: 'blue', text: t('gains.private') },
+              { icon: HandHeart, tone: 'blue', text: t('gains.adopted') },
             ],
           }}
           steps={[t('steps.enter'), t('steps.fill'), t('steps.save')]}

@@ -70,8 +70,8 @@ export function SavedScreen() {
             title: t('gainsTitle'),
             items: [
               { icon: BookmarkSimple, text: t('gains.keep') },
-              { icon: HouseLine, text: t('gains.ending') },
-              { icon: LockSimple, text: t('gains.private') },
+              { icon: HouseLine, tone: 'green', text: t('gains.ending') },
+              { icon: LockSimple, tone: 'blue', text: t('gains.private') },
             ],
           }}
           steps={[t('steps.open'), t('steps.save'), t('steps.enter')]}

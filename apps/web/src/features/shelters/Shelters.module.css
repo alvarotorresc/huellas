@@ -26,6 +26,10 @@
   max-width: 46rem;
 }
 
+.count strong {
+  color: light-dark(currentColor, var(--color-coral-ink));
+}
+
 .results {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -101,6 +105,11 @@
   width: 1.25rem;
   height: 1.25rem;
   margin-top: 0.1em;
+}
+
+.hint svg,
+.contact li svg {
+  color: light-dark(currentColor, var(--color-coral-ink));
 }
 
 .verified {

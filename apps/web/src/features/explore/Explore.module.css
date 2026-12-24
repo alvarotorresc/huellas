@@ -293,6 +293,7 @@
 }
 
 .panelHead h2 {
+  color: light-dark(var(--color-heading), var(--color-coral-ink));
   font: var(--type-subsection);
 }
 
