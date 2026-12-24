@@ -88,6 +88,10 @@ const RECORDS: Record<keyof typeof QUOTAS | 'contactsPerDay' | 'zonePerDay' | 'z
   ],
   complaintsWaitingPerAccount: own('an account'),
   reviewsWaitingPerAccount: own('an account'),
+  signupsPauseAtDiskPercent: [
+    'everybody',
+    ['whatever fills the disk', 'accounts that exist, and reporting without one'],
+  ],
   contactsPerDay: own('an account and its address'),
   zonePerDay: [
     'a person and their zones',

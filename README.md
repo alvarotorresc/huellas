@@ -83,33 +83,34 @@ They go in `.env`, at the root. The API refuses to start if one is missing or in
 
 The rest have a local default. Production needs the ones marked, or the API does not start.
 
-| Variable                  | In production | Purpose                                                      |
-| ------------------------- | ------------- | ------------------------------------------------------------ |
-| `APP_SECRET`              | Required      | At least 32 characters; keys for codes, limits and captcha   |
-| `CONTACT_KEYS_FILE`       | Required      | Keys that encrypt contacts, see [`crypto`][crypto]           |
-| `WEB_URL`, `API_URL`      | Required      | Origins of the web and of the API, for links and redirects   |
-| `PHOTO_DIR`               | Required      | Folder of the photos                                         |
-| `MEDIA_URL_SECRET`        | Required      | At least 32 characters; signs the addresses of photos        |
-| `MAIL_TRANSPORT`          | Required      | `brevo`, or `sink` to write messages to files                |
-| `BREVO_API_KEY`           | With `brevo`  | Sends the email                                              |
-| `MAIL_FROM`               | With `brevo`  | Address the email comes from                                 |
-| `MAIL_SINK_DIR`           | Optional      | Where `sink` writes; required to use it in production        |
-| `GEOCODING_URL`           | Optional      | Address search service, CartoCiudad by default               |
-| `VAPID_PUBLIC_KEY`        | Optional      | With the next one, push to browsers, see [`push`][push]      |
-| `VAPID_PRIVATE_KEY`       | Optional      | Signs the pushes to browsers                                 |
-| `VAPID_SUBJECT`           | Optional      | `mailto:` or URL of who runs the server, the site by default |
-| `FCM_CREDENTIALS_FILE`    | Optional      | Firebase service account, for push to the Android app        |
-| `GOOGLE_CLIENT_ID`        | Optional      | Turns on signing in with Google, with `GOOGLE_CLIENT_SECRET` |
-| `ANDROID_CERT_SHA256`     | Optional      | For the web server: certificates that sign the Android app   |
-| `SESSION_DAYS`            | Optional      | Life of a session, 180 by default                            |
-| `SIGN_IN_CODE_MINUTES`    | Optional      | Life of a sign-in code; also `SIGN_IN_LINK_MINUTES`          |
-| `SIGN_IN_ATTEMPTS`        | Optional      | Wrong codes before a pause of `SIGN_IN_LOCK_MINUTES`         |
-| `TRUSTED_PROXY_HOPS`      | Required      | Reverse proxies in front, `0` with none                      |
-| `WEB_SERVER_KEY`          | Optional      | Shared by API and web server, needed with a proxy between    |
-| `SIGN_IN_DAILY_EMAILS`    | Optional      | Emails with a code or a link a day, 200 by default           |
-| `SIGN_IN_RESERVED_EMAILS` | Optional      | Of those, kept for addresses that signed in before, 50       |
-| `PHONE_DAILY_REQUESTS`    | Optional      | Owner phone numbers given a day in all, 500 by default       |
-| `MAIL_DAILY_CAP`          | Optional      | Emails a day the provider takes, 300 by default              |
+| Variable                     | In production | Purpose                                                      |
+| ---------------------------- | ------------- | ------------------------------------------------------------ |
+| `APP_SECRET`                 | Required      | At least 32 characters; keys for codes, limits and captcha   |
+| `CONTACT_KEYS_FILE`          | Required      | Keys that encrypt contacts, see [`crypto`][crypto]           |
+| `WEB_URL`, `API_URL`         | Required      | Origins of the web and of the API, for links and redirects   |
+| `PHOTO_DIR`                  | Required      | Folder of the photos                                         |
+| `MEDIA_URL_SECRET`           | Required      | At least 32 characters; signs the addresses of photos        |
+| `MAIL_TRANSPORT`             | Required      | `brevo`, or `sink` to write messages to files                |
+| `BREVO_API_KEY`              | With `brevo`  | Sends the email                                              |
+| `MAIL_FROM`                  | With `brevo`  | Address the email comes from                                 |
+| `MAIL_SINK_DIR`              | Optional      | Where `sink` writes; required to use it in production        |
+| `GEOCODING_URL`              | Optional      | Address search service, CartoCiudad by default               |
+| `VAPID_PUBLIC_KEY`           | Optional      | With the next one, push to browsers, see [`push`][push]      |
+| `VAPID_PRIVATE_KEY`          | Optional      | Signs the pushes to browsers                                 |
+| `VAPID_SUBJECT`              | Optional      | `mailto:` or URL of who runs the server, the site by default |
+| `FCM_CREDENTIALS_FILE`       | Optional      | Firebase service account, for push to the Android app        |
+| `GOOGLE_CLIENT_ID`           | Optional      | Turns on signing in with Google, with `GOOGLE_CLIENT_SECRET` |
+| `ANDROID_CERT_SHA256`        | Optional      | For the web server: certificates that sign the Android app   |
+| `SESSION_DAYS`               | Optional      | Life of a session, 180 by default                            |
+| `SIGN_IN_CODE_MINUTES`       | Optional      | Life of a sign-in code; also `SIGN_IN_LINK_MINUTES`          |
+| `SIGN_IN_ATTEMPTS`           | Optional      | Wrong codes before a pause of `SIGN_IN_LOCK_MINUTES`         |
+| `TRUSTED_PROXY_HOPS`         | Required      | Reverse proxies in front, `0` with none                      |
+| `WEB_SERVER_KEY`             | Optional      | Shared by API and web server, needed with a proxy between    |
+| `SIGN_IN_DAILY_EMAILS`       | Optional      | Emails with a code or a link a day, 200 by default           |
+| `SIGN_IN_RESERVED_EMAILS`    | Optional      | Of those, kept for addresses that signed in before, 50       |
+| `PHONE_DAILY_REQUESTS`       | Optional      | Owner phone numbers given a day in all, 500 by default       |
+| `MAIL_DAILY_CAP`             | Optional      | Emails a day the provider takes, 300 by default              |
+| `SIGNUPS_PAUSE_DISK_PERCENT` | Optional      | Disk use that stops new accounts, 90 in production           |
 
 The web offers push to browsers only when `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, the same
 value as `VAPID_PUBLIC_KEY`, is set in the environment that builds it.

@@ -43,7 +43,7 @@ export class SignupsService {
   }
 
   async set(adminUserId: string, paused: boolean): Promise<void> {
-    const full = (await this.spend.diskLevel()) >= 3;
+    const full = await this.spend.stopsSignups();
     await this.prisma.$transaction(async (tx) => {
       await this.hold(tx);
       await this.write(tx, paused, { by: paused ? 'ADMIN' : null, keptOpen: !paused && full });

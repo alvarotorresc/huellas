@@ -159,4 +159,9 @@ export const QUOTAS = {
    */
   complaintsWaitingPerAccount: 20,
   reviewsWaitingPerAccount: 3,
+  /**
+   * How full the disk of the photos gets before new accounts stop, the last step of
+   * the ladder. Configurable, and off while developing.
+   */
+  signupsPauseAtDiskPercent: 90,
 } as const;

@@ -19,6 +19,8 @@ export interface Spend {
   gauges(now: Date): Promise<{ mail: Gauge; disk: Gauge }>;
   /** Step of the disk alone, which is what photos answer to. */
   diskLevel(): Promise<number>;
+  /** Whether the disk is so full that new accounts stop. */
+  stopsSignups(): Promise<boolean>;
   /** When an email that can wait should be tried again, or `null` to send it now. */
   holdMail(key: NotificationKey, now: Date): Promise<Date | null>;
 }

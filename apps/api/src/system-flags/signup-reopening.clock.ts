@@ -42,7 +42,7 @@ export class SignupReopeningClock implements Clock {
   }
 
   async run(now: Date): Promise<void> {
-    await this.signups.followDisk((await this.spend.diskLevel()) >= 3);
+    await this.signups.followDisk(await this.spend.stopsSignups());
     if (await this.signups.paused()) return;
     // With the ration of email running short, these can wait.
     if ((await this.spend.gauges(now)).mail.level >= 2) return;

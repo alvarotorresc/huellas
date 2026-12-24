@@ -6,7 +6,13 @@ import { MailModule } from '../mail/mail.module.js';
 import { parsePhotosConfig } from '../photos/photos.config.js';
 import { SignupReopeningClock } from './signup-reopening.clock.js';
 import { SignupsService } from './signups.service.js';
-import { DISK_PROBE, diskProbe, parseMailDailyCap } from './spend.config.js';
+import {
+  DISK_PROBE,
+  diskProbe,
+  parseMailDailyCap,
+  parseSignupsPauseAt,
+  SIGNUPS_PAUSE_AT,
+} from './spend.config.js';
 import type { DiskProbe } from './spend.config.js';
 import { MAIL_DAILY_CAP, SpendService } from './spend.service.js';
 import { AdminSwitchesController, StatusController } from './switches.controller.js';
@@ -30,6 +36,11 @@ import { AdminSwitchesController, StatusController } from './switches.controller
         env.NODE_ENV === 'test'
           ? () => Promise.resolve({ used: 0, capacity: 1 })
           : diskProbe(parsePhotosConfig(process.env, env.NODE_ENV).directory),
+    },
+    {
+      provide: SIGNUPS_PAUSE_AT,
+      inject: [ENV],
+      useFactory: (env: Env) => parseSignupsPauseAt(process.env, env.NODE_ENV),
     },
     SpendService,
     { provide: SPEND, useExisting: SpendService },

@@ -9,7 +9,7 @@ import type { Gauge, Spend } from '../common/ports/spend.port.js';
 import { madridDay } from '../common/days.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { NotificationKey } from '../generated/prisma/client.js';
-import { DISK_PROBE } from './spend.config.js';
+import { DISK_PROBE, SIGNUPS_PAUSE_AT } from './spend.config.js';
 import type { DiskProbe } from './spend.config.js';
 
 export const MAIL_DAILY_CAP = Symbol('MailDailyCap');
@@ -63,6 +63,7 @@ export class SpendService implements Spend {
     private readonly prisma: PrismaService,
     @Inject(MAIL_DAILY_CAP) private readonly mailCap: number,
     @Inject(DISK_PROBE) private readonly disk: DiskProbe,
+    @Inject(SIGNUPS_PAUSE_AT) private readonly pauseAt: number | null,
   ) {}
 
   async gauges(now: Date): Promise<{ mail: Gauge; disk: Gauge }> {
@@ -76,6 +77,12 @@ export class SpendService implements Spend {
   async diskLevel(): Promise<number> {
     const { used, capacity } = await this.disk();
     return gauge(used, capacity).level;
+  }
+
+  async stopsSignups(): Promise<boolean> {
+    if (this.pauseAt === null) return false;
+    const { used, capacity } = await this.disk();
+    return gauge(used, capacity).percent >= this.pauseAt;
   }
 
   async holdMail(key: NotificationKey, now: Date): Promise<Date | null> {
