@@ -7,7 +7,7 @@ import { CaretDown, Cat, Crosshair, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { mapPoints } from '../../api/public';
 import { currentPosition, LocationError } from '../../geo/location';
 import { rememberArea, rememberedArea } from '../../geo/remembered';
@@ -34,11 +34,14 @@ import styles from './Explore.module.css';
 import { ExploreTitle } from './ExploreFrame';
 import { Legend } from './Legend';
 import { markersOf, markersOfCards, pointKey } from './markers';
-import { Detail } from './SightingDetail';
 import type { Selection } from './SightingDetail';
 import { useExplore } from './useExplore';
 import { useListFirst } from './useListFirst';
 import { useMarkerName } from './useMarkerName';
+
+// What opens from the map is not needed to list anything, so it comes with the map.
+const detail = () => import('./SightingDetail');
+const Detail = lazy(() => detail().then((module) => ({ default: module.Detail })));
 
 const PAUSE_MS = 350;
 const START_ZOOM = 13;
@@ -90,6 +93,7 @@ function viewAt(
 export function ExploreScreen() {
   const t = useTranslations('explore');
   const places = useTranslations('place');
+  const sighting = useTranslations('sightingView');
   const errorText = useErrorText();
   const markerName = useMarkerName();
   const params = useSearchParams();
@@ -113,8 +117,8 @@ export function ExploreScreen() {
     start ? viewportAround(start, 3, START_ZOOM) : SPAIN_VIEW,
   );
   const [selection, setSelection] = useState<Selection | null>(() => {
-    const sighting = params.get('sighting');
-    return sighting ? { kind: 'sighting', id: sighting } : null;
+    const id = params.get('sighting');
+    return id ? { kind: 'sighting', id } : null;
   });
   const [opensAt] = useState<SheetSnap>(() => (selection ? 'full' : 'half'));
   const [snap, setSnap] = useState(opensAt);
@@ -148,6 +152,11 @@ export function ExploreScreen() {
     answered: listed.cards !== undefined,
     inSight: IN_SIGHT,
   });
+
+  useEffect(() => {
+    // Without a connection it is asked for again when it is opened.
+    if (mapMayStart) void detail().catch(() => undefined);
+  }, [mapMayStart]);
 
   // The map knows every point of the view; the list only its first page.
   const box = boxOf(view);
@@ -312,7 +321,9 @@ export function ExploreScreen() {
   };
 
   const list = selection ? (
-    <Detail selection={selection} onBack={() => select(null)} />
+    <Suspense fallback={<LoadingList message={sighting('loading')} count={1} />}>
+      <Detail selection={selection} onBack={() => select(null)} />
+    </Suspense>
   ) : (
     <>
       {listed.error ? (
