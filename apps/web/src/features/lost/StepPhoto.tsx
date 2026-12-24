@@ -1,51 +1,76 @@
 'use client';
 
+import { ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { Button } from '../../ui/Button';
-import { FacePointPicker } from '../../ui/FacePointPicker';
-import { PhotoInput } from '../sighting/PhotoInput';
 import { FACE_GUESS } from '../../ui/focal';
-import { StepHead } from '../shell/FlowFrame';
+import { FaceField } from '../sighting/FaceField';
+import { PhotoInput } from '../sighting/PhotoInput';
+import { StepForm } from '../sighting/StepForm';
 import styles from './Lost.module.css';
 import type { StepProps } from './step';
 
 export function StepPhoto({ draft, update, onBack, onNext }: StepProps) {
   const t = useTranslations('loss');
+  const flow = useTranslations('flow');
+  const [tried, setTried] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const { photo, values } = draft;
   const name = values.name.trim() || t('yourAnimal');
 
   return (
-    <>
-      <StepHead title={t(photo ? 'face' : 'photo')} onBack={onBack}>
-        {t(photo ? 'faceLead' : 'photoLead')}
-      </StepHead>
+    <StepForm
+      title={t('photo', { name })}
+      onBack={onBack}
+      onNext={() => {
+        setTried(true);
+        if (photo) onNext();
+      }}
+      action={
+        <Button type="submit" loading={preparing}>
+          {flow('next')}
+        </Button>
+      }
+    >
       <div className={styles.body}>
         {photo ? (
-          <>
-            <FacePointPicker
+          <div className={styles.photo}>
+            <FaceField
               src={photo.dataUrl}
               name={name}
               value={photo.focal}
               onChange={(focal) => update({ photo: { ...photo, focal } })}
             />
-            <Button variant="text" onClick={() => update({ photo: undefined, photoSent: false })}>
+            <Button
+              variant="secondary"
+              inline
+              small
+              icon={<ArrowCounterClockwise weight="bold" aria-hidden="true" />}
+              onClick={() => {
+                setTried(false);
+                update({ photo: undefined, photoSent: false });
+              }}
+            >
               {t('otherPhoto')}
             </Button>
-          </>
+          </div>
         ) : (
-          <PhotoInput
-            title={t('takePhoto')}
-            onPhoto={(dataUrl) =>
-              update({ photo: { dataUrl, focal: FACE_GUESS }, photoSent: false })
-            }
-          />
+          <div className={styles.photo}>
+            <PhotoInput
+              large
+              title={t('takePhoto')}
+              detail={t('takeDetail')}
+              error={tried && !preparing && t('photoMissing')}
+              onPreparing={setPreparing}
+              onPhoto={(dataUrl) =>
+                update({ photo: { dataUrl, focal: FACE_GUESS }, photoSent: false })
+              }
+            />
+            <p className={styles.hint}>{t('photoHint')}</p>
+          </div>
         )}
       </div>
-      {photo && (
-        <div className={styles.bottom}>
-          <Button onClick={onNext}>{t('next')}</Button>
-        </div>
-      )}
-    </>
+    </StepForm>
   );
 }

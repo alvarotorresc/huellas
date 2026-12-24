@@ -1,8 +1,107 @@
 .body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: var(--space-4);
+  gap: 1.7rem;
   padding: var(--space-4) var(--space-5);
+}
+
+.body > :is(a, button):not(:first-child) {
+  justify-self: start;
+}
+
+.photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.photo > button {
+  justify-self: start;
+}
+
+/* Two short questions side by side, where they fit. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.7rem 1.2rem;
+}
+
+.phone {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.link {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: var(--type-data);
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-color: var(--color-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.back {
+  justify-self: start;
+  margin-left: -0.5rem;
+}
+
+.more {
+  padding: 0 1.1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  font: var(--type-label);
+  list-style: none;
+  cursor: pointer;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more summary svg {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  transition: transform 180ms var(--ease-out);
+}
+
+.more[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.more > div {
+  display: grid;
+  gap: 1.7rem;
+  padding: 0.6rem 0 1.2rem;
+}
+
+.select {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.select label {
+  font: var(--type-label);
+}
+
+.select select {
+  min-height: 54px;
+  padding: 0 0.95rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-field);
 }
 
 .bottom {
@@ -16,33 +115,12 @@
   background: var(--color-background);
 }
 
-.recovered {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-3);
-  padding: var(--space-2) var(--space-5);
-  font: var(--type-data);
-}
-
-.recovered button {
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: var(--type-data);
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .pets {
   display: grid;
   gap: var(--space-2);
 }
 
-.pet,
-.poster {
+.pet {
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -58,8 +136,7 @@
   transition: transform var(--duration-press) var(--ease-out);
 }
 
-.pet:active,
-.poster:active {
+.pet:active {
   transform: scale(var(--press-scale));
 }
 
@@ -76,12 +153,6 @@
 .face svg {
   width: 44px;
   height: 44px;
-}
-
-.poster > svg {
-  flex: none;
-  width: 34px;
-  height: 34px;
 }
 
 .petName,
@@ -106,16 +177,6 @@
 
 .hint:empty {
   display: none;
-}
-
-.error:empty {
-  display: none;
-}
-
-.error {
-  color: var(--color-error);
-  font: var(--type-data);
-  font-weight: 700;
 }
 
 .progress {
@@ -151,28 +212,8 @@
   height: 34px;
 }
 
-.done {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-5) var(--space-5) 0;
-}
-
-.done > p {
-  color: var(--color-text-muted);
-  font: var(--type-lead);
-}
-
-.mascot {
-  height: 96px;
-}
-
-.message {
-  padding: var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--color-soft);
-  overflow-wrap: anywhere;
-}
-
-.url {
-  font-weight: 800;
+/* What this browser cannot do, under the step it concerns. */
+.unsaved {
+  padding: var(--space-3) var(--space-5) 0;
+  font: var(--type-data);
 }

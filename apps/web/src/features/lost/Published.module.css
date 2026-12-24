@@ -1,0 +1,125 @@
+.published {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 96px);
+  align-items: start;
+  padding: clamp(16px, 2.6vw, 44px) var(--space-5) var(--space-section);
+}
+
+.words {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mascot {
+  height: 96px;
+}
+
+.lead {
+  max-width: 42rem;
+  color: var(--color-text-muted);
+  font: var(--type-lead);
+}
+
+.next {
+  margin-top: var(--space-4);
+}
+
+.next h2 {
+  font: 800 1.3rem/1.2 var(--font-display);
+}
+
+.next ol {
+  display: grid;
+  gap: 1.6rem;
+  margin-top: var(--space-3);
+  counter-reset: thing;
+}
+
+.next li {
+  position: relative;
+  display: grid;
+  gap: 0.7rem;
+  max-width: 48rem;
+  padding-left: 3.75rem;
+  counter-increment: thing;
+}
+
+.next li::before {
+  content: counter(thing);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: light-dark(var(--color-soft), var(--color-coral-soft));
+  color: light-dark(inherit, var(--color-coral-ink));
+  font: 800 1.25rem/1 var(--font-display);
+}
+
+.next h3 {
+  padding-top: 0.55rem;
+}
+
+.message {
+  max-width: 36rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 4px var(--radius-card) var(--radius-card) var(--radius-card);
+  background: var(--color-home-soft);
+  overflow-wrap: anywhere;
+}
+
+.url {
+  font-weight: 750;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.copied:empty {
+  display: none;
+}
+
+.copied {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.aside {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 30rem;
+}
+
+.code {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+@media (min-width: 900px) {
+  .published {
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  }
+
+  .aside {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+  }
+}
+
+@media (max-width: 520px) {
+  .next li {
+    padding-left: 3.25rem;
+  }
+
+  .next li::before {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}

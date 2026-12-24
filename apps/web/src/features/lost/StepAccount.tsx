@@ -1,7 +1,9 @@
 'use client';
 
+import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { signupsPaused } from '../../api/signups';
+import { Button } from '../../ui/Button';
 import { Spinner } from '../../ui/Spinner';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
@@ -15,11 +17,12 @@ import type { Sending } from './useLossSend';
 interface Props {
   /** "Publish" has been pressed: the next thing is publishing. */
   wanted: boolean;
+  name: string;
   sending: Sending | null;
   onBack: () => void;
 }
 
-export function StepAccount({ wanted, sending, onBack }: Props) {
+export function StepAccount({ wanted, name, sending, onBack }: Props) {
   const t = useTranslations('loss');
   const routes = useRoutes();
   const session = useSession();
@@ -28,8 +31,8 @@ export function StepAccount({ wanted, sending, onBack }: Props) {
 
   return (
     <>
-      <StepHead title={t(wanted ? 'accountTitle' : 'signInTitle')} onBack={onBack}>
-        {wanted ? t('accountLead') : undefined}
+      <StepHead title={t(wanted ? 'accountTitle' : 'signInTitle')}>
+        {wanted ? t('accountLead', { name }) : undefined}
       </StepHead>
       <div className={styles.body}>
         {session ? (
@@ -42,6 +45,15 @@ export function StepAccount({ wanted, sending, onBack }: Props) {
             {paused && <Waitlist />}
             {paused && <p>{t('haveAccount')}</p>}
             <SignIn returnTo={routes.lost} />
+            <Button
+              variant="text"
+              inline
+              className={styles.back}
+              icon={<ArrowLeft weight="bold" aria-hidden="true" />}
+              onClick={onBack}
+            >
+              {t(wanted ? 'backToData' : 'backToStart')}
+            </Button>
           </>
         )}
       </div>

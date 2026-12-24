@@ -1,40 +1,65 @@
 'use client';
 
-import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { commentProblem } from '../../drafts/payload';
 import { Button } from '../../ui/Button';
-import { OptionCard } from '../../ui/OptionCard';
-import { StepHead } from '../shell/FlowFrame';
+import { TextField } from '../../ui/TextField';
+import { SpeciesPicker } from '../sighting/SpeciesPicker';
+import { StepForm } from '../sighting/StepForm';
 import styles from './Lost.module.css';
 import type { StepProps } from './step';
 
-interface Props extends StepProps {
+interface Props extends Omit<StepProps, 'onBack'> {
+  /** Only for whoever could have chosen one of their animals instead. */
+  onBack?: () => void;
   signedIn: boolean;
   onSignIn: () => void;
 }
 
-/** One tap answers and moves on. */
 export function StepSpecies({ draft, update, onBack, onNext, signedIn, onSignIn }: Props) {
   const t = useTranslations('loss');
-  const choose = (species: 'DOG' | 'CAT') => {
-    update({ values: { ...draft.values, species, breedKey: undefined } });
-    onNext();
-  };
+  const flow = useTranslations('flow');
+  const [tried, setTried] = useState(false);
+  const { values } = draft;
+  const badName = commentProblem(values.name);
 
   return (
-    <>
-      <StepHead title={t('species')} onBack={onBack}>
-        {t('speciesLead')}
-      </StepHead>
+    <StepForm
+      title={t('species')}
+      onBack={onBack}
+      onNext={() => {
+        setTried(true);
+        if (values.species && !badName) onNext();
+      }}
+      action={<Button type="submit">{flow('next')}</Button>}
+    >
       <div className={styles.body}>
-        <OptionCard icon={Dog} title={t('dog')} onClick={() => choose('DOG')} />
-        <OptionCard icon={Cat} title={t('cat')} onClick={() => choose('CAT')} />
+        <SpeciesPicker
+          value={values.species}
+          onChange={(species) => update({ values: { ...values, species, breedKey: undefined } })}
+          problem={tried && !values.species && flow('speciesMissing')}
+        />
+        <TextField
+          label={t('name')}
+          placeholder={t('namePlaceholder')}
+          hint={t('nameHint')}
+          value={values.name}
+          maxLength={50}
+          autoComplete="off"
+          autoCapitalize="words"
+          enterKeyHint="next"
+          error={badName ? t('nameContact') : undefined}
+          onChange={(event) => update({ values: { ...values, name: event.target.value } })}
+        />
         {!signedIn && (
-          <Button variant="text" onClick={onSignIn}>
-            {t('haveProfile')}
-          </Button>
+          <p>
+            <button type="button" className={styles.link} onClick={onSignIn}>
+              {t('haveProfile')}
+            </button>
+          </p>
         )}
       </div>
-    </>
+    </StepForm>
   );
 }
