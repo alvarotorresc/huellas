@@ -1,6 +1,6 @@
 import { appConfig } from '@huellas/shared';
 import { describe, expect, it } from 'vitest';
-import { targetOf } from './links';
+import { targetOf, webAddressOf } from './links';
 
 const site = `https://${appConfig.domain}`;
 const code = `${appConfig.codePrefix}-7K2QX`;
@@ -38,5 +38,21 @@ describe('a link of the product', () => {
     expect(targetOf(`http://${appConfig.domain}/n/1`)).toBeNull();
     expect(targetOf('javascript:alert(1)')).toBeNull();
     expect(targetOf('not an address')).toBeNull();
+  });
+});
+
+describe('the web address of a page of the app', () => {
+  const app = 'https://localhost';
+  const web = 'http://localhost:3100';
+
+  it('should be the public one of the report, the poster and the shelter', () => {
+    expect(webAddressOf(`${app}/es/report?code=${code}`, app)).toBe(`${web}/${code}`);
+    expect(webAddressOf(`/es/report/poster?code=${code}`, app)).toBe(`${web}/${code}/poster`);
+    expect(webAddressOf('/es/shelters?id=abc', app)).toBe(`${web}/es/shelters/abc`);
+    expect(webAddressOf('/es/explore?sighting=1', app)).toBe(`${web}/es/explore?sighting=1`);
+  });
+
+  it('should leave other sites as they are', () => {
+    expect(webAddressOf('https://wa.me/?text=x', app)).toBeNull();
   });
 });

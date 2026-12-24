@@ -20,6 +20,26 @@ function reportOf(value: string): string | null {
   return code && formatCode(code, appConfig.codePrefix);
 }
 
+/**
+ * The address on the web of a page of the application, for what is opened in
+ * another tab: the app has none, and leaving the screen would lose what it holds.
+ */
+export function webAddressOf(href: string, here = window.location.origin): string | null {
+  const url = new URL(href, here);
+  if (url.origin !== here) return null;
+  const { report, poster } = routesFor(DEFAULT_LOCALE, 'static');
+  const code = url.searchParams.get('code');
+  if (code && url.pathname === new URL(report(code), here).pathname) return `${WEB_URL}/${code}`;
+  if (code && url.pathname === new URL(poster(code), here).pathname) {
+    return `${WEB_URL}/${code}/poster`;
+  }
+  const shelter = url.searchParams.get('id');
+  const path = shelter
+    ? `${url.pathname}/${encodeURIComponent(shelter)}`
+    : url.pathname + url.search;
+  return `${WEB_URL}${path}`;
+}
+
 /** `null` for an address that is not ours, which is never followed. */
 export function targetOf(address: string, origins = ORIGINS): Target | null {
   let url: URL;

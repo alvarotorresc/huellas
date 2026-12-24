@@ -15,10 +15,12 @@ const phone = vi.hoisted(() => {
     vibrate: vi.fn(() => Promise.resolve()),
     paint: vi.fn(() => Promise.resolve()),
     read: vi.fn(() => Promise.resolve({ value: 'kept-token' })),
+    openTab: vi.fn(() => Promise.resolve()),
   };
 });
 
 vi.mock('next/navigation', async () => import('../testing/navigation'));
+vi.mock('@capacitor/browser', () => ({ Browser: { open: phone.openTab } }));
 vi.mock('@capacitor/app', () => ({
   App: {
     addListener: (name: string, listener: (event: never) => void) => {
@@ -96,6 +98,26 @@ describe('the shell of the app', () => {
     emit('appUrlOpen', { url: 'https://example.org/e#s.token' });
 
     expect(assign).toHaveBeenCalledWith('/e#s.token');
+  });
+
+  it('should open what asks for a new tab over the app, and leave the rest alone', async () => {
+    render(
+      <NativeShell>
+        <a href="/es/report?code=H-7K2QX" target="_blank">
+          el anuncio
+        </a>
+        <a href="https://wa.me/34" target="_blank">
+          fuera
+        </a>
+      </NativeShell>,
+    );
+
+    await userEvent.click(screen.getByText('el anuncio'));
+    await userEvent.click(screen.getByText('fuera'));
+
+    expect(phone.openTab).toHaveBeenCalledExactlyOnceWith({
+      url: 'http://localhost:3100/H-7K2QX',
+    });
   });
 
   it('should go home after entering by a link, and leave from home', async () => {

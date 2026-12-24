@@ -104,6 +104,7 @@ function declare() {
   const plugins = {
     App: ['addListener', 'removeListener', 'minimizeApp'],
     Share: ['share'],
+    Browser: ['open'],
     Shell: ['vibrate', 'print', 'capture', 'paint'],
     Vault: ['get', 'set', 'remove'],
     Push: ['status', 'subscribe', 'current', 'unsubscribe', 'openSettings'],

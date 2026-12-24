@@ -4,7 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Rect
-import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -18,7 +18,6 @@ import android.print.PrintManager
 import android.view.PixelCopy
 import android.view.View
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import app.lostpets.R
 import com.getcapacitor.JSObject
@@ -65,7 +64,7 @@ class ShellPlugin : Plugin() {
     fun print(call: PluginCall) {
         activity.runOnUiThread {
             val name = context.getString(R.string.print_job)
-            context.getSystemService(Context.PRINT_SERVICE).let { it as PrintManager }.print(
+            (activity.getSystemService(Context.PRINT_SERVICE) as PrintManager).print(
                 name,
                 bridge.webView.createPrintDocumentAdapter(name),
                 PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build(),
@@ -112,10 +111,11 @@ class ShellPlugin : Plugin() {
         val bottom = color(call.getString("bottom")) ?: return call.reject("bottom")
         activity.runOnUiThread {
             val root = bridge.webView.parent as View
-            val half = root.height / 2
-            root.background = LayerDrawable(arrayOf(bottom.toDrawable(), top.toDrawable())).apply {
-                setLayerInset(1, 0, 0, 0, half)
-            }
+            // The page covers the middle, where one colour turns into the other.
+            root.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(top, top, bottom, bottom),
+            )
             WindowCompat.getInsetsController(activity.window, root).apply {
                 isAppearanceLightStatusBars = Capture.isLight(top)
                 isAppearanceLightNavigationBars = Capture.isLight(bottom)

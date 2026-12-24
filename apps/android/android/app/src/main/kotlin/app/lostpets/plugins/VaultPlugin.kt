@@ -25,16 +25,20 @@ class VaultPlugin : Plugin() {
     @PluginMethod
     fun get(call: PluginCall) {
         val name = call.getString("name") ?: return call.reject("name")
-        val value = kept.getString(name, null)?.let(sealer::open)
-        call.resolve(JSObject().put("value", value))
+        guarded(call) {
+            val value = kept.getString(name, null)?.let(sealer::open)
+            call.resolve(JSObject().put("value", value))
+        }
     }
 
     @PluginMethod
     fun set(call: PluginCall) {
         val name = call.getString("name") ?: return call.reject("name")
         val value = call.getString("value") ?: return call.reject("value")
-        kept.edit { putString(name, sealer.seal(value)) }
-        call.resolve()
+        guarded(call) {
+            kept.edit { putString(name, sealer.seal(value)) }
+            call.resolve()
+        }
     }
 
     @PluginMethod
@@ -42,6 +46,11 @@ class VaultPlugin : Plugin() {
         val name = call.getString("name") ?: return call.reject("name")
         kept.edit { remove(name) }
         call.resolve()
+    }
+
+    /** A phone whose keystore fails must not close the app: the person signs in again. */
+    private fun guarded(call: PluginCall, step: () -> Unit) {
+        runCatching(step).onFailure { call.reject("KEYSTORE") }
     }
 
     private fun key(): SecretKey {

@@ -3,6 +3,7 @@
 // Everything that makes the static export an application on a phone, around the
 // same pages as the web.
 import { App } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import { Share } from '@capacitor/share';
 import { DEFAULT_LOCALE } from '@huellas/shared';
 import { useRouter } from 'next/navigation';
@@ -14,7 +15,7 @@ import { FeedbackProvider } from '../platform/FeedbackContext';
 import { NotificationsProvider } from '../platform/NotificationsContext';
 import { goBackOneStep } from './back';
 import { nativeFeedback } from './feedback';
-import { targetOf } from './links';
+import { targetOf, webAddressOf } from './links';
 import { nativeNotifications } from './notifications';
 import { inApp, Push, Shell, Vault } from './plugins';
 import { watchEdges } from './screen';
@@ -57,6 +58,20 @@ function PhoneBehaviour() {
       void opened.then((listener) => listener.remove());
     };
   }, [router]);
+
+  useEffect(() => {
+    if (!inApp()) return;
+    // A link meant for a new tab opens its web page over the app, which stays as it was.
+    const inTab = (event: MouseEvent) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[target="_blank"]');
+      const address = link && webAddressOf(link.href);
+      if (!address) return;
+      event.preventDefault();
+      void Browser.open({ url: address });
+    };
+    document.addEventListener('click', inTab, true);
+    return () => document.removeEventListener('click', inTab, true);
+  }, []);
 
   useEffect(() => {
     if (!inApp()) return;
