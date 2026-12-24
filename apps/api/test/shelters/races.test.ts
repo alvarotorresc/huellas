@@ -212,8 +212,9 @@ describe('an owner and a shelter acting at once', () => {
     const animal = await world.prisma.animal.findUniqueOrThrow({
       where: { id: dataOf<ShelterAnimal>(offered).id },
     });
+    // A claim that got there first only asks: nothing moves until it is answered.
     expect([sighting.status, animal.status]).toEqual(
-      claimed.status === 200 ? ['CONFIRMED', 'RECLAIMED'] : ['CLOSED', 'ADOPTED'],
+      claimed.status === 200 ? ['ACTIVE', 'ADOPTION_RESERVED'] : ['CLOSED', 'ADOPTED'],
     );
     await world.deliver();
   });
