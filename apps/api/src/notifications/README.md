@@ -50,7 +50,8 @@ or for the daily ration. Each is checked again when it is sent and dropped if it
 
 Their emails carry a link that acts without signing in, after `#`: `r.…` renews or reopens one
 report (`/api/v1/report-links`), and the live link of a sighting (`s.…`) answers for it, as the
-question about a contact does (`c.…`). A push carries none of them: it only opens the application.
+question about a contact and a confirmation do (`c.…`). A push carries none of them: it only opens
+the application, which asks for the `c.…` one once the account it was for is signed in.
 
 ## Delivery
 
@@ -62,10 +63,14 @@ question about a contact does (`c.…`). A push carries none of them: it only op
 - An address gets eight emails a day, counted by a keyed hash of it, since anybody
   can leave somebody else's on a sighting and then act on it. Past them the first
   thing each account or sighting says that day still leaves, and the rest waits.
-  Codes and links to get in, urgent alerts to an owner and the mail of a shelter
-  stay outside.
-- Whoever saw an animal hears once a day that a match took their sighting, and once
-  that it was undone.
+  What the owner of a report is told counts by what it is about, since it is other
+  people's doing. Codes and links to get in, urgent alerts to an owner and the mail
+  of a shelter stay outside.
+- Whoever saw an animal hears of every change of a confirmation, in the order it
+  happened: a held or retried one is dropped once a newer one has left, and one
+  that takes back what was last said never waits. An owner can say «it is mine»
+  about one sighting twice a day, and one account confirms two sightings a day to
+  one address at once.
 - A row is locked while it is sent, so two processes never send it twice. A process
   that dies between the send and the commit repeats it with the same identifier,
   which the mail provider drops for a while.
@@ -92,8 +97,8 @@ message about several things carries `count`, `lost`, `seen` and `zoneIds`.
 
 `/n/:id` asks `GET /api/v1/notifications/:id` where to go: the screen, the
 identifiers and how things stand now. `POST …/opened` records the tap.
-For the question about a contact it also gives the account that was asked the token to answer
-it (`contactToken`), and the screen of the email opens.
+For the question about a contact and for a confirmation it also gives the account that was told
+the token to answer it or take it back (`contactToken`), and the screen of the email opens.
 
 ## Mail
 
