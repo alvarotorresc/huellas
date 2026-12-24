@@ -46,6 +46,13 @@ describe('nextConfig', () => {
       expect(policy).not.toContain('unsafe-eval');
     });
 
+    it('should run no handler written into the markup', async () => {
+      const rules = await nextConfig('server').headers!();
+      const policy = rules[0]!.headers.find(({ key }) => key === 'Content-Security-Policy')!.value;
+
+      expect(policy).toContain("script-src-attr 'none'");
+    });
+
     it('should set security headers on every path', async () => {
       const rules = await nextConfig('server').headers?.();
       const keys = rules?.[0]?.headers.map((header) => header.key);

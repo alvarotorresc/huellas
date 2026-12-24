@@ -17,8 +17,14 @@ export function contentSecurityPolicy(apiUrl: string, options: Options = {}): st
   const api = new URL(apiUrl).origin;
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
-    // Next writes its own scripts into the page, which have no address to allow.
+    // Next writes the data of each page into scripts of its own, which have no
+    // address to allow and differ from page to page and from build to build. Only
+    // a nonce would name them, and that means rendering on the server what is
+    // static today: the pages would be slower to guard text that React escapes.
     'script-src': ["'self'", "'unsafe-inline'", ...(development ? ["'unsafe-eval'"] : [])],
+    // None of those is a handler in an attribute, which is how markup slipped into
+    // a page would run.
+    'script-src-attr': ["'none'"],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', api],
     // What the page holds in memory can be read back: none of it leaves the device.
