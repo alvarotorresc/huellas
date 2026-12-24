@@ -13,7 +13,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const share = (count: number, total: number) => ({
   count,
   total,
-  ratio: total > 0 ? count / total : null,
+  // Figures counted before both ends were written together can end more than began.
+  ratio: total > 0 ? Math.min(1, count / total) : null,
 });
 
 interface Range {
