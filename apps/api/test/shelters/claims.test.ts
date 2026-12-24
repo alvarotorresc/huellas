@@ -422,6 +422,41 @@ describe('the administration', () => {
     await shelter.member.post(`${shelter.sightings}/${shelter.sighting}/close`).expect(200);
   });
 
+  it('shows the shelter what was put away as found, and lets it take its yes back', async () => {
+    const shelter = await held();
+    const animal = await offered(shelter);
+    const family = await claimant(shelter);
+    await decide(family, 'ACCEPTED').expect(200);
+    await answer(shelter, family, 'accept').expect(200);
+    await close(family, { reason: 'FOUND', resolvingMatchId: family.matchId }).expect(200);
+
+    expect(await panel(shelter)).toMatchObject({
+      status: 'ARCHIVED',
+      closedAsFound: { matchId: family.matchId },
+    });
+
+    // The animal never left: the shelter takes its yes back.
+    await answer(shelter, family, 'reject').expect(200);
+
+    const reopened = await panel(shelter);
+    expect(reopened.status).toBe('ACTIVE');
+    expect(reopened).not.toHaveProperty('closedAsFound');
+    expect((await profile(animal.id)).status).toBe('ADOPTION_AVAILABLE');
+    expect((await page(shelter)).animals.map(({ code }) => code)).toContain(animal.code);
+  });
+
+  it('reopens one that had no profile of the shelter', async () => {
+    const shelter = await held();
+    const family = await claimant(shelter);
+    await decide(family, 'ACCEPTED').expect(200);
+    await answer(shelter, family, 'accept').expect(200);
+    await close(family, { reason: 'FOUND', resolvingMatchId: family.matchId }).expect(200);
+
+    await answer(shelter, family, 'reject').expect(200);
+
+    expect((await row(shelter)).status).toBe('ACTIVE');
+  });
+
   it('gives back a sighting of a neighbour that a false report had put away', async () => {
     const finder = await signed('finder');
     const published = await finder.report(

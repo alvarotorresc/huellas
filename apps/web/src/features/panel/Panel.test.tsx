@@ -133,6 +133,30 @@ describe('the panel of a shelter', () => {
     await waitFor(() => expect(api.of(CLOSE)).toHaveLength(1));
   });
 
+  it('should let the shelter reopen one the family gave as found', async () => {
+    const matchId = '01890000-0000-7000-8000-0000000000f3';
+    const archived = {
+      ...intake,
+      status: 'ARCHIVED' as const,
+      closedAsFound: { matchId },
+    };
+    const REOPEN = `POST ${base}/sightings/${intake.id}/claims/${matchId}/reject`;
+    const api = fakeApi(routes({ [INTAKES]: { data: [archived] }, [REOPEN]: { data: intake } }));
+    show(`intake=${intake.id}`);
+
+    await heading('Recogidos');
+    await userEvent.click(screen.getByRole('radio', { name: 'Cerrados' }));
+    await userEvent.click(
+      (await screen.findAllByRole('button', { name: 'Sigue aquí: reabrirlo' }))[0]!,
+    );
+    // It takes back a yes, so what that does is said first.
+    expect(api.of(REOPEN)).toHaveLength(0);
+    expect(screen.getAllByText(/no podrá volver a pedirlo/).length).toBeGreaterThan(0);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Sí, reabrirlo' })[0]!);
+
+    await waitFor(() => expect(api.of(REOPEN)).toHaveLength(1));
+  });
+
   it('should offer an intake for adoption and say when the API refuses', async () => {
     const OFFER = `POST ${base}/animals`;
     const api = fakeApi(routes({ [OFFER]: { error: 'SIGHTING_NOT_AVAILABLE', status: 409 } }));

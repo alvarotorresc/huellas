@@ -70,5 +70,10 @@ export const shelterSightingSchema = publicSightingSchema.extend({
   /** The profile the shelter made for it, if any. */
   animal: z.strictObject({ id: z.uuid(), status: z.enum(ANIMAL_STATUSES) }).nullable(),
   matches: z.array(shelterMatchSchema).optional(),
+  /**
+   * The family closed their report saying this was their animal, which put it
+   * away. Taking the yes back, by rejecting that claim, lists it again.
+   */
+  closedAsFound: z.strictObject({ matchId: z.uuid() }).optional(),
 });
 export type ShelterSighting = z.infer<typeof shelterSightingSchema>;

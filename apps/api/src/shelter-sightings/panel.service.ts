@@ -63,9 +63,10 @@ export class ShelterPanelService {
       include: WITH_MATCHES,
       orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
     });
+    const found = await this.closedAsFound(sightings);
     return sightings
       .sort((a, b) => urgency(a) - urgency(b))
-      .map((sighting) => this.view(sighting, withMatches));
+      .map((sighting) => this.view(sighting, withMatches, found.get(sighting.id)));
   }
 
   async one(userId: string, shelterId: string, sightingId: string): Promise<ShelterSighting> {
@@ -75,7 +76,8 @@ export class ShelterPanelService {
       include: WITH_MATCHES,
     });
     if (!sighting) throw new AppError('NOT_FOUND', 404);
-    return this.view(sighting, false);
+    const found = await this.closedAsFound([sighting]);
+    return this.view(sighting, false, found.get(sighting.id));
   }
 
   /**
@@ -107,6 +109,28 @@ export class ShelterPanelService {
     return this.one(userId, shelterId, sightingId);
   }
 
+  /**
+   * For each one that a family put away by closing their report as found, the
+   * claim the shelter said yes to: rejecting it lists the animal again.
+   */
+  private async closedAsFound(sightings: Row[]): Promise<Map<string, string>> {
+    const away = sightings.filter(({ status }) => status === 'ARCHIVED').map(({ id }) => id);
+    const matches = await this.prisma.match.findMany({
+      where: {
+        sightingId: { in: away },
+        holdsSighting: true,
+        shelterClaim: { status: 'ACCEPTED' },
+        lostReport: { status: 'CLOSED', closeReason: 'FOUND' },
+      },
+      select: { id: true, sightingId: true, lostReport: { select: { resolvingMatchId: true } } },
+    });
+    return new Map(
+      matches
+        .filter((match) => match.lostReport.resolvingMatchId === match.id)
+        .map((match) => [match.sightingId, match.id]),
+    );
+  }
+
   private async sendHome(tx: Tx, shelterId: string, animalId: string): Promise<void> {
     await tx.$queryRaw`SELECT 1 FROM animals WHERE id = ${animalId}::uuid FOR UPDATE`;
     const animal = await tx.animal.findFirst({
@@ -128,13 +152,14 @@ export class ShelterPanelService {
     }
   }
 
-  private view(sighting: Row, withMatches: boolean): ShelterSighting {
+  private view(sighting: Row, withMatches: boolean, foundBy?: string): ShelterSighting {
     const { animal } = sighting;
     const held = animal && animal.shelterId === sighting.shelterId;
     return {
       ...toPublicSighting(sighting, this.storage),
       publishedAt: sighting.publishedAt.toISOString(),
       animal: held ? { id: animal.id, status: animal.status } : null,
+      ...(foundBy && { closedAsFound: { matchId: foundBy } }),
       ...(withMatches && {
         matches: [...sighting.matches]
           .sort((a, b) => rank(sighting, a) - rank(sighting, b))
