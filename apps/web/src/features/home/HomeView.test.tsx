@@ -288,6 +288,20 @@ describe('the shelters on the front door', () => {
     );
   });
 
+  it('should start with one that has animals while nobody said where they are', async () => {
+    const empty = { ...summary, id: '01890000-0000-7000-8000-000000000084', adoptionCount: 0 };
+    const listed = [empty, summary].map((each) => ({ ...each, distanceBand: 'GT_10' }));
+    fakeApi(
+      routes({
+        [SHELTERS]: { data: listed },
+        [page]: { data: { shelter: profile, sightings: [], animals: [luna] } },
+      }),
+    );
+    renderWithTexts(<HomeView />);
+
+    expect(await screen.findByRole('link', { name: /^Luna/ })).toBeTruthy();
+  });
+
   it('should show those of other shelters while it offers none', async () => {
     const adopted = { ...luna, code: 'H-33333', name: 'Kira', status: 'ADOPTED' };
     const other = { id: '01890000-0000-7000-8000-000000000083', name: 'Casa Gata' };

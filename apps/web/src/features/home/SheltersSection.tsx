@@ -55,13 +55,15 @@ export function SheltersSection() {
 
   const load = useCallback(
     async (signal: AbortSignal): Promise<Close | null> => {
-      const [nearest] = (await shelterDirectory({ lat, lng }, undefined, signal)).data;
+      const cards = (await shelterDirectory({ lat, lng }, undefined, signal)).data;
+      // Without a place of one's own none is close by: one with animals to show goes first.
+      const nearest = (!area && cards.find(({ adoptionCount }) => adoptionCount > 0)) || cards[0];
       if (!nearest) return null;
       const page = await shelterPage(nearest.id, { signal });
       const elsewhere = offeredBy(page).length > 0 ? [] : (await adoptions({}, signal)).data;
       return { page, elsewhere: elsewhere.slice(0, SHOWN) };
     },
-    [lat, lng],
+    [area, lat, lng],
   );
   const { data, error, reload } = useLoad(near && area !== undefined ? load : null);
 

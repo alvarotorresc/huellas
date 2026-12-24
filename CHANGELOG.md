@@ -41,6 +41,8 @@ All notable changes to this project are documented here. The format follows
 - Emails in one layout, light and dark, each with its text version; an urgent one carries the
   photo, area and time of a sighting only while they are public. Pushes are worded for a locked
   screen and have buttons that only open a screen.
+- Shelters say what they need, and their cards show a photo and how many animals wait. The directory
+  is searched by name or address, with all of them on its map, and lists every animal in adoption.
 - Invented data for development.
 - Production setup with Docker Compose: small images that run without root, secrets in files,
   encrypted backups kept 35 days, restores that erase again what was erased since, and one command
