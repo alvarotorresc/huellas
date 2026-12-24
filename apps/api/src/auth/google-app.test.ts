@@ -23,6 +23,7 @@ describe('sign in with Google from the app', { timeout: 30_000 }, () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   const nonceFor = async (client: Client) => {
@@ -101,11 +102,10 @@ describe('sign in with Google from the app', { timeout: 30_000 }, () => {
     const email = gmail();
     const owner = await signIn({ sub: `first-${email}`, email });
     expect(owner.status).toBe(200);
-    const sessions = await harness.prisma.deviceSession.count();
 
     refused(await signIn({ sub: `second-${email}`, email }));
 
-    expect(await harness.prisma.deviceSession.count()).toBe(sessions);
+    expect(await harness.prisma.deviceSession.count({ where: { user: { email } } })).toBe(1);
     expect(await userOf(email)).toMatchObject({ googleSubject: `first-${email}` });
   });
 
@@ -209,19 +209,18 @@ describe('sign in with Google from the app', { timeout: 30_000 }, () => {
 
   it('should open no new account while sign-ups are paused', async () => {
     const email = gmail();
-    await harness.prisma.systemFlag.upsert({
-      where: { key: 'signups.paused' },
-      create: { key: 'signups.paused', value: true },
-      update: { value: true },
+    // The flag itself is shared with every other test of the database.
+    vi.spyOn(harness.prisma.systemFlag, 'findUnique').mockResolvedValue({
+      key: 'signups.paused',
+      value: true,
+      updatedAt: new Date(),
     });
-    try {
-      const response = await signIn({ sub: email, email });
 
-      expect(response.status).toBe(403);
-      expect(response.body).toMatchObject({ error: { code: 'SIGNUPS_PAUSED' } });
-    } finally {
-      await harness.prisma.systemFlag.delete({ where: { key: 'signups.paused' } });
-    }
+    const response = await signIn({ sub: email, email });
+
+    expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({ error: { code: 'SIGNUPS_PAUSED' } });
+    expect(await userOf(email)).toBeNull();
   });
 
   it('should limit the numbers and the tries of one connection', async () => {
