@@ -456,6 +456,14 @@ describe('telling that an animal was seen', () => {
     expect(dataOf(api.of(SEND)[0]!)).toMatchObject({ fromReportCode: 'L-7K2QX' });
   });
 
+  it('should ask where at once when the page already said what it is', async () => {
+    fakeApi({ 'GET /api/v1/public/lost-reports/L-7K2QX': { data: openReport } });
+    setQuery('report=L-7K2QX&kind=found');
+    renderWithTexts(<SightingFlow />);
+
+    expect(await heading('¿Dónde lo encontraste?')).toBeTruthy();
+  });
+
   it('should recover nothing when the page of a report was only opened', async () => {
     fakeApi({ 'GET /api/v1/public/lost-reports/L-7K2QX': { data: openReport } });
     setQuery('report=L-7K2QX');
