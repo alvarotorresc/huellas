@@ -21,9 +21,12 @@ export function vaultSecrets(vault: VaultPlugin): SecretStore {
     () => undefined,
   );
 
-  let queue: Promise<void> = ready;
+  // The phone runs the calls in the order they are sent, so only the first reading
+  // is waited for: a screen that is about to be left still sends what it wrote.
+  let loaded = false;
+  void ready.then(() => (loaded = true));
   const later = (step: () => Promise<void>) => {
-    queue = queue.then(step).catch(() => undefined);
+    void (loaded ? step() : ready.then(step)).catch(() => undefined);
   };
 
   return {
