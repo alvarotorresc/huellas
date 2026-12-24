@@ -13,6 +13,32 @@ test('the preview of the link carries the title and the text', async ({ request 
   expect(html).toContain(`<meta property="og:title" content="¿Has visto a ${SEEDED.name}?`);
   expect(html).toContain('Si lo ves, avisa sin cuenta.');
   expect(html).not.toContain('noindex');
+
+  // Drawn for this report, in the size that every messaging application takes.
+  const [, address] = /<meta property="og:image" content="([^"]+)"/.exec(html)!;
+  expect(address).toBe(`${WEB_URL}/es/${SEEDED.code}/image`);
+  const picture = await request.get(address!);
+  expect(picture.headers()).toMatchObject({
+    'content-type': 'image/jpeg',
+    'cache-control': 'no-store',
+  });
+  expect((await picture.body()).length).toBeLessThan(600_000);
+});
+
+test('the link of a sighting says what was seen, without leaving the map', async ({ request }) => {
+  const sighting = '5eed0000-0000-4000-8000-000000000044';
+  const response = await request.get(`/es/explore?sighting=${sighting}`, {
+    headers: { 'user-agent': 'WhatsApp/2.23' },
+  });
+  const html = await response.text();
+
+  expect(html).toContain('<meta property="og:title" content="Perro encontrado en Triana"');
+  expect(html).toContain(`${WEB_URL}/es/explore/${sighting}/image`);
+  const picture = await request.get(`/es/explore/${sighting}/image`);
+  expect(picture.headers()['content-type']).toBe('image/jpeg');
+  // Nothing by that name: the map, with the picture of every page.
+  const other = await request.get('/es/explore?sighting=lo-que-sea');
+  expect(await other.text()).toContain(`${WEB_URL}/share/default.jpg`);
 });
 
 test('an unknown code answers a neutral page', async ({ page }) => {
