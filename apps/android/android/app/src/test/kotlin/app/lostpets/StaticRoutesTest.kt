@@ -26,4 +26,13 @@ class StaticRoutesTest {
         assertNull(fileFor("/es/nothing"))
         assertNull(StaticRoutes.fileFor("/es/../e") { true })
     }
+
+    @Test
+    fun `opens again only a screen of its own`() {
+        val app = "https://localhost"
+        assertEquals("$app/es/sighting", StaticRoutes.pageToReopen("$app/es/sighting", app))
+        assertNull(StaticRoutes.pageToReopen(null, app))
+        assertNull(StaticRoutes.pageToReopen("https://localhost.example.net/es", app))
+        assertNull(StaticRoutes.pageToReopen("about:blank", app))
+    }
 }

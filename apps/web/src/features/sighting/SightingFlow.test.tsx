@@ -86,6 +86,14 @@ describe('telling that an animal was seen', () => {
     expect(screen.getByText(/se quita solo el 6 de enero/)).toBeTruthy();
   });
 
+  it('should mark its way back, which the back button of Android presses', async () => {
+    renderWithTexts(<SightingFlow />);
+
+    await saw('Perro');
+
+    expect(screen.getByRole('button', { name: 'Atrás' }).hasAttribute('data-back')).toBe(true);
+  });
+
   it('should ask which animal before moving on', async () => {
     renderWithTexts(<SightingFlow />);
 

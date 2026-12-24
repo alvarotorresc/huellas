@@ -20,6 +20,8 @@ const SCREENS: [name: string, path: string][] = [
   ['explore', '/es/explore'],
   ['lost', '/es/lost'],
   ['sighting', '/es/sighting'],
+  ['sighting-form', '/es/sighting?kind=seen'],
+  ['credits', '/es/credits'],
   ['mine', '/es/mine'],
   ['animals', '/es/animals'],
   ['account', '/es/account'],
@@ -117,6 +119,33 @@ test.describe('opened by a notification', () => {
   });
 });
 
+// The oldest WebView the app takes does not stretch what is inside a button, as
+// the Chrome of this check does.
+test('gives the picture of a card its height in an older WebView', async ({ page }) => {
+  await page.goto(`${APP_URL}/es/explore`);
+  // The first child is the photo of a card, or the drawing that holds its place.
+  const card = page.getByRole('button', { name: /Puente de San Telmo/ });
+  const picture = card.locator(':scope > span').first();
+  await expect(picture).toBeAttached();
+
+  await page.addStyleTag({ content: ':where(button) { align-items: flex-start }' });
+
+  await expect.poll(async () => (await picture.boundingBox())?.height).toBeGreaterThan(100);
+});
+
+// A WebView multiplies every font size by the text size of the phone, so the names
+// of the bar are asked for that much smaller: they end up as wide as the screen says.
+test('keeps the names of the bar in their places with large text', async ({ page }) => {
+  await page.goto(APP_URL);
+  const name = page.getByRole('navigation').last().getByRole('link', { name: 'Avisar' });
+  const size = () => name.evaluate((link) => Number.parseFloat(getComputedStyle(link).fontSize));
+  await expect.poll(() => callsTo(page, 'Shell.paint').then((c) => c.length)).toBeGreaterThan(0);
+
+  await page.evaluate(() => document.documentElement.style.setProperty('--text-zoom', '2'));
+
+  await expect.poll(size).toBeLessThanOrEqual((390 * 0.044) / 2 + 0.1);
+});
+
 test('refuses a script that was not packaged', async ({ page }) => {
   await page.goto(APP_URL);
   await page.evaluate(() => {
@@ -140,25 +169,73 @@ test('closes a dialog with the back button and stays on the screen', async ({ pa
   await expect(page).toHaveURL(`${APP_URL}/es/explore`);
 });
 
-test('goes back one question of a flow, as its arrow does', async ({ page }) => {
-  await page.goto(APP_URL);
-  await page.getByRole('main').getByRole('link', { name: 'He visto un animal' }).click();
-  // The front page has animals of its own: the question is on the next one.
-  await expect(page).toHaveURL(/\/es\/sighting/);
+test.describe('where the phone is', () => {
+  test.use({
+    geolocation: { latitude: 37.3836, longitude: -6.0021 },
+    permissions: ['local-network-access', 'geolocation'],
+  });
+
+  test('goes back one question of a flow, as its arrow does', async ({ page }) => {
+    await page.goto(APP_URL);
+    await page.getByRole('main').getByRole('link', { name: 'He visto un animal' }).click();
+    // The front page has animals of its own: the question is on the next one.
+    await expect(page).toHaveURL(/\/es\/sighting/);
+    const title = page.locator('main h2').first();
+    const arrow = page.locator('[data-back]');
+    const next = page.getByRole('button', { name: 'Seguir', exact: true });
+    const dog = page.getByRole('radio', { name: 'Perro' });
+    await expect(title).toHaveText('¿Qué animal has visto?');
+    await page.getByText('Perro', { exact: true }).click();
+    await next.click();
+    await expect(title).toHaveText('¿Dónde y cuándo?');
+
+    await arrow.click();
+    await expect(title).toHaveText('¿Qué animal has visto?');
+    await expect(dog).toBeChecked();
+
+    // The button of the phone does the same, one question at a time.
+    await next.click();
+    await expect(title).toHaveText('¿Dónde y cuándo?');
+    await page.getByRole('button', { name: 'Estoy aquí' }).click();
+    await expect(page.getByText('Donde estás ahora')).toBeVisible();
+    await next.click();
+    await expect(title).toHaveText('Una foto y cómo es');
+
+    await emit(page, 'backButton', { canGoBack: true });
+    await expect(title).toHaveText('¿Dónde y cuándo?');
+    await emit(page, 'backButton', { canGoBack: true });
+    await expect(title).toHaveText('¿Qué animal has visto?');
+    await expect(dog).toBeChecked();
+    await expect(page).toHaveURL(`${APP_URL}/es/sighting`);
+  });
+});
+
+// Android may close the app behind the camera: what comes back has no history.
+test('goes back one question of a form taken up again, instead of leaving it', async ({ page }) => {
+  await page.goto(`${APP_URL}/es/sighting?kind=seen`);
   const title = page.locator('main h2').first();
-  const loose = page.getByRole('button', { name: /lo he visto suelto/ });
   await page.getByText('Perro', { exact: true }).click();
-  await expect(title).toHaveText('¿Lo tienes contigo?');
+  await page.getByRole('button', { name: 'Seguir', exact: true }).click();
+  await expect(title).toHaveText('¿Dónde y cuándo?');
+  await page.goto(`${APP_URL}/es/sighting`);
+  await expect(title).toHaveText('¿Dónde y cuándo?');
+  await listening(page);
 
-  await loose.click();
-  await expect(title).not.toHaveText('¿Lo tienes contigo?');
-  await page.locator('[data-back]').click();
-  await expect(title).toHaveText('¿Lo tienes contigo?');
+  await emit(page, 'backButton', { canGoBack: false });
 
-  await loose.click();
-  await expect(title).not.toHaveText('¿Lo tienes contigo?');
+  await expect(title).toHaveText('¿Qué animal has visto?');
+  await expect(page).toHaveURL(`${APP_URL}/es/sighting`);
+});
+
+test('goes back to whether the animal is with them, which is asked first', async ({ page }) => {
+  await page.goto(`${APP_URL}/es/sighting`);
+  const kind = page.getByRole('heading', { name: '¿Lo tienes contigo?' });
+  await page.getByRole('button', { name: /he visto un animal suelto/ }).click();
+  await expect(page.locator('main h2').first()).toHaveText('¿Qué animal has visto?');
+
   await emit(page, 'backButton', { canGoBack: true });
-  await expect(title).toHaveText('¿Lo tienes contigo?');
+
+  await expect(kind).toBeVisible();
   await expect(page).toHaveURL(`${APP_URL}/es/sighting`);
 });
 
@@ -182,7 +259,7 @@ test.describe('with the phone on its side', () => {
   test.use({ viewport: { width: 866, height: 364 } });
 
   test('lets go of the header, so that a form has the whole screen', async ({ page }) => {
-    await page.goto(`${APP_URL}/es/sighting`);
+    await page.goto(`${APP_URL}/es/sighting?kind=seen`);
     await expect(page.getByRole('radio', { name: 'Perro' })).toBeAttached();
     const title = page.locator('main h2').first();
 

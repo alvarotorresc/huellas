@@ -66,6 +66,7 @@ export function StepForm({ title, lead, onBack, onNext, action, children }: Prop
             inline
             icon={<ArrowLeft weight="bold" aria-hidden="true" />}
             onClick={onBack}
+            data-back
           >
             {t('back')}
           </Button>

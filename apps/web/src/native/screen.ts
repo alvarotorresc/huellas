@@ -40,9 +40,10 @@ export function watchEdges(paint: (edges: Edges) => void): () => void {
   let frame = 0;
   const look = () => {
     frame = 0;
-    const middle = window.innerWidth / 2;
-    const top = colorAt(middle, 1);
-    const bottom = colorAt(middle, window.innerHeight - 2);
+    // By the side: only what goes from edge to edge lends its colour to a bar, not
+    // a card or a button that happens to be passing under it.
+    const top = colorAt(1, 1);
+    const bottom = colorAt(1, window.innerHeight - 2);
     if (!top || !bottom || `${top} ${bottom}` === last) return;
     last = `${top} ${bottom}`;
     paint({ top, bottom });
