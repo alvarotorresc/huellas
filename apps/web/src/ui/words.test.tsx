@@ -2,8 +2,7 @@ import { WARNING_TEXTS } from '@huellas/shared';
 import { Clock, ShieldWarning } from '@phosphor-icons/react/dist/ssr';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import messages from '../../messages/es.json';
-import { renderWithTexts } from '../testing/render';
+import { messages, renderWithTexts } from '../testing/render';
 import { Breadcrumbs } from './Breadcrumbs';
 import { ButtonLink } from './Button';
 import { ExampleTag } from './ExampleTag';
@@ -30,10 +29,16 @@ describe('what is said about money', () => {
     };
     walk(messages, '');
 
-    // A reason to report somebody, the rule of the terms, and the entry of the help.
-    expect(said).toEqual([
+    // Two pages are about it: the guide of the scams, and where the money comes from.
+    const about = /^\.(guides\.scams|transparency\.parts\.(cost|money))\./;
+    // Besides, what a page says it is about, a reason to report somebody, the title
+    // over the sentence itself, and the rule, in the guide of the shelters and the terms.
+    expect(said.filter((path) => !about.test(path))).toEqual([
       '.meta.helpDescription',
+      '.meta.transparencyDescription',
+      '.help.money.title',
       '.finder.reasons.SCAM',
+      '.guides.shelters.sections.4.blocks.0.text',
       '.legal.terms.sections.2.items.1',
     ]);
   });
