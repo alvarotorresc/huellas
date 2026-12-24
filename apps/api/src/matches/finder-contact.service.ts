@@ -140,7 +140,9 @@ export class FinderContactService {
    */
   private async find(tx: Tx, matchId: string) {
     const match = await tx.match.findUnique({ where: { id: matchId }, include: WITH_CONTEXT });
-    const ended = match?.lostReport.closedAt ?? match?.lostReport.archivedAt;
+    const report = match?.lostReport;
+    // One taken down while it was open has no date of its own to end on.
+    const ended = report?.closedAt ?? report?.archivedAt ?? report?.withdrawnAt;
     const over = ended && ended.getTime() < Date.now() - LINK_DAYS_AFTER_CLOSING * DAY_MS;
     if (!match || over || match.sighting.anonymizedAt || match.sighting.shelterId) {
       throw new AppError('LINK_EXPIRED', 400);
