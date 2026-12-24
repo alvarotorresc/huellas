@@ -68,9 +68,19 @@ export class ProfileService {
     return this.get(userId, shelterId);
   }
 
-  /** In place, so that only what is taken off the list counts as erased. */
+  /**
+   * In place, so that a new line under a title does not count as erased. A title that goes
+   * does, and with it whatever came after: an erasure is noted by its place, and an
+   * older backup has it where it was.
+   */
   private async replaceNeeds(tx: Tx, shelterId: string, needs: ShelterNeed[]): Promise<void> {
-    await tx.shelterNeed.deleteMany({ where: { shelterId, position: { gt: needs.length } } });
+    const before = await tx.shelterNeed.findMany({
+      where: { shelterId },
+      orderBy: { position: 'asc' },
+    });
+    const gone = before.find(({ title }) => !needs.some((need) => need.title === title));
+    const kept = Math.min(needs.length, gone ? gone.position - 1 : needs.length);
+    await tx.shelterNeed.deleteMany({ where: { shelterId, position: { gt: kept } } });
     for (const [index, need] of needs.entries()) {
       const position = index + 1;
       await tx.shelterNeed.upsert({
