@@ -103,6 +103,16 @@ export class AdminCasesController {
     return this.resolution.restore(admin.userId, caseKind, caseId, note);
   }
 
+  @Post('sightings/:id/reopen')
+  @HttpCode(204)
+  reopen(
+    @CurrentUser() admin: SessionUser,
+    @Param('id', id) sightingId: string,
+    @Body(new ZodPipe(restoreCaseSchema)) { note }: RestoreCase,
+  ): Promise<void> {
+    return this.resolution.reopenClaimed(admin.userId, sightingId, note);
+  }
+
   @Get('reveals')
   @Respond(z.array(revealEntrySchema))
   reveals(

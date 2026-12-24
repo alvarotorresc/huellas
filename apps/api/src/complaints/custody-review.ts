@@ -1,9 +1,12 @@
 // Animals that are in a shelter's name and that somebody has to decide about: those
-// of a revoked shelter, one by one, and those a shelter recorded on its own for
-// whoever it could not reach. Nothing here happens by itself.
+// of a revoked shelter, one by one, those a shelter recorded on its own for whoever
+// it could not reach, and those it closed after a false claim. Nothing here happens
+// by itself.
 import type { CaseAction } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
+import { MATCH_PORT } from '../common/ports/match.port.js';
+import type { MatchPort } from '../common/ports/match.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
@@ -16,7 +19,70 @@ const gone = () => new AppError('INVALID_TRANSITION', 409);
 
 @Injectable()
 export class CustodyReview {
-  constructor(@Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort) {}
+  constructor(
+    @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
+    @Inject(MATCH_PORT) private readonly matches: MatchPort,
+  ) {}
+
+  /**
+   * A shelter said yes to somebody who lied, and closed the sighting. It goes back
+   * to the shelter as it was before that yes, profile included, and the claim is
+   * refused, so that the same account is not heard about this animal again. Returns
+   * the match of the claim.
+   */
+  async reopen(tx: Tx, adminUserId: string, sightingId: string): Promise<string> {
+    await this.lockClaimed(tx, sightingId);
+    const sighting = await tx.sighting.findUnique({ where: { id: sightingId } });
+    if (!sighting) throw new AppError('NOT_FOUND', 404);
+    const claim = await tx.shelterClaim.findFirst({
+      where: { status: 'ACCEPTED', match: { sightingId } },
+      include: { match: { include: { lostReport: { select: { animalId: true } } } } },
+    });
+    const closedByShelter = sighting.status === 'CLOSED' && sighting.closeCause === 'AUTHOR';
+    if (!claim || !sighting.shelterId || !closedByShelter) throw gone();
+
+    const { matchId, match } = claim;
+    // First, so that whoever was waiting behind can be given their place back.
+    await tx.match.updateMany({
+      where: { id: matchId, status: { in: ['ACCEPTED', 'CLOSED'] } },
+      data: { holdsSighting: false },
+    });
+    // While the yes still stands, which is what lets the database open it again.
+    await tx.sighting.update({
+      where: { id: sightingId },
+      data: { status: 'ACTIVE', closedAt: null, closeCause: null },
+    });
+    // Undoes the yes: the profile, whoever was waiting and what the shelter hears.
+    await this.matches.release(tx, sightingId, match.lostReport.animalId, { putAway: true });
+    const refused = {
+      status: 'REJECTED' as const,
+      resolvedAt: new Date(),
+      resolvedByUserId: adminUserId,
+    };
+    await tx.shelterClaim.upsert({
+      where: { matchId },
+      update: refused,
+      create: { ...refused, matchId },
+    });
+    return matchId;
+  }
+
+  /** The accounts, the reports and the sighting, in the order decisions take them. */
+  private async lockClaimed(tx: Tx, sightingId: string): Promise<void> {
+    await tx.$queryRaw`
+      SELECT 1 FROM users WHERE id IN (
+        SELECT r.owner_user_id FROM matches m JOIN lost_reports r ON r.id = m.lost_report_id
+        WHERE m.sighting_id = ${sightingId}::uuid
+      ) ORDER BY id FOR SHARE`;
+    await tx.$queryRaw`
+      SELECT 1 FROM shelters
+      WHERE id = (SELECT shelter_id FROM sightings WHERE id = ${sightingId}::uuid) FOR SHARE`;
+    await tx.$queryRaw`
+      SELECT 1 FROM lost_reports
+      WHERE id IN (SELECT lost_report_id FROM matches WHERE sighting_id = ${sightingId}::uuid)
+      ORDER BY id FOR SHARE`;
+    await tx.$queryRaw`SELECT 1 FROM sightings WHERE id = ${sightingId}::uuid FOR UPDATE`;
+  }
 
   async resolve(tx: Tx, kind: CustodyKind, sightingId: string, action: CaseAction) {
     const sighting = await this.lock(tx, sightingId);

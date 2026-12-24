@@ -494,6 +494,27 @@ WHERE id = pg_temp.id(145)`);
   );
 });
 
+describe('a sighting a shelter closed after saying yes', () => {
+  setup(sql`INSERT INTO sightings (id, shelter_id, in_custody, current_location, species, occurred_at,
+  exact_lat, exact_lng, public_lat, public_lng, updated_at)
+VALUES (pg_temp.id(147), pg_temp.id(31), true, 'SHELTER', 'DOG', now(), 37.39, -6, 37.39, -6, now());
+INSERT INTO matches (id, sighting_id, lost_report_id, origin, status, holds_sighting, updated_at)
+VALUES (pg_temp.id(148), pg_temp.id(147), pg_temp.id(22), 'PROPOSED_BY_OWNER', 'ACCEPTED', false, now());
+INSERT INTO shelter_claims (match_id, status, resolved_at) VALUES (pg_temp.id(148), 'REJECTED', now());
+UPDATE sightings SET status = 'CLOSED', closed_at = now(), close_cause = 'AUTHOR'
+WHERE id = pg_temp.id(147)`);
+  rejects(
+    'reopened when the answer was a no',
+    'trg_sightings_transition',
+    sql`UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL WHERE id = pg_temp.id(147)`,
+  );
+  accepts(
+    'reopened while its yes still stands',
+    sql`UPDATE shelter_claims SET status = 'ACCEPTED' WHERE match_id = pg_temp.id(148);
+UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL WHERE id = pg_temp.id(147)`,
+  );
+});
+
 describe('changes of a verified shelter', () => {
   const change = (id: number, status: string, resolved: string, reason = 'NULL') => sql`
 INSERT INTO shelter_changes (id, shelter_id, status, name, kind, public_email, previous_name,

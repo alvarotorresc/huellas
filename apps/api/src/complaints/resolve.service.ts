@@ -63,6 +63,21 @@ export class CaseResolution {
     });
   }
 
+  /** Puts back what a shelter closed after accepting a claim that was false. */
+  async reopenClaimed(adminUserId: string, sightingId: string, note: string): Promise<void> {
+    await this.locked('SIGHTING', sightingId, async (tx) => {
+      const matchId = await this.custody.reopen(tx, adminUserId, sightingId);
+      await this.audit.record(tx, {
+        adminUserId,
+        action: 'SIGHTING_REOPENED',
+        targetType: 'SIGHTING',
+        targetId: sightingId,
+        reason: note,
+        details: { matchId },
+      });
+    });
+  }
+
   /** Marks the reports about something as being looked at. */
   async claim(adminUserId: string, kind: CaseKind, id: string): Promise<void> {
     if (!isComplaintTarget(kind)) throw gone();
