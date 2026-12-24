@@ -97,7 +97,10 @@ async function hasADog(page: Page, email: string): Promise<string> {
 async function claims(page: Page, sighting: string): Promise<void> {
   const owner = `busca-${Date.now()}@example.test`;
   await page.goto('/es');
-  await page.getByRole('link', { name: /He perdido a mi mascota/ }).click();
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /He perdido a mi animal/ })
+    .click();
   await page.getByRole('button', { name: 'Un perro' }).click();
   await page.locator('input[type=file]').setInputFiles({
     name: 'dog.jpg',

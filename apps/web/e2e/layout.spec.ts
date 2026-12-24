@@ -137,7 +137,7 @@ test.describe('with the text twice as big', () => {
   test('the panel of a shelter still fits the phone', async ({ page }) => {
     await page.goto('/es/panel');
     await signInByCode(page, 'protectora@example.test');
-    await expect(page.getByRole('heading', { name: 'Recogidos', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Encontrados', level: 1 })).toBeVisible();
     await bigger(page);
 
     expect(await page.evaluate(widthOfPage)).toBe(390);
@@ -202,16 +202,16 @@ test.describe('with a mouse', () => {
 test.describe('on a system in dark', () => {
   test.use({ colorScheme: 'dark' });
 
-  test('light is one tap away and stays on every page', async ({ page }) => {
+  test('the web is light, and dark is one tap away and stays on every page', async ({ page }) => {
     const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     await page.goto('/es');
-    const dark = await paper();
+    expect(await paper()).toBe('rgb(255, 255, 255)');
 
-    await page.getByRole('button', { name: 'Cambiar a claro' }).click();
-    await expect.poll(paper).not.toBe(dark);
-    const light = await paper();
+    await page.getByRole('button', { name: 'Poner el modo oscuro' }).click();
+    await expect.poll(paper).not.toBe('rgb(255, 255, 255)');
+    const dark = await paper();
     await page.goto('/es/explore');
 
-    expect(await paper()).toBe(light);
+    expect(await paper()).toBe(dark);
   });
 });

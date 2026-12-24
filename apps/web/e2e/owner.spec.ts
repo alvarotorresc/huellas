@@ -113,7 +113,10 @@ test('Marta loses her dog, two people see him and he comes home', async ({ page,
 
   await test.step('she publishes and is only then asked who she is', async () => {
     await page.goto('/es');
-    await page.getByRole('link', { name: /He perdido a mi mascota/ }).click();
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: /He perdido a mi animal/ })
+      .click();
     await tellTheLoss(page);
     await publish(page);
     await expect(page.getByRole('heading', { name: 'Para publicar, tu correo' })).toBeVisible();
@@ -160,7 +163,9 @@ test('Marta loses her dog, two people see him and he comes home', async ({ page,
     // The same tap twice is not an answer.
     await page.waitForTimeout(500);
     await page.getByRole('button', { name: `Sí, es ${PET}: ver su contacto` }).click();
-    await expect(page.getByText(/nunca pide dinero/)).toBeVisible();
+    await expect(
+      page.getByRole('main').getByText(/^Recuperar a tu animal es gratis/),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Escribir un correo' })).toBeVisible();
     await expect(page.getByRole('button', { name: new RegExp(lucia) })).toBeVisible();
   });
@@ -205,7 +210,10 @@ test('from her profile it takes four taps, and closing for another reason is qui
 
   await test.step('two taps to choose who, then where and when', async () => {
     await page.goto('/es');
-    await page.getByRole('link', { name: /He perdido a mi mascota/ }).click();
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: /He perdido a mi animal/ })
+      .click();
     await page.getByRole('button', { name: /Misi/ }).click();
     await whereAndWhen(page);
     await publish(page);
@@ -220,7 +228,7 @@ test('from her profile it takes four taps, and closing for another reason is qui
     await expect(
       page.getByRole('heading', { name: 'El anuncio de Misi está cerrado' }),
     ).toBeVisible();
-    await expect(page.locator('[data-pack]')).toHaveCount(0);
+    await expect(page.locator('[data-pack]:visible')).toHaveCount(0);
   });
 });
 

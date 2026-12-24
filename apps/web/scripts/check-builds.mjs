@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
 const FRONT_DOOR = 'He visto o encontrado un animal';
-const NOT_FOUND = 'No hemos encontrado esta página.';
+const NOT_FOUND = 'Esta página no está';
 
 const file = (path) => new URL(`../${path}`, import.meta.url);
 
