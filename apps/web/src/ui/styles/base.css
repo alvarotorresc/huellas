@@ -8,6 +8,21 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background: var(--color-background);
+  /* What an address points at stops under the header, which stays in sight. */
+  scroll-padding-top: calc(var(--header-height) + var(--space-5));
+}
+
+/* With so little height the header scrolls away: see `Header.module.css`. */
+@media (max-height: 560px) {
+  html {
+    scroll-padding-top: var(--space-3);
+  }
+}
+
+/* While a picture of the screen is taken, what is asked for goes to the very top. */
+:root[data-capture] {
+  scroll-padding: 0;
 }
 
 body {
@@ -39,24 +54,47 @@ legend {
 /* The blue of the browser belongs to no palette, and cannot be read in the dark. */
 a {
   color: inherit;
-  text-underline-offset: 3px;
+  text-decoration-color: var(--color-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 h1,
 h2,
 h3 {
+  color: var(--color-heading);
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 h1 {
   font: var(--type-title);
-  letter-spacing: -0.012em;
 }
 
-h2,
-h3 {
+h2 {
   font: var(--type-section);
-  letter-spacing: -0.005em;
+}
+
+h3 {
+  font: var(--type-subsection);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* With the text twice as big, a long word breaks before it leaves the screen. */
+h1,
+h2,
+h3,
+p,
+li {
+  overflow-wrap: break-word;
+}
+
+b,
+strong {
+  font-weight: 750;
 }
 
 ul,
@@ -139,18 +177,59 @@ label:has(> .visually-hidden) {
 }
 
 /*
- * A salmon block: the app speaks in large type on it and you answer below.
- * Everything inside switches to dark-on-salmon.
+ * Bands of colour behind part of a page. A card on them needs its own step up in the
+ * dark, so each one also says what a surface is there.
  */
-[data-surface='block'] {
-  --color-text: var(--color-on-block);
-  --color-text-muted: var(--color-on-block);
-  --color-action: var(--color-on-block);
-  --color-on-action: #ffffff;
-  --color-action-pressed: #5e1a30;
-  --color-focus: var(--color-on-block);
-  --color-line: rgb(67 10 29 / 0.35);
-  --color-border: var(--color-on-block);
-  background: var(--color-block);
-  color: var(--color-on-block);
+[data-surface='tint'] {
+  --color-surface: light-dark(#ffffff, #3f3130);
+  --color-line: light-dark(#ecd9d3, #634e4a);
+  background: var(--color-tint);
+}
+
+[data-surface='warm'] {
+  --color-surface: light-dark(#ffffff, #5f3c37);
+  --color-soft: light-dark(#ffdcd2, #66403a);
+  --color-line: light-dark(#f0cfc6, #75544d);
+  background: var(--color-warm);
+}
+
+[data-surface='home'] {
+  --color-surface: light-dark(#ffffff, #204135);
+  --color-heading: var(--color-home-heading);
+  --color-text-muted: light-dark(#6a3a48, #d3e6dd);
+  --color-line: light-dark(#c3dfd2, #4a7465);
+  --color-border: light-dark(#8d6470, #a9cdbd);
+  background: var(--color-home-ground);
+}
+
+/* One of the five meanings, for a piece that draws itself with `--tone-*`. */
+[data-tone='coral'] {
+  --tone-soft: var(--color-coral-soft);
+  --tone-ink: var(--color-coral-ink);
+}
+
+[data-tone='ruby'] {
+  --tone-soft: var(--color-ruby-soft);
+  --tone-ink: var(--color-ruby-ink);
+}
+
+[data-tone='blue'] {
+  --tone-soft: var(--color-blue-soft);
+  --tone-ink: var(--color-blue-ink);
+}
+
+[data-tone='amber'] {
+  --tone-soft: var(--color-amber-soft);
+  --tone-ink: var(--color-amber-ink);
+}
+
+[data-tone='green'] {
+  --tone-soft: var(--color-green-soft);
+  --tone-ink: var(--color-green-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration-thickness: 3px;
+  }
 }

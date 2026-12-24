@@ -6,19 +6,20 @@
   height: 48px;
   padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius-control);
   background: transparent;
-  color: inherit;
+  /* The sun is amber, like every light that is on. */
+  color: light-dark(var(--color-text), var(--color-amber-ink));
   cursor: pointer;
 }
 
 .button svg {
-  width: 26px;
-  height: 26px;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .button:hover {
-    background: color-mix(in srgb, currentColor 10%, transparent);
+    background: var(--color-soft);
   }
 }
