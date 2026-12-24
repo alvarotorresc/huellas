@@ -6,6 +6,6 @@ export const THEME_NAME = 'theme';
 
 /**
  * Runs before anything is painted, so that a page never flashes in the other
- * theme. It is written into the document and cannot import anything.
+ * theme. Light needs nothing: it is how the web is. It is written into the document and cannot import anything.
  */
-export const THEME_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(`${appConfig.applicationId}:${THEME_NAME}`)});if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
+export const THEME_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(`${appConfig.applicationId}:${THEME_NAME}`)});if(t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;

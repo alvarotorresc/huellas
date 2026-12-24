@@ -1,23 +1,29 @@
 .body {
+  --content-inline: 0px;
   display: grid;
   /* A long number must not widen the column past the screen. */
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-4);
   width: 100%;
-  max-width: 560px;
-  margin: 0 auto;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--page-inline);
+}
+
+.body > * {
+  max-width: var(--reading-width);
 }
 
 .overview {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-3);
   width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  padding-bottom: var(--space-6);
+  padding: var(--space-4) calc(var(--page-inline) - var(--space-5)) var(--space-6);
+}
+
+.overview > * {
+  max-width: calc(var(--reading-width) + 2 * var(--space-5));
 }
 
 .who {
@@ -41,6 +47,7 @@
 
 .overview > fieldset {
   margin: 0 var(--space-5);
+  max-width: var(--reading-width);
 }
 
 .map {
@@ -70,8 +77,15 @@
   padding: var(--space-3) var(--space-5);
 }
 
-.sightings li[data-pending] {
-  background: var(--color-soft);
+.sightings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0 var(--space-5);
+}
+
+.sightings li[data-pending] > * {
+  border-color: var(--color-border);
 }
 
 .actions {
@@ -84,60 +98,12 @@
   padding-inline: 0;
 }
 
-.action,
-.secondary,
-.quiet {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 60px;
-  padding: 8px 18px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-text);
-  font: var(--type-button);
-  text-align: center;
-  text-decoration: none;
-  transition: transform var(--duration-press) var(--ease-out);
-}
-
-.action {
-  background: var(--color-action);
-  color: var(--color-on-action);
-}
-
-.secondary {
-  box-shadow: inset 0 0 0 2.5px var(--color-border);
-}
-
-.quiet {
-  min-height: 48px;
-  font: var(--type-data);
-  font-weight: 800;
-}
-
-.action:active,
-.secondary:active,
-.quiet:active {
-  transform: scale(var(--press-scale));
-}
-
-.action svg,
-.secondary svg,
-.quiet svg {
-  flex: none;
-  width: 24px;
-  height: 24px;
-}
-
 .error:empty {
   display: none;
 }
 
 .error {
-  color: var(--color-lost);
+  color: var(--color-error);
   font: var(--type-data);
   font-weight: 700;
 }
@@ -185,32 +151,7 @@
 }
 
 .home {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.home > section {
-  flex: 1;
-}
-
-.closeHome {
-  position: absolute;
-  top: max(var(--space-2), env(safe-area-inset-top, 0px));
-  right: var(--space-2);
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 16px;
-  color: var(--color-on-block);
-}
-
-.closeHome svg {
-  width: 26px;
-  height: 26px;
+  padding: var(--space-6) var(--page-inline) var(--space-5);
 }
 
 .homeStatus:empty {
@@ -218,7 +159,7 @@
 }
 
 .homeStatus {
-  padding: var(--space-2) var(--space-5);
+  padding-top: var(--space-3);
   font: var(--type-data);
 }
 
@@ -235,13 +176,9 @@
   border-bottom: 1px solid var(--color-line);
 }
 
+/* In line with the page: what is inside brings its own room at the sides. */
 .header {
-  padding-inline: max(0px, calc((100% - 560px) / 2));
-}
-
-/* Room for the way out, on the right of the biggest words of the product. */
-.home h1 {
-  padding-inline: 52px;
+  padding-inline: calc(var(--page-inline) - var(--space-5));
 }
 
 /* The answer to the reminder, above everything else of the report. */
@@ -275,7 +212,7 @@
 }
 
 .misfit h2 {
-  font: var(--type-section);
+  font: var(--type-subsection);
 }
 
 .misfit ul {

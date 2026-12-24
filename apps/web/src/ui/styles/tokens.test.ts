@@ -2,11 +2,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(join(import.meta.dirname, 'tokens.css'), 'utf8');
+const read = (name: string) => readFileSync(join(import.meta.dirname, name), 'utf8');
+const css = read('tokens.css');
+const base = read('base.css');
 
 /** `[light, dark]` of a colour token, following `var()` references. */
-function colors(name: string): [string, string] {
-  const value = new RegExp(`--color-${name}:\\s*([^;]+);`).exec(css)?.[1]?.trim() ?? '';
+function colors(name: string, from = css): [string, string] {
+  const value = new RegExp(`--color-${name}:\\s*([^;]+);`).exec(from)?.[1]?.trim() ?? '';
   const reference = /^var\(--color-([\w-]+)\)$/.exec(value)?.[1];
   if (reference) return colors(reference);
   const pair = /^light-dark\((#\w{6}), (#\w{6})\)$/.exec(value);
@@ -28,27 +30,36 @@ function contrast(a: string, b: string): number {
   return (high + 0.05) / (low + 0.05);
 }
 
+const GROUNDS = ['background', 'tint', 'warm', 'surface', 'soft', 'field', 'floating'];
+const TONES = ['coral', 'ruby', 'blue', 'amber', 'green'];
+
 // Text needs 4.5 (WCAG AA); the edge of a control needs 3.
 const TEXT = [
-  ['text', 'background'],
-  ['text', 'surface'],
-  ['text', 'soft'],
-  ['text-muted', 'background'],
-  ['text-muted', 'soft'],
-  ['text-muted', 'surface'],
-  ['on-block', 'block'],
+  ...GROUNDS.flatMap((ground) => [
+    ['text', ground],
+    ['text-muted', ground],
+    ['heading', ground],
+  ]),
   ['on-action', 'action'],
   ['on-action', 'action-pressed'],
-  ['lost', 'background'],
-  ['lost', 'surface'],
+  ['on-strong', 'strong'],
   ['on-lost', 'lost'],
-  ['home', 'home-soft'],
+  ['on-found', 'found'],
+  ['on-seen', 'seen'],
   ['on-home', 'home'],
-  ['on-toast', 'toast'],
-  ['toast-action', 'toast'],
-  ['on-door-lost', 'door-lost'],
-  ['on-door-found', 'door-found'],
-] as const;
+  ['home-heading', 'home-ground'],
+  ['text', 'home-ground'],
+  ['text', 'home-soft'],
+  ['green-ink', 'home-soft'],
+  ['error', 'background'],
+  ['error', 'surface'],
+  ['error', 'warm'],
+  ...TONES.flatMap((tone) => [
+    [`${tone}-ink`, `${tone}-soft`],
+    ['text', `${tone}-soft`],
+    ['heading', `${tone}-soft`],
+  ]),
+] as [string, string][];
 
 describe.each([
   ['light', 0],
@@ -58,7 +69,19 @@ describe.each([
     expect(contrast(colors(text)[side], colors(ground)[side])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(['background', 'surface'])('the edge of a control should show on %s', (ground) => {
-    expect(contrast(colors('border')[side], colors(ground)[side])).toBeGreaterThanOrEqual(3);
+  it.each(['background', 'tint', 'warm', 'surface', 'field'])(
+    'the edge of a control should show on %s',
+    (ground) => {
+      expect(contrast(colors('border')[side], colors(ground)[side])).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  it.each(['tint', 'warm', 'home'])('a card on a %s band should be readable', (band) => {
+    const rules = base.slice(base.indexOf(`[data-surface='${band}']`)).split('}')[0]!;
+    const card = colors('surface', rules)[side];
+    const muted = colors('text-muted', band === 'home' ? rules : css)[side];
+
+    expect(contrast(colors('text')[side], card)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(muted, card)).toBeGreaterThanOrEqual(4.5);
   });
 });

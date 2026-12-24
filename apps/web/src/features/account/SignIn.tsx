@@ -13,7 +13,7 @@ import { ApiError } from '../../api/client';
 import { API_URL } from '../../api/config';
 import { keepCredentials } from '../../api/credentials';
 import { GoogleSlot } from '../../native/slots';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';
 import { useErrorText } from '../shell/useErrorText';
 import { CodeField } from './CodeField';
@@ -181,10 +181,13 @@ export function SignIn({ returnTo, onSignedIn }: Props) {
         {t('sendLink')}
       </Button>
       {process.env.GOOGLE_SIGN_IN === '1' && process.env.BUILD_TARGET !== 'static' && (
-        <a className={styles.google} href={googleAddress(returnTo)}>
-          <GoogleLogo weight="bold" aria-hidden="true" />
+        <ButtonLink
+          variant="secondary"
+          icon={<GoogleLogo weight="bold" aria-hidden="true" />}
+          href={googleAddress(returnTo)}
+        >
           {t('google')}
-        </a>
+        </ButtonLink>
       )}
       <GoogleSlot onSignedIn={onSignedIn} />
     </form>

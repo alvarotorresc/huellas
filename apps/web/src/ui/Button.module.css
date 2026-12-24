@@ -1,27 +1,30 @@
+/* A button looks like a button, and one of them per screen is coral. */
 .button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 0.6rem;
   width: 100%;
-  min-height: 60px;
-  padding: 8px 18px;
-  border: 0;
+  min-height: 52px;
+  padding: 0.7rem 1.35rem;
+  border: 2px solid var(--color-action);
   border-radius: var(--radius-control);
   font: var(--type-button);
   text-align: center;
+  text-decoration: none;
   background: var(--color-action);
   color: var(--color-on-action);
   transition:
     transform var(--duration-press) var(--ease-out),
-    background-color var(--duration-press) linear,
-    opacity var(--duration-press) linear;
+    background-color var(--duration-press) ease,
+    border-color var(--duration-press) ease,
+    opacity var(--duration-press) ease;
 }
 
 .button svg {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 1.4rem;
+  height: 1.4rem;
 }
 
 .inline {
@@ -32,6 +35,7 @@
 .button:active:not(:disabled),
 .button[data-show='pressed'] {
   transform: scale(var(--press-scale));
+  border-color: var(--color-action-pressed);
   background: var(--color-action-pressed);
 }
 
@@ -42,34 +46,45 @@
 }
 
 .secondary {
-  background: transparent;
-  color: var(--color-text);
-  box-shadow: inset 0 0 0 2.5px var(--color-border);
+  border-color: var(--color-border);
+  background: light-dark(var(--color-surface), rgb(255 216 202 / 0.07));
+  color: var(--color-heading);
 }
 
 .secondary:active:not(:disabled),
 .secondary[data-show='pressed'] {
+  border-color: var(--color-text);
   background: var(--color-soft);
 }
 
 .text {
   min-height: 48px;
+  padding-inline: 0.5rem;
+  border-color: transparent;
   background: transparent;
   color: var(--color-text);
   text-decoration: underline;
+  text-decoration-color: var(--color-underline);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
 
 .text:active:not(:disabled),
 .text[data-show='pressed'] {
+  border-color: transparent;
   background: var(--color-soft);
 }
 
+.small {
+  min-height: 48px;
+  padding: 0.45rem 1rem;
+  font-size: 1.0625rem;
+}
+
 .button:disabled {
+  border-color: var(--color-line);
   background: var(--color-soft);
   color: var(--color-text-muted);
-  box-shadow: none;
 }
 
 .button[aria-busy='true'] {
@@ -84,49 +99,45 @@
   height: 48px;
   padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius-control);
   background: transparent;
   transition:
     transform var(--duration-press) var(--ease-out),
-    background-color var(--duration-press) linear;
+    background-color var(--duration-press) ease;
 }
 
 .icon svg {
-  width: 24px;
-  height: 24px;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .solid {
-  background: #ffffff;
-  color: #430a1d;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .icon:active:not(:disabled) {
   transform: scale(var(--press-scale));
-  background: color-mix(in srgb, currentColor 14%, transparent);
-}
-
-.icon.solid:active:not(:disabled) {
-  background: #ffe8e1;
+  background: var(--color-soft);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .primary:hover:not(:disabled) {
+    border-color: var(--color-action-pressed);
     background: var(--color-action-pressed);
   }
 
-  .secondary:hover:not(:disabled),
-  .text:hover:not(:disabled) {
+  .secondary:hover:not(:disabled) {
+    border-color: var(--color-text);
     background: var(--color-soft);
   }
 
-  :global([data-surface='block']) .secondary:hover:not(:disabled),
-  :global([data-surface='block']) .text:hover:not(:disabled),
-  .icon:hover:not(:disabled) {
-    background: color-mix(in srgb, currentColor 10%, transparent);
+  .text:hover:not(:disabled) {
+    text-decoration-thickness: 3px;
   }
 
-  .icon.solid:hover:not(:disabled) {
-    background: #ffe8e1;
+  .icon:hover:not(:disabled) {
+    background: var(--color-soft);
   }
 }

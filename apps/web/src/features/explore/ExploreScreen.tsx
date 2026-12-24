@@ -3,7 +3,7 @@
 // The map and the list of the same thing: what the map shows is what is listed.
 import { appConfig, EXPLORE_TYPES, formatCode, parseCode, SPECIES } from '@huellas/shared';
 import type { ExploreType, Species } from '@huellas/shared';
-import { Crosshair, Eye, HandHeart, Megaphone } from '@phosphor-icons/react/dist/ssr';
+import { Cat, Crosshair, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -19,6 +19,7 @@ import { MapView } from '../../ui/map/MapView';
 import type { MapFocus, MapViewport } from '../../ui/map/MapView';
 import { SPAIN_BOUNDS } from '../../ui/map/geometry';
 import { ErrorState, LoadingList, OfflineBanner } from '../../ui/States';
+import { STATUS_ICONS } from '../../ui/StatusTag';
 import { ToggleChip } from '../../ui/ToggleChip';
 import { CardList } from '../animal/CardList';
 import { useOpenCode } from '../places/CodeForm';
@@ -41,7 +42,7 @@ const START_ZOOM = 13;
 const IN_SIGHT = 3;
 const RADII = ['view', '1', '5', '25'] as const;
 const SINCE = ['any', 'week', 'month'] as const;
-const TYPE_ICONS = { lost: Megaphone, seen: Eye, in_custody: HandHeart } as const;
+const TYPE_STATUS = { lost: 'lost', seen: 'seen', in_custody: 'inCustody' } as const;
 
 /** The day a filter starts on, as a date without time. */
 export function sinceDate(since: (typeof SINCE)[number], now = Date.now()): string | undefined {
@@ -231,10 +232,11 @@ export function ExploreScreen() {
   const filters = (
     <div className={styles.filters} role="group" aria-label={t('filters')}>
       {EXPLORE_TYPES.map((value) => {
-        const Icon = TYPE_ICONS[value];
+        const Icon = STATUS_ICONS[TYPE_STATUS[value]];
         return (
           <ToggleChip
             key={value}
+            status={TYPE_STATUS[value]}
             icon={<Icon weight="bold" aria-hidden="true" />}
             pressed={type === value}
             onChange={(pressed) => setType(pressed ? value : undefined)}
@@ -246,6 +248,13 @@ export function ExploreScreen() {
       {SPECIES.map((value) => (
         <ToggleChip
           key={value}
+          icon={
+            value === 'CAT' ? (
+              <Cat weight="bold" aria-hidden="true" />
+            ) : (
+              <Dog weight="bold" aria-hidden="true" />
+            )
+          }
           pressed={species === value}
           onChange={(pressed) => setSpecies(pressed ? value : undefined)}
         >

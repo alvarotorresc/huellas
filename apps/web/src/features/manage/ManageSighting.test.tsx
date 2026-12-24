@@ -6,7 +6,7 @@ import { withPictures } from '../../testing/browser';
 import { fakeApi } from '../../testing/fake-api';
 import { ownSighting, sightingId, me as account } from '../../testing/fixtures';
 import { router } from '../../testing/navigation';
-import { renderWithTexts } from '../../testing/render';
+import { packIsAway, renderWithTexts } from '../../testing/render';
 import { keepPending, loadPending } from '../account/pending';
 import { isOwnSighting, rememberOwnSighting } from '../sighting/own';
 import { keepSession, keptSession } from '../sighting/session';
@@ -222,7 +222,7 @@ describe('one’s own sighting', () => {
       [OWN]: { data: ownSighting },
       [close]: { data: { ...ownSighting, status: 'CLOSED', editableFields: [] } },
     });
-    const { container } = renderWithTexts(<ManageSighting />);
+    renderWithTexts(<ManageSighting />);
     await form();
 
     await press('Cerrar este aviso');
@@ -232,7 +232,7 @@ describe('one’s own sighting', () => {
     await press('Sí, cerrar el aviso');
 
     expect(await screen.findByRole('heading', { name: 'Aviso cerrado' })).toBeTruthy();
-    expect(container.querySelector('[data-pack]')).toBeNull();
+    expect(packIsAway()).toBe(true);
   });
 
   it('should say when an archived one is only for reading', async () => {

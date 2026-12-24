@@ -1,4 +1,4 @@
-// The design is a conversation: a salmon block asks in large type, what you
+// The warm band a page starts with: it asks or says where you are, what you have
 // already answered sits on it, and you reply below.
 import { ArrowLeft, X } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
@@ -8,7 +8,7 @@ import { IconButton } from './Button';
 
 export function Block({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={[styles.block, className].filter(Boolean).join(' ')} data-surface="block">
+    <div className={[styles.block, className].filter(Boolean).join(' ')} data-surface="warm">
       {children}
     </div>
   );
@@ -17,10 +17,9 @@ export function Block({ className, children }: { className?: string; children: R
 interface TopBarProps {
   onBack?: () => void;
   onClose?: () => void;
-  step?: { step: number; total: number };
 }
 
-export function TopBar({ onBack, onClose, step }: TopBarProps) {
+export function TopBar({ onBack, onClose }: TopBarProps) {
   const t = useTranslations('common');
 
   return (
@@ -30,7 +29,6 @@ export function TopBar({ onBack, onClose, step }: TopBarProps) {
           <ArrowLeft weight="bold" aria-hidden="true" />
         </IconButton>
       )}
-      {step && <p className={styles.step}>{t('step', step)}</p>}
       {onClose && (
         <IconButton label={t('close')} className={styles.close} onClick={onClose}>
           <X weight="bold" aria-hidden="true" />

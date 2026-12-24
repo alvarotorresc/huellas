@@ -91,7 +91,7 @@ describe('the panel of a shelter', () => {
     );
     show();
 
-    await heading('Recogidos');
+    await heading('Encontrados');
     await press('Unirme a Refugio Ribera');
 
     await waitFor(() =>
@@ -104,9 +104,9 @@ describe('the panel of a shelter', () => {
     fakeApi(routes());
     show();
 
-    await heading('Recogidos');
+    await heading('Encontrados');
     const menu = screen.getByRole('navigation', { name: 'Panel' });
-    await within(menu).findByRole('link', { name: /Recogidos\s*2/ });
+    await within(menu).findByRole('link', { name: /Encontrados\s*2/ });
     expect(within(menu).getByRole('link', { name: /Posibles dueños\s*1/ })).toBeTruthy();
     expect(within(menu).getByRole('link', { name: /Traspasos\s*1/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /82 %, por mirar/ })).toBeTruthy();
@@ -144,7 +144,7 @@ describe('the panel of a shelter', () => {
     const api = fakeApi(routes({ [INTAKES]: { data: [archived] }, [REOPEN]: { data: intake } }));
     show(`intake=${intake.id}`);
 
-    await heading('Recogidos');
+    await heading('Encontrados');
     await userEvent.click(screen.getByRole('radio', { name: 'Cerrados' }));
     await userEvent.click(
       (await screen.findAllByRole('button', { name: 'Sigue aquí: reabrirlo' }))[0]!,
@@ -172,7 +172,7 @@ describe('the panel of a shelter', () => {
   it('should publish several animals at once, saying once where and when', async () => {
     const api = fakeApi(routes({ [PUBLISH]: { data: intake } }));
     show('add=1');
-    await heading('Añadir recogidos');
+    await heading('Añadir encontrados');
 
     const files = ['a.jpg', 'b.jpg', 'c.jpg', 'broken.jpg'].map(
       (name) => new File(['x'], name, { type: 'image/jpeg' }),
@@ -182,7 +182,7 @@ describe('the panel of a shelter', () => {
       await screen.findByText('Una foto no se ha podido leer. Prueba en JPEG o PNG.'),
     ).toBeTruthy();
 
-    await press('Publicar 3 recogidos');
+    await press('Publicar 3 encontrados');
     expect(screen.getByText('Falta decir si 3 son perro o gato.')).toBeTruthy();
     expect(api.of(PUBLISH)).toHaveLength(0);
 
@@ -196,9 +196,9 @@ describe('the panel of a shelter', () => {
     await userEvent.type(within(second).getByLabelText('Algo que ayude a reconocerlo'), 'Tímida.');
     await userEvent.click(within(second).getByLabelText('La foto puede ser desagradable'));
     await press('Perros');
-    await press('Publicar 3 recogidos');
+    await press('Publicar 3 encontrados');
 
-    expect(await screen.findByText('3 recogidos publicados.')).toBeTruthy();
+    expect(await screen.findByText('3 encontrados publicados.')).toBeTruthy();
     const calls = api.of(PUBLISH);
     expect(calls).toHaveLength(3);
     expect(new Set(calls.map((call) => call.headers.get('Idempotency-Key'))).size).toBe(3);
@@ -228,16 +228,16 @@ describe('the panel of a shelter', () => {
       }),
     );
     show('add=1');
-    await heading('Añadir recogidos');
+    await heading('Añadir encontrados');
     await press('Uno sin foto');
     await press('Uno sin foto');
     await press('Perros');
 
     await userEvent.click(screen.getByRole('radio', { name: 'Ayer' }));
-    await press('Publicar 2 recogidos');
+    await press('Publicar 2 encontrados');
     expect(await screen.findByText('1 de 2 publicados')).toBeTruthy();
-    await press('Publicar 1 recogido');
-    expect(await screen.findByText('2 recogidos publicados.')).toBeTruthy();
+    await press('Publicar 1 encontrado');
+    expect(await screen.findByText('2 encontrados publicados.')).toBeTruthy();
 
     const [failed, , again] = api.of(PUBLISH);
     expect(again!.headers.get('Idempotency-Key')).toBe(failed!.headers.get('Idempotency-Key'));
@@ -317,7 +317,7 @@ describe('the panel of a shelter', () => {
     await waitFor(() => expect(api.of(HANDOVER)).toHaveLength(1));
     await press('Apuntarlo como nuestro');
 
-    expect(await screen.findByText('Apuntado. Ya sale en vuestros recogidos.')).toBeTruthy();
+    expect(await screen.findByText('Apuntado. Ya sale en vuestros encontrados.')).toBeTruthy();
     expect(api.of(HANDOVER)[1]!.body).toEqual({
       sightingId: intake.id,
       handedOverByNote: 'Un vecino',

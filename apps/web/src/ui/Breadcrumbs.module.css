@@ -1,0 +1,36 @@
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.6rem;
+}
+
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  font: var(--type-data);
+}
+
+.crumbs li + li::before {
+  content: '/';
+  color: var(--color-text-muted);
+}
+
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+.crumbs span {
+  color: var(--color-text-muted);
+}
+
+.crumbs svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: light-dark(currentColor, var(--color-coral-ink));
+}

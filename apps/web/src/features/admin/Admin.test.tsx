@@ -242,7 +242,7 @@ describe('the administration', () => {
     const api = fakeApi({ [ME]: me, [DETAIL]: { data: closed }, [REOPEN]: { status: 204 } });
     show(`view=case&kind=SIGHTING&id=${sightingId}`);
 
-    await press('Recuperar el recogido');
+    await press('Recuperar el animal encontrado');
     expect(screen.getByText(/A la protectora le llega un aviso/)).toBeTruthy();
     expect(screen.getByText(/A quien hizo la solicitud no se le escribe/)).toBeTruthy();
     expect(api.of(REOPEN)).toHaveLength(0);
@@ -258,7 +258,7 @@ describe('the administration', () => {
     show(`view=case&kind=SIGHTING&id=${sightingId}`);
 
     await screen.findByRole('button', { name: 'Retirar el aviso' });
-    expect(screen.queryByRole('button', { name: 'Recuperar el recogido' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Recuperar el animal encontrado' })).toBeNull();
   });
 
   it('should read a contact only after saying why', async () => {

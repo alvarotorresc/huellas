@@ -4,7 +4,7 @@ import type { ReportLinkView } from '@huellas/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi } from '../../testing/fake-api';
 import { openReport } from '../../testing/fixtures';
-import { renderWithTexts } from '../../testing/render';
+import { packIsAway, renderWithTexts } from '../../testing/render';
 import { ReportLinkScreen } from './ReportLinkScreen';
 
 const VIEW = 'POST /api/v1/report-links/view';
@@ -48,7 +48,7 @@ describe('the reminder of a report, from its email', () => {
     const { container } = show();
 
     expect(await screen.findByRole('img', { name: 'Foto de Toby' })).toBeTruthy();
-    expect(container.querySelector('[data-pack]')).toBeTruthy();
+    expect(container.querySelector('main [data-pack]')).toBeTruthy();
   });
 
   it('should publish again one that was put away', async () => {
@@ -80,7 +80,7 @@ describe('the reminder of a report, from its email', () => {
 
     await heading(title);
     // The animal may not be back: nothing is drawn next to it.
-    expect(document.querySelector('[data-pack]')).toBeNull();
+    expect(packIsAway()).toBe(true);
     expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
     expect(screen.getByRole('link', { name: 'Ir a mi anuncio' })).toBeTruthy();
   });
@@ -113,7 +113,7 @@ describe('the reminder of a report, from its email', () => {
     show();
 
     await screen.findByRole('button', { name: 'Volver a intentarlo' });
-    expect(document.querySelector('[data-pack]')).toBeNull();
+    expect(packIsAway()).toBe(true);
     await press('Volver a intentarlo');
 
     await heading('¿Sigues buscando a Toby?');

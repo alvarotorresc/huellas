@@ -3,10 +3,10 @@
 // Coming back with something under way: the report of the missing animal and what
 // is waiting there, or the one left halfway.
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { isStarted, loadLoss } from '../../drafts/loss-draft';
+import { ButtonLink } from '../../ui/Button';
 import { Photo } from '../../ui/Photo';
 import { checkSession } from '../account/useSession';
 import { photoSource } from '../animal/photo';
@@ -56,13 +56,9 @@ function Cards() {
             {report.others > 0 && <p>{t('mineOthers', { count: report.others })}</p>}
           </div>
         </div>
-        <Link
-          href={routes.mine}
-          className={styles.comebackAction}
-          aria-label={`${t('mineOpen')}: ${name}`}
-        >
+        <ButtonLink href={routes.mine} aria-label={`${t('mineOpen')}: ${name}`}>
           {t('mineOpen')}
-        </Link>
+        </ButtonLink>
       </section>
     );
   }
@@ -87,9 +83,7 @@ function Cards() {
           <p>{t('draftBody')}</p>
         </div>
       </div>
-      <Link href={routes.lost} className={styles.comebackAction}>
-        {t('draftGoOn')}
-      </Link>
+      <ButtonLink href={routes.lost}>{t('draftGoOn')}</ButtonLink>
     </section>
   );
 }

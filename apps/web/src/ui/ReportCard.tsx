@@ -1,4 +1,4 @@
-import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
+import { Cat, Clock, Dog, MapPin } from '@phosphor-icons/react/dist/ssr';
 import type { Sex, Species } from '@huellas/shared';
 import Link from 'next/link';
 import { Photo } from './Photo';
@@ -21,6 +21,8 @@ interface Props {
   species?: Species;
   /** Among the first in sight: its photo is not left for later. */
   priority?: boolean;
+  /** `tile` stands in a grid with its photo on top, and lies down on a phone. */
+  layout?: 'row' | 'tile';
   href?: string;
   onSelect?: () => void;
   'data-show'?: 'pressed' | 'focus';
@@ -28,7 +30,8 @@ interface Props {
 
 /** An announcement in a list. The whole card is one control. */
 export function ReportCard({ status, sex, name, description, place, time, photo, ...rest }: Props) {
-  const { href, onSelect, species, priority, 'data-show': show } = rest;
+  const { href, onSelect, species, priority, layout, 'data-show': show } = rest;
+  const look = [styles.card, layout === 'tile' && styles.tile].filter(Boolean).join(' ');
   const Silhouette = species === 'CAT' ? Cat : Dog;
   const content = (
     <>
@@ -43,18 +46,26 @@ export function ReportCard({ status, sex, name, description, place, time, photo,
         <StatusTag status={status} sex={sex} />
         <span className={styles.name}>{name}</span>
         <span className={styles.description}>{description}</span>
-        <span className={styles.where}>{place}</span>
-        <span className={styles.where}>{time}</span>
+        {place && (
+          <span className={styles.where}>
+            <MapPin weight="bold" aria-hidden="true" />
+            <span>{place}</span>
+          </span>
+        )}
+        <span className={styles.where}>
+          <Clock weight="bold" aria-hidden="true" />
+          <span>{time}</span>
+        </span>
       </span>
     </>
   );
 
   return href ? (
-    <Link href={href} className={styles.card} data-show={show}>
+    <Link href={href} className={look} data-show={show}>
       {content}
     </Link>
   ) : (
-    <button type="button" className={styles.card} data-show={show} onClick={onSelect}>
+    <button type="button" className={look} data-show={show} onClick={onSelect}>
       {content}
     </button>
   );

@@ -6,9 +6,8 @@ import { Bell, Dog, Cat, Eye, House, MapTrifold } from '@phosphor-icons/react/di
 import { useTranslations } from 'next-intl';
 import { NavBar } from '../../ui/NavBar';
 import { useMyReport } from '../mine/useMyReport';
+import type { Place } from './places';
 import { useRoutes } from './routes';
-
-export type Place = 'home' | 'explore' | 'mine' | 'zones';
 
 export function Tabs({ current }: { current?: Place }) {
   const t = useTranslations('shell');

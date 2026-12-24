@@ -6,12 +6,11 @@
 // so two of the pack wait with it.
 import type { AnimalDto } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useState } from 'react';
 import { ApiError } from '../../api/client';
 import { acceptAnimalLink } from '../../api/transfers';
 import { useFeedback } from '../../platform/FeedbackContext';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { Photo } from '../../ui/Photo';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
@@ -25,7 +24,7 @@ import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 
 const WAITING: readonly CastMember[] = [
-  { character: 'waterdog', mood: 'attentive', look: [0.6, 0.8] },
+  { character: 'dachshund', mood: 'attentive', look: [0.6, 0.8] },
   { character: 'alleycat', mood: 'happy', look: [-0.4, 0.8] },
 ];
 const HOME: readonly CastMember[] = [
@@ -73,18 +72,10 @@ export function AdoptionLinkScreen({ token }: { token: string }) {
 
   const actions = () => {
     if (animal) {
-      return (
-        <Link href={`${routes.animals}?id=${animal.id}`} className={styles.main}>
-          {t('seeAnimal')}
-        </Link>
-      );
+      return <ButtonLink href={`${routes.animals}?id=${animal.id}`}>{t('seeAnimal')}</ButtonLink>;
     }
     if (spent) {
-      return (
-        <Link href={routes.animals} className={styles.main}>
-          {t('myAnimals')}
-        </Link>
-      );
+      return <ButtonLink href={routes.animals}>{t('myAnimals')}</ButtonLink>;
     }
     return (
       <>

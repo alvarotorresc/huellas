@@ -98,7 +98,7 @@ describe('the zones somebody wants to hear about', () => {
     renderWithTexts(<ZonesScreen />);
 
     const link = await screen.findByRole('link', { name: /Casa/ });
-    expect(link.textContent).toContain('2 km. Solo vistos y recogidos.');
+    expect(link.textContent).toContain('2 km. Solo vistos y encontrados.');
     expect(link.textContent).toContain('Silenciada');
     expect(screen.getByRole('link', { name: 'Añadir otra zona' })).toBeTruthy();
   });
@@ -196,7 +196,7 @@ describe('the zones somebody wants to hear about', () => {
     renderWithTexts(<ZonesScreen />);
 
     expect(await screen.findByRole('link', { name: /Toby se ha perdido/ })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Gato recogido/ }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: /Gato encontrado/ }).getAttribute('href')).toBe(
       '/es/explore?sighting=01890000-0000-7000-8000-000000000043',
     );
     expect(screen.getByText('Ya está en casa')).toBeTruthy();

@@ -4,13 +4,12 @@ import { Megaphone } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { phoneOf } from '../../drafts/payload';
-import { Block, Question, TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
-import { StepDachshund } from '../../ui/pack/StepDachshund';
 import { Switch } from '../../ui/Switch';
 import { TextField } from '../../ui/TextField';
 import { PlaceFields, placeProblem } from '../places/PlaceFields';
 import type { PlaceProblem, PlaceValue } from '../places/PlaceFields';
+import { StepHead } from '../shell/FlowFrame';
 import styles from './Lost.module.css';
 import type { StepProps } from './step';
 import type { Sending } from './useLossSend';
@@ -48,11 +47,7 @@ export function StepPlace({ draft, update, onBack, name, sending, onPublish }: P
 
   return (
     <>
-      <Block>
-        <TopBar onBack={onBack} step={draft.animalId ? undefined : { step: 4, total: 4 }} />
-        <Question title={t('where', { name })} />
-        {!draft.animalId && <StepDachshund step={4} />}
-      </Block>
+      <StepHead title={t('where', { name })} onBack={onBack} />
       <PlaceFields
         value={draft}
         onChange={change}

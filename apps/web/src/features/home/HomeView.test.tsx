@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { rememberArea } from '../../geo/remembered';
@@ -30,10 +30,11 @@ describe('the front door', () => {
   it('should offer the two actions', () => {
     renderWithTexts(<HomeView />);
 
-    expect(screen.getByRole('link', { name: /He perdido a mi mascota/ }).getAttribute('href')).toBe(
+    const page = within(screen.getByRole('main'));
+    expect(page.getByRole('link', { name: /He perdido a mi animal/ }).getAttribute('href')).toBe(
       '/es/lost',
     );
-    expect(screen.getByRole('link', { name: /He visto o encontrado/ }).getAttribute('href')).toBe(
+    expect(page.getByRole('link', { name: /He visto o encontrado/ }).getAttribute('href')).toBe(
       '/es/sighting',
     );
   });

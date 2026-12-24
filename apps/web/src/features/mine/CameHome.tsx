@@ -2,15 +2,13 @@
 
 // The animal is home. The one moment of the product that sounds and celebrates.
 import type { OwnerLostReport } from '@huellas/shared';
-import { X } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useState } from 'react';
 import { mediaUrl } from '../../api/config';
 import { Homecoming } from '../../ui/pack/Homecoming';
 import { useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
-import { publicUrl, useRoutes } from '../shell/routes';
+import { publicUrl } from '../shell/routes';
 import { useShare } from '../shell/useShare';
 import styles from './Mine.module.css';
 
@@ -21,7 +19,6 @@ interface Props {
 
 export function CameHome({ report, celebrate }: Props) {
   const t = useTranslations('mine');
-  const routes = useRoutes();
   const when = useWhen();
   const { share, message } = useShare();
   const [saveProblem, setSaveProblem] = useState('');
@@ -47,9 +44,6 @@ export function CameHome({ report, celebrate }: Props) {
 
   return (
     <div className={styles.home}>
-      <Link href={routes.home} className={styles.closeHome} aria-label={t('toHome')}>
-        <X weight="bold" aria-hidden="true" />
-      </Link>
       <Homecoming
         name={name}
         photo={photo && photoSource(photo, 'full')}

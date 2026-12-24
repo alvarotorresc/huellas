@@ -4,13 +4,13 @@ import { Cat, Dog, Plus } from '@phosphor-icons/react/dist/ssr';
 import type { AnimalDto } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { Block, Question, TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
 import { Photo } from '../../ui/Photo';
 import { ReportCardSkeleton } from '../../ui/ReportCard';
 import { useAnimalText } from '../animal/describe';
 import { photoSource } from '../animal/photo';
 import { useRoutes } from '../shell/routes';
+import { StepHead } from '../shell/FlowFrame';
 import styles from './Lost.module.css';
 
 interface Props {
@@ -28,10 +28,7 @@ export function StepWho({ list, onPick, onOther, onBack }: Props) {
 
   return (
     <>
-      <Block>
-        <TopBar onBack={onBack} />
-        <Question title={t('who')} />
-      </Block>
+      <StepHead title={t('who')} onBack={onBack} />
       <div className={styles.body}>
         {!list.data && !list.error && <ReportCardSkeleton />}
         {list.error !== undefined && !list.data && <p role="status">{t('whoFailed')}</p>}

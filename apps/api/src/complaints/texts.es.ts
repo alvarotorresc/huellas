@@ -19,7 +19,7 @@ export const ADMIN_MAIL_TEXTS = {
     ACCOUNT: 'cuentas al límite',
     CONTACT_REQUEST: 'contactos a la espera',
     HELD_SIGHTING: 'animales de protectoras revocadas',
-    HANDOVER: 'animales recogidos sin poder avisar a nadie',
+    HANDOVER: 'animales encontrados sin poder avisar a nadie',
     FROZEN_SHELTER: 'protectoras congeladas',
     VERIFICATION: 'verificaciones pendientes',
   },

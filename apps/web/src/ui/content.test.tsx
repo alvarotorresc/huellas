@@ -1,5 +1,5 @@
-import { appConfig } from '@huellas/shared';
-import { Bell, Eye, House, Megaphone } from '@phosphor-icons/react/dist/ssr';
+import { appConfig, WARNING_TEXTS } from '@huellas/shared';
+import { Bell, Eye, House, MagnifyingGlass } from '@phosphor-icons/react/dist/ssr';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -33,7 +33,7 @@ describe('status tags', () => {
     ['lost', 'FEMALE', 'Perdida'],
     ['lost', 'MALE', 'Perdido'],
     ['seen', null, 'Visto'],
-    ['inCustody', 'FEMALE', 'Recogida'],
+    ['inCustody', 'FEMALE', 'Encontrada'],
     ['home', null, 'En casa'],
   ] as const)('should say %s for %s with a word and an icon', (status, sex, word) => {
     const { container } = renderWithTexts(<StatusTag status={status} sex={sex} />);
@@ -149,9 +149,7 @@ describe('contact', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Llamar' }).getAttribute('href')).toBe('tel:600000000');
-    expect(
-      screen.getByText(new RegExp(`${appConfig.displayName} nunca pide dinero`)),
-    ).toBeDefined();
+    expect(screen.getByText(WARNING_TEXTS.es.SCAM_WARNING)).toBeDefined();
 
     await user.click(screen.getByRole('button', { name: /Copiar el correo/ }));
     expect(await screen.findByText('Correo copiado')).toBeDefined();
@@ -219,7 +217,7 @@ describe('layout pieces', () => {
     const calls = { back: vi.fn(), close: vi.fn(), answer: vi.fn() };
     renderWithTexts(
       <Block>
-        <TopBar onBack={calls.back} onClose={calls.close} step={{ step: 2, total: 4 }} />
+        <TopBar onBack={calls.back} onClose={calls.close} />
         <AnswerChip media={<svg />} label="Foto lista" onClick={calls.answer} />
         <Question title="¿Cómo se le reconoce?">Cambia lo que haga falta.</Question>
       </Block>,
@@ -230,7 +228,6 @@ describe('layout pieces', () => {
     }
 
     expect(Object.values(calls).map((spy) => spy.mock.calls.length)).toEqual([1, 1, 1]);
-    expect(screen.getByText('2 de 4')).toBeDefined();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('¿Cómo se le reconoce?');
   });
 
@@ -249,7 +246,13 @@ describe('layout pieces', () => {
     const onClick = vi.fn();
     renderWithTexts(
       <>
-        <BigAction tone="lost" title="He perdido" detail="Avisamos" icon={Megaphone} href="/es/p" />
+        <BigAction
+          tone="lost"
+          title="He perdido"
+          detail="Avisamos"
+          icon={MagnifyingGlass}
+          href="/es/p"
+        />
         <OptionCard icon={Eye} title="Lo he visto" onClick={onClick} />
         <OptionCard icon={Eye} title="Está conmigo" detail="Un teléfono" onClick={onClick} />
       </>,

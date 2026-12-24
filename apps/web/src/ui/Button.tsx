@@ -1,26 +1,40 @@
 'use client';
 
-import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
+import Link from 'next/link';
+import type { ButtonHTMLAttributes, ComponentProps, MouseEvent, ReactNode, Ref } from 'react';
 import styles from './Button.module.css';
 import { Spinner } from './Spinner';
 
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface Look {
+  /** One primary per screen: it is the thing to do there. */
   variant?: 'primary' | 'secondary' | 'text';
   icon?: ReactNode;
+  /** Takes the width of its content instead of the whole row. */
+  inline?: boolean;
+  /** For a bar or a card, where the usual one weighs too much. */
+  small?: boolean;
+  className?: string;
+}
+
+const lookOf = ({ variant = 'primary', inline, small, className }: Look) =>
+  [styles.button, styles[variant], inline && styles.inline, small && styles.small, className]
+    .filter(Boolean)
+    .join(' ');
+
+interface Props extends Look, Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> {
   /** Keeps the focus where it is and ignores presses while something is sent. */
   loading?: boolean;
   loadingLabel?: string;
-  /** Takes the width of its content instead of the whole row. */
-  inline?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }
 
 export function Button({
-  variant = 'primary',
+  variant,
   icon,
   loading = false,
   loadingLabel,
-  inline = false,
+  inline,
+  small,
   className,
   children,
   onClick,
@@ -39,9 +53,7 @@ export function Button({
     <button
       {...rest}
       type={type}
-      className={[styles.button, styles[variant], inline && styles.inline, className]
-        .filter(Boolean)
-        .join(' ')}
+      className={lookOf({ variant, inline, small, className })}
       aria-busy={loading || undefined}
       aria-disabled={loading || undefined}
       onClick={press}
@@ -49,6 +61,24 @@ export function Button({
       {loading ? <Spinner /> : icon}
       {loading ? (loadingLabel ?? children) : children}
     </button>
+  );
+}
+
+/** What looks like a button and goes somewhere: a link, so that it opens as one. */
+export function ButtonLink({
+  variant,
+  icon,
+  inline,
+  small,
+  className,
+  children,
+  ...rest
+}: Look & Omit<ComponentProps<typeof Link>, 'className'>) {
+  return (
+    <Link {...rest} className={lookOf({ variant, inline, small, className })}>
+      {icon}
+      {children}
+    </Link>
   );
 }
 

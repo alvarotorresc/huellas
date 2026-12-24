@@ -110,7 +110,7 @@ describe('the page of a shelter', () => {
     expect(card.textContent).toContain('Paseos largos.');
     const adopted = screen.getByRole('article', { name: 'Kira' });
     expect(within(adopted).queryByRole('button', { name: 'Me interesa' })).toBeNull();
-    expect(screen.getByText(/Aquí no se vende ni se cobra/)).toBeTruthy();
+    expect(screen.getByText('Aquí no se vende ningún animal.')).toBeTruthy();
   });
 
   it('should send an interest once, with the proof of work', async () => {

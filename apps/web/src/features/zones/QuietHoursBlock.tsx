@@ -54,7 +54,7 @@ export function QuietHoursBlock() {
   if (hours === undefined) return null;
 
   return (
-    <section className={styles.quiet} data-surface="block" aria-label={t('quiet')}>
+    <section className={styles.quiet} data-surface="warm" aria-label={t('quiet')}>
       <Switch
         label={t('quiet')}
         detail={

@@ -1,9 +1,11 @@
 'use client';
 
 import type { CreatedSighting } from '@huellas/shared';
+import { Stethoscope } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
+import { Notice } from '../../ui/Notice';
 import { PackCharacter } from '../../ui/pack/PackCharacter';
 import { useRoutes } from '../shell/routes';
 import styles from './Sighting.module.css';
@@ -24,7 +26,11 @@ export function Thanks({ created, linked, onAnother }: Props) {
   const told = linked || created.bornLinked;
 
   return (
-    <div className={styles.thanks} data-surface="block">
+    <div className={styles.thanks}>
+      <div className={styles.friends} aria-hidden="true">
+        <PackCharacter character="dachshund" mood="happy" peek />
+        <PackCharacter character="mongrel" mood="happy" peek peekDelay={120} />
+      </div>
       <div className={styles.thanksText}>
         <h1>{t('thanks')}</h1>
         {created.notLinkedReason && created.candidates.length === 0 && (
@@ -42,23 +48,19 @@ export function Thanks({ created, linked, onAnother }: Props) {
           </p>
         )}
         {sighting.inCustody && (
-          <section className={styles.chipNote}>
-            <h2>{t('chipTitle')}</h2>
+          <Notice icon={Stethoscope} tone="blue">
+            <h2 className={styles.chipTitle}>{t('chipTitle')}</h2>
             <p>{t('chipBody')}</p>
-            <a href="https://www.reiac.es" rel="noreferrer">
-              {t('chipLink')}
-            </a>
-          </section>
+            <p>
+              <a href="https://www.reiac.es" rel="noreferrer">
+                {t('chipLink')}
+              </a>
+            </p>
+          </Notice>
         )}
       </div>
-      <div className={styles.friends} aria-hidden="true">
-        <PackCharacter character="dachshund" mood="happy" peek />
-        <PackCharacter character="mongrel" mood="happy" peek peekDelay={120} />
-      </div>
       <div className={styles.thanksActions}>
-        <Link href={routes.manage} className={styles.action}>
-          {t('manage')}
-        </Link>
+        <ButtonLink href={routes.manage}>{t('manage')}</ButtonLink>
         <Button variant="secondary" onClick={onAnother}>
           {t('another')}
         </Button>

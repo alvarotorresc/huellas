@@ -86,7 +86,7 @@ export function DecisionButtons({
 
   if (decision) {
     return (
-      <div className={styles.done} role="group" aria-label={t('group', { name })}>
+      <div className={styles.done} data-grave role="group" aria-label={t('group', { name })}>
         <StatusTag status={decision} />
         <Button
           ref={changeRef}
@@ -109,6 +109,7 @@ export function DecisionButtons({
   return (
     <div
       className={styles.decision}
+      data-grave
       role="group"
       aria-label={t('group', { name })}
       onKeyDown={escape}

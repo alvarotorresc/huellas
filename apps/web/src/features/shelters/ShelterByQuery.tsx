@@ -11,7 +11,8 @@ import { ApiError } from '../../api/client';
 import { shelterPage } from '../../api/directory';
 import { lookupCode } from '../../api/public';
 import { ErrorState, LoadingList } from '../../ui/States';
-import { Neutral, ReportFrame } from '../report/ReportView';
+import { Neutral } from '../report/ReportView';
+import { Shell } from '../shell/Shell';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
 import { useRoutes } from '../shell/routes';
@@ -37,7 +38,7 @@ function Loaded<Data>({
     return <Neutral title={t('goneTitle')} body={t('goneBody')} />;
   }
   return (
-    <ReportFrame>
+    <Shell current="shelters">
       {error === undefined ? (
         <LoadingList message={t('loading')} count={2} />
       ) : (
@@ -48,7 +49,7 @@ function Loaded<Data>({
           onRetry={reload}
         />
       )}
-    </ReportFrame>
+    </Shell>
   );
 }
 
@@ -73,7 +74,7 @@ export function AdoptionByCode({ code }: { code: string }) {
     <Loaded<Adoption>
       load={load}
       render={({ animal, shelter }) => (
-        <ReportFrame>
+        <Shell current="shelters">
           <div className={`${styles.page} ${styles.single}`}>
             <h1 className="visually-hidden">{animal.name ?? animal.code}</h1>
             <Link href={routes.shelter(shelter.id)} className={styles.offeredBy}>
@@ -82,7 +83,7 @@ export function AdoptionByCode({ code }: { code: string }) {
             </Link>
             <AdoptionCard animal={animal} />
           </div>
-        </ReportFrame>
+        </Shell>
       )}
     />
   );

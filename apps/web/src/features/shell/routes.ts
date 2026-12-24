@@ -4,6 +4,14 @@
 import { useLocale } from 'next-intl';
 import { WEB_URL } from '../../api/config';
 
+/** The guides of the help, by the word of their address. */
+export const GUIDES = ['first-hour', 'found', 'scams', 'posters', 'shelters'] as const;
+export type Guide = (typeof GUIDES)[number];
+
+/** The parts of the transparency page that other pages point at. */
+export const TRANSPARENCY_PARTS = ['who', 'code', 'taking-part'] as const;
+export type TransparencyPart = (typeof TRANSPARENCY_PARTS)[number];
+
 export function routesFor(locale: string, target = process.env.BUILD_TARGET) {
   const base = `/${locale}`;
   const packaged = target === 'static';
@@ -24,6 +32,12 @@ export function routesFor(locale: string, target = process.env.BUILD_TARGET) {
     about: `${base}/about`,
     privacy: `${base}/privacy`,
     terms: `${base}/terms`,
+    howItWorks: `${base}/how-it-works`,
+    help: `${base}/help`,
+    guide: (guide: Guide) => `${base}/help/${guide}`,
+    transparency: `${base}/transparency`,
+    /** A part of that page, which carries the same word as its `id`. */
+    transparencyPart: (part: TransparencyPart) => `${base}/transparency#${part}`,
     /** Server rendered on the web, by query in the packaged app, like a report. */
     shelter: (id: string) => (packaged ? `${base}/shelters?id=${id}` : `${base}/shelters/${id}`),
     adoption: (code: string) => `${base}/shelters?animal=${code}`,

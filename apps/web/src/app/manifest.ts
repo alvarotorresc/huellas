@@ -2,6 +2,7 @@
 // gets notifications from it.
 import { appConfig, DEFAULT_LOCALE } from '@huellas/shared';
 import type { MetadataRoute } from 'next';
+import { THEME_COLORS } from '../ui/theme-colors';
 
 export const dynamic = 'force-static';
 
@@ -13,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     lang: DEFAULT_LOCALE,
-    background_color: '#fff6f3',
-    theme_color: '#fff6f3',
+    background_color: THEME_COLORS.light,
+    theme_color: THEME_COLORS.light,
     icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
   };
 }

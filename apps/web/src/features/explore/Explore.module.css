@@ -1,3 +1,23 @@
+/* Beside the map, wide enough for two animals side by side on a very wide screen. */
+.explore,
+.frame {
+  --list-width: minmax(400px, 30rem);
+}
+
+@media (min-width: 1900px) {
+  .explore,
+  .frame {
+    --list-width: 52rem;
+  }
+}
+
+@media (min-width: 3000px) {
+  .explore,
+  .frame {
+    --list-width: 62rem;
+  }
+}
+
 .explore {
   display: flex;
   flex: 1;
@@ -11,7 +31,7 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: light-dark(#fce7df, #2c0716);
+  background: light-dark(#f3f2ef, #3b3331);
 }
 
 .frameList {
@@ -30,7 +50,7 @@
 @media (min-width: 900px) {
   .frameList {
     inset: 0 auto 0 0;
-    width: 420px;
+    width: max(400px, 30rem);
     border-radius: 0;
   }
 
@@ -90,10 +110,10 @@
   gap: var(--space-2);
   min-height: 48px;
   padding: 0 var(--space-4);
-  border: 2px solid #430a1d;
+  border: 2px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: #ffffff;
-  color: #430a1d;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: var(--type-data);
   font-weight: 800;
   transition: transform var(--duration-press) var(--ease-out);
@@ -122,7 +142,7 @@
 }
 
 .dialog::backdrop {
-  background: rgb(34 5 15 / 0.45);
+  background: var(--color-veil);
 }
 
 .dialogBody {
@@ -170,10 +190,6 @@
   min-width: 0;
 }
 
-.bar > button {
-  box-shadow: 0 0 0 2px #430a1d;
-}
-
 /* Over the map the field speaks for itself: its name is only read out. */
 .bar .search label {
   position: absolute;
@@ -188,17 +204,9 @@
   gap: 0;
 }
 
-/* A white field in both themes, so its hint keeps the dark ink. */
-.bar .search input::placeholder {
-  color: #6e3546;
-}
-
 .bar .search input {
   min-height: 48px;
   padding-block: 10px;
-  border-color: #430a1d;
-  background: #ffffff;
-  color: #430a1d;
 }
 
 .bar .search > :not(:first-child) {
@@ -239,12 +247,14 @@
 .split {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
+  grid-template-columns: var(--list-width) minmax(0, 1fr);
   min-height: 0;
 }
 
 .panel {
   min-height: 0;
+  /* In line with the header, which here goes from edge to edge. */
+  padding-left: calc(var(--page-margin) - var(--space-5));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -252,16 +262,16 @@
 .panelHead {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-5) var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-3);
+}
+
+.panelHead h2 {
+  font: var(--type-subsection);
 }
 
 .panelHead .filters {
   flex-wrap: wrap;
   overflow: visible;
-}
-
-.split .map {
-  border-radius: var(--radius-block) 0 0;
 }
 
 /* One row each, however narrow: the list is what matters. */
@@ -346,28 +356,6 @@
 .quote figcaption {
   font: var(--type-data);
   font-weight: 700;
-}
-
-.primaryLink {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: stretch;
-  min-height: 60px;
-  border-radius: var(--radius-control);
-  background: var(--color-action);
-  color: var(--color-on-action);
-  font: var(--type-button);
-  text-decoration: none;
-}
-
-.primaryLink {
-  gap: 10px;
-}
-
-.primaryLink svg {
-  width: 24px;
-  height: 24px;
 }
 
 .pair {

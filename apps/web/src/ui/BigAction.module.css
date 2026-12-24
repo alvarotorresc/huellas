@@ -1,10 +1,19 @@
+/* The two answers of the front page: the first is the coral one. */
 .action {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+  min-height: 84px;
+  padding: 1rem 1.35rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
   text-decoration: none;
-  transition: transform var(--duration-press) var(--ease-out);
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-press) ease;
 }
 
 .action:active,
@@ -19,8 +28,8 @@
 
 .action svg {
   flex: none;
-  width: 34px;
-  height: 34px;
+  width: 2rem;
+  height: 2rem;
 }
 
 .title,
@@ -29,43 +38,30 @@
 }
 
 .title {
-  font: 800 1.8125rem/1.03 var(--font-display);
-  letter-spacing: -0.012em;
+  font: 800 1.4rem/1.12 var(--font-display);
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 .detail {
-  margin-top: var(--space-2);
-  font: var(--type-data);
-  font-weight: 500;
+  margin-top: 3px;
+  font: var(--type-small);
 }
 
 .lost {
-  min-height: 136px;
-  padding: 22px 20px 22px 22px;
-  border-radius: 28px;
-  background: var(--color-door-lost);
-  color: var(--color-on-door-lost);
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
 }
 
-.found {
-  min-height: 84px;
-  padding: 14px 20px 14px 22px;
-  border-radius: 22px;
-  background: var(--color-door-found);
-  color: var(--color-on-door-found);
-}
+@media (hover: hover) and (pointer: fine) {
+  .lost:hover {
+    border-color: var(--color-action-pressed);
+    background: var(--color-action-pressed);
+  }
 
-.found .title {
-  font-size: 1.3125rem;
-  line-height: 1.12;
-}
-
-.found .detail {
-  margin-top: 3px;
-}
-
-.found svg {
-  width: 30px;
-  height: 30px;
+  .found:hover {
+    border-color: var(--color-text);
+    background: var(--color-soft);
+  }
 }

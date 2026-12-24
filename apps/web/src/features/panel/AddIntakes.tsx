@@ -22,7 +22,7 @@ import { ApiError } from '../../api/client';
 import { publishIntake } from '../../api/panel';
 import { chipOf } from '../../drafts/payload';
 import { reducePhoto } from '../../photos/reduce';
-import { Button, IconButton } from '../../ui/Button';
+import { Button, ButtonLink, IconButton } from '../../ui/Button';
 import { ChipGroup } from '../../ui/ChipGroup';
 import { Photo } from '../../ui/Photo';
 import { Spinner } from '../../ui/Spinner';
@@ -325,10 +325,9 @@ export function AddIntakes({ shelterId, at, reload, shelter }: PartProps & { she
             {asked && unnamed.length > 0 && t('speciesMissing', { count: unnamed.length })}
           </p>
           {done ? (
-            <Link href={at()} className={styles.primary}>
-              <Check weight="bold" aria-hidden="true" />
+            <ButtonLink icon={<Check weight="bold" aria-hidden="true" />} href={at()}>
               {t('seeIntakes')}
-            </Link>
+            </ButtonLink>
           ) : (
             <Button loading={sending} loadingLabel={t('publishing')} onClick={() => void publish()}>
               {t('publish', { count: pending.length })}

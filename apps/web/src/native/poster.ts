@@ -14,8 +14,11 @@ export async function sharePoster(
     Array.from(sheet.querySelectorAll('img'), (image) => image.decode().catch(() => undefined)),
   );
   const { zoom } = sheet.style;
+  const root = document.documentElement;
   let uri: string;
   try {
+    // Nothing that stays in sight may stand over it: the header scrolls away too.
+    root.dataset.capture = '';
     // The whole sheet has to be in sight, also on a short screen.
     const fit = Math.min(1, window.innerHeight / sheet.getBoundingClientRect().height);
     if (fit < 1) sheet.style.zoom = String(fit);
@@ -27,6 +30,7 @@ export async function sharePoster(
     ({ uri } = await inTime(() => shell.capture({ x, y, width, height })));
   } finally {
     sheet.style.zoom = zoom;
+    delete root.dataset.capture;
   }
   try {
     await inTime(() => share.share({ files: [uri] }), PERSON);

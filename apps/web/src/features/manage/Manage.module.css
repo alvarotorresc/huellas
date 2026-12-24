@@ -1,14 +1,5 @@
 .head {
-  padding: 0 var(--space-5) var(--space-5);
-  border-radius: 0 0 var(--radius-block) var(--radius-block);
-}
-
-.head > a {
-  margin-inline: 0;
-}
-
-.head h1 {
-  padding-top: var(--space-4);
+  padding: var(--space-6) var(--space-5) 0;
 }
 
 .body {
@@ -24,7 +15,7 @@
 }
 
 .summary {
-  font: var(--type-section);
+  font: var(--type-subsection);
 }
 
 .notice {
@@ -60,7 +51,7 @@
 }
 
 .problem {
-  color: var(--color-lost);
+  color: var(--color-error);
   font: var(--type-data);
   font-weight: 700;
 }
@@ -81,30 +72,6 @@
   color: var(--color-text-muted);
   font: var(--type-small);
   text-align: center;
-}
-
-/* A way on that is as big as a button, for what the screen asks next. */
-.main,
-.other {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 60px;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-control);
-  font: var(--type-button);
-  text-align: center;
-  text-decoration: none;
-}
-
-.main {
-  background: var(--color-action);
-  color: var(--color-on-action);
-}
-
-.other {
-  color: var(--color-text);
-  box-shadow: inset 0 0 0 2.5px var(--color-border);
 }
 
 .link {

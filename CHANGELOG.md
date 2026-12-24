@@ -28,6 +28,8 @@ All notable changes to this project are documented here. The format follows
 - Deadlines: reminders for a report at thirty and sixty days and its archive at ninety, renewed or
   reopened with one tap from the email; sightings that expire, with a question first to whoever has
   the animal; and owners linking a sighting they recognise themselves.
+- Navigation on every page, also inside the forms: a header with its menus, a foot with everything
+  there is, and the entry of the pages that explain how it works, the guides and the transparency.
 - Invented data for development.
 - Production setup with Docker Compose: small images that run without root, secrets in files,
   encrypted backups kept 35 days, restores that erase again what was erased since, and one command

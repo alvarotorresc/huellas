@@ -1,10 +1,13 @@
 .body {
+  --content-inline: 0px;
   display: grid;
   gap: var(--space-6);
   width: 100%;
-  max-width: 560px;
-  margin: 0 auto;
-  padding: var(--space-5) var(--space-5) var(--space-7);
+  padding: var(--space-5) var(--page-inline) var(--space-7);
+}
+
+.body > * {
+  max-width: var(--reading-width);
 }
 
 .form,
@@ -37,27 +40,9 @@
 }
 
 .error {
-  color: var(--color-lost);
+  color: var(--color-error);
   font: var(--type-data);
   font-weight: 700;
-}
-
-.google {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 60px;
-  border-radius: var(--radius-control);
-  box-shadow: inset 0 0 0 2.5px var(--color-border);
-  color: var(--color-text);
-  font: var(--type-button);
-  text-decoration: none;
-}
-
-.google svg {
-  width: 24px;
-  height: 24px;
 }
 
 .sessions li {
@@ -75,8 +60,9 @@
   list-style: disc;
 }
 
+/* In line with the page: what is inside brings its own room at the sides. */
 .header {
-  padding-inline: max(0px, calc((100% - 560px) / 2));
+  padding-inline: calc(var(--page-inline) - var(--space-5));
 }
 
 .places li + li {
@@ -89,7 +75,7 @@
   gap: var(--space-3);
   min-height: 60px;
   color: inherit;
-  font: var(--type-section);
+  font: var(--type-subsection);
   text-decoration: none;
 }
 

@@ -11,4 +11,6 @@ export const appConfig = {
   codePrefix: 'H',
   applicationId: 'org.example.huellas',
   domain: 'example.org',
+  /** Where anybody can read the code, which its licence asks to be said. */
+  sourceUrl: 'https://github.com/alvarotorresc/huellas',
 } as const;

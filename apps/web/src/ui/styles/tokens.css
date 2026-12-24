@@ -1,69 +1,92 @@
 /*
- * Design tokens. Every colour is written once with its light and dark values;
- * the document follows the system unless `data-theme` pins one of them.
+ * Design tokens. Every colour is written once with its light and dark values.
+ * Light is the theme of the web; `data-theme='dark'` is what a person chooses.
+ *
+ * Each colour always means the same: coral is what you do, ruby is lost and danger,
+ * blue is found and safe, amber is seen and warnings, green is home and "it is".
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Brand */
-  --color-salmon: light-dark(#ff937f, #ee826e);
-  --color-garnet: light-dark(#430a1d, #2a0612);
-  --color-blush: #ffd5ca;
+  /* Surfaces. In the dark a card is lighter than its ground, never the same grey. */
+  --color-background: light-dark(#ffffff, #1c1819);
+  --color-tint: light-dark(#fff6f3, #2f2324);
+  --color-warm: light-dark(#ffede7, #492a27);
+  --color-surface: light-dark(#ffffff, #2c2424);
+  --color-soft: light-dark(#ffede7, #432b28);
+  --color-field: light-dark(#ffffff, #161213);
+  --color-floating: light-dark(#ffffff, #352a29);
+  --color-line: light-dark(#ecd9d3, #54423f);
+  --color-border: light-dark(#8d6470, #b49b92);
 
-  /* Surfaces and text */
-  --color-background: light-dark(#fff6f3, #22050f);
-  --color-surface: light-dark(#ffffff, #360a19);
-  --color-soft: light-dark(#ffe8e1, #4a1326);
-  --color-line: light-dark(#ebc8be, #642a3d);
-  --color-border: light-dark(#9a6472, #b9808c);
-  --color-text: light-dark(#430a1d, #ffe4dc);
-  --color-text-muted: light-dark(#6e3546, #dfb0a5);
+  /* Text */
+  --color-text: light-dark(#430a1d, #f6ece7);
+  --color-text-muted: light-dark(#6a3a48, #d6c4bc);
+  --color-heading: light-dark(#430a1d, #ffd8ca);
+  --color-underline: light-dark(#f0705a, #ff937f);
+  --color-focus: var(--color-text);
 
-  /* Salmon blocks keep dark text in both themes */
-  --color-block: var(--color-salmon);
-  --color-on-block: light-dark(#430a1d, #2a0612);
+  /* Coral: the main button, and nothing that is not the thing to do */
+  --color-action: #ff937f;
+  --color-on-action: light-dark(#430a1d, #3a0817);
+  --color-action-pressed: light-dark(#ff7f69, #ffab9a);
 
-  /* Actions */
-  --color-action: light-dark(#430a1d, #ffe4dc);
-  --color-on-action: light-dark(#ffffff, #2a0612);
-  --color-action-pressed: light-dark(#5e1a30, #ffcbbe);
-  --color-focus: light-dark(#430a1d, #ffe4dc);
+  /* What is chosen: a filter, an answer, a switch */
+  --color-strong: light-dark(#430a1d, #ffd0c2);
+  --color-on-strong: light-dark(#ffffff, #3a0d1b);
 
-  /* States. Green is reserved: it means someone is back or a sighting applies. */
-  --color-lost: light-dark(#a81f3b, #ff9fa6);
-  --color-on-lost: light-dark(#ffffff, #2a0612);
-  --color-home: light-dark(#0e6147, #86dbba);
-  --color-on-home: light-dark(#ffffff, #0b2a20);
-  --color-home-soft: light-dark(#ddf0e7, #123f31);
+  /* States. Always with an icon and a word. */
+  --color-lost: light-dark(#b4213f, #d2305a);
+  --color-on-lost: #ffffff;
+  --color-found: light-dark(#1b5e9e, #2871bd);
+  --color-on-found: #ffffff;
+  --color-seen: #ffc247;
+  --color-on-seen: #3a2500;
+  --color-home: light-dark(#0e6147, #1a7c5b);
+  --color-on-home: #ffffff;
+  --color-home-soft: light-dark(#e2f3eb, #1c4437);
+  --color-home-ground: light-dark(#e3f3eb, #17332a);
+  --color-home-heading: light-dark(#0b4a37, #c4f3df);
+  --color-error: light-dark(#a81f3b, #ffa9b0);
 
-  /* Pieces that float over everything else */
-  --color-toast: light-dark(#430a1d, #ffe4dc);
-  --color-on-toast: light-dark(#ffffff, #2a0612);
-  --color-toast-action: light-dark(#ff937f, #2a0612);
+  /* The same meanings as a soft ground and the ink that reads on it */
+  --color-coral-soft: light-dark(#ffe3db, #5e362c);
+  --color-coral-ink: light-dark(#b23f28, #ffb09f);
+  --color-ruby-soft: light-dark(#fce4e8, #5b2434);
+  --color-ruby-ink: light-dark(#b4213f, #ffa3b1);
+  --color-blue-soft: light-dark(#e0edf9, #213f5e);
+  --color-blue-ink: light-dark(#1b5e9e, #9dceff);
+  --color-amber-soft: light-dark(#fff0cb, #574012);
+  --color-amber-ink: light-dark(#8a5a00, #ffd27a);
+  --color-green-soft: light-dark(#dcf1e7, #1d4b3b);
+  --color-green-ink: light-dark(#0e6147, #95e6c7);
 
-  /* The two doors of the home screen */
-  --color-door-lost: light-dark(#430a1d, #2a0612);
-  --color-on-door-lost: light-dark(#ffffff, #ffe4dc);
-  --color-door-found: light-dark(#ffffff, #ffe4dc);
-  --color-on-door-found: #430a1d;
+  /* The foot of every page: garnet in both themes, and only there */
+  --color-foot: light-dark(#430a1d, #2c0a16);
 
-  /* Mascots */
-  --pack-garnet: light-dark(#430a1d, #2a0612);
-  --pack-ruby: #a81f3b;
+  /* Animals. On a light page they are garnet and ruby; at night they light up. */
+  --pack-dark: light-dark(#430a1d, #ff937f);
+  --pack-on-dark: light-dark(#ffffff, #3a0d1b);
+  --pack-ear: light-dark(#ffab9b, #ffe0d5);
+  --pack-ground: light-dark(#ff937f, #3a0d1b);
+  --pack-ruby: light-dark(#a81f3b, #e24f6e);
+  --pack-shade: light-dark(#430a1d, #8d1d3c);
+  --pack-ink: #430a1d;
   --pack-white: #ffffff;
   --pack-blush: #ffd5ca;
-  --pack-ground: var(--color-block);
 
   /* Type. Sizes in rem so that the reader's own setting is respected. */
   --font-display: var(--font-gabarito, 'Gabarito'), 'Trebuchet MS', sans-serif;
   --font-body: var(--font-hanken, 'Hanken Grotesk'), system-ui, sans-serif;
-  --type-poster: 800 2.75rem/1 var(--font-display);
-  --type-title: 800 2rem/1.06 var(--font-display);
-  --type-section: 800 1.4375rem/1.15 var(--font-display);
-  --type-button: 700 1.1875rem/1.15 var(--font-display);
-  --type-body: 500 1.0625rem/1.45 var(--font-body);
-  --type-data: 600 1rem/1.35 var(--font-body);
-  --type-small: 500 0.875rem/1.4 var(--font-body);
+  --type-title: 800 clamp(2rem, 1.4rem + 1.9vw, 2.875rem) / 1.08 var(--font-display);
+  --type-section: 800 clamp(1.55rem, 1.3rem + 0.8vw, 2.05rem) / 1.15 var(--font-display);
+  --type-subsection: 700 1.3rem/1.2 var(--font-display);
+  --type-lead: 500 1.25rem/1.5 var(--font-body);
+  --type-button: 700 1.125rem/1.2 var(--font-display);
+  --type-label: 700 1.125rem/1.3 var(--font-display);
+  --type-body: 500 1.125rem/1.55 var(--font-body);
+  --type-data: 600 1.0625rem/1.4 var(--font-body);
+  --type-small: 500 1rem/1.45 var(--font-body);
 
   /* Space */
   --space-1: 4px;
@@ -73,41 +96,87 @@
   --space-5: 20px;
   --space-6: 28px;
   --space-7: 40px;
+  --space-section: clamp(44px, 5vw, 84px);
+
+  /*
+   * The page. `--page-inline` is the padding that lines anything up with the header,
+   * on something as wide as the window: `padding-inline: var(--page-inline)`.
+   */
+  --page-width: 78rem;
+  --page-margin: clamp(20px, 4vw, 48px);
+  --page-inline: max(var(--page-margin), calc((100% - var(--page-width)) / 2));
+  /* The room a list or a message leaves at its sides. What already has room of its own
+     around says so: `--content-inline: 0px`. */
+  --content-inline: var(--space-5);
+  --reading-width: 42rem;
+  --header-height: 64px;
 
   /* Corners */
-  --radius-tag: 9px;
-  --radius-control: 18px;
-  --radius-photo: 20px;
-  --radius-card: 24px;
-  --radius-sheet: 30px;
-  --radius-block: 34px;
+  --radius-tag: 6px;
+  --radius-control: 12px;
+  --radius-photo: 16px;
+  --radius-card: 16px;
+  --radius-sheet: 20px;
 
-  /* Only what really floats casts a shadow */
+  /* Only what really floats casts a shadow; in the dark a card also catches light */
+  --shadow-floating: 0 12px 32px light-dark(rgb(67 10 29 / 0.16), rgb(0 0 0 / 0.5));
   --shadow-sheet: 0 -10px 30px light-dark(rgb(67 10 29 / 0.16), rgb(0 0 0 / 0.45));
-  --shadow-toast: 0 8px 24px light-dark(rgb(67 10 29 / 0.28), rgb(0 0 0 / 0.5));
+  --shadow-card:
+    inset 0 1px 0 light-dark(transparent, rgb(255 222 208 / 0.08)),
+    0 8px 22px light-dark(transparent, rgb(0 0 0 / 0.28));
+  --color-veil: light-dark(rgb(40 10 20 / 0.5), rgb(12 6 6 / 0.7));
 
   /* Motion */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.42, 0.5, 1); /* mascots peeking in, nothing else */
-  --duration-press: 120ms;
+  --duration-press: 140ms;
   --duration-fade: 150ms;
   --duration-toast: 200ms;
   --duration-screen: 240ms;
   --duration-reveal: 250ms;
   --duration-peek: 420ms;
   --duration-home: 600ms;
-  --press-scale: 0.97;
+  --press-scale: 0.98;
   --duration-mascot: 320ms;
   --duration-spin: 0.7s;
 }
 
-:root[data-theme='light'] {
-  color-scheme: light;
-}
-
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+
+/* From here the header has room for its places, instead of a menu. */
+@media (min-width: 1140px) {
+  :root {
+    --header-height: 76px;
+  }
+}
+
+/* On a very wide screen the letter and the page grow together: neither a column
+   lost in the middle nor a line from side to side. */
+@media (min-width: 1900px) {
+  :root {
+    --page-width: 96rem;
+    --header-height: 84px;
+    font-size: 106.25%;
+  }
+}
+
+@media (min-width: 2400px) {
+  :root {
+    --page-width: 116rem;
+    --header-height: 88px;
+    font-size: 112.5%;
+  }
+}
+
+@media (min-width: 3000px) {
+  :root {
+    --page-width: 140rem;
+    --header-height: 92px;
+    font-size: 118.75%;
+  }
 }
 
 /*

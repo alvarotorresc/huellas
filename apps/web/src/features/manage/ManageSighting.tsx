@@ -25,9 +25,9 @@ import { useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
 import { FinderScreen } from '../finder/FinderScreen';
 import { ReportLinkScreen } from '../report-link/ReportLinkScreen';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { FlowFrame } from '../shell/FlowFrame';
-import { BrandLink, LinkScreen } from '../shell/LinkScreen';
+import { LinkScreen } from '../shell/LinkScreen';
 import type { CastMember } from '../shell/LinkScreen';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
@@ -152,9 +152,9 @@ const TITLES = {
 
 const ASLEEP: readonly CastMember[] = [{ character: 'loafcat' }];
 const GLAD: readonly CastMember[] = [{ character: 'mongrel', mood: 'happy', look: [0, 0.8] }];
-const ASKING: readonly CastMember[] = [{ character: 'podenco', mood: 'attentive', look: [0, 0.9] }];
+const ASKING: readonly CastMember[] = [{ character: 'mongrel', mood: 'attentive', look: [0, 0.9] }];
 const CURIOUS: readonly CastMember[] = [
-  { character: 'waterdog', mood: 'attentive', look: [0, 0.9] },
+  { character: 'dachshund', mood: 'attentive', look: [0, 0.9] },
 ];
 
 export function ManageSighting() {
@@ -246,8 +246,7 @@ function OwnLink({ fragment }: { fragment: string }) {
   if (state.phase === 'ready') {
     return (
       <FlowFrame>
-        <div className={styles.head} data-surface="block">
-          <BrandLink />
+        <div className={styles.head} data-grave={closed || undefined}>
           <h1>{t(closed ? 'closedTitle' : 'title')}</h1>
         </div>
         {closed ? (
@@ -286,11 +285,7 @@ function OwnLink({ fragment }: { fragment: string }) {
     case 'entered':
       cast = GLAD;
       lead = <p role="status">{t('entered')}</p>;
-      actions = (
-        <Link href={returnTo} className={styles.main}>
-          {t('goOn')}
-        </Link>
-      );
+      actions = <ButtonLink href={returnTo}>{t('goOn')}</ButtonLink>;
       break;
     case 'confirm':
       cast = ASKING;

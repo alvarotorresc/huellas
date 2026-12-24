@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { lostReport, publicSighting } from '../../api/public';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { Photo } from '../../ui/Photo';
 import { SensitivePhoto } from '../../ui/SensitivePhoto';
 import { Skeleton } from '../../ui/Skeleton';
@@ -99,9 +99,7 @@ function ReportPreview({ report }: { report: PublicLostReport }) {
     return (
       <>
         <h3>{report.name}</h3>
-        <Link href={routes.report(report.code)} className={styles.primaryLink}>
-          {t('toPage')}
-        </Link>
+        <ButtonLink href={routes.report(report.code)}>{t('toPage')}</ButtonLink>
       </>
     );
   }
@@ -116,10 +114,12 @@ function ReportPreview({ report }: { report: PublicLostReport }) {
       <p className={styles.muted}>
         {[report.areaLabel, when.short(report.lostAt, report.location)].filter(Boolean).join('. ')}
       </p>
-      <Link href={routes.seenReport(report.code)} className={styles.primaryLink}>
-        <Eye weight="bold" aria-hidden="true" />
+      <ButtonLink
+        icon={<Eye weight="bold" aria-hidden="true" />}
+        href={routes.seenReport(report.code)}
+      >
         {t('seen')}
-      </Link>
+      </ButtonLink>
       <div className={styles.pair}>
         <ShareButton {...message(report)} />
         <SaveButton code={report.code} />

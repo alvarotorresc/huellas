@@ -123,7 +123,7 @@ export const NOTIFICATION_TEXTS: Record<Locale, NotificationTexts> = { es: esNot
 /** What people read for each error code of the API. */
 export const ERROR_MESSAGES: Record<Locale, Record<ErrorCode, string>> = { es: esErrors };
 
-/** Fill their placeholders with `formatText`. */
+/** What is said about money is one sentence, the same wherever it is said. */
 export const WARNING_TEXTS: Record<Locale, Record<WarningKey, string>> = { es: esWarnings };
 
 /** What the owner of a report reads while, or after, a contact needs permission. */

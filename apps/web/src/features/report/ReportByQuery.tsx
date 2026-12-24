@@ -11,7 +11,8 @@ import { lostReport } from '../../api/public';
 import { LoadingList } from '../../ui/States';
 import { useErrorText } from '../shell/useErrorText';
 import { ReportFailure } from './ReportFailure';
-import { NotAvailable, ReportFrame } from './ReportView';
+import { Shell } from '../shell/Shell';
+import { NotAvailable } from './ReportView';
 
 type Loaded = { report: PublicLostReport } | { error: unknown };
 
@@ -37,9 +38,9 @@ export function ReportByQuery({ render }: { render: (report: PublicLostReport) =
   const current = loaded?.key === key ? loaded : undefined;
   if (!current) {
     return (
-      <ReportFrame>
+      <Shell>
         <LoadingList message={t('loading')} count={2} />
-      </ReportFrame>
+      </Shell>
     );
   }
   if ('report' in current) return render(current.report);

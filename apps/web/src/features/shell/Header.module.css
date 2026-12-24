@@ -1,0 +1,202 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) var(--page-inline) 0;
+  border-bottom: 1px solid light-dark(var(--color-line), #40332f);
+  background: var(--color-background);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-right: auto;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Twice the text size must not push the menu out of a phone. */
+.brand > span {
+  font-size: min(1.75rem, 8vw);
+}
+
+.places,
+.own {
+  display: none;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  font: 650 1.0625rem/1.2 var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.place[aria-current],
+.dropdown[data-current] > .place {
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  box-shadow: inset 0 -3px 0 var(--color-underline);
+}
+
+.place > svg {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.dropdown {
+  position: relative;
+}
+
+.place > .caret {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 160ms var(--ease-out);
+}
+
+.place[aria-expanded='true'] {
+  background: var(--color-soft);
+}
+
+.place[aria-expanded='true'] > .caret {
+  transform: rotate(180deg);
+}
+
+/* It grows from the button that opens it. */
+.panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 24rem;
+  padding: 0.6rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-floating);
+  box-shadow: var(--shadow-floating);
+  transform-origin: top left;
+  transition:
+    opacity var(--duration-press) ease,
+    transform 160ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.end .panel,
+.panel.end {
+  right: 0;
+  left: auto;
+  transform-origin: top right;
+}
+
+.panel a {
+  display: block;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  font: 700 1.0625rem/1.4 var(--font-body);
+  text-decoration: none;
+}
+
+.panel a[aria-current] {
+  box-shadow: inset 3px 0 0 var(--color-underline);
+}
+
+.panel small {
+  display: block;
+  color: var(--color-text-muted);
+  font: 500 1rem/1.35 var(--font-body);
+}
+
+.apart {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.urgent {
+  padding-inline: 1.35rem;
+}
+
+/* On a narrow phone the menu has it, first and as large as the screen. */
+@media (max-width: 620px) {
+  .urgent {
+    display: none;
+  }
+}
+
+@media (min-width: 1140px) {
+  .header {
+    gap: 1.75rem;
+  }
+
+  .brand {
+    margin-right: 0;
+  }
+
+  .brand > span {
+    font-size: 1.9rem;
+  }
+
+  .places {
+    display: flex;
+    gap: 0.15rem;
+    margin-right: auto;
+  }
+
+  .own {
+    display: block;
+  }
+}
+
+/* With the keyboard open, or with the phone on its side, every line counts. */
+@media (max-height: 560px) {
+  .header {
+    position: static;
+  }
+}
+
+:global(:root[data-capture]) .header {
+  position: static;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .place:hover,
+  .panel a:hover {
+    background: var(--color-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    @starting-style {
+      transform: none;
+    }
+  }
+}
+
+@media print {
+  .header {
+    display: none;
+  }
+}

@@ -35,12 +35,12 @@
   flex: none;
   width: 24px;
   height: 24px;
-  accent-color: var(--color-action);
+  accent-color: var(--color-strong);
 }
 
 .choices strong {
   display: block;
-  font: var(--type-section);
+  font: var(--type-subsection);
 }
 
 .choices span span {
@@ -61,6 +61,6 @@
 }
 
 .error {
-  color: var(--color-lost);
+  color: var(--color-error);
   font-weight: 700;
 }

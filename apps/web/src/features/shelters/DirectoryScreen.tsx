@@ -34,7 +34,7 @@ export function DirectoryScreen() {
   };
 
   return (
-    <Shell onBlock>
+    <Shell current="shelters">
       <Block className={styles.header}>
         <Question title={t('title')}>{t('why')}</Question>
       </Block>

@@ -167,7 +167,7 @@ describe('ToggleChip and Switch', () => {
     const change = vi.fn();
     renderWithTexts(
       <>
-        <ToggleChip pressed={false} onChange={chip} floating>
+        <ToggleChip pressed={false} onChange={chip} status="seen">
           Vistos
         </ToggleChip>
         <Switch checked label="Silencio de noche" detail="De 23:00 a 8:00" onChange={change} />

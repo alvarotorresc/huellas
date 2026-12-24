@@ -5,12 +5,11 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { contactProblem } from '../../drafts/payload';
 import type { SightingDraft } from '../../drafts/sighting-draft';
-import { Block, Question, TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
-import { StepDachshund } from '../../ui/pack/StepDachshund';
 import { OfflineBanner } from '../../ui/States';
 import { useOnline } from '../shell/useMedia';
 import { ContactFields } from './ContactFields';
+import { StepHead } from '../shell/FlowFrame';
 import styles from './Sighting.module.css';
 
 interface Props {
@@ -39,11 +38,7 @@ export function StepContact({ draft, update, onBack, onSend, sending }: Props) {
         if (!problem && !missingLocation) onSend();
       }}
     >
-      <Block>
-        <TopBar onBack={onBack} step={{ step: 4, total: 4 }} />
-        <Question title={t(inCustody ? 'step4Custody' : 'step4')} />
-        <StepDachshund step={4} />
-      </Block>
+      <StepHead title={t(inCustody ? 'step4Custody' : 'step4')} onBack={onBack} />
       <div className={styles.body}>
         <ContactFields
           explain

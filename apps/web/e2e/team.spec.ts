@@ -68,7 +68,7 @@ test('verification and members, from the first request to the last goodbye', asy
     await card.getByRole('button', { name: 'Sí, verificarla' }).click();
     await expect(admin.getByText(`${name} ya está verificada.`)).toBeVisible();
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Recogidos' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Encontrados' })).toBeVisible();
   });
 
   await test.step('a new name waits to be reviewed before anybody sees it', async () => {
@@ -106,7 +106,7 @@ test('verification and members, from the first request to the last goodbye', asy
     await expect(invited).toHaveURL(/\/es\/panel/);
     await signInByCode(invited, helper);
     await invited.getByRole('button', { name: `Unirme a ${name} del río` }).click();
-    await expect(invited.getByRole('heading', { name: 'Recogidos' })).toBeVisible();
+    await expect(invited.getByRole('heading', { name: 'Encontrados' })).toBeVisible();
   });
 
   await test.step('and let go, after proving it is the founder', async () => {

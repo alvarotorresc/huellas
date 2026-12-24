@@ -27,7 +27,7 @@ test('asking for an animal a shelter holds, and the shelter saying yes', async (
       response.request().method() === 'POST' &&
       /\/shelters\/[^/]+\/sightings$/.test(response.url()),
   );
-  await shelter.getByRole('button', { name: 'Publicar 1 recogido' }).click();
+  await shelter.getByRole('button', { name: 'Publicar 1 encontrado' }).click();
   const sighting = ((await (await published).json()) as { data: { id: string } }).data.id;
 
   await test.step('the owner says it is theirs, which is a question', async () => {

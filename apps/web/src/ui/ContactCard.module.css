@@ -4,10 +4,11 @@
 }
 
 .card {
-  padding: 18px;
-  border-radius: 26px;
+  padding: clamp(1.1rem, 2vw, 1.6rem);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
   background: var(--color-surface);
-  box-shadow: inset 0 0 0 2px var(--color-line);
+  box-shadow: var(--shadow-card);
 }
 
 .who {
@@ -24,7 +25,7 @@
 }
 
 .name {
-  font: var(--type-section);
+  font: var(--type-subsection);
 }
 
 .district {
@@ -66,44 +67,4 @@
 .copied {
   font: var(--type-small);
   color: var(--color-text-muted);
-}
-
-.scam {
-  display: flex;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: 22px;
-  background: var(--color-soft);
-  font: 600 1.0625rem/1.4 var(--font-body);
-}
-
-.scam svg {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  color: var(--color-lost);
-}
-
-.call {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 60px;
-  border-radius: var(--radius-control);
-  background: var(--color-action);
-  color: var(--color-on-action);
-  font: var(--type-button);
-  text-decoration: none;
-  transition: transform var(--duration-press) var(--ease-out);
-}
-
-.call:active {
-  transform: scale(var(--press-scale));
-  background: var(--color-action-pressed);
-}
-
-.call svg {
-  width: 24px;
-  height: 24px;
 }

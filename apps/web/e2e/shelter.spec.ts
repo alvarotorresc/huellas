@@ -54,10 +54,10 @@ test.describe('with a desktop screen', () => {
     test.setTimeout(180_000);
     await page.goto('/es/panel');
     await signInByCode(page, VOLUNTEER);
-    await expect(page.getByRole('heading', { name: 'Recogidos' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Encontrados' })).toBeVisible();
 
     await test.step('five taken in: photos at once, dog or cat, publish', async () => {
-      await page.getByRole('link', { name: 'Añadir recogidos' }).click();
+      await page.getByRole('link', { name: 'Añadir encontrados' }).click();
       const photos = [];
       for (let at = 1; at <= 5; at += 1) {
         photos.push({
@@ -68,7 +68,7 @@ test.describe('with a desktop screen', () => {
       }
       const started = Date.now();
       await page.locator('input[type=file]').setInputFiles(photos);
-      const publish = page.getByRole('button', { name: 'Publicar 5 recogidos' });
+      const publish = page.getByRole('button', { name: 'Publicar 5 encontrados' });
       await expect(publish).toBeVisible();
       for (const number of [2, 4]) {
         await page
@@ -78,12 +78,12 @@ test.describe('with a desktop screen', () => {
       }
       await page.getByRole('button', { name: 'Perros' }).click();
       await publish.click();
-      await expect(page.getByText('5 recogidos publicados.')).toBeVisible();
+      await expect(page.getByText('5 encontrados publicados.')).toBeVisible();
       test.info().annotations.push({
         type: 'publishing five',
         description: `${(Date.now() - started) / 1000} s`,
       });
-      await page.getByRole('link', { name: 'Ver los recogidos' }).click();
+      await page.getByRole('link', { name: 'Ver los encontrados' }).click();
       await expect(page.getByRole('button', { name: /Gato/ }).first()).toBeVisible();
     });
 

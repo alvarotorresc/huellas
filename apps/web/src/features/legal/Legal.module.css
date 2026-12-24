@@ -1,12 +1,14 @@
-/* A page to read: one narrow column and room between its parts. */
+/* A page to read: one column and room between its parts. */
 .page {
   display: grid;
   gap: var(--space-6);
   width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  padding: var(--space-5) var(--space-5) var(--space-7);
+  padding: var(--space-7) var(--page-inline);
   overflow-wrap: anywhere;
+}
+
+.page > * {
+  max-width: var(--reading-width);
 }
 
 .page section {
@@ -21,10 +23,6 @@
   list-style: disc;
 }
 
-.draft {
-  padding: var(--space-3) var(--space-4);
-  border: 2.5px solid var(--color-border);
-  border-radius: var(--radius-control);
-  font: var(--type-data);
-  font-weight: 800;
+.page li::marker {
+  color: var(--color-underline);
 }

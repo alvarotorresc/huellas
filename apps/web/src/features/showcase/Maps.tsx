@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, HandHeart, Megaphone } from '@phosphor-icons/react/dist/ssr';
+import { Eye, HandHeart, MagnifyingGlass } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { BottomSheet } from '../../ui/BottomSheet';
@@ -15,7 +15,7 @@ import styles from './Showcase.module.css';
 
 const TRIANA = { lat: 37.3805, lng: -6.0035 };
 const FILTERS = [
-  ['lost', Megaphone],
+  ['lost', MagnifyingGlass],
   ['seen', Eye],
   ['inCustody', HandHeart],
 ] as const;
@@ -48,7 +48,7 @@ function Explore() {
         {FILTERS.map(([status, Glyph]) => (
           <ToggleChip
             key={status}
-            floating
+            status={status}
             icon={<Glyph weight="bold" aria-hidden="true" />}
             pressed={filters.includes(status)}
             onChange={(on) =>

@@ -65,7 +65,7 @@ export function AccountScreen() {
   }
 
   return (
-    <Shell onBlock>
+    <Shell current="account">
       <Block className={styles.header}>
         <Question title={t(deleted ? 'deletedTitle' : deleting ? 'deleteTitle' : 'title')}>
           {session === null && !deleted ? t('why') : undefined}

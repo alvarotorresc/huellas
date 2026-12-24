@@ -3,15 +3,14 @@
 }
 
 .legend {
-  margin-bottom: var(--space-2);
-  font: var(--type-data);
-  font-weight: 700;
+  margin-bottom: 0.4rem;
+  font: var(--type-label);
 }
 
 .list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 0.6rem;
 }
 
 .option {
@@ -22,9 +21,10 @@
   display: flex;
   align-items: center;
   min-height: 48px;
-  padding: 0 15px;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 2.5px var(--color-border);
+  padding: 0.5rem 1.05rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
   font: var(--type-data);
   cursor: pointer;
   user-select: none;
@@ -36,12 +36,18 @@
 }
 
 .option input:checked + span {
-  background: var(--color-action);
-  color: var(--color-on-action);
-  box-shadow: none;
+  border-color: var(--color-strong);
+  background: var(--color-strong);
+  color: var(--color-on-strong);
 }
 
 .option input:focus-visible + span {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option:hover input:not(:checked) + span {
+    background: var(--color-soft);
+  }
 }

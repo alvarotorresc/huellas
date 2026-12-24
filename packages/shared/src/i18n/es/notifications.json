@@ -43,11 +43,11 @@
   },
   "SIGHTING_CONFIRMED": {
     "title": "Han confirmado tu aviso",
-    "body": "Quien busca a {name} ({code}) ha marcado tu aviso como suyo y va a ponerse en contacto contigo. {brand} nunca pide dinero: no pagues nada antes de ver al animal. Si no le conoces o no es su animal, deshazlo y denúncialo aquí: {link}"
+    "body": "Quien busca a {name} ({code}) ha marcado tu aviso como suyo y va a ponerse en contacto contigo. Recuperar a tu animal es gratis. Si alguien te pide dinero, no pagues y denúncialo. Si no le conoces o no es su animal, deshazlo y denúncialo aquí: {link}"
   },
   "SIGHTING_CONFIRMATION_REVERTED": {
     "title": "Tu aviso ya no está confirmado",
-    "body": "La confirmación ya no vale: no era su animal o su anuncio se ha retirado. Tu aviso vuelve a estar visible para los demás. Si aun así te contactan, no entregues al animal ni pagues nada."
+    "body": "La confirmación ya no vale: no era su animal o su anuncio se ha retirado. Tu aviso vuelve a estar visible para los demás. Si aun así te contactan, no entregues al animal. Recuperar a tu animal es gratis. Si alguien te pide dinero, no pagues y denúncialo."
   },
   "REPORT_CLOSED_THANKS": {
     "found": {
@@ -141,7 +141,7 @@
   },
   "SHELTER_REPORT_MATCH": {
     "title": "Anuncios que coinciden con animales vuestros",
-    "body": "Anuncios de pérdida que se parecen a vuestros recogidos: {count}. Miradlos en el panel."
+    "body": "Anuncios de pérdida que se parecen a vuestros animales encontrados: {count}. Miradlos en el panel."
   },
   "SHELTER_ANIMAL_RECLAIMED": {
     "title": "Ha aparecido el dueño de un animal vuestro",
@@ -170,7 +170,7 @@
   "VERIFICATION_RESOLVED": {
     "approved": {
       "title": "{shelter} ya está verificada",
-      "body": "Ya podéis publicar recogidos y adopciones y tenéis vuestra página pública."
+      "body": "Ya podéis publicar animales encontrados y adopciones y tenéis vuestra página pública."
     },
     "rejected": {
       "title": "No hemos podido verificar {shelter}",
@@ -178,7 +178,7 @@
     },
     "revoked": {
       "title": "Hemos revocado la verificación de {shelter}",
-      "body": "Motivo: {reason}. Vuestra página, vuestros animales en adopción y vuestros recogidos han dejado de ser públicos. Os contactaremos por vuestro correo público para ver los recogidos uno a uno."
+      "body": "Motivo: {reason}. Vuestra página, vuestros animales en adopción y vuestros animales encontrados han dejado de ser públicos. Os contactaremos por vuestro correo público para ver los encontrados uno a uno."
     },
     "changeApproved": {
       "title": "Cambio aprobado en {shelter}",

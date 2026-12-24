@@ -1,23 +1,17 @@
 // The public page of a shelter: how to reach it, the animals it has in adoption
 // and those waiting for their family. Its place is public on purpose.
 import type { PublicShelterPage, PublicSighting } from '@huellas/shared';
-import {
-  Clock,
-  EnvelopeSimple,
-  HandHeart,
-  MapPin,
-  Phone,
-  SealCheck,
-} from '@phosphor-icons/react/dist/ssr';
+import { Clock, EnvelopeSimple, MapPin, Phone, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { MoneyNotice } from '../../ui/Notice';
 import { Photo } from '../../ui/Photo';
 import { spokenPhone } from '../../ui/phone';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { Complain } from '../complaints/Complain';
 import { headFirst } from '../animal/photo';
-import { ReportFrame } from '../report/ReportView';
 import { useRoutes } from '../shell/routes';
+import { Shell } from '../shell/Shell';
 import { AdoptionCard } from './AdoptionCard';
 import styles from './Shelters.module.css';
 
@@ -29,9 +23,9 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
   const { shelter, animals, sightings } = page;
 
   return (
-    <ReportFrame>
+    <Shell current="shelters">
       <div className={styles.page}>
-        <header className={styles.hero} data-surface="block">
+        <header className={styles.hero} data-surface="warm">
           <p className={styles.verified}>
             <SealCheck weight="fill" aria-hidden="true" />
             {t('verified', { kind: t(`kind.${shelter.kind}`) })}
@@ -71,10 +65,9 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
             <p>{t('noAdoption')}</p>
           ) : (
             <>
-              <p className={styles.free}>
-                <HandHeart weight="bold" aria-hidden="true" />
-                {t('free')}
-              </p>
+              <MoneyNotice>
+                <p>{t('free')}</p>
+              </MoneyNotice>
               <ul className={styles.animals}>
                 {animals.map((animal) => (
                   <li key={animal.code}>
@@ -102,7 +95,7 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
         </section>
         <Complain target={{ shelterId: shelter.id }} />
       </div>
-    </ReportFrame>
+    </Shell>
   );
 }
 

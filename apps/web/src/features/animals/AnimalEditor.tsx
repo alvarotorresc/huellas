@@ -17,7 +17,7 @@ import {
   updateAnimalPhoto,
 } from '../../api/owner';
 import { fromDataUrl } from '../../photos/reduce';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { FacePointPicker } from '../../ui/FacePointPicker';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
@@ -110,16 +110,14 @@ export function AnimalEditor({ animal, onSaved, onDeleted, justCreated = false }
   return (
     <div className={styles.editor}>
       {animal && !open && (
-        <Link className={styles.primary} href={`${routes.lost}?animal=${animal.id}`}>
-          <Megaphone weight="bold" aria-hidden="true" />
+        <ButtonLink
+          icon={<Megaphone weight="bold" aria-hidden="true" />}
+          href={`${routes.lost}?animal=${animal.id}`}
+        >
           {t('lost')}
-        </Link>
+        </ButtonLink>
       )}
-      {open && (
-        <Link className={styles.primary} href={`${routes.mine}?report=${open.id}`}>
-          {t('openReport')}
-        </Link>
-      )}
+      {open && <ButtonLink href={`${routes.mine}?report=${open.id}`}>{t('openReport')}</ButtonLink>}
       {animal?.status === 'UNRESOLVED' && <CameBack animal={animal} onSaved={onSaved} />}
 
       {animal ? (
@@ -177,9 +175,7 @@ export function AnimalEditor({ animal, onSaved, onDeleted, justCreated = false }
           ) : open ? (
             <>
               <p role="alert">{t('deleteBlocked')}</p>
-              <Link className={styles.primary} href={`${routes.mine}?report=${open.id}`}>
-                {t('openReport')}
-              </Link>
+              <ButtonLink href={`${routes.mine}?report=${open.id}`}>{t('openReport')}</ButtonLink>
             </>
           ) : (
             <>

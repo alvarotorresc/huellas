@@ -1,0 +1,10 @@
+.example {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-tag);
+  background: light-dark(var(--color-surface), rgb(0 0 0 / 0.22));
+  color: var(--color-text-muted);
+  font: 600 0.9rem/1.35 var(--font-body);
+  white-space: nowrap;
+}

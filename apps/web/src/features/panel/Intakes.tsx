@@ -4,11 +4,10 @@
 import type { Shelter, ShelterSighting } from '@huellas/shared';
 import { Camera, Check, House, Plus, Tag, X } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { answerClaim, closeIntake, createShelterAnimal } from '../../api/panel';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { Photo } from '../../ui/Photo';
 import { Segmented } from '../../ui/Segmented';
 import { StatusTag } from '../../ui/StatusTag';
@@ -62,10 +61,9 @@ export function Intakes({ shelter, ...props }: PartProps & { shelter: Shelter })
     <div className={styles.section}>
       <header className={styles.head}>
         <h1>{t('tabs.intakes')}</h1>
-        <Link href={at('&add=1')} className={styles.primary}>
-          <Plus weight="bold" aria-hidden="true" />
+        <ButtonLink icon={<Plus weight="bold" aria-hidden="true" />} href={at('&add=1')}>
           {t('add')}
-        </Link>
+        </ButtonLink>
       </header>
       <Segmented
         label={t('filter')}

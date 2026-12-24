@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ReportCard } from '../../ui/ReportCard';
 import { useRoutes } from '../shell/routes';
 import { useAnimalText, useWhen } from './describe';
+import styles from './CardList.module.css';
 import { photoSource } from './photo';
 
 const STATUS = { LOST: 'lost', SEEN: 'seen', IN_CUSTODY: 'inCustody' } as const;
@@ -20,9 +21,17 @@ interface Props {
   distances?: boolean;
   /** How many of the first cards are in sight at once, with no scrolling. */
   inSight?: number;
+  /** Side by side, with the photo on top, where the page is wide. */
+  grid?: boolean;
 }
 
-export function CardList({ cards, onSelectSighting, distances = true, inSight = 0 }: Props) {
+export function CardList({
+  cards,
+  onSelectSighting,
+  distances = true,
+  inSight = 0,
+  grid = false,
+}: Props) {
   const locale = useLocale();
   const t = useTranslations('explore');
   const routes = useRoutes();
@@ -30,7 +39,7 @@ export function CardList({ cards, onSelectSighting, distances = true, inSight = 
   const when = useWhen();
 
   return (
-    <ul>
+    <ul className={grid ? styles.grid : styles.list}>
       {cards.map((card, index) => {
         const name = card.type === 'LOST' ? card.name : null;
         // The figure and its unit stay together when the line wraps.
@@ -64,6 +73,7 @@ export function CardList({ cards, onSelectSighting, distances = true, inSight = 
               photo={card.photo ? photoSource(card.photo, 'thumb') : undefined}
               species={card.species}
               priority={index < inSight}
+              layout={grid ? 'tile' : 'row'}
               {...open}
             />
           </li>

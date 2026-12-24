@@ -1,12 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Block, Question, TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
 import { FacePointPicker } from '../../ui/FacePointPicker';
-import { StepDachshund } from '../../ui/pack/StepDachshund';
 import { PhotoInput } from '../sighting/PhotoInput';
 import { FACE_GUESS } from '../../ui/focal';
+import { StepHead } from '../shell/FlowFrame';
 import styles from './Lost.module.css';
 import type { StepProps } from './step';
 
@@ -17,13 +16,9 @@ export function StepPhoto({ draft, update, onBack, onNext }: StepProps) {
 
   return (
     <>
-      <Block>
-        <TopBar onBack={onBack} step={draft.animalId ? undefined : { step: 2, total: 4 }} />
-        <Question title={t(photo ? 'face' : 'photo')}>
-          {t(photo ? 'faceLead' : 'photoLead')}
-        </Question>
-        {!photo && <StepDachshund step={2} />}
-      </Block>
+      <StepHead title={t(photo ? 'face' : 'photo')} onBack={onBack}>
+        {t(photo ? 'faceLead' : 'photoLead')}
+      </StepHead>
       <div className={styles.body}>
         {photo ? (
           <>

@@ -9,6 +9,11 @@ import { FeedbackProvider } from '../platform/FeedbackContext';
 /** A feedback that only remembers what it was asked. */
 export const fakeFeedback = () => ({ play: vi.fn(), vibrate: vi.fn() }) satisfies Feedback;
 
+/** Nobody of the pack is in the screen, and it is marked so that the foot has nobody. */
+export const packIsAway = () =>
+  document.querySelector('main [data-pack]') === null &&
+  document.querySelector('main [data-grave]') !== null;
+
 /** Renders with the Spanish texts and, if asked, a feedback to look into. */
 export function renderWithTexts(
   ui: ReactElement,

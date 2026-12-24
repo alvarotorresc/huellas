@@ -1,8 +1,7 @@
 .screen {
   display: grid;
-  gap: var(--space-5);
-  justify-items: center;
-  padding: var(--space-4) var(--space-4) var(--space-7);
+  gap: var(--space-5) clamp(28px, 4vw, 88px);
+  padding: var(--space-5) var(--page-inline) 0;
 }
 
 .controls {
@@ -37,7 +36,7 @@
   place-items: center;
   min-height: 50px;
   padding: 0 var(--space-2);
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   color: inherit;
   font: var(--type-data);
   font-weight: 700;
@@ -46,8 +45,8 @@
 }
 
 .versions a[aria-current] {
-  background: var(--color-action);
-  color: var(--color-on-action);
+  background: var(--color-strong);
+  color: var(--color-on-strong);
 }
 
 .hint {
@@ -91,6 +90,8 @@
 }
 
 .word {
+  /* The sheet has its own ink, also when the page is dark. */
+  color: inherit;
   margin-top: 3.4cqw;
   line-height: 0;
 }
@@ -223,9 +224,24 @@
   display: grid;
   gap: var(--space-4);
   justify-items: start;
-  max-width: 520px;
-  margin: 0 auto;
-  padding: var(--space-7) var(--space-5);
+  padding: var(--space-7) var(--page-inline);
+}
+
+/* The controls beside the sheet, which is what one comes to see. */
+@media (min-width: 1000px) {
+  .screen {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .controls {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-5));
+  }
+
+  .sheet {
+    width: min(100%, 44rem);
+  }
 }
 
 @media print {
@@ -243,6 +259,7 @@
     display: none;
   }
 
+  /* The light of a card in the dark is not for the paper. */
   .sheet {
     width: 210mm;
     /* A hair short of the page, or some printers add a blank one. */

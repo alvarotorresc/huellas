@@ -1,39 +1,7 @@
-.frame {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 60px;
-  padding: env(safe-area-inset-top, 0px) var(--space-5) 0;
-  background: var(--color-surface);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  color: inherit;
-  font-size: 1.75rem;
-  text-decoration: none;
-}
-
-.main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
 .report {
   display: grid;
   gap: var(--space-4);
   width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
 }
 
 .column {
@@ -101,8 +69,6 @@
 }
 
 .story h1 {
-  font: 800 2.875rem/1 var(--font-display);
-  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 
@@ -145,47 +111,6 @@
   height: 20px;
 }
 
-.primary,
-.call,
-.whatsapp {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 60px;
-  padding: 8px 18px;
-  border-radius: var(--radius-control);
-  font: var(--type-button);
-  text-align: center;
-  text-decoration: none;
-  transition: transform var(--duration-press) var(--ease-out);
-}
-
-.primary,
-.call {
-  background: var(--color-action);
-  color: var(--color-on-action);
-}
-
-.whatsapp {
-  box-shadow: inset 0 0 0 2.5px var(--color-border);
-  color: inherit;
-}
-
-.primary:active,
-.call:active,
-.whatsapp:active {
-  transform: scale(var(--press-scale));
-}
-
-.primary svg,
-.call svg,
-.whatsapp svg {
-  flex: none;
-  width: 24px;
-  height: 24px;
-}
-
 .phone {
   display: grid;
   gap: var(--space-3);
@@ -204,21 +129,6 @@
 
 .pair p:empty {
   display: none;
-}
-
-.scam {
-  display: flex;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--color-soft);
-  font: var(--type-data);
-}
-
-.scam svg {
-  flex: none;
-  width: 26px;
-  height: 26px;
 }
 
 .phone > p:empty,
@@ -253,34 +163,31 @@
   display: grid;
   gap: var(--space-4);
   justify-items: start;
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  padding: var(--space-7) var(--space-5);
+  padding: var(--space-7) var(--page-inline);
+}
+
+.neutral > * {
+  max-width: var(--reading-width);
 }
 
 .homecoming {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--page-inline);
 }
 
 .after {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-5);
+  max-width: var(--reading-width);
 }
 
 @media (min-width: 900px) {
-  .header {
-    padding-inline: max(var(--space-6), calc((100% - 1080px) / 2 + var(--space-5)));
-  }
-
   .report {
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
     align-items: start;
-    column-gap: var(--space-6);
-    padding: var(--space-6) var(--space-4) 0;
+    column-gap: clamp(28px, 4vw, 88px);
+    padding: var(--space-6) var(--page-inline) 0;
   }
 
   .column {
@@ -290,14 +197,17 @@
   }
 
   .hero {
-    height: 560px;
-    border-radius: var(--radius-block);
+    height: min(70vh, 46rem);
+    border-radius: var(--radius-card);
   }
 
   .others {
     padding-inline: 0;
   }
 
+  .story,
+  .actions,
+  .spread,
   .place {
     padding: 0;
   }
@@ -308,12 +218,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .primary:hover,
-  .call:hover {
-    background: var(--color-action-pressed);
-  }
-
-  .whatsapp:hover,
   .textLink:hover {
     background: var(--color-soft);
   }

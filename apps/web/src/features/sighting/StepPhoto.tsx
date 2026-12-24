@@ -5,14 +5,13 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { chipOf, commentProblem } from '../../drafts/payload';
 import type { SightingDraft } from '../../drafts/sighting-draft';
-import { Block, Question, TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
 import { FacePointPicker } from '../../ui/FacePointPicker';
-import { StepDachshund } from '../../ui/pack/StepDachshund';
 import { Switch } from '../../ui/Switch';
 import { TextField } from '../../ui/TextField';
 import { PhotoInput } from './PhotoInput';
 import { FACE_GUESS } from '../../ui/focal';
+import { StepHead } from '../shell/FlowFrame';
 import styles from './Sighting.module.css';
 import { Traits } from './Traits';
 
@@ -32,11 +31,9 @@ export function StepPhoto({ draft, update, onBack, onNext }: Props) {
 
   return (
     <>
-      <Block>
-        <TopBar onBack={onBack} step={{ step: 3, total: 4 }} />
-        <Question title={t('step3')}>{t('step3Lead')}</Question>
-        <StepDachshund step={3} />
-      </Block>
+      <StepHead title={t('step3')} onBack={onBack}>
+        {t('step3Lead')}
+      </StepHead>
       <div className={styles.body}>
         {photo ? (
           <>

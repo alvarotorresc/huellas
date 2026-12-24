@@ -1,11 +1,12 @@
 'use client';
 
-import { Copy, EnvelopeSimple, HandPalm, Phone } from '@phosphor-icons/react/dist/ssr';
-import { appConfig } from '@huellas/shared';
+import { Copy, EnvelopeSimple, Phone } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { ButtonLink } from './Button';
 import styles from './ContactCard.module.css';
 import { enter } from './motion';
+import { MoneyNotice } from './Notice';
 import { spokenPhone } from './phone';
 import { Photo } from './Photo';
 import type { PhotoSource } from './Photo';
@@ -29,7 +30,7 @@ export function ContactCard({ name, district, phone, email, photo }: Props) {
   useEffect(() => {
     enter(
       cardRef.current,
-      { clipPath: 'inset(0 0 100% 0 round 26px)', opacity: 0.4 },
+      { clipPath: 'inset(0 0 100% 0 round 16px)', opacity: 0.4 },
       { duration: 250 },
     );
   }, []);
@@ -68,19 +69,20 @@ export function ContactCard({ name, district, phone, email, photo }: Props) {
           {copied ? t('copied') : ''}
         </p>
       </div>
-      <p className={styles.scam}>
-        <HandPalm weight="fill" aria-hidden="true" />
-        {t('scam', { appName: appConfig.displayName })}
-      </p>
+      <MoneyNotice />
       {(phone || email) && (
-        <a className={styles.call} href={dial}>
-          {phone ? (
-            <Phone weight="fill" aria-hidden="true" />
-          ) : (
-            <EnvelopeSimple weight="fill" aria-hidden="true" />
-          )}
+        <ButtonLink
+          href={dial}
+          icon={
+            phone ? (
+              <Phone weight="fill" aria-hidden="true" />
+            ) : (
+              <EnvelopeSimple weight="fill" aria-hidden="true" />
+            )
+          }
+        >
           {t(phone ? 'call' : 'write')}
-        </a>
+        </ButtonLink>
       )}
     </div>
   );

@@ -23,6 +23,7 @@
   display: block;
   width: 100%;
   min-height: 62px;
+  color: var(--color-heading);
   padding: 10px var(--space-5) 6px;
   border: 0;
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;

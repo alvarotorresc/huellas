@@ -5,11 +5,10 @@ import { useState } from 'react';
 import { momentOf } from '../../drafts/payload';
 import { TIME_CHOICES } from '../../drafts/sighting-draft';
 import type { SightingDraft } from '../../drafts/sighting-draft';
-import { Block, Question, TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
-import { StepDachshund } from '../../ui/pack/StepDachshund';
 import { PlaceFields, placeProblem } from '../places/PlaceFields';
 import type { PlaceProblem, PlaceValue } from '../places/PlaceFields';
+import { StepHead } from '../shell/FlowFrame';
 import styles from './Sighting.module.css';
 
 const PROBLEMS = {
@@ -49,11 +48,7 @@ export function StepPlace({ draft, update, onBack, onNext }: Props) {
 
   return (
     <>
-      <Block>
-        <TopBar onBack={onBack} step={{ step: 2, total: 4 }} />
-        <Question title={t('step2')} />
-        <StepDachshund step={2} />
-      </Block>
+      <StepHead title={t('step2')} onBack={onBack} />
       <PlaceFields
         value={draft}
         onChange={change}

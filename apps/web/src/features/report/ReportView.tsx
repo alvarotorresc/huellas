@@ -1,13 +1,11 @@
 // The public page of a report, as it opens from a message. The same view serves
 // the server rendering of the web and the client of the packaged app.
-import { appConfig, PUBLIC_PAGE_TEXTS } from '@huellas/shared';
+import { PUBLIC_PAGE_TEXTS } from '@huellas/shared';
 import type { Locale, OpenPublicLostReport, PublicLostReport } from '@huellas/shared';
 import { Eye, Printer, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
-import { Wordmark } from '../../ui/brand/Wordmark';
-import { ThemeButton } from '../../ui/ThemeButton';
+import { ButtonLink } from '../../ui/Button';
 import { Homecoming } from '../../ui/pack/Homecoming';
 import { Photo } from '../../ui/Photo';
 import { StatusTag } from '../../ui/StatusTag';
@@ -16,33 +14,12 @@ import { SaveButton } from '../saved/SaveButton';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
 import { useRoutes } from '../shell/routes';
-import { Sources } from '../shell/Sources';
+import { Shell } from '../shell/Shell';
 import { PhoneReveal } from './PhoneReveal';
 import styles from './Report.module.css';
 import { useShareMessage } from './share';
 import { ShareActions, ShareButton, WhatsappLink } from './ShareActions';
 import { ZoneMap } from './ZoneMap';
-
-export function ReportFrame({ children }: { children: ReactNode }) {
-  const t = useTranslations('shell');
-  const routes = useRoutes();
-
-  return (
-    <div className={styles.frame}>
-      <header className={styles.header}>
-        <Link
-          href={routes.home}
-          className={styles.brand}
-          aria-label={t('homeLink', { brand: appConfig.displayName })}
-        >
-          <Wordmark />
-        </Link>
-        <ThemeButton />
-      </header>
-      <main className={styles.main}>{children}</main>
-    </div>
-  );
-}
 
 export function ReportView({ report }: { report: PublicLostReport }) {
   if (report.state === 'OPEN') return <OpenReport report={report} />;
@@ -69,7 +46,7 @@ function FoundReport({ report, name }: { report: PublicLostReport; name: string 
   const message = useShareMessage()(report);
 
   return (
-    <ReportFrame>
+    <Shell>
       <div className={styles.homecoming}>
         <Homecoming name={name}>
           {body} {t('closedThanks')}
@@ -81,7 +58,7 @@ function FoundReport({ report, name }: { report: PublicLostReport; name: string 
           </Link>
         </div>
       </div>
-    </ReportFrame>
+    </Shell>
   );
 }
 
@@ -91,15 +68,15 @@ export function Neutral({ title, body }: { title: string; body: string }) {
   const routes = useRoutes();
 
   return (
-    <ReportFrame>
-      <div className={styles.neutral}>
+    <Shell>
+      <div className={styles.neutral} data-grave>
         <h1>{title}</h1>
         <p>{body}</p>
         <Link href={routes.explore} className={styles.textLink}>
           {t('back')}
         </Link>
       </div>
-    </ReportFrame>
+    </Shell>
   );
 }
 
@@ -119,7 +96,7 @@ function OpenReport({ report }: { report: OpenPublicLostReport }) {
   const moment = when.full(report.lostAt, report.location);
 
   return (
-    <ReportFrame>
+    <Shell>
       <article className={styles.report}>
         {/* On a phone the two columns melt into one, in the order of `order`. */}
         <div className={styles.column}>
@@ -173,10 +150,12 @@ function OpenReport({ report }: { report: OpenPublicLostReport }) {
           </div>
 
           <div className={styles.actions}>
-            <Link href={routes.seenReport(report.code)} className={styles.primary}>
-              <Eye weight="bold" aria-hidden="true" />
+            <ButtonLink
+              icon={<Eye weight="bold" aria-hidden="true" />}
+              href={routes.seenReport(report.code)}
+            >
               {t('seen')}
-            </Link>
+            </ButtonLink>
             <div className={styles.pair}>
               <ShareButton {...message} />
               <SaveButton code={report.code} />
@@ -196,7 +175,6 @@ function OpenReport({ report }: { report: OpenPublicLostReport }) {
           </div>
         </div>
       </article>
-      <Sources />
-    </ReportFrame>
+    </Shell>
   );
 }

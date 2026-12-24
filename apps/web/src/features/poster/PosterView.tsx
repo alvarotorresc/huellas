@@ -8,6 +8,7 @@ import { SharePosterSlot } from '../../native/slots';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
 import { publicUrl, useRoutes } from '../shell/routes';
+import { Shell } from '../shell/Shell';
 import { focalPosition } from '../../ui/focal';
 import styles from './Poster.module.css';
 import { PrintButton } from './PrintButton';
@@ -23,11 +24,13 @@ export function PosterView({ report, mono }: { report: PublicLostReport; mono: b
 
   if (report.state !== 'OPEN') {
     return (
-      <main className={styles.closed}>
-        <h1>{t('closedTitle')}</h1>
-        <p>{t('closedBody')}</p>
-        <Link href={routes.report(report.code)}>{t('back')}</Link>
-      </main>
+      <Shell>
+        <div className={styles.closed}>
+          <h1>{t('closedTitle')}</h1>
+          <p>{t('closedBody')}</p>
+          <Link href={routes.report(report.code)}>{t('back')}</Link>
+        </div>
+      </Shell>
     );
   }
 
@@ -35,25 +38,27 @@ export function PosterView({ report, mono }: { report: PublicLostReport; mono: b
   const version = (bw: boolean) => (bw ? `${base}${base.includes('?') ? '&' : '?'}bn=1` : base);
 
   return (
-    <main className={styles.screen}>
-      <div className={styles.controls}>
-        <Link href={routes.report(report.code)} className={styles.back}>
-          {t('back')}
-        </Link>
-        <nav className={styles.versions} aria-label={t('version')}>
-          <Link href={version(false)} replace aria-current={mono ? undefined : 'true'}>
-            {t('color')}
+    <Shell tabs={false}>
+      <div className={styles.screen}>
+        <div className={styles.controls}>
+          <Link href={routes.report(report.code)} className={styles.back}>
+            {t('back')}
           </Link>
-          <Link href={version(true)} replace aria-current={mono ? 'true' : undefined}>
-            {t('mono')}
-          </Link>
-        </nav>
-        <PrintButton label={t('print')} />
-        <SharePosterSlot />
-        <p className={styles.hint}>{t('hint')}</p>
+          <nav className={styles.versions} aria-label={t('version')}>
+            <Link href={version(false)} replace aria-current={mono ? undefined : 'true'}>
+              {t('color')}
+            </Link>
+            <Link href={version(true)} replace aria-current={mono ? 'true' : undefined}>
+              {t('mono')}
+            </Link>
+          </nav>
+          <PrintButton label={t('print')} />
+          <SharePosterSlot />
+          <p className={styles.hint}>{t('hint')}</p>
+        </div>
+        <Sheet report={report} mono={mono} />
       </div>
-      <Sheet report={report} mono={mono} />
-    </main>
+    </Shell>
   );
 }
 

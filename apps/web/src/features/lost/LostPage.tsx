@@ -2,17 +2,14 @@
 
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { Block, Question } from '../../ui/Block';
-import { FlowFrame } from '../shell/FlowFrame';
+import { FlowFrame, StepHead } from '../shell/FlowFrame';
 
 function Opening() {
   const t = useTranslations('loss');
 
   return (
-    <FlowFrame>
-      <Block>
-        <Question title={t('opening')} />
-      </Block>
+    <FlowFrame title={t('flowTitle')} lead={t('flowLead')}>
+      <StepHead title={t('opening')} />
     </FlowFrame>
   );
 }

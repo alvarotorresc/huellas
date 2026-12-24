@@ -1,115 +1,72 @@
+/* It adapts to the room it is given: photo and words side by side, or one above. */
 .home {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  text-align: center;
+  container-type: inline-size;
 }
 
-.title {
-  padding: var(--space-5) var(--space-5) 0;
-  font: 800 3.5rem/0.94 var(--font-display);
-  letter-spacing: -0.028em;
+.inner {
+  display: grid;
+  gap: clamp(1.4rem, 4cqw, 3.5rem);
 }
 
 .stage {
+  min-width: 0;
+}
+
+.friends {
   display: flex;
-  justify-content: center;
-  padding-top: 46px;
-}
-
-/* The door the animals look out from behind. */
-.door {
-  position: relative;
-  width: 272px;
-  height: 420px;
-  border-bottom: 9px solid var(--pack-garnet);
-}
-
-/* Without a photo there is nothing to fill a tall doorway with. */
-.door.closed {
-  height: 250px;
-}
-
-/* An open doorway with the light on. */
-.door.closed .arch {
-  background: var(--pack-blush);
-}
-
-.door > div {
-  position: absolute;
-}
-
-.arch {
-  inset: 0;
-  z-index: 2;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  height: clamp(76px, 22cqw, 116px);
   overflow: hidden;
-  border: 9px solid var(--pack-garnet);
-  border-bottom: 0;
-  border-radius: 142px 142px 0 0;
-  background: var(--pack-garnet);
 }
 
-.resident {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  height: 160px;
-  translate: -50% 0;
+.friends > :nth-child(2) {
+  height: 78%;
 }
 
-.photo {
+.friends > :nth-child(3) {
+  height: 88%;
+}
+
+.photo > span {
+  display: block;
   width: 100%;
-  height: 100%;
-  border-radius: 0;
+  aspect-ratio: 16 / 10;
 }
 
-.first {
-  top: -52px;
-  left: -20px;
-  height: 124px;
-  rotate: -13deg;
+/* Without a photo they stand on the floor of the house. */
+.floor {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-home);
 }
 
-.second {
-  bottom: 0;
-  left: -51px;
-  height: 98px;
+.words {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
-.third {
-  top: -22px;
-  left: 182px;
-  height: 132px;
-  rotate: 11deg;
-}
-
-.fourth {
-  bottom: 0;
-  left: 233px;
-  height: 100px;
-}
-
-.foot {
-  margin-top: auto;
-  --color-action: #ffffff;
-  --color-on-action: #430a1d;
-  --color-action-pressed: #ffd5ca;
-  --color-text: #ffffff;
-  --color-border: #ffffff;
-  --color-soft: rgb(255 255 255 / 0.14);
-  --color-focus: #ffffff;
-  padding: var(--space-4) var(--space-5) calc(18px + env(safe-area-inset-bottom, 0px));
-  background: var(--color-door-lost);
-  color: #ffffff;
+.words > p {
+  color: var(--color-text-muted);
+  font: var(--type-lead);
 }
 
 .actions {
   display: flex;
-  gap: 10px;
-  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
-.actions > * {
-  flex: 1;
-  min-width: 0;
+.actions:empty {
+  display: none;
+}
+
+@container (min-width: 760px) {
+  .inner {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+  }
 }

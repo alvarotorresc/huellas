@@ -100,7 +100,7 @@ describe('an animal in words', () => {
     expect(text.titleOf({ species: 'DOG', name: 'Toby' })).toBe('Toby');
     expect(text.titleOf({ species: 'DOG', sex: 'FEMALE' })).toBe('Perra perdida');
     expect(text.titleOf({ species: 'CAT' }, 'SEEN')).toBe('Gato visto');
-    expect(text.titleOf({ species: 'CAT', sex: 'FEMALE' }, 'IN_CUSTODY')).toBe('Gata recogida');
+    expect(text.titleOf({ species: 'CAT', sex: 'FEMALE' }, 'IN_CUSTODY')).toBe('Gata encontrada');
   });
 });
 

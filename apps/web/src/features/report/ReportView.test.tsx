@@ -1,3 +1,4 @@
+import { WARNING_TEXTS } from '@huellas/shared';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -7,7 +8,7 @@ import messages from '../../../messages/es.json';
 import { fakeApi } from '../../testing/fake-api';
 import { openReport, photo } from '../../testing/fixtures';
 import { setQuery } from '../../testing/navigation';
-import { renderWithTexts } from '../../testing/render';
+import { packIsAway, renderWithTexts } from '../../testing/render';
 import { PackagedPoster } from '../poster/PackagedPoster';
 import { PackagedReport } from './PackagedReport';
 import { ReportFailure } from './ReportFailure';
@@ -95,7 +96,7 @@ describe('the public page of an open report', () => {
     const call = await screen.findByRole('link', { name: 'Llamar al 600 000 000' });
     expect(call.getAttribute('href')).toBe('tel:+34600000000');
     expect(api.calls[0]!.body).toEqual({ captcha: 'solved' });
-    expect(screen.getByText(/Huellas nunca te pedirá dinero/)).toBeTruthy();
+    expect(within(screen.getByRole('main')).getByText(WARNING_TEXTS.es.SCAM_WARNING)).toBeTruthy();
   });
 
   it.each([
@@ -150,7 +151,7 @@ describe('the page of a closed report', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Toby ya está en casa' })).toBeTruthy();
-    expect(container.querySelector('[data-pack]')).not.toBeNull();
+    expect(container.querySelector('main [data-pack]')).not.toBeNull();
     expect(screen.queryByRole('link', { name: /Lo he visto/ })).toBeNull();
   });
 
@@ -158,10 +159,10 @@ describe('the page of a closed report', () => {
     [{ code: 'H-7K2QX', state: 'CLOSED_OTHER', name: 'Toby' } as const, /ya no está activo/],
     [{ code: 'H-7K2QX', state: 'CLOSED_FOUND', name: null } as const, /Ya está en casa/],
   ])('should say %o in words alone', (report, title) => {
-    const { container } = renderWithTexts(<ReportView report={report} />);
+    renderWithTexts(<ReportView report={report} />);
 
     expect(screen.getByRole('heading', { name: title })).toBeTruthy();
-    expect(container.querySelector('[data-pack]')).toBeNull();
+    expect(packIsAway()).toBe(true);
     expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
   });
 

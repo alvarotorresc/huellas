@@ -6,10 +6,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { SightingDraft } from '../../drafts/sighting-draft';
-import { Block, Question, TopBar } from '../../ui/Block';
 import { ChipGroup } from '../../ui/ChipGroup';
 import { OptionCard } from '../../ui/OptionCard';
-import { StepDachshund } from '../../ui/pack/StepDachshund';
+import { StepHead } from '../shell/FlowFrame';
 import styles from './Sighting.module.css';
 
 interface Props {
@@ -37,32 +36,26 @@ export function StepCustody({ draft, update, onBack, onNext, notice }: Props) {
 
   return (
     <>
-      <Block className={styles.tall}>
-        <TopBar onBack={onBack} step={{ step: 1, total: 4 }} />
-        {notice}
-        <Question title={t('step1')} />
-        <div className={styles.species}>
-          <ChipGroup
-            label={t('species')}
-            showLabel
-            value={draft.species}
-            onChange={(species) => {
-              setMissing(false);
-              update({ species });
-            }}
-            options={SPECIES.map((value) => ({
-              value,
-              label: CATALOG_TEXTS[locale].species[value],
-            }))}
-          />
-          <p role="alert" className={styles.error}>
-            {missing && t('pickSpecies')}
-          </p>
-        </div>
-        <div className={styles.walker}>
-          <StepDachshund step={1} tall />
-        </div>
-      </Block>
+      {notice}
+      <StepHead title={t('step1')} onBack={onBack} />
+      <div className={styles.species}>
+        <ChipGroup
+          label={t('species')}
+          showLabel
+          value={draft.species}
+          onChange={(species) => {
+            setMissing(false);
+            update({ species });
+          }}
+          options={SPECIES.map((value) => ({
+            value,
+            label: CATALOG_TEXTS[locale].species[value],
+          }))}
+        />
+        <p role="alert" className={styles.error}>
+          {missing && t('pickSpecies')}
+        </p>
+      </div>
       <div className={styles.answers}>
         <OptionCard
           icon={Eye}

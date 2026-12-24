@@ -20,7 +20,7 @@ export function BigAction({ tone, title, detail, icon: Glyph, href, ...rest }: P
         <span className={styles.title}>{title}</span>
         <span className={styles.detail}>{detail}</span>
       </span>
-      <Glyph weight="fill" aria-hidden="true" />
+      <Glyph weight="bold" aria-hidden="true" />
     </Link>
   );
 }
