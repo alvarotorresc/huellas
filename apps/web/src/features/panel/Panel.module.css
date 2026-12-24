@@ -478,6 +478,42 @@ li[data-selected] .waiting {
   max-width: 560px;
 }
 
+/* What the shelter needs: each thing with its two fields and where it goes. */
+.needs {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin-top: var(--space-3);
+}
+
+.needs legend {
+  margin-bottom: var(--space-1);
+  font: var(--type-subsection);
+}
+
+.needs ol {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.needs li {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.needActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.needActions button:disabled {
+  opacity: 0.35;
+}
+
 .age {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
