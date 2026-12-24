@@ -11,6 +11,8 @@ import { useFeedback } from '../../platform/FeedbackContext';
 import { TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
 import { OptionCard } from '../../ui/OptionCard';
+import { Photo } from '../../ui/Photo';
+import { photoSource } from '../animal/photo';
 import { useErrorText } from '../shell/useErrorText';
 import styles from './Mine.module.css';
 
@@ -31,6 +33,7 @@ export function CloseReport({ report, matches, other, onOther, onKeep, onClosed 
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
   const name = report.name ?? t('yourAnimal');
+  const [photo] = report.photos;
 
   const close = async (reason: 'FOUND' | 'OTHER') => {
     if (busy) return;
@@ -56,7 +59,7 @@ export function CloseReport({ report, matches, other, onOther, onKeep, onClosed 
     return (
       <>
         <TopBar onBack={onKeep} />
-        <div className={styles.plain}>
+        <div className={styles.plain} data-grave>
           <h1>{t('closeOtherTitle', { name })}</h1>
           <p>{t('closeOtherBody', { name })}</p>
           <p>{t('closeOtherNoReason')}</p>
@@ -79,20 +82,25 @@ export function CloseReport({ report, matches, other, onOther, onKeep, onClosed 
   return (
     <>
       <TopBar onBack={onKeep} />
-      <div className={styles.plain}>
-        <h1>{t('foundTitle', { name })}</h1>
-        <p>{t('foundBody', { name })}</p>
-      </div>
-      <div className={styles.bottom}>
-        <p role="alert" className={styles.error}>
-          {problem}
-        </p>
-        <p role="status">{busy ? t('closing') : ''}</p>
-        <OptionCard icon={HouseLine} title={t('yesHome')} onClick={() => void close('FOUND')} />
-        <OptionCard icon={XCircle} title={t('noOther')} onClick={onOther} />
-        <Button variant="text" onClick={onKeep}>
-          {t('stillLooking')}
-        </Button>
+      <div className={photo ? styles.closing : undefined}>
+        {photo && <Photo {...photoSource(photo)} alt="" className={styles.farewell} />}
+        <div>
+          <div className={styles.plain} data-grave>
+            <h1>{t('foundTitle', { name })}</h1>
+            <p>{t('foundBody', { name })}</p>
+          </div>
+          <div className={styles.bottom}>
+            <p role="alert" className={styles.error}>
+              {problem}
+            </p>
+            <p role="status">{busy ? t('closing') : ''}</p>
+            <OptionCard icon={HouseLine} title={t('yesHome')} onClick={() => void close('FOUND')} />
+            <OptionCard icon={XCircle} title={t('noOther')} onClick={onOther} />
+            <Button variant="text" onClick={onKeep}>
+              {t('stillLooking')}
+            </Button>
+          </div>
+        </div>
       </div>
     </>
   );

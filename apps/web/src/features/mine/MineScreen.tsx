@@ -8,6 +8,7 @@ import { Bell, CheckCircle, PencilSimple, Phone, Printer } from '@phosphor-icons
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { ButtonLink } from '../../ui/Button';
 import { OfflineBanner, ErrorState, LoadingList } from '../../ui/States';
 import { PageHead } from '../../ui/PageHead';
@@ -16,6 +17,7 @@ import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
 import { FlowFrame } from '../shell/FlowFrame';
 import { Shell } from '../shell/Shell';
+import { WholeFrame } from '../shell/WholeFrame';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useOnline } from '../shell/useMedia';
@@ -54,7 +56,7 @@ export function MineScreen() {
   const replaceReport = (next: OwnerLostReport) =>
     list.set(list.data!.map((each) => (each.id === next.id ? next : each)));
 
-  const frame = (children: React.ReactNode, current = true) => (
+  const frame = (children: ReactNode, current = true) => (
     <Shell current={current ? 'mine' : undefined}>
       {!online && <OfflineBanner />}
       {children}
@@ -135,12 +137,14 @@ export function MineScreen() {
   }
 
   if (params.has('close')) {
+    const other = params.get('close') === 'other';
+    const Around = other ? FlowFrame : WholeFrame;
     return (
-      <FlowFrame>
+      <Around>
         <CloseReport
           report={report}
           matches={matches.data ?? []}
-          other={params.get('close') === 'other'}
+          other={other}
           onOther={() => router.push(at('&close=other'))}
           onKeep={() => router.push(at(''))}
           onClosed={(closed) => {
@@ -150,22 +154,22 @@ export function MineScreen() {
             router.replace(at(''));
           }}
         />
-      </FlowFrame>
+      </Around>
     );
   }
 
   if (params.has('edit')) {
     return (
-      <FlowFrame>
+      <WholeFrame>
         <EditReport report={report} onSaved={replaceReport} onBack={() => router.push(at(''))} />
-      </FlowFrame>
+      </WholeFrame>
     );
   }
 
   const matchId = params.get('match');
   if (matchId) {
     return (
-      <FlowFrame>
+      <WholeFrame>
         <MatchScreen
           report={report}
           matches={matches.data}
@@ -177,7 +181,7 @@ export function MineScreen() {
           onClose={() => router.push(at('&close=1'))}
           at={at}
         />
-      </FlowFrame>
+      </WholeFrame>
     );
   }
 

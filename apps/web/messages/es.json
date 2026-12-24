@@ -981,7 +981,7 @@
       "zones": "Mis zonas",
       "saved": "Mis guardados",
       "shelters": "Protectoras",
-      "panel": "Panel de protectora",
+      "panel": "Mi protectora",
       "admin": "Administración",
       "mine": "Mi anuncio",
       "animals": "Mis animales"
@@ -1372,7 +1372,8 @@
       "accepted": "Ahora verías cómo contactar. Y si quien avisó dejó su correo, se lo decimos.",
       "rejected": "Apartado. Lo puedes cambiar cuando quieras.",
       "unsure": "Guardado para mirarlo luego."
-    }
+    },
+    "sightings": "Avisos que te han llegado"
   },
   "landing": {
     "title": "Un momento",
@@ -1619,8 +1620,8 @@
     "years": "{count, plural, one {# año} other {# años}}"
   },
   "panel": {
-    "introTitle": "Protectoras",
-    "introLead": "El panel para animales encontrados, adopciones y traspasos. Antes, hay que verificar la asociación.",
+    "introTitle": "Mi protectora",
+    "introLead": "Aquí publicas los animales que habéis encontrado y los que buscan casa, y contestas los traspasos. Antes hay que verificar la asociación.",
     "loading": "Abriendo el panel…",
     "failed": "No hemos podido abrir el panel",
     "retry": "Volver a intentarlo",

@@ -109,42 +109,46 @@ export function AnimalEditor({ animal, onSaved, onDeleted, justCreated = false }
 
   return (
     <div className={styles.editor}>
-      {animal && !open && (
-        <ButtonLink
-          icon={<Megaphone weight="bold" aria-hidden="true" />}
-          href={`${routes.lost}?animal=${animal.id}`}
-        >
-          {t('lost')}
-        </ButtonLink>
-      )}
-      {open && <ButtonLink href={`${routes.mine}?report=${open.id}`}>{t('openReport')}</ButtonLink>}
-      {animal?.status === 'UNRESOLVED' && <CameBack animal={animal} onSaved={onSaved} />}
+      <div className={styles.first}>
+        {animal && !open && (
+          <ButtonLink
+            icon={<Megaphone weight="bold" aria-hidden="true" />}
+            href={`${routes.lost}?animal=${animal.id}`}
+          >
+            {t('lost')}
+          </ButtonLink>
+        )}
+        {open && (
+          <ButtonLink href={`${routes.mine}?report=${open.id}`}>{t('openReport')}</ButtonLink>
+        )}
+        {animal?.status === 'UNRESOLVED' && <CameBack animal={animal} onSaved={onSaved} />}
 
-      {animal ? (
-        <PhotoManager
-          photos={animal.photos}
-          name={name}
-          onChange={(photos) => onSaved({ ...animal, photos })}
-          actions={{
-            add: (photo, focal, key) => addAnimalPhoto(animal.id, photo, focal, key),
-            focus: (photoId, focal) => updateAnimalPhoto(animal.id, photoId, focal),
-            remove: (photoId) => deleteAnimalPhoto(animal.id, photoId),
-          }}
-        />
-      ) : picture ? (
-        <FacePointPicker
-          src={picture.dataUrl}
-          name={name}
-          value={picture.focal}
-          onChange={(focal) => setPicture({ ...picture, focal })}
-        />
-      ) : (
-        <PhotoInput
-          title={t('addPhoto')}
-          onPreparing={setPreparing}
-          onPhoto={(dataUrl) => setPicture({ dataUrl, focal: FACE_GUESS })}
-        />
-      )}
+        {animal ? (
+          <PhotoManager
+            photos={animal.photos}
+            name={name}
+            onChange={(photos) => onSaved({ ...animal, photos })}
+            actions={{
+              add: (photo, focal, key) => addAnimalPhoto(animal.id, photo, focal, key),
+              focus: (photoId, focal) => updateAnimalPhoto(animal.id, photoId, focal),
+              remove: (photoId) => deleteAnimalPhoto(animal.id, photoId),
+            }}
+          />
+        ) : picture ? (
+          <FacePointPicker
+            src={picture.dataUrl}
+            name={name}
+            value={picture.focal}
+            onChange={(focal) => setPicture({ ...picture, focal })}
+          />
+        ) : (
+          <PhotoInput
+            title={t('addPhoto')}
+            onPreparing={setPreparing}
+            onPhoto={(dataUrl) => setPicture({ dataUrl, focal: FACE_GUESS })}
+          />
+        )}
+      </div>
 
       <form className={styles.fields} onSubmit={(event) => void save(event)} noValidate>
         <AnimalFields value={values} onChange={change} fixedSpecies={animal !== undefined} />
@@ -163,34 +167,36 @@ export function AnimalEditor({ animal, onSaved, onDeleted, justCreated = false }
         </p>
       </form>
 
-      {animal && animal.reports.length > 0 && <History animal={animal} />}
-
       {animal && (
-        <section className={styles.fields}>
-          <p className={styles.hint}>{t('code', { code: animal.code })}</p>
-          {!deleting ? (
-            <Button variant="text" onClick={() => setDeleting(true)}>
-              {t('delete')}
-            </Button>
-          ) : open ? (
-            <>
-              <p role="alert">{t('deleteBlocked')}</p>
-              <ButtonLink href={`${routes.mine}?report=${open.id}`}>{t('openReport')}</ButtonLink>
-            </>
-          ) : (
-            <>
-              <p role="alert">
-                {t(animal.reports.length ? 'deleteExplainHistory' : 'deleteExplain', { name })}
-              </p>
-              <Button variant="secondary" onClick={() => void remove()}>
-                {t('deleteConfirm')}
+        <div className={styles.last}>
+          {animal.reports.length > 0 && <History animal={animal} />}
+
+          <section className={styles.fields}>
+            <p className={styles.hint}>{t('code', { code: animal.code })}</p>
+            {!deleting ? (
+              <Button variant="text" onClick={() => setDeleting(true)}>
+                {t('delete')}
               </Button>
-              <Button variant="text" onClick={() => setDeleting(false)}>
-                {t('deleteCancel')}
-              </Button>
-            </>
-          )}
-        </section>
+            ) : open ? (
+              <>
+                <p role="alert">{t('deleteBlocked')}</p>
+                <ButtonLink href={`${routes.mine}?report=${open.id}`}>{t('openReport')}</ButtonLink>
+              </>
+            ) : (
+              <>
+                <p role="alert">
+                  {t(animal.reports.length ? 'deleteExplainHistory' : 'deleteExplain', { name })}
+                </p>
+                <Button variant="secondary" onClick={() => void remove()}>
+                  {t('deleteConfirm')}
+                </Button>
+                <Button variant="text" onClick={() => setDeleting(false)}>
+                  {t('deleteCancel')}
+                </Button>
+              </>
+            )}
+          </section>
+        </div>
       )}
     </div>
   );

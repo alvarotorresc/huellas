@@ -26,7 +26,7 @@ import { SignedOut } from '../account/SignedOut';
 import { SignIn } from '../account/SignIn';
 import { PushPrompt } from '../notifications/PushPrompt';
 import { useSession } from '../account/useSession';
-import { FlowFrame } from '../shell/FlowFrame';
+import { WholeFrame } from '../shell/WholeFrame';
 import { useRoutes } from '../shell/routes';
 import { Shell } from '../shell/Shell';
 import { useErrorText } from '../shell/useErrorText';
@@ -70,7 +70,7 @@ export function ZonesScreen() {
   ) {
     const zones = list.data;
     return (
-      <FlowFrame>
+      <WholeFrame>
         <ZoneEditor
           key={editing?.id ?? 'new'}
           zone={editing}
@@ -89,7 +89,7 @@ export function ZonesScreen() {
             );
           }}
         />
-      </FlowFrame>
+      </WholeFrame>
     );
   }
 

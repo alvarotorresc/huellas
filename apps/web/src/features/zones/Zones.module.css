@@ -252,6 +252,30 @@
   }
 }
 
+/* The map beside what is asked about it, and in sight all along. */
+@media (min-width: 1000px) {
+  .editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 0 clamp(6px, 3vw, 52px);
+  }
+
+  .editorHead {
+    grid-column: 1 / -1;
+  }
+
+  .editorMap {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    height: clamp(420px, 68dvh, 860px);
+    margin: var(--space-3) 0 var(--space-6) var(--space-5);
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+}
+
 @media (min-width: 900px) {
   .columns {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -268,5 +292,19 @@
 
   .latest {
     padding-left: 0;
+  }
+}
+
+@media (min-width: 1900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .columns > .body {
+    grid-row: auto;
+  }
+
+  .latest {
+    padding-top: var(--space-5);
   }
 }
