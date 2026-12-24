@@ -1,6 +1,10 @@
 // Decides when what fell in somebody's zones reaches them: the first at once, what
 // comes within a quarter of an hour together, a few a day at most, and nothing
 // during their quiet hours. What is held back goes out later in one summary.
+//
+// Anybody nearby can use up the day of somebody else, so the few a day are counted
+// for lost animals apart from sightings, which need no account, and the reports
+// of one account take no more than one of them.
 import { dedupeKey, NOTIFICATION_TIMING } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
@@ -53,6 +57,22 @@ function about(alerts: Pending[]) {
     seen: String(alerts.length - lost),
     zoneIds: [...new Set(alerts.map((alert) => alert.zoneId!))].join(','),
   };
+}
+
+interface SentAlert {
+  messageKey: string | null;
+  lostReport: { ownerUserId: string | null } | null;
+}
+
+/** What no longer fits in the day, of what has just come up. */
+function overTheDay(news: Pending[], sent: SentAlert[], cap: number): Pending[] {
+  const messages = new Set(sent.map((alert) => alert.messageKey!));
+  const aboutReports = [...messages].filter((key) => key.startsWith('ZONE_NEW_REPORT:'));
+  const heard = new Set(sent.map((alert) => alert.lostReport?.ownerUserId).filter(Boolean));
+  return news.filter((alert) => {
+    if (!alert.lostReport) return messages.size >= cap;
+    return aboutReports.length >= cap || heard.has(alert.lostReport.ownerUserId);
+  });
 }
 
 @Injectable()
@@ -123,28 +143,34 @@ export class ZoneDelivery {
     await this.drop(tx, alerts, news, now);
     if (news.length === 0) return;
 
-    const sent = await tx.zoneAlert.groupBy({
-      by: ['messageKey'],
+    const sent = await tx.zoneAlert.findMany({
       where: {
         userId: user.id,
         forDigest: false,
         messageKey: { not: null },
         handledAt: { gt: new Date(now.getTime() - LOOKBACK_MS) },
       },
-      _max: { handledAt: true },
+      select: {
+        messageKey: true,
+        handledAt: true,
+        lostReport: { select: { ownerUserId: true } },
+      },
     });
-    const times = sent.map((message) => message._max.handledAt!);
     const today = wallClock(now, zone).day;
-
-    if (times.filter((at) => wallClock(at, zone).day === today).length >= user.zoneAlertDailyCap) {
-      return this.holdForSummary(tx, news, this.nextSummary(now, zone, window));
+    const ofToday = sent.filter((alert) => wallClock(alert.handledAt!, zone).day === today);
+    const overflow = overTheDay(news, ofToday, user.zoneAlertDailyCap);
+    if (overflow.length > 0) {
+      await this.holdForSummary(tx, overflow, this.nextSummary(now, zone, window));
     }
-    const last = Math.max(0, ...times.map((at) => at.getTime()));
+    const fitting = news.filter((alert) => !overflow.includes(alert));
+    if (fitting.length === 0) return;
+
+    const last = Math.max(0, ...sent.map((alert) => alert.handledAt!.getTime()));
     if (now.getTime() - last < WINDOW_MS) {
-      await this.update(tx, news, { dueAt: new Date(last + WINDOW_MS) });
+      await this.update(tx, fitting, { dueAt: new Date(last + WINDOW_MS) });
       return;
     }
-    await this.send(tx, user.id, news, now);
+    await this.send(tx, user.id, fitting, now);
   }
 
   private nextSummary(now: Date, zone: string, window: QuietWindow | null): Date {
