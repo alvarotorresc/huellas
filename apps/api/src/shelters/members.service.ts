@@ -14,6 +14,7 @@ import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { RateLimitService } from '../rate-limit/index.js';
 import { freezeShelter } from './freeze.js';
+import { cutOff } from './mailboxes.js';
 import {
   isOperating,
   lockShelter,
@@ -174,6 +175,7 @@ export class MembersService {
         where: { id: memberId },
         data: { status: 'REMOVED', removedAt: new Date(), invitedEmail: null },
       });
+      if (target.userId) await cutOff(tx, shelterId, target.userId);
       if (others === 0) await freezeShelter(tx, this.notifications, shelterId);
     });
   }

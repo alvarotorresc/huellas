@@ -7,6 +7,7 @@ import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { freezeShelter } from './freeze.js';
+import { cutOff } from './mailboxes.js';
 import { lockShelter } from './shelter-access.js';
 
 @ErasureStepProvider()
@@ -32,11 +33,14 @@ export class MembershipsErasureStep implements ErasureStep {
         where: { id },
         data: { status: 'REMOVED', removedAt: new Date(), userId: null },
       });
+      await cutOff(tx, shelterId, userId);
       const left = await tx.shelterMember.count({ where: { shelterId, status: 'ACTIVE' } });
       if (left === 0) await freezeShelter(tx, this.notifications, shelterId);
     }
 
     await tx.shelterMember.updateMany({ where: { userId }, data: { userId: null } });
+    // Those of a shelter they had already left.
+    await tx.shelterMember.deleteMany({ where: { invitedByUserId: userId, status: 'INVITED' } });
     await tx.shelterMember.updateMany({
       where: { invitedByUserId: userId },
       data: { invitedByUserId: null },

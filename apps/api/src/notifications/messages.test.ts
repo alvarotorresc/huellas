@@ -432,11 +432,12 @@ const CASES: Record<string, Case> = {
   'ADOPTION_TRANSFER_CODE shelter': {
     request: (people) => ({
       key: 'ADOPTION_TRANSFER_CODE',
-      recipient: { shelterId: people.shelter.id },
+      // Whichever member asked for it.
+      recipient: { userId: people.owner.id },
       entity: { type: 'TRANSFER', id: people.adoption.id },
       params: { variant: 'shelter', code: 'ABC234', token: 'transfer-token' },
     }),
-    to: shelterEmail,
+    to: owner,
     says: () => ['Misi', 'ABC234', `${WEB}/e#transfer-token`],
   },
   'ADOPTION_TRANSFER_CODE adopter': {
@@ -534,9 +535,18 @@ describe('messages', () => {
     expect(notifications.mailer.sent[0]!.replyTo).toBe(people.interest.email);
   });
 
-  it('should write to the addresses the shelter chose', async () => {
+  it('should write to the addresses the shelter chose, leaving out any stranger', async () => {
     const people = await cast();
-    const interestEmails = ['a@example.test', 'b@example.test'];
+    await database.prisma.shelterMember.create({
+      data: {
+        shelterId: people.shelter.id,
+        userId: people.owner.id,
+        status: 'ACTIVE',
+        joinedAt: new Date(),
+      },
+    });
+    const chosen = [people.shelter.publicEmail, people.owner.email!];
+    const interestEmails = [...chosen, 'stranger@example.test'];
     await database.prisma.shelter.update({
       where: { id: people.shelter.id },
       data: { interestEmails },
@@ -544,7 +554,7 @@ describe('messages', () => {
 
     await send(await CASES.TRANSFER_REQUESTED!.request(people));
 
-    expect(notifications.mailer.sent[0]!.to).toEqual(interestEmails);
+    expect(notifications.mailer.sent[0]!.to).toEqual(chosen);
   });
 
   it('should name an animal without a name by its species, to its owner only', async () => {

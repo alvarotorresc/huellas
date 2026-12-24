@@ -10,6 +10,7 @@ import type {
 } from '../generated/prisma/client.js';
 import { PUSH_SENDER } from '../common/ports/push-sender.port.js';
 import type { PushSender } from '../common/ports/push-sender.port.js';
+import { inboxesOf } from '../shelters/mailboxes.js';
 
 /** Who a message is for. The same shape as the columns of its row. */
 export interface Target {
@@ -108,11 +109,7 @@ export class Recipients {
       const user = await tx.user.findUnique({ where: { id: target.recipientUserId } });
       return user?.status === 'ACTIVE' && user.email ? [user.email] : [];
     }
-    if (target.recipientShelterId) {
-      const shelter = await tx.shelter.findUnique({ where: { id: target.recipientShelterId } });
-      if (!shelter) return [];
-      return shelter.interestEmails.length > 0 ? shelter.interestEmails : [shelter.publicEmail];
-    }
+    if (target.recipientShelterId) return inboxesOf(tx, target.recipientShelterId);
     if (target.recipientSightingId) {
       return this.sighterEmails(tx, target.recipientSightingId);
     }

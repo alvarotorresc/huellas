@@ -79,10 +79,21 @@ export class HandoverService {
       const transfer = previous
         ? await tx.transfer.update({
             where: { id: previous.id },
-            data: { codeHash, codeGeneration: { increment: 1 }, fromShelterId: shelterId },
+            data: {
+              codeHash,
+              codeGeneration: { increment: 1 },
+              fromShelterId: shelterId,
+              fromUserId: userId,
+            },
           })
         : await tx.transfer.create({
-            data: { ...where, fromShelterId: shelterId, codeHash, codeGeneration: 1 },
+            data: {
+              ...where,
+              fromShelterId: shelterId,
+              fromUserId: userId,
+              codeHash,
+              codeGeneration: 1,
+            },
           });
 
       const message = {
@@ -92,7 +103,7 @@ export class HandoverService {
       } as const;
       await this.notifications.notify(tx, {
         ...message,
-        recipient: { shelterId },
+        recipient: { userId },
         params: { variant: 'shelter', code: grouped(code), token },
       });
       if (adopterEmail) {

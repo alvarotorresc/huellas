@@ -35,9 +35,9 @@ import { createWorld, dataOf, errorOf, summary } from './world.js';
 import type { Person, World } from './world.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const ADOPTIONS = ['adopciones@ribera.example', 'visitas@ribera.example'];
-/** One message of a shelter reaches all its addresses. */
-const INBOXES = ADOPTIONS.join(', ');
+/** The founder asks the mail of the shelter to go to her own address. */
+let ADOPTIONS: string[];
+const INBOXES = 'lucia';
 const PUBLIC_CONTACTS = ['hola@ribera.example', '+34976000111'];
 
 let world: World;
@@ -86,6 +86,7 @@ beforeAll(async () => {
   world = await createWorld('shelter_life');
   admin = await administrator(world);
   lucia = await world.person('lucia').signUp();
+  ADOPTIONS = [lucia.email];
   pedro = await world.person('pedro').signUp();
   owner = await world.person('owner').signUp();
   ana = await world.person('ana').signUp();
@@ -370,7 +371,8 @@ describe('a shelter from beginning to end', () => {
     expect(summary(await world.deliver())).toEqual([
       'ACCOUNT_DELETED_SUMMARY → lucia',
       'SHELTER_FROZEN → admin',
-      `SHELTER_FROZEN → ${INBOXES}`,
+      // Her own address left the list with her.
+      'SHELTER_FROZEN → hola@ribera.example',
     ]);
     expect(errorOf(await publicPage().expect(404)).code).toBe('NOT_AVAILABLE');
     await neighbour.get(`/public/sightings/${taken[2]!.id}`).expect(404);
@@ -399,7 +401,7 @@ describe('a shelter from beginning to end', () => {
 
     expect(dataOf<Verification>(revoked).status).toBe('REVOKED');
     expect(summary(await world.deliver())).toEqual([
-      `VERIFICATION_RESOLVED → ${INBOXES}`,
+      'VERIFICATION_RESOLVED → hola@ribera.example',
       'VERIFICATION_RESOLVED → pedro',
     ]);
     await publicPage().expect(404);
