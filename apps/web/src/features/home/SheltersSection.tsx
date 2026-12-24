@@ -108,7 +108,7 @@ function Nearest({ page: { shelter, animals, sightings } }: { page: PublicShelte
           <span className={styles.name}>{shelter.name}</span>
           <span className={styles.verified}>
             <SealCheck weight="fill" aria-hidden="true" />
-            {words('verified', { kind: words(`kind.${shelter.kind}`) })}
+            {words('verified', { kind: shelter.kind })}
           </span>
           {shelter.description && <span className={styles.words}>{shelter.description}</span>}
           <span className={styles.fact}>
