@@ -100,10 +100,10 @@ describe('a loss told from a profile', () => {
     await whereAndWhen();
 
     await heading('Antes de publicar, mira esto');
-    expect(screen.queryByRole('button', { name: 'Aplica' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Es Toby' })).toBeNull();
     // The back button of Android presses whatever is marked as the way back.
     expect(screen.getByRole('button', { name: 'Atrás' }).hasAttribute('data-back')).toBe(true);
-    await press('No estoy seguro');
+    await press('No lo sé');
     await screen.findByRole('button', { name: 'Cambiar' });
     expect(api.of(PUBLISH)).toHaveLength(0);
     await press('Publicar el anuncio');

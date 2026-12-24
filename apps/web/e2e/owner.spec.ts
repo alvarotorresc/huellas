@@ -144,9 +144,9 @@ test('Marta loses her dog, two people see him and he comes home', async ({ page,
       .filter({ hasNotText: 'lo tiene' })
       .first()
       .click();
-    await page.getByRole('button', { name: 'No estoy seguro' }).click();
+    await page.getByRole('button', { name: 'No lo sé' }).click();
     await page.getByRole('button', { name: 'Deshacer' }).click();
-    await expect(page.getByRole('button', { name: 'Aplica', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: `Es ${PET}`, exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Volver' }).click();
   });
 
@@ -158,7 +158,7 @@ test('Marta loses her dog, two people see him and he comes home', async ({ page,
       .first()
       .click();
     await expect(page.getByRole('heading', { name: new RegExp(`parece a ${PET}`) })).toBeVisible();
-    await page.getByRole('button', { name: 'Aplica', exact: true }).click();
+    await page.getByRole('button', { name: `Es ${PET}`, exact: true }).click();
     // The same tap twice is not an answer.
     await page.waitForTimeout(500);
     await page.getByRole('button', { name: `Sí, es ${PET}: ver su contacto` }).click();
@@ -340,7 +340,7 @@ test('the email leads to the sighting, a second contact waits for a yes, and the
 
 /** "It is mine", with its second tap on the same spot. */
 async function accept(page: Page) {
-  await page.getByRole('button', { name: 'Aplica', exact: true }).click();
+  await page.getByRole('button', { name: `Es ${PET}`, exact: true }).click();
   // The same tap twice is not an answer.
   await page.waitForTimeout(500);
   await page.getByRole('button', { name: `Sí, es ${PET}: ver su contacto` }).click();

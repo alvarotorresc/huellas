@@ -128,7 +128,7 @@ async function claims(page: Page, sighting: string): Promise<void> {
 
   await page.goto(`/es/explore?sighting=${sighting}`);
   await page.getByRole('button', { name: `¿Es ${PET}? Añadirlo a su anuncio` }).click();
-  await page.getByRole('button', { name: 'Aplica', exact: true }).click();
+  await page.getByRole('button', { name: `Es ${PET}`, exact: true }).click();
   // The same tap twice is not an answer.
   await page.waitForTimeout(500);
   await page.getByRole('button', { name: `Sí, es ${PET}: ver su contacto` }).click();

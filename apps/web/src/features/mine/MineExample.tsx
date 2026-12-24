@@ -72,7 +72,7 @@ function Answers() {
             aria-pressed={answer === decision}
             onClick={() => setAnswer(answer === decision ? undefined : decision)}
           >
-            {words(word)}
+            {words(word, { name: 'Toby' })}
           </Button>
         ))}
       </div>

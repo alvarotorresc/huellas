@@ -32,7 +32,7 @@ describe('sample page', () => {
     await user.click(screen.getByRole('radio', { name: 'Claro' }));
     expect(document.documentElement.dataset.theme).toBe('light');
 
-    await user.click(section('decision').getAllByRole('button', { name: 'No aplica' })[0]!);
+    await user.click(section('decision').getAllByRole('button', { name: 'No es' })[0]!);
     await user.click(section('decision').getAllByRole('button', { name: 'Cambiar' })[0]!);
 
     const toast = section('toast');

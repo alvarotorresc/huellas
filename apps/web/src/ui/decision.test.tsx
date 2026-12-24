@@ -44,7 +44,7 @@ describe('DecisionButtons', () => {
     const onDecide = vi.fn();
     renderWithTexts(<Deciding onDecide={onDecide} revealsContact />);
 
-    await userEvent.click(button('Aplica'));
+    await userEvent.click(button('Es Toby'));
 
     expect(onDecide).not.toHaveBeenCalled();
     expect(button('Sí, es Toby: ver su contacto')).toBeDefined();
@@ -54,7 +54,7 @@ describe('DecisionButtons', () => {
   it('should take a double tap as one tap', () => {
     const onDecide = vi.fn();
     renderWithTexts(<Deciding onDecide={onDecide} />);
-    const primary = button('Aplica');
+    const primary = button('Es Toby');
 
     tapAt(primary, 1000);
     tapAt(primary, 1000 + CONFIRM_GUARD_MS - 1);
@@ -67,21 +67,21 @@ describe('DecisionButtons', () => {
   it('should confirm on the very same button, then move the focus to undo', () => {
     const feedback = fakeFeedback();
     renderWithTexts(<Deciding onDecide={vi.fn()} />, feedback);
-    const primary = button('Aplica');
+    const primary = button('Es Toby');
 
     tapAt(primary, 1000);
     expect(button('Sí, es Toby')).toBe(primary);
     tapAt(primary, 2000);
 
-    expect(screen.getByText('Aplica')).toBeDefined();
+    expect(screen.getByText('Es el tuyo')).toBeDefined();
     expect(document.activeElement).toBe(button('Cambiar'));
     expect(feedback.vibrate.mock.calls).toEqual([['tap'], ['success']]);
     expect(feedback.play).not.toHaveBeenCalled();
   });
 
   it.each([
-    ['No aplica', 'rejected'],
-    ['No estoy seguro', 'unsure'],
+    ['No es', 'rejected'],
+    ['No lo sé', 'unsure'],
   ])('should take "%s" at once and let it be changed', async (name, decision) => {
     const onDecide = vi.fn();
     renderWithTexts(<Deciding onDecide={onDecide} />);
@@ -91,19 +91,19 @@ describe('DecisionButtons', () => {
     expect(document.querySelector(`[data-status="${decision}"]`)).not.toBeNull();
 
     await userEvent.click(button('Cambiar'));
-    expect(document.activeElement).toBe(button('Aplica'));
+    expect(document.activeElement).toBe(button('Es Toby'));
   });
 
   it.each(['cancel button', 'Escape key'])('should step back with the %s', async (way) => {
     const onDecide = vi.fn();
     renderWithTexts(<Deciding onDecide={onDecide} />);
-    await userEvent.click(button('Aplica'));
+    await userEvent.click(button('Es Toby'));
 
     if (way === 'Escape key') fireEvent.keyDown(button('Sí, es Toby'), { key: 'Escape' });
     else await userEvent.click(button('Todavía no'));
 
-    expect(document.activeElement).toBe(button('Aplica'));
-    expect(button('No aplica')).toBeDefined();
+    expect(document.activeElement).toBe(button('Es Toby'));
+    expect(button('No es')).toBeDefined();
     expect(onDecide).not.toHaveBeenCalled();
   });
 
@@ -113,8 +113,8 @@ describe('DecisionButtons', () => {
       <DecisionButtons name="Toby" busy decision={null} onDecide={onDecide} onChange={vi.fn()} />,
     );
 
-    await userEvent.click(button('No aplica'));
-    await userEvent.click(button('Aplica'));
+    await userEvent.click(button('No es'));
+    await userEvent.click(button('Es Toby'));
 
     expect(onDecide).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Sí, es Toby' })).toBeNull();
@@ -133,8 +133,8 @@ describe('DecisionButtons before publishing', () => {
       />,
     );
 
-    expect(screen.queryByRole('button', { name: 'Aplica' })).toBeNull();
-    expect(button('No aplica')).toBeDefined();
-    expect(button('No estoy seguro')).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Es Toby' })).toBeNull();
+    expect(button('No es')).toBeDefined();
+    expect(button('No lo sé')).toBeDefined();
   });
 });

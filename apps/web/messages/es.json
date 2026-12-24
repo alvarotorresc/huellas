@@ -71,9 +71,9 @@
     "home": "En casa",
     "adoption": "En adopción",
     "pending": "Por mirar",
-    "accepted": "Aplica",
-    "rejected": "No aplica",
-    "unsure": "No estoy seguro"
+    "accepted": "Es el tuyo",
+    "rejected": "No es",
+    "unsure": "No lo sé"
   },
   "choice": {
     "colors": "Colores",
@@ -129,9 +129,9 @@
   },
   "decision": {
     "group": "¿Es {name}?",
-    "accept": "Aplica",
-    "reject": "No aplica",
-    "unsure": "No estoy seguro",
+    "accept": "Es {name}",
+    "reject": "No es",
+    "unsure": "No lo sé",
     "confirm": "Sí, es {name}",
     "confirmContact": "Sí, es {name}: ver su contacto",
     "cancel": "Todavía no",
@@ -1245,7 +1245,7 @@
     "edit": "Editar el anuncio",
     "other": "Ver el anuncio de {name}",
     "gone": "Ese aviso ya no está en tu lista.",
-    "marked": "Marcado como «{status}».",
+    "marked": "Respuesta guardada: «{status}».",
     "undo": "Deshacer",
     "similar": "También pueden ser el mismo animal",
     "alreadyHome": "¿{name} ya está en casa?",

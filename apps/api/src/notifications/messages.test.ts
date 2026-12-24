@@ -485,7 +485,7 @@ const CASES: Record<string, Case> = {
   ADMIN_ACCOUNT_FLAGGED: {
     request: about('owner', 'ADMIN_ACCOUNT_FLAGGED', 'COMPLAINT'),
     to: owner,
-    says: () => ['«Aplica»'],
+    says: () => ['marcar como suyos más avisos'],
   },
   'CONTENT_REMOVED report': {
     request: about('owner', 'CONTENT_REMOVED', 'COMPLAINT', worded('report')),

@@ -47,7 +47,7 @@ const heading = (name: string | RegExp) => screen.findByRole('heading', { name }
 const at = (query: string) => setQuery(`report=${reportId}${query}`);
 /** The second tap has to come a moment after the first. */
 const confirm = async () => {
-  await press('Aplica');
+  await press('Es Toby');
   await new Promise((resolve) => setTimeout(resolve, 450));
   await press(/Sí, es Toby/);
 };
@@ -147,10 +147,10 @@ describe('a sighting', () => {
     );
     renderWithTexts(<MineScreen />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'No aplica' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'No es' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Deshacer' }));
 
-    await screen.findByRole('button', { name: 'Aplica' });
+    await screen.findByRole('button', { name: 'Es Toby' });
     expect(api.of(DECIDE).map((call) => call.body)).toEqual([
       { status: 'REJECTED' },
       { status: 'PENDING' },
@@ -161,17 +161,17 @@ describe('a sighting', () => {
     fakeApi(routes({ [DECIDE]: { error: 'MATCH_BLOCKED', status: 409 } }));
     renderWithTexts(<MineScreen />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'No estoy seguro' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'No lo sé' }));
 
     expect(await screen.findByText(/Otra persona ha confirmado/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Aplica' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Es Toby' })).toBeTruthy();
   });
 
   it('should say that the same sighting can be marked again tomorrow', async () => {
     fakeApi(routes({ [DECIDE]: { error: 'ACCEPT_AGAIN_TOMORROW', status: 429 } }));
     renderWithTexts(<MineScreen />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Aplica' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Es Toby' }));
     // The same tap twice is not an answer.
     await new Promise((later) => setTimeout(later, 500));
     await press(/Sí, es /);
@@ -193,7 +193,7 @@ describe('a sighting', () => {
       }),
     );
     renderWithTexts(<MineScreen />);
-    await screen.findByRole('button', { name: 'Aplica' });
+    await screen.findByRole('button', { name: 'Es Toby' });
 
     await confirm();
 
@@ -229,13 +229,13 @@ describe('a sighting', () => {
       }),
     );
     renderWithTexts(<MineScreen />);
-    await screen.findByRole('button', { name: 'Aplica' });
+    await screen.findByRole('button', { name: 'Es Toby' });
 
     await confirm();
 
     expect(await screen.findByText(/Hemos pedido permiso/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Aplica' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'No aplica' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Es Toby' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'No es' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Llamar' })).toBeNull();
   });
 

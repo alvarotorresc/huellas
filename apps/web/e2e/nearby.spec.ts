@@ -90,7 +90,7 @@ test('accepting the sighting of the sample family shows how to reach Lucía', as
     .getByRole('link', { name: /lo tiene/ })
     .first()
     .click();
-  const accept = page.getByRole('button', { name: 'Aplica', exact: true });
+  const accept = page.getByRole('button', { name: 'Es Toby', exact: true });
   const call = page.getByRole('link', { name: 'Llamar' });
   await expect(accept.or(call)).toBeVisible();
   if (await accept.isVisible()) {

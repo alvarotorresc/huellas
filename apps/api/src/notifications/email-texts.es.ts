@@ -581,7 +581,7 @@ export const EMAIL_TEXTS_BY_KEY = {
     preview: 'Están en la cola, las primeras.',
     heading: 'Hay cuentas que han llegado a su límite',
     paragraphs: [
-      'Alguna ha intentado pasar del límite de «Aplica» o de contactos, y no puede. Están las primeras en la cola, con el registro de quién vio cada contacto.',
+      'Alguna ha querido marcar como suyos más avisos, o ver más contactos, de los que se puede en un día. No le hemos dejado. Están las primeras en la cola, con el registro de quién vio cada contacto.',
     ],
     button: 'Ver la cola',
     notes: ['Por hoy no se envían más correos por esto.'],

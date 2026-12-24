@@ -37,7 +37,7 @@ test('asking for an animal a shelter holds, and the shelter saying yes', async (
     await page.goto(`/es/explore?sighting=${sighting}`);
     await page.getByRole('button', { name: '¿Es Toby? Añadirlo a su anuncio' }).click();
     await expect(page.getByText(/Lo tiene Protectora de muestra/)).toBeVisible();
-    await page.getByRole('button', { name: 'Aplica', exact: true }).click();
+    await page.getByRole('button', { name: 'Es Toby', exact: true }).click();
     // The same tap twice is not an answer.
     await page.waitForTimeout(500);
     await page.getByRole('button', { name: /Sí, es Toby/ }).click();

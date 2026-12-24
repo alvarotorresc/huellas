@@ -123,7 +123,9 @@ export function DecisionButtons({
           data-armed={armed || undefined}
           onClick={(event) => accept(event.timeStamp)}
         >
-          {armed ? t(revealsContact ? 'confirmContact' : 'confirm', { name }) : t('accept')}
+          {armed
+            ? t(revealsContact ? 'confirmContact' : 'confirm', { name })
+            : t('accept', { name })}
         </Button>
       )}
       {armed ? (

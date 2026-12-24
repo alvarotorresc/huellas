@@ -31,7 +31,7 @@ test('the owner recognises their dog in a sighting on the map', async ({ page, b
   await page.goto(`/es/explore?sighting=${sighting}`);
   await page.getByRole('button', { name: `¿Es ${SEEDED.name}? Añadirlo a su anuncio` }).click();
   await expect(page).toHaveURL(/\/es\/mine\?report=.+&match=.+/);
-  await expect(page.getByRole('button', { name: 'No aplica' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'No es' })).toBeVisible();
 });
 
 test('whoever has the animal says it is still with them', async ({ page }) => {
