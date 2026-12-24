@@ -9,8 +9,16 @@ import com.getcapacitor.Bridge
 import com.getcapacitor.BridgeWebViewClient
 import java.io.IOException
 
-class StaticExportClient(private val bridge: Bridge, private val assets: AssetManager) :
-    BridgeWebViewClient(bridge) {
+class StaticExportClient(
+    private val bridge: Bridge,
+    private val assets: AssetManager,
+    private val drawn: () -> Unit,
+) : BridgeWebViewClient(bridge) {
+
+    override fun onPageCommitVisible(view: WebView, url: String) {
+        super.onPageCommitVisible(view, url)
+        drawn()
+    }
 
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
         super.shouldInterceptRequest(view, page(request))
