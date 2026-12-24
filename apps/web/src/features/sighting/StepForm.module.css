@@ -1,0 +1,63 @@
+.step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-5) 0;
+}
+
+.actions > :last-child {
+  width: auto;
+  min-width: 12rem;
+}
+
+/* On a phone they stay under the thumb, however long the step is, and what takes the
+   focus scrolls clear of them. */
+@media (max-width: 899px) {
+  :global(html):has(.actions) {
+    scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    margin-top: auto;
+    padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--color-line);
+    background: var(--color-background);
+  }
+
+  .actions > :first-child:not(:last-child) {
+    flex: none;
+  }
+
+  .actions > :last-child {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* Its words matter more than its icon, and have to fit on one line. */
+@media (max-width: 480px) {
+  .actions > :last-child {
+    padding-inline: 0.8rem;
+  }
+
+  .actions > :last-child:not([aria-busy]) > svg {
+    display: none;
+  }
+}
+
+/* With the keyboard open, or with the phone on its side, they would hide what is typed. */
+@media (max-height: 560px) {
+  .actions {
+    position: static;
+  }
+}

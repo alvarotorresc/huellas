@@ -18,6 +18,15 @@ export function withGeolocation(answer: { lat: number; lng: number } | 'denied' 
   return getCurrentPosition;
 }
 
+/** The window of a phone: no query about a wide screen matches. */
+export function withPhoneScreen(): void {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+}
+
 export function setOnline(online: boolean): void {
   Object.defineProperty(navigator, 'onLine', { configurable: true, value: online });
   window.dispatchEvent(new Event(online ? 'online' : 'offline'));

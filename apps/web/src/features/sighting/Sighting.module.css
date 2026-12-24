@@ -1,149 +1,79 @@
-/* A step that has to be a form keeps the column of the others. */
-.step {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.notices:not(:empty) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-5) 0;
-}
-
-.notices:empty {
-  display: none;
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.7rem;
+  padding: var(--space-4) var(--space-5);
 }
 
 .recovered {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-3);
-  padding: var(--space-2) var(--space-5);
-  font: var(--type-data);
+  padding: 0 var(--content-inline) 1.2rem;
 }
 
-.notices .recovered {
-  padding: 0;
+.recovered p {
+  padding-top: 0.1rem;
 }
 
 .recovered button {
-  min-height: 48px;
+  justify-self: start;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
   font: var(--type-data);
-  font-weight: 800;
+  font-weight: 750;
   text-decoration: underline;
+  text-decoration-color: var(--color-underline);
+  text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
 
-.species {
-  padding: 0 var(--space-5) var(--space-4);
-}
-
-.answers {
-  display: grid;
-  gap: 10px;
-  padding: var(--space-4) var(--space-5);
-}
-
-.body {
-  display: grid;
-  align-content: start;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-}
-
-.bottom {
-  position: sticky;
-  bottom: 0;
-  z-index: 6;
-  margin-top: auto;
-  padding: var(--space-3) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
-  background: var(--color-background);
-}
-
-.error:empty {
-  display: none;
-}
-
-.error {
-  margin-block: var(--space-2);
-  color: var(--color-error);
-  font: var(--type-data);
-  font-weight: 700;
-}
-
-.picker {
-  display: flex;
-  flex: none;
-  height: clamp(180px, 34dvh, 340px);
-}
-
-.picker > * {
-  flex: 1;
-}
-
-.where {
+/* Whose animal it could be, when it starts from an announcement. */
+.about {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.where:has(.chosen:empty) {
-  display: none;
-}
-
-.change {
-  flex: none;
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  gap: 0.9rem;
+  width: fit-content;
+  margin: 0 var(--content-inline) 1.2rem;
+  padding: 0.7rem 1rem 0.7rem 0.7rem;
+  border-radius: var(--radius-card);
+  background: var(--color-soft);
   font: var(--type-data);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
-/* One row that scrolls sideways, so that "when" stays above the button. */
-.row > div {
-  flex-wrap: nowrap;
-  margin-inline: calc(var(--space-5) * -1);
-  padding: 3px var(--space-5);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.row label {
+.about > span:first-child:not(:last-child) {
   flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-control);
 }
 
-/* A mouse cannot drag a row with no scrollbar: there it takes a second line. */
-@media (hover: hover) and (pointer: fine) {
-  .row > div {
-    flex-wrap: wrap;
-  }
+.about > span:only-child {
+  padding-left: 0.4rem;
 }
 
-.chosen:empty {
-  display: none;
+.photo,
+.face {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
 }
 
-.chosen {
-  display: flex;
-  gap: var(--space-2);
-  font: var(--type-data);
-  font-weight: 700;
+.photo > button {
+  justify-self: start;
 }
 
-.chosen svg {
-  flex: none;
-  width: 22px;
-  height: 22px;
+.photo > button[role='switch'] {
+  max-width: 36rem;
+}
+
+.face h3 {
+  color: inherit;
+  font: var(--type-label);
+}
+
+.face h3:focus {
+  outline: 0;
 }
 
 .hint {
@@ -158,37 +88,54 @@
   font: var(--type-data);
 }
 
-.faceTitle {
-  margin-bottom: calc(var(--space-2) * -1);
-}
-
 .take {
   display: flex;
   align-items: center;
   gap: 14px;
   min-height: 92px;
   padding: 18px;
+  border: 2.5px dashed var(--color-border);
   border-radius: var(--radius-card);
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 2px var(--color-border);
+  background: light-dark(var(--color-tint), #2a1f1f);
   cursor: pointer;
   user-select: none;
-  transition: transform var(--duration-press) var(--ease-out);
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-press) ease;
+}
+
+.take[data-large] {
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 2.4rem 1rem;
+  text-align: center;
 }
 
 .take:active {
   transform: scale(var(--press-scale));
 }
 
-.take:focus-within {
+@media (hover: hover) and (pointer: fine) {
+  .take:hover {
+    background: var(--color-soft);
+  }
+}
+
+.take:has(:focus-visible) {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 
 .take svg {
   flex: none;
-  width: 34px;
-  height: 34px;
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.take[data-large] svg {
+  width: 2.6rem;
+  height: 2.6rem;
+  color: light-dark(currentcolor, var(--color-coral-ink));
 }
 
 .takeTitle,
@@ -215,31 +162,32 @@
   font: var(--type-data);
 }
 
+.traits,
+.essentials,
+.traitList {
+  display: grid;
+  gap: 1.7rem;
+  min-width: 0;
+}
+
 .more {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 56px;
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--color-soft);
-  font: var(--type-data);
-  font-weight: 700;
+  min-height: 54px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  font: var(--type-label);
   text-align: left;
 }
 
 .more svg {
   flex: none;
-  width: 22px;
-  height: 22px;
-}
-
-.traitList {
-  display: grid;
-  gap: var(--space-5);
-  padding-top: var(--space-4);
+  width: 1.4rem;
+  height: 1.4rem;
 }
 
 .without p {
@@ -274,7 +222,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding-top: var(--space-7);
+  padding-block: clamp(16px, 3vw, 48px) var(--space-section);
 }
 
 .reused {
@@ -282,108 +230,14 @@
   padding-inline: var(--space-5);
 }
 
-.candidates {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.candidates > h1,
-.candidates > p {
-  padding: 0 var(--space-5);
-}
-
-.candidates > h1 {
-  padding-top: var(--space-6);
-  margin-bottom: var(--space-2);
-}
-
-.candidates > p + p {
-  margin-top: var(--space-2);
-}
-
-.candidates ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
-  gap: var(--space-4) var(--space-3);
-  padding: var(--space-4) var(--space-4) 0;
-}
-
-.candidates li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.candidates li h2 {
-  margin-top: var(--space-2);
-  overflow-wrap: anywhere;
-}
-
-.candidates li > p {
-  color: var(--color-text-muted);
-}
-
-/* Whatever the length of each description, the answers line up. */
-.candidates li > :nth-last-child(2) {
-  margin-bottom: var(--space-2);
-}
-
-.candidates li > :last-child {
-  margin-top: auto;
-}
-
-.candidates li > button {
-  padding-inline: var(--space-2);
-}
-
-/* A very long name is already written above its button. */
-.pickLabel {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-/* With one candidate the photo must not push its button off the screen. */
-.candidates ul:has(> li:only-child) .facePhoto {
-  aspect-ratio: 4 / 3;
-}
-
-.candidates .bottom {
-  position: static;
-}
-
-.face {
-  display: block;
-  border-radius: var(--radius-photo);
-}
-
-.facePhoto {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  border-radius: var(--radius-photo);
-  background: var(--color-soft);
-}
-
-.facePhoto svg {
-  width: 56px;
-  height: 56px;
-}
-
-.candidates li > .picked {
-  color: var(--color-text);
-  font: var(--type-data);
-  font-weight: 700;
-}
-
 .thanks {
   display: grid;
+  justify-items: start;
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
   gap: var(--space-5);
-  padding: var(--space-5) var(--space-5) 0;
+  padding: clamp(16px, 3vw, 48px) var(--space-5) var(--space-section);
 }
 
 .thanksText {
@@ -391,36 +245,34 @@
   gap: var(--space-3);
 }
 
+.thanksText > p {
+  color: var(--color-text-muted);
+  font: var(--type-lead);
+}
+
 .chipTitle {
   font: var(--type-subsection);
 }
 
-.friends {
-  display: flex;
-  align-items: flex-end;
-  gap: 22px;
-  height: 92px;
-  overflow: hidden;
-  border-bottom: 3px solid var(--color-line);
+.friend {
+  height: 96px;
 }
 
 .thanksActions {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.plain {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  color: inherit;
-  font: var(--type-data);
-  text-underline-offset: 4px;
+  flex-wrap: wrap;
+  gap: 0.8rem;
 }
 
-.essentials {
-  display: grid;
-  gap: var(--space-5);
-  padding-bottom: var(--space-4);
+@media (max-width: 520px) {
+  .thanksActions {
+    display: grid;
+    justify-self: stretch;
+  }
+}
+
+/* What this browser cannot do, under the step it concerns. */
+.unsaved {
+  padding: var(--space-3) var(--space-5) 0;
+  font: var(--type-data);
 }

@@ -1,0 +1,95 @@
+.candidates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.6rem;
+  padding: clamp(24px, 4vw, 60px) var(--space-5) var(--space-section);
+}
+
+.head p {
+  max-width: 42rem;
+  margin-top: 0.7rem;
+  color: var(--color-text-muted);
+  font: var(--type-lead);
+}
+
+.candidates > button {
+  justify-self: start;
+}
+
+.candidates ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: 1.3rem;
+  max-width: 80rem;
+}
+
+.candidates li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: clamp(1.1rem, 2vw, 1.6rem);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.candidates li h2 {
+  margin-top: 0.9rem;
+  font-size: 1.4rem;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+.score {
+  font: var(--type-data);
+}
+
+/* Whatever the length of each description, the answers line up. */
+.candidates li > :nth-last-child(2) {
+  margin-bottom: 1rem;
+}
+
+.candidates li > :last-child {
+  margin-top: auto;
+}
+
+/* A very long name is already written above its button. */
+.pickLabel {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.face {
+  display: block;
+  border-radius: var(--radius-photo);
+}
+
+.facePhoto {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-photo);
+  background: var(--color-soft);
+}
+
+.facePhoto svg {
+  width: 56px;
+  height: 56px;
+}
+
+.candidates li > .picked {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-home-soft);
+  font: var(--type-data);
+  font-weight: 700;
+}

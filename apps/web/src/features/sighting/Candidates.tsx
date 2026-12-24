@@ -10,11 +10,12 @@ import { useEffect, useRef, useState } from 'react';
 import { linkSighting } from '../../api/sightings';
 import { Button } from '../../ui/Button';
 import { Photo } from '../../ui/Photo';
-import { useAnimalText } from '../animal/describe';
+import { useAnimalText, useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
-import styles from './Sighting.module.css';
+import styles from './Candidates.module.css';
+import { Problem } from './Problem';
 
 /** More than this and the look-alikes drown the likely ones. */
 const AT_FIRST = 3;
@@ -28,6 +29,7 @@ export function Candidates({ created, onDone }: Props) {
   const t = useTranslations('sighting');
   const routes = useRoutes();
   const animal = useAnimalText();
+  const when = useWhen();
   const errorText = useErrorText();
   const [picked, setPicked] = useState<string[]>([]);
   const [linking, setLinking] = useState<string>();
@@ -58,9 +60,11 @@ export function Candidates({ created, onDone }: Props) {
 
   return (
     <div className={styles.candidates}>
-      <h1>{t('candidates')}</h1>
-      {created.notLinkedReason && <p>{t(`notLinked.${created.notLinkedReason}`)}</p>}
-      <p>{t('candidatesLead')}</p>
+      <div className={styles.head}>
+        <h1>{t('candidates')}</h1>
+        {created.notLinkedReason && <p>{t(`notLinked.${created.notLinkedReason}`)}</p>}
+        <p>{t('candidatesLead')}</p>
+      </div>
       <ul>
         {shown.map(({ report, score }, index) => {
           const name = report.name ?? animal.titleOf(report);
@@ -79,8 +83,13 @@ export function Candidates({ created, onDone }: Props) {
               <h2 ref={index === AT_FIRST ? nextRef : undefined} tabIndex={-1}>
                 {name}
               </h2>
-              {score !== null && <p>{t('score', { score })}</p>}
               <p>{animal.summary(report)}</p>
+              <p className={styles.hint}>
+                {[report.areaLabel, when.short(report.lostAt, report.location)]
+                  .filter(Boolean)
+                  .join('. ')}
+              </p>
+              {score !== null && <p className={styles.score}>{t('score', { score })}</p>}
               {picked.includes(report.code) ? (
                 <p className={styles.picked} role="status">
                   {t('picked')}
@@ -99,15 +108,14 @@ export function Candidates({ created, onDone }: Props) {
         })}
       </ul>
       {shown.length < created.candidates.length && (
-        <Button variant="text" onClick={() => setAll(true)}>
+        <Button variant="text" inline onClick={() => setAll(true)}>
           {t('seeMore')}
         </Button>
       )}
-      <p role="alert" className={styles.error}>
-        {problem}
-      </p>
-      <div className={styles.bottom}>
+      <Problem>{problem}</Problem>
+      <div>
         <Button
+          inline
           variant={picked.length ? 'primary' : 'secondary'}
           onClick={() => onDone(picked.length > 0)}
         >

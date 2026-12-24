@@ -1,8 +1,14 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyDraft, loadDraft, saveDraft } from '../../drafts/sighting-draft';
-import { setOnline, withGeolocation, withPictures, withSlowPictures } from '../../testing/browser';
+import {
+  setOnline,
+  withGeolocation,
+  withPhoneScreen,
+  withPictures,
+  withSlowPictures,
+} from '../../testing/browser';
 import { dataOf, fakeApi } from '../../testing/fake-api';
 import { created, explanation, openReport, ownSighting } from '../../testing/fixtures';
 import { router, setQuery } from '../../testing/navigation';
@@ -34,14 +40,23 @@ afterEach(() => {
 const press = (name: RegExp | string) => userEvent.click(screen.getByRole('button', { name }));
 const heading = (name: RegExp | string) => screen.findByRole('heading', { name });
 
-/** The four questions of somebody who only saw it. */
+/** The two first answers: whether it is with them, and what it is. */
+const pick = async (species: 'Perro' | 'Gato') => {
+  await userEvent.click(screen.getByRole('radio', { name: species }));
+  await press('Seguir');
+};
+const saw = async (species: 'Perro' | 'Gato') => {
+  await press(/No, he visto un animal suelto/);
+  await pick(species);
+};
+
+/** The questions of somebody who only saw it. */
 async function toContact() {
-  await userEvent.click(screen.getByRole('radio', { name: 'Perro' }));
-  await press(/No, lo he visto suelto/);
-  await press('Aquí: usar mi ubicación');
+  await saw('Perro');
+  await press('Estoy aquí');
   await screen.findByText('Donde estás ahora');
   await press('Seguir');
-  await press('Seguir');
+  await press('Seguir sin foto');
 }
 
 describe('telling that an animal was seen', () => {
@@ -52,7 +67,7 @@ describe('telling that an animal was seen', () => {
     await toContact();
     await press('Enviar el aviso');
 
-    expect(await heading('Gracias')).toBeTruthy();
+    expect(await heading('Gracias por avisar')).toBeTruthy();
     expect(dataOf(api.of(SEND)[0]!)).toMatchObject({
       species: 'DOG',
       inCustody: false,
@@ -74,17 +89,93 @@ describe('telling that an animal was seen', () => {
   it('should ask which animal before moving on', async () => {
     renderWithTexts(<SightingFlow />);
 
-    await press(/No, lo he visto suelto/);
+    await press(/No, he visto un animal suelto/);
+    await press('Seguir');
 
-    expect(screen.getByText('Elige perro o gato para seguir.')).toBeTruthy();
-    await press('Volver');
-    expect(router.push).toHaveBeenCalledWith('/es');
+    expect(screen.getByText('Elige perro o gato.')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Perro' }));
+    await pick('Gato');
+    expect(await heading('¿Dónde y cuándo?')).toBeTruthy();
+  });
+
+  it.each([
+    ['found', 'He encontrado un animal', 'Solo lo he visto', 'He visto un animal'],
+    ['seen', 'He visto un animal', 'Lo he encontrado', 'He encontrado un animal'],
+  ])(
+    'should come with its answer given, and let it change: %s',
+    async (kind, title, other, then) => {
+      setQuery(`kind=${kind}`);
+      renderWithTexts(<SightingFlow />);
+
+      expect(await heading(title)).toBeTruthy();
+      // The answer leaves the address, or it would come back on every reload.
+      expect(router.replace).toHaveBeenCalledWith('/es/sighting', { scroll: false });
+      // On its own it is no draft: nothing has been told yet.
+      expect(loadDraft()).toBeNull();
+
+      await press(other);
+      expect(await heading(then)).toBeTruthy();
+      await pick('Perro');
+      expect(loadDraft()).toMatchObject({ inCustody: kind === 'seen', species: 'DOG', step: 2 });
+    },
+  );
+
+  it('should keep what was told when the other entry is pressed', async () => {
+    saveDraft({ ...emptyDraft(), step: 2, species: 'CAT', inCustody: false });
+    setQuery('kind=found');
+    renderWithTexts(<SightingFlow />);
+
+    expect(await heading('He encontrado un animal')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: '¿Dónde lo encontraste?' })).toBeTruthy();
+    expect(screen.getByText('Hemos recuperado lo que llevabas.')).toBeTruthy();
+  });
+
+  it('should show how it is looking, and keep out of it what is not public', async () => {
+    withPictures();
+    setQuery('kind=found');
+    fakeApi({
+      'GET /api/v1/geocoding/suggestions': {
+        data: [{ label: 'CALLE BETIS 7, Sevilla', areaLabel: 'Sevilla', lat: 37.38, lng: -5.99 }],
+      },
+    });
+    renderWithTexts(<SightingFlow />);
+    const preview = () => screen.getByRole('region', { name: 'Así va quedando' });
+    expect(within(preview()).getByText('Perro o gato')).toBeTruthy();
+
+    await pick('Perro');
+    expect(within(preview()).getByText('Perro encontrado')).toBeTruthy();
+    await userEvent.type(screen.getByLabelText('Buscar una dirección'), 'betis');
+    await userEvent.click(await screen.findByRole('button', { name: /CALLE BETIS 7/ }));
+    await press('Seguir');
+    await userEvent.upload(
+      screen.getByLabelText(/Hacer o elegir una foto/),
+      new File(['x'], 'dog.jpg', { type: 'image/jpeg' }),
+    );
+    await screen.findByRole('button', { name: 'Quitar la foto' });
+    await userEvent.type(screen.getByLabelText(/que ayude/), 'Es muy manso');
+    await userEvent.type(screen.getByLabelText(/Número de chip/), '941000000000471');
+    await press('Seguir');
+    await userEvent.click(screen.getByRole('radio', { name: 'En mi casa' }));
+    await userEvent.type(screen.getByLabelText('Teléfono'), '600123456');
+    await userEvent.type(screen.getByLabelText('Correo (opcional)'), 'ana@example.test');
+
+    expect(within(preview()).getByText('Es muy manso')).toBeTruthy();
+    expect(within(preview()).getByText('Sevilla')).toBeTruthy();
+    expect(preview().textContent).not.toMatch(/BETIS|600|ana@|941|En mi casa/);
+    for (const kept of [
+      /^El sitio exacto/,
+      /^Tu teléfono y tu correo/,
+      /^Dónde lo tienes/,
+      /chip/,
+    ]) {
+      expect(within(preview()).getByText(kept)).toBeTruthy();
+    }
   });
 
   it('should need a place, taken from the map only from close', async () => {
+    withPhoneScreen();
     renderWithTexts(<SightingFlow />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Gato' }));
-    await press(/No, lo he visto suelto/);
+    await saw('Gato');
 
     await press('Seguir');
     expect(screen.getByText(/Falta decir dónde/)).toBeTruthy();
@@ -103,17 +194,17 @@ describe('telling that an animal was seen', () => {
     await press('Cambiar');
     expect(screen.getByLabelText('Buscar una dirección')).toBeTruthy();
     await press('Seguir');
-    expect(await heading('¿Tienes una foto?')).toBeTruthy();
+    expect(await heading('Una foto y cómo es')).toBeTruthy();
     expect(loadDraft()?.location).toMatchObject({ source: 'ADDRESS', lat: 37.39 });
   });
 
-  it('should show the map once there is a place', async () => {
+  it('should show the map on a phone once there is a place', async () => {
+    withPhoneScreen();
     renderWithTexts(<SightingFlow />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Gato' }));
-    await press(/No, lo he visto suelto/);
+    await saw('Gato');
     expect(screen.queryByRole('group', { name: 'Mapa para marcar dónde lo viste' })).toBeNull();
 
-    await press('Aquí: usar mi ubicación');
+    await press('Estoy aquí');
 
     expect(
       await screen.findByRole('group', { name: 'Mapa para marcar dónde lo viste' }),
@@ -128,10 +219,11 @@ describe('telling that an animal was seen', () => {
       [SEND]: { data: created() },
     });
     renderWithTexts(<SightingFlow />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Perro' }));
-    await press(/No, lo he visto suelto/);
+    await saw('Perro');
     await userEvent.type(screen.getByLabelText('Buscar una dirección'), 'calle betis');
     await userEvent.click(await screen.findByRole('button', { name: /CALLE BETIS/ }));
+    // The suggestion is gone: the keyboard goes on from what took its place.
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cambiar' }));
 
     await userEvent.click(screen.getByRole('radio', { name: 'En otro momento' }));
     await press('Seguir');
@@ -143,10 +235,10 @@ describe('telling that an animal was seen', () => {
     fireEvent.change(field, { target: { value: '' } });
     fireEvent.change(field, { target: { value: '2026-12-20T10:00' } });
     await press('Seguir');
-    await press('Seguir');
+    await press('Seguir sin foto');
     await press('Enviar el aviso');
 
-    await heading('Gracias');
+    await heading('Gracias por avisar');
     expect(dataOf(api.of(SEND)[0]!)).toMatchObject({
       areaLabel: 'Sevilla',
       occurredAt: new Date('2026-12-20T10:00').toISOString(),
@@ -157,16 +249,15 @@ describe('telling that an animal was seen', () => {
     const finish = withSlowPictures();
     fakeApi({});
     renderWithTexts(<SightingFlow />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Perro' }));
-    await press(/No, lo he visto suelto/);
-    await press('Aquí: usar mi ubicación');
+    await saw('Perro');
+    await press('Estoy aquí');
     await press('Seguir');
     await userEvent.upload(
       screen.getByLabelText(/Hacer o elegir una foto/),
       new File(['x'], 'dog.jpg', { type: 'image/jpeg' }),
     );
 
-    await press('Seguir');
+    await press('Seguir sin foto');
     expect(screen.queryByRole('button', { name: 'Enviar el aviso' })).toBeNull();
 
     act(() => finish());
@@ -180,9 +271,9 @@ describe('telling that an animal was seen', () => {
     const api = fakeApi({ [SEND]: { data: held } });
     withPictures();
     renderWithTexts(<SightingFlow />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Perro' }));
-    await press(/Sí, está conmigo/);
-    await press('Aquí: usar mi ubicación');
+    await press(/Sí, he encontrado un animal/);
+    await pick('Perro');
+    await press('Estoy aquí');
     await press('Seguir');
     await userEvent.upload(
       screen.getByLabelText(/Hacer o elegir una foto/),
@@ -197,9 +288,9 @@ describe('telling that an animal was seen', () => {
     await press('Seguir');
     expect(screen.getByText(/tiene 15 cifras/)).toBeTruthy();
     await userEvent.clear(screen.getByLabelText(/Número de chip/));
-    await press('Añadir color, tamaño y señas');
     await press('Negro');
     await userEvent.click(screen.getByRole('radio', { name: 'Grande' }));
+    await press('Añadir pelo, sexo, collar y señas');
     await userEvent.click(screen.getByRole('radio', { name: 'Sí' }));
     await press('Cojea');
     await press('Seguir');
@@ -212,7 +303,7 @@ describe('telling that an animal was seen', () => {
     expect(screen.getByText(/así te preguntamos antes de dar tu teléfono/)).toBeTruthy();
     await press('Enviar el aviso');
 
-    await heading('Gracias');
+    await heading('Gracias por avisar');
     const call = api.of(SEND)[0]!;
     expect(dataOf(call)).toMatchObject({
       inCustody: true,
@@ -231,9 +322,8 @@ describe('telling that an animal was seen', () => {
   it('should let a photo be refused and removed', async () => {
     withPictures();
     renderWithTexts(<SightingFlow />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Perro' }));
-    await press(/No, lo he visto suelto/);
-    await press('Aquí: usar mi ubicación');
+    await saw('Perro');
+    await press('Estoy aquí');
     await press('Seguir');
     const input = screen.getByLabelText(/Hacer o elegir una foto/);
 
@@ -321,9 +411,9 @@ describe('telling that an animal was seen', () => {
     await press('Enviar el aviso');
     await heading('¿Es alguno de estos?');
 
-    await press('Ninguno me suena');
+    await press('Ninguno se parece');
 
-    expect(await heading('Gracias')).toBeTruthy();
+    expect(await heading('Gracias por avisar')).toBeTruthy();
     expect(screen.queryByText('La familia ya tiene tu aviso.')).toBeNull();
   });
 
@@ -335,19 +425,23 @@ describe('telling that an animal was seen', () => {
     });
     renderWithTexts(<SightingFlow />);
 
-    expect(await screen.findByText('Sobre Toby')).toBeTruthy();
+    expect(await screen.findByText(/^Vas a avisar a la familia de Toby/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Volver a su anuncio' }).getAttribute('href')).toBe(
+      '/es/H-7K2QX',
+    );
+    // What the page already says is not asked, but it can be put right.
+    await press(/No, he visto un animal suelto/);
+    expect(await heading('¿Dónde y cuándo?')).toBeTruthy();
+    await press(/^Qué animal es/);
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Perro' }).checked).toBe(true);
-    await press('Cambiar: Sobre Toby');
-    expect(router.push).toHaveBeenCalledWith('/es/H-7K2QX');
-    await press('Volver');
-    await press(/No, lo he visto suelto/);
-    await press('Aquí: usar mi ubicación');
+    await press('Seguir');
+    await press('Estoy aquí');
     await press('Seguir');
     // Nothing more is asked than of anybody else.
-    expect(
-      screen.getByRole('button', { name: /color, tamaño/ }).getAttribute('aria-expanded'),
-    ).toBe('false');
-    await press('Seguir');
+    expect(screen.getByRole('button', { name: /pelo, sexo/ }).getAttribute('aria-expanded')).toBe(
+      'false',
+    );
+    await press('Seguir sin foto');
     await press('Enviar el aviso');
 
     expect(await screen.findByText(/va por su cuenta/)).toBeTruthy();
@@ -361,7 +455,7 @@ describe('telling that an animal was seen', () => {
       act(() => void window.dispatchEvent(new PopStateEvent('popstate', { state })));
 
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
-    await press('Volver');
+    await press('Atrás');
     expect(back).toHaveBeenCalled();
     popped({ sightingStep: 2 });
     expect(await heading('¿Dónde y cuándo?')).toBeTruthy();
@@ -383,8 +477,8 @@ describe('telling that an animal was seen', () => {
 
     expect(screen.getByLabelText<HTMLInputElement>('Teléfono (opcional)').value).toBe('600000000');
     expect(screen.getByText('Hemos recuperado lo que llevabas.')).toBeTruthy();
-    await press('Volver');
-    expect(await heading('¿Tienes una foto?')).toBeTruthy();
+    await press('Atrás');
+    expect(await heading('Una foto y cómo es')).toBeTruthy();
     await press('Empezar de nuevo');
     expect(await heading('¿Lo tienes contigo?')).toBeTruthy();
     expect(loadDraft()).toBeNull();
@@ -395,7 +489,7 @@ describe('telling that an animal was seen', () => {
       throw new Error('denied');
     });
     renderWithTexts(<SightingFlow />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Perro' }));
+    await saw('Perro');
 
     expect(screen.getByText(/no guarda borradores/)).toBeTruthy();
   });
@@ -419,7 +513,7 @@ describe('a bad connection', () => {
     api.routes[SEND] = { data: created() };
     act(() => setOnline(true));
 
-    expect(await heading('Gracias')).toBeTruthy();
+    expect(await heading('Gracias por avisar')).toBeTruthy();
     expect(feedback.vibrate).toHaveBeenLastCalledWith('success');
     const keys = api.of(SEND).map((call) => call.headers.get('idempotency-key'));
     expect(new Set(keys)).toEqual(new Set([key]));
@@ -431,7 +525,7 @@ describe('a bad connection', () => {
     await toContact();
     await press('Enviar el aviso');
 
-    expect(await heading('Gracias')).toBeTruthy();
+    expect(await heading('Gracias por avisar')).toBeTruthy();
     expect(api.of(SEND)).toHaveLength(2);
     expect(captcha.take).toHaveBeenCalledTimes(2);
   });
@@ -458,7 +552,7 @@ describe('a bad connection', () => {
     await press('Revisar los datos');
     await press('Enviar el aviso');
 
-    expect(await heading('Gracias')).toBeTruthy();
+    expect(await heading('Gracias por avisar')).toBeTruthy();
     expect(api.of(SEND)).toHaveLength(1);
   });
 
@@ -468,9 +562,8 @@ describe('a bad connection', () => {
     });
     withPictures();
     renderWithTexts(<SightingFlow />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Perro' }));
-    await press(/No, lo he visto suelto/);
-    await press('Aquí: usar mi ubicación');
+    await saw('Perro');
+    await press('Estoy aquí');
     await press('Seguir');
     await userEvent.upload(
       screen.getByLabelText(/Hacer o elegir una foto/),
@@ -484,7 +577,7 @@ describe('a bad connection', () => {
     expect(screen.queryByRole('button', { name: /Reintentar|intentar/i })).toBeNull();
     await press('Enviar sin la foto');
 
-    await heading('Gracias');
+    await heading('Gracias por avisar');
     const [first, second] = api.of(SEND);
     expect((first!.body as FormData).get('photo')).toBeInstanceOf(Blob);
     expect((second!.body as FormData).get('photo')).toBeNull();

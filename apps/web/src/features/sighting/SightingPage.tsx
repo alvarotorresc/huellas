@@ -8,8 +8,8 @@ function Opening() {
   const t = useTranslations('sighting');
 
   return (
-    <FlowFrame title={t('flowTitle')} lead={t('flowLead')}>
-      <StepHead title={t('step1')} />
+    <FlowFrame title={t('flowTitle.any')} lead={t('flowLead.any')}>
+      <StepHead title={t('kind')} />
     </FlowFrame>
   );
 }

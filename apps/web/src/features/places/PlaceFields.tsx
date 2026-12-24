@@ -1,7 +1,7 @@
 'use client';
 
-// Where and when: the map under its circle, the three ways of saying the place
-// and a few words for the moment.
+// Where and when: the three ways of saying the place, the map under its circle and a
+// few words for the moment.
 import { MapPin, MapTrifold } from '@phosphor-icons/react/dist/ssr';
 import { distanceMeters } from '@huellas/shared';
 import type { LatLng } from '@huellas/shared';
@@ -16,14 +16,18 @@ import { ChipGroup } from '../../ui/ChipGroup';
 import { MapView } from '../../ui/map/MapView';
 import type { MapFocus } from '../../ui/map/MapView';
 import { TextField } from '../../ui/TextField';
-import styles from '../sighting/Sighting.module.css';
+import { WIDE_SCREEN, useMedia } from '../shell/useMedia';
+import { Problem } from '../sighting/Problem';
 import { LocationButton } from './LocationButton';
+import styles from './PlaceFields.module.css';
 import { PlaceSearch } from './PlaceSearch';
 
 /** Closer than this, a place pointed at on the map means a street and not a town. */
 export const MARKING_ZOOM = 12;
 /** A movement that small is a pinch or a tremor, not another place. */
 const SAME_PLACE_METERS = 40;
+/** With its zone whole, also on the map of a phone. */
+const PLACE_ZOOM = 13.4;
 const SPAIN = { lat: 40.1, lng: -3.6 };
 
 /** For `datetime-local`, which speaks the time of the device without a zone. */
@@ -57,12 +61,16 @@ interface Props {
   value: PlaceValue;
   onChange: (changes: PlaceValue) => void;
   choices: readonly TimeChoice[];
+  /** The question, where the title of the screen does not ask it. */
+  whereLabel?: string;
   mapLabel: string;
   whenLabel: string;
   /** Shorter words for some moments, where the usual ones do not fit a row. */
   choiceLabels?: Partial<Record<TimeChoice, string>>;
   /** Said about the zone, under the place. */
   note: string;
+  placeError?: string | false;
+  timeError?: string | false;
   children?: ReactNode;
 }
 
@@ -70,10 +78,13 @@ export function PlaceFields({
   value,
   onChange,
   choices,
+  whereLabel,
   mapLabel,
   whenLabel,
   choiceLabels,
   note,
+  placeError,
+  timeError,
   children,
 }: Props) {
   const t = useTranslations('sighting');
@@ -83,21 +94,29 @@ export function PlaceFields({
   /** Asked for, to mark a place by hand before there is one. */
   const [byHand, setByHand] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
+  const changeRef = useRef<HTMLButtonElement>(null);
   const { location, timeChoice, occurredAt } = value;
-  // A map of the whole country says nothing: none is drawn until there is a place.
-  const mapShown = Boolean(location) || byHand;
+  const wide = useMedia(WIDE_SCREEN);
+  // On a phone a map of the whole country only pushes the rest down: none is drawn
+  // until there is a place, or until it is asked for.
+  const mapShown = wide || Boolean(location) || byHand;
 
-  // It opens above the button that asked for it.
   useEffect(() => {
     if (byHand) mapRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [byHand]);
+  // What was pressed to choose the place is gone: on to what took its room.
+  const [picks, setPicks] = useState(0);
+  useEffect(() => {
+    if (picks > 0) changeRef.current?.focus({ preventScroll: true });
+  }, [picks]);
   // The latest moment the field offers: when the step was opened.
   const [latest] = useState(() => toLocalInput(new Date().toISOString()));
 
   const choose = (place: Place) => {
     setSearching(false);
+    setPicks((before) => before + 1);
     onChange({ location: place });
-    setFocus({ key: `${place.lat},${place.lng}`, center: place, zoom: 14 });
+    setFocus({ key: `${place.lat},${place.lng}`, center: place, zoom: PLACE_ZOOM });
   };
 
   const picked = (center: LatLng, { byPerson, zoom }: { byPerson: boolean; zoom: number }) => {
@@ -113,47 +132,50 @@ export function PlaceFields({
       occurredAt: choice === 'other' ? undefined : momentOf(choice),
     });
 
+  const here = (
+    <LocationButton
+      label={t('here')}
+      variant={location || wide ? 'secondary' : 'primary'}
+      onLocated={(point) => choose({ ...point, source: 'DEVICE' })}
+    />
+  );
+
   return (
-    <>
-      {mapShown && (
-        <div ref={mapRef} className={styles.picker}>
-          <MapView
-            label={mapLabel}
-            center={location ?? area ?? SPAIN}
-            zoom={location ? 14 : area ? 13 : 5}
-            focus={focus}
-            onPick={picked}
-          />
-        </div>
-      )}
-      <div className={styles.body}>
-        <div className={styles.where}>
-          <p className={styles.chosen} role="status">
+    <div className={styles.fields}>
+      <div className={styles.where} data-field>
+        {whereLabel && (
+          <div>
+            <h3>{whereLabel}</h3>
+            {searching && <p className={styles.hint}>{t('whereHint')}</p>}
+          </div>
+        )}
+        <div className={styles.chosen}>
+          <p role="status">
             {location && (
               <>
                 <MapPin weight="fill" aria-hidden="true" />
-                {location.label ?? t(location.source === 'DEVICE' ? 'placeHere' : 'placeMap')}
+                <span>
+                  {location.label ?? t(location.source === 'DEVICE' ? 'placeHere' : 'placeMap')}
+                </span>
               </>
             )}
           </p>
           {location && !searching && (
-            <button type="button" className={styles.change} onClick={() => setSearching(true)}>
+            <button ref={changeRef} type="button" onClick={() => setSearching(true)}>
               {t('change')}
             </button>
           )}
         </div>
         {searching && (
-          <>
-            <LocationButton
-              label={t('here')}
-              variant={location ? 'secondary' : 'primary'}
-              onLocated={(point) => choose({ ...point, source: 'DEVICE' })}
-            />
+          <div className={styles.ways}>
+            {!wide && here}
             <PlaceSearch
+              className={styles.search}
               onPick={({ lat, lng, label, areaLabel }) =>
                 choose({ lat, lng, label, areaLabel, source: 'ADDRESS' })
               }
             />
+            {wide && here}
             {!mapShown && (
               <Button
                 variant="text"
@@ -163,13 +185,27 @@ export function PlaceFields({
                 {t('byHand')}
               </Button>
             )}
-          </>
+          </div>
+        )}
+        <Problem>{placeError}</Problem>
+        {mapShown && (
+          <div ref={mapRef} className={styles.picker}>
+            <MapView
+              label={mapLabel}
+              center={location ?? area ?? SPAIN}
+              zoom={location ? PLACE_ZOOM : area ? 13 : 5}
+              focus={focus}
+              onPick={picked}
+            />
+          </div>
         )}
         {/* One instruction about the map, the one that fits what there is. */}
-        {mapShown && <p className={styles.hint}>{t(location ? 'adjustMap' : 'moveMap')}</p>}
-        <p className={styles.hint}>{note}</p>
+        <p className={styles.hint}>
+          {mapShown && t(location ? 'adjustMap' : 'moveMap')} {note}
+        </p>
+      </div>
+      <div data-field>
         <ChipGroup
-          className={styles.row}
           label={whenLabel}
           showLabel
           value={timeChoice}
@@ -181,6 +217,7 @@ export function PlaceFields({
         />
         {timeChoice === 'other' && (
           <TextField
+            className={styles.moment}
             type="datetime-local"
             label={t('dateTime')}
             value={occurredAt ? toLocalInput(occurredAt) : ''}
@@ -193,8 +230,9 @@ export function PlaceFields({
             }}
           />
         )}
-        {children}
+        <Problem>{timeError}</Problem>
       </div>
-    </>
+      {children}
+    </div>
   );
 }

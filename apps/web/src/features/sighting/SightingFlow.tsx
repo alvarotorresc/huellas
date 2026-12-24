@@ -1,27 +1,30 @@
 'use client';
 
-// Telling that an animal was seen, without an account, in four short steps.
+// Telling that an animal was seen or found, without an account, in four short steps.
 import { appConfig, parseCode, formatCode } from '@huellas/shared';
 import type { CreatedSighting } from '@huellas/shared';
-import { Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { captchaSource } from '../../api/captcha';
 import { lostReport } from '../../api/public';
 import { clearDraft } from '../../drafts/sighting-draft';
-import { AnswerChip } from '../../ui/Block';
 import { Photo } from '../../ui/Photo';
+import { useAnimalText, useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
 import { FlowFrame, FlowHelp } from '../shell/FlowFrame';
 import { useRoutes } from '../shell/routes';
 import { Candidates } from './Candidates';
-import { SendFailure } from './SendFailure';
+import { Kind } from './Kind';
 import { rememberOwnSighting } from './own';
+import { Preview } from './Preview';
+import { Recovered } from './Recovered';
+import { SendFailure } from './SendFailure';
 import { keepSession } from './session';
 import styles from './Sighting.module.css';
+import { StepAnimal } from './StepAnimal';
 import { StepContact } from './StepContact';
-import { StepCustody } from './StepCustody';
 import { StepPhoto } from './StepPhoto';
 import { StepPlace } from './StepPlace';
 import { Thanks } from './Thanks';
@@ -38,17 +41,41 @@ function reportFrom(value: string | null): string | undefined {
   return code ? formatCode(code, appConfig.codePrefix) : undefined;
 }
 
+/** "I have found" and "I have seen" come in with the first question answered. */
+const KINDS: Record<string, boolean> = { found: true, seen: false };
+
 interface About {
   name: string;
   photo?: ReturnType<typeof photoSource>;
 }
 
+/** Pressed again on the menu with the form already open, an entry starts it over. */
 export function SightingFlow() {
+  const kind = KINDS[useSearchParams().get('kind') ?? ''];
+  const [last, setLast] = useState(kind);
+  const [entry, setEntry] = useState({ kind, visit: 0 });
+  if (kind !== last) {
+    setLast(kind);
+    if (kind !== undefined) setEntry({ kind, visit: entry.visit + 1 });
+  }
+
+  return <Flow key={entry.visit} kind={entry.kind} />;
+}
+
+function Flow({ kind }: { kind?: boolean }) {
   const t = useTranslations('sighting');
+  const flow = useTranslations('flow');
+  const text = useAnimalText();
+  const when = useWhen();
   const routes = useRoutes();
   const router = useRouter();
-  const from = reportFrom(useSearchParams().get('report'));
-  const { draft, draftRef, update, reset, restored, kept } = useDraft(from);
+  const params = useSearchParams();
+  const from = reportFrom(params.get('report'));
+  const answered = params.has('kind');
+  const { draft, draftRef, update, preset, reset, restored, kept } = useDraft(from, kind);
+  /** Asked on its own, before the steps that are counted. */
+  const [askingKind, setAskingKind] = useState(draft.inCustody === undefined);
+  const askedFirstRef = useRef(askingKind);
   const [recovered, setRecovered] = useState(restored);
   const [result, setResult] = useState<Result | null>(null);
   const [about, setAbout] = useState<About>();
@@ -85,6 +112,13 @@ export function SightingFlow() {
     return () => controller.abort();
   }, [report, draftRef, update]);
 
+  // Once read, the answer leaves the address: from here on, what counts is what is
+  // changed here, also after reloading.
+  const plain = from ? routes.seenReport(from) : routes.sighting;
+  useEffect(() => {
+    if (answered) router.replace(plain, { scroll: false });
+  }, [answered, plain, router]);
+
   // The invisible check starts before it is needed, so that sending does not wait.
   useEffect(() => {
     if (draft.step >= 3 && !result) captcha.prepare();
@@ -95,6 +129,7 @@ export function SightingFlow() {
     const moved = (event: PopStateEvent) => {
       const state = event.state as { sightingStep?: number } | null;
       clear();
+      setAskingKind(!state?.sightingStep && askedFirstRef.current);
       update({ step: state?.sightingStep ?? 1 });
     };
     window.addEventListener('popstate', moved);
@@ -108,7 +143,9 @@ export function SightingFlow() {
       : 'thanks'
     : error
       ? 'failed'
-      : draft.step;
+      : askingKind
+        ? 'kind'
+        : draft.step;
   const shownRef = useRef(screen);
   useEffect(() => {
     if (shownRef.current === screen) return;
@@ -127,10 +164,16 @@ export function SightingFlow() {
     update({ step });
   };
 
+  const chooseKind = (inCustody: boolean) => {
+    setAskingKind(false);
+    preset({ inCustody });
+    // From a page the kind of animal is known: there is nothing to ask on the first step.
+    go(report && draft.species ? 2 : 1);
+  };
+
   const back = () => {
     const state = window.history.state as { sightingStep?: number } | null;
-    if (draft.step === 1) router.push(report ? routes.report(report) : routes.home);
-    else if (state?.sightingStep === draft.step) window.history.back();
+    if (state?.sightingStep === draft.step) window.history.back();
     else update({ step: draft.step - 1 });
   };
 
@@ -138,28 +181,29 @@ export function SightingFlow() {
     clear();
     setResult(null);
     setRecovered(false);
+    setAskingKind(true);
+    askedFirstRef.current = true;
     reset(from);
   };
 
   const step = { draft, update, onBack: back };
+  const inCustody = draft.inCustody ?? false;
+  const entry = inCustody ? 'found' : 'seen';
+  /** What the web would say of it, with what there is. */
+  const shown = { ...draft, species: draft.species ?? 'DOG' };
   const notice = (
-    <div className={styles.notices}>
-      {about && (
-        <AnswerChip
-          media={about.photo ? <Photo {...about.photo} alt="" /> : <Dog weight="fill" />}
-          label={t('about', { name: about.name })}
-          onClick={() => report && router.push(routes.report(report))}
-        />
-      )}
-      {recovered && (
-        <p className={styles.recovered} role="status">
-          {t('recovered')}
-          <button type="button" onClick={restart}>
-            {t('restart')}
-          </button>
+    <>
+      {about && report && (
+        <p className={styles.about}>
+          {about.photo && <Photo {...about.photo} alt="" />}
+          <span>
+            {t('about', { name: about.name })}{' '}
+            <Link href={routes.report(report)}>{t('aboutBack')}</Link>
+          </span>
         </p>
       )}
-    </div>
+      {recovered && <Recovered onRestart={restart} />}
+    </>
   );
 
   let content;
@@ -196,32 +240,79 @@ export function SightingFlow() {
         }}
       />
     );
+  } else if (askingKind) {
+    content = <Kind notice={notice} onChoose={chooseKind} />;
   } else {
     content = (
       <>
         {draft.step > 1 && recovered && notice}
-        {draft.step === 1 && <StepCustody {...step} notice={notice} onNext={() => go(2)} />}
+        {draft.step === 1 && (
+          <StepAnimal
+            notice={notice}
+            species={draft.species}
+            inCustody={inCustody}
+            onSpecies={(species) => update({ species })}
+            onKind={(next) => preset({ inCustody: next })}
+            onNext={() => go(2)}
+          />
+        )}
         {draft.step === 2 && <StepPlace {...step} onNext={() => go(3)} />}
         {draft.step === 3 && <StepPhoto {...step} onNext={() => go(4)} />}
         {draft.step === 4 && <StepContact {...step} sending={sending} onSend={() => void send()} />}
-        {kept === 'nothing' && <p className={styles.recovered}>{t('notSaved')}</p>}
+        {kept === 'nothing' && <p className={styles.unsaved}>{t('notSaved')}</p>}
       </>
     );
   }
 
+  const asking = !result && !error && !askingKind;
   return (
     <FlowFrame
       ref={frameRef}
-      title={result || error ? undefined : t('flowTitle')}
-      lead={t('flowLead')}
-      steps={{ names: STEPS.map((id) => t(`steps.${id}`)), current: draft.step, onStep: go }}
+      wide={askingKind || result !== null}
+      tabs={askingKind || result !== null}
+      current="sighting"
+      title={asking ? t(`flowTitle.${entry}`) : undefined}
+      lead={t(`flowLead.${entry}`)}
+      steps={{
+        names: STEPS.map((id) => t(`steps.${id}`)),
+        current: draft.step,
+        onStep: sending ? undefined : go,
+      }}
       aside={
-        <FlowHelp
-          title={t('helpTitle')}
-          more={{ label: t('helpMore'), href: routes.guide('found') }}
-        >
-          {t('helpBody')}
-        </FlowHelp>
+        <>
+          <Preview
+            status={inCustody ? 'inCustody' : 'seen'}
+            sex={draft.sex}
+            photo={draft.photo && { ...draft.photo, src: draft.photo.dataUrl }}
+            missingName={flow('missing.species')}
+            {...(draft.species && {
+              name: text.titleOf(shown, inCustody ? 'IN_CUSTODY' : 'SEEN'),
+              description: text.summary(shown),
+            })}
+            details={text.details(shown)}
+            note={draft.comment.trim()}
+            place={draft.location && (draft.location.areaLabel ?? flow('zone'))}
+            time={
+              draft.occurredAt
+                ? when.short(draft.occurredAt, draft.location)
+                : draft.step > 1 && draft.timeChoice !== 'other'
+                  ? t(`time.${draft.timeChoice}`)
+                  : undefined
+            }
+            hidden={[
+              flow('hiddenPlace'),
+              t('hiddenContact'),
+              ...(inCustody ? [t('hiddenCurrent')] : []),
+              ...(draft.chipNumber.trim() ? [flow('hiddenChip')] : []),
+            ]}
+          />
+          <FlowHelp
+            title={t(`help.${STEPS[draft.step - 1]!}.title`)}
+            more={{ label: t('helpMore'), href: routes.guide('found') }}
+          >
+            {t(`help.${STEPS[draft.step - 1]!}.body`)}
+          </FlowHelp>
+        </>
       }
     >
       {content}

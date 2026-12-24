@@ -1,0 +1,113 @@
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.7rem;
+  padding: var(--space-4) var(--space-5);
+}
+
+.where {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.where h3 {
+  color: inherit;
+  font: var(--type-label);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+/* What was chosen stands where the field was, and looks as if it were written in it. */
+.chosen:has(p:empty) {
+  display: none;
+}
+
+.chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 54px;
+  padding: 0 0.95rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-field);
+}
+
+.chosen p {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-block: 0.6rem;
+  font: var(--type-data);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.chosen svg {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.chosen button {
+  flex: none;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: var(--type-data);
+  text-decoration: underline;
+  text-decoration-color: var(--color-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.ways {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.picker {
+  display: flex;
+  height: clamp(220px, 34dvh, 420px);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.picker > * {
+  flex: 1;
+}
+
+.moment {
+  max-width: 22rem;
+  margin-top: 1rem;
+}
+
+/* The field and the button side by side: the question over them already names it. */
+@media (min-width: 900px) {
+  .ways {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.5rem;
+  }
+
+  .where:has(h3) .search label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Level with the field, under its label. */
+  .where:not(:has(h3)) .ways > :last-child {
+    margin-top: calc(1.125rem * 1.3 + 0.4rem);
+  }
+}
