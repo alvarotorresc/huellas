@@ -14,13 +14,16 @@ interface Props {
   sending: boolean;
   onRetry: () => void;
   onReview: (step: number) => void;
+  /** For when the account has no room for another picture: the rest still goes. */
+  onSendWithoutPhoto: () => void;
   /** The same answers, sent as another sighting. */
   onSendAnother: () => void;
   onDiscard: () => void;
 }
 
 export function SendFailure(props: Props) {
-  const { error, sending, onRetry, onReview, onSendAnother, onDiscard } = props;
+  const { error, sending, onRetry, onReview, onSendWithoutPhoto, onSendAnother } = props;
+  const { onDiscard } = props;
   const t = useTranslations('sighting');
   const errorText = useErrorText();
 
@@ -40,6 +43,7 @@ export function SendFailure(props: Props) {
   }
 
   const outside = error.code === 'OUTSIDE_ACTIVE_COUNTRY';
+  const noRoom = error.code === 'PHOTO_LIMIT_REACHED';
   // Without a connection it goes on its own when the signal returns, and says so.
   const body = error.offline
     ? t('offline')
@@ -50,8 +54,8 @@ export function SendFailure(props: Props) {
       <ErrorState
         title={t('failTitle')}
         body={body}
-        retryLabel={t('retry')}
-        onRetry={onRetry}
+        retryLabel={t(noRoom ? 'sendWithoutPhoto' : 'retry')}
+        onRetry={noRoom ? onSendWithoutPhoto : onRetry}
         retrying={sending}
         retryingLabel={t('sending')}
       >

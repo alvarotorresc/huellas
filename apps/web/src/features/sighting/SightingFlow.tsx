@@ -180,6 +180,10 @@ export function SightingFlow() {
           clear();
           go(to);
         }}
+        onSendWithoutPhoto={() => {
+          update({ photo: undefined });
+          void send();
+        }}
         onSendAnother={() => {
           update({ key: undefined });
           void send();

@@ -420,6 +420,34 @@ describe('a bad connection', () => {
     expect(api.of(SEND)).toHaveLength(1);
   });
 
+  it('should send without the photo when the account has no room for more', async () => {
+    const api = fakeApi({
+      [SEND]: [{ error: 'PHOTO_LIMIT_REACHED', status: 409 }, { data: created() }],
+    });
+    withPictures();
+    renderWithTexts(<SightingFlow />);
+    await userEvent.click(screen.getByRole('radio', { name: 'Perro' }));
+    await press(/No, lo he visto suelto/);
+    await press('Aquí: usar mi ubicación');
+    await press('Seguir');
+    await userEvent.upload(
+      screen.getByLabelText(/Hacer o elegir una foto/),
+      new File(['x'], 'dog.jpg', { type: 'image/jpeg' }),
+    );
+    await screen.findByRole('button', { name: 'Quitar la foto' });
+    await press('Seguir');
+    await press('Enviar el aviso');
+
+    expect(await screen.findByText(/todas las fotos que se pueden/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Reintentar|intentar/i })).toBeNull();
+    await press('Enviar sin la foto');
+
+    await heading('Gracias');
+    const [first, second] = api.of(SEND);
+    expect((first!.body as FormData).get('photo')).toBeInstanceOf(Blob);
+    expect((second!.body as FormData).get('photo')).toBeNull();
+  });
+
   it.each([
     ['Enviar como otro aviso', 2],
     ['No hace falta', 1],
