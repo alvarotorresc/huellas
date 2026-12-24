@@ -1,12 +1,13 @@
+import { deletionPreviewSchema } from '@huellas/shared';
+import type { DeletionPreview } from '@huellas/shared';
 import { Body, Controller, Delete, Get, HttpCode, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { RequireReauth, RequireSecondFactorFromAdmin, SessionService } from '../auth/index.js';
 import type { SessionContext } from '../auth/index.js';
 import { CurrentUser, SignedIn } from '../common/session.js';
-import { ZodPipe } from '../common/validation.js';
+import { Respond, ZodPipe } from '../common/validation.js';
 import { AccountService } from './account.service.js';
-import type { DeletionPreview } from './account.service.js';
 
 const deletion = z.strictObject({ confirmFreeze: z.boolean().default(false) }).prefault({});
 
@@ -19,6 +20,7 @@ export class AccountController {
 
   @Get('deletion-preview')
   @SignedIn()
+  @Respond(deletionPreviewSchema)
   preview(@CurrentUser() { userId }: SessionContext): Promise<DeletionPreview> {
     return this.account.preview(userId);
   }

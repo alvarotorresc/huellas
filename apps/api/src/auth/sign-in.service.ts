@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DEFAULT_LOCALE } from '@huellas/shared';
+import type { SignIn } from '@huellas/shared';
 import type { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { AppError } from '../common/app-error.js';
@@ -8,7 +9,6 @@ import type { DevicePlatform } from '../generated/prisma/client.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { KnownDevices } from './known-device.service.js';
 import { MeView } from './me-view.js';
-import type { Me } from './me-view.js';
 import type { GoogleIdentity } from './google.service.js';
 import { SessionService } from './session.service.js';
 
@@ -19,15 +19,6 @@ export interface Device {
   platform: DevicePlatform;
   deviceLabel?: string;
   timeZone: string;
-}
-
-export interface SignIn {
-  me: Me;
-  /** Only for Android: the web receives a cookie that its scripts cannot read. */
-  token?: string;
-  /** Only for Android too: kept after signing out, and sent as `X-Known-Device`. */
-  deviceKey?: string;
-  isNewAccount: boolean;
 }
 
 /** What happens once somebody has proved that an email is theirs. */

@@ -10,12 +10,21 @@ import type {
   Verification,
 } from '@huellas/shared';
 import { openReport, photo, publicSighting } from './fixtures';
+import { me as account } from './fixtures';
 
 export const shelterId = '01890000-0000-7000-8000-000000000081';
 export const me = {
+  ...account,
   id: '01890000-0000-7000-8000-000000000003',
   email: 'prote@example.test',
-  shelters: [{ id: shelterId, name: 'Protectora de muestra' }],
+  shelters: [
+    {
+      id: shelterId,
+      name: 'Protectora de muestra',
+      status: 'ACTIVE' as const,
+      verification: 'APPROVED' as const,
+    },
+  ],
 };
 
 export const shelter: Shelter = {

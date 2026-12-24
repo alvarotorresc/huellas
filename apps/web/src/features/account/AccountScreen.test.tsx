@@ -12,14 +12,19 @@ vi.mock('next/navigation', () => import('../../testing/navigation'));
 
 const SESSIONS = 'GET /api/v1/me/sessions';
 const here = {
-  id: 's1',
+  id: '01890000-0000-7000-8000-0000000000e1',
   platform: 'WEB',
   deviceLabel: null,
   originLabel: 'Chrome · Linux',
   lastUsedAt: '2026-12-22T10:00:00.000Z',
   current: true,
 };
-const there = { ...here, id: 's2', originLabel: 'Firefox · Windows', current: false };
+const there = {
+  ...here,
+  id: '01890000-0000-7000-8000-0000000000e2',
+  originLabel: 'Firefox · Windows',
+  current: false,
+};
 
 const routes = (extra: Parameters<typeof fakeApi>[0] = {}) => ({
   'GET /api/v1/me': { data: me },
@@ -59,7 +64,7 @@ describe('the account', () => {
   it('should close another session, or all the others', async () => {
     const api = fakeApi(
       routes({
-        'DELETE /api/v1/me/sessions/s2': { status: 204 },
+        'DELETE /api/v1/me/sessions/01890000-0000-7000-8000-0000000000e2': { status: 204 },
         'DELETE /api/v1/me/sessions': { status: 204 },
         [SESSIONS]: [{ data: [here, there] }, { data: [here, there] }, { data: [here] }],
       }),
@@ -68,7 +73,11 @@ describe('the account', () => {
 
     expect(await screen.findByText('Firefox · Windows')).toBeTruthy();
     await press('Cerrar');
-    await waitFor(() => expect(api.of('DELETE /api/v1/me/sessions/s2')).toHaveLength(1));
+    await waitFor(() =>
+      expect(
+        api.of('DELETE /api/v1/me/sessions/01890000-0000-7000-8000-0000000000e2'),
+      ).toHaveLength(1),
+    );
     await press('Cerrar las demás');
 
     await waitFor(() => expect(screen.queryByText('Firefox · Windows')).toBeNull());

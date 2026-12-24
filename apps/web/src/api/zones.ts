@@ -1,6 +1,6 @@
 // Alert zones, the hours of silence and what has come into the zones. All of it is
 // only ever answered to its owner.
-import { alertZoneSchema, zoneAlertSchema } from '@huellas/shared';
+import { alertZoneSchema, meSchema, zoneAlertSchema } from '@huellas/shared';
 import type { CreateAlertZone, UpdateAlertZone, UpdateMe } from '@huellas/shared';
 import { z } from 'zod';
 import { request } from './client';
@@ -31,9 +31,7 @@ export async function deleteAlertZone(id: string) {
   await request(zonePath(id), { method: 'DELETE', schema: z.unknown() });
 }
 
-const settingsSchema = z.object({
-  quietHours: z.object({ startMinute: z.number(), endMinute: z.number() }).nullable(),
-});
+const settingsSchema = meSchema.pick({ quietHours: true });
 export type QuietHours = z.infer<typeof settingsSchema>['quietHours'];
 
 export const quietHours = (signal?: AbortSignal) =>

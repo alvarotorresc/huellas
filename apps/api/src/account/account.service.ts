@@ -1,3 +1,4 @@
+import type { DeletionPreview } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import { PinoLogger } from 'nestjs-pino';
@@ -9,15 +10,6 @@ import { ErasureStepProvider } from '../common/ports/erasure-step.port.js';
 import type { ErasureStep } from '../common/ports/erasure-step.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
-
-export interface DeletionPreview {
-  reports: number;
-  sightings: number;
-  animals: number;
-  zones: number;
-  /** Shelters that would be left with nobody to run them, and be frozen. */
-  sheltersLosingLastMember: { id: string; name: string }[];
-}
 
 @Injectable()
 export class AccountService {

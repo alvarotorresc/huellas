@@ -3,7 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeStored } from '../../api/storage';
 import { fakeApi } from '../../testing/fake-api';
-import { ownerMatch, ownerReport, publicSighting, reportId } from '../../testing/fixtures';
+import {
+  ownerMatch,
+  ownerReport,
+  publicSighting,
+  reportId,
+  me as account,
+} from '../../testing/fixtures';
 import { router } from '../../testing/navigation';
 import { renderWithTexts } from '../../testing/render';
 import { LinkToReport } from './LinkToReport';
@@ -13,7 +19,7 @@ vi.mock('next/navigation', () => import('../../testing/navigation'));
 const REPORTS = 'GET /api/v1/lost-reports';
 const PROPOSE = `POST /api/v1/lost-reports/${reportId}/matches`;
 const ME = 'GET /api/v1/me';
-const me = { data: { id: '1', email: 'marta@example.test' } };
+const me = { data: account };
 const press = async (name: string) => userEvent.click(await screen.findByRole('button', { name }));
 
 beforeEach(() => writeStored('session', JSON.stringify({ email: 'marta@example.test' })));

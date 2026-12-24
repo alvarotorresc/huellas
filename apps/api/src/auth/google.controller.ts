@@ -1,5 +1,10 @@
-import { googleStartSchema, googleTokenSchema } from '@huellas/shared';
-import type { GoogleStart, GoogleToken } from '@huellas/shared';
+import {
+  googleNonceSchema,
+  googleStartSchema,
+  googleTokenSchema,
+  signInSchema,
+} from '@huellas/shared';
+import type { GoogleNonce, GoogleStart, GoogleToken, SignIn } from '@huellas/shared';
 import {
   Body,
   Controller,
@@ -16,13 +21,12 @@ import type { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { z } from 'zod';
 import { AppError } from '../common/app-error.js';
-import { parseInput, ZodPipe } from '../common/validation.js';
+import { parseInput, Respond, ZodPipe } from '../common/validation.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { AUTH_CONFIG } from './config.js';
 import type { AuthConfig } from './config.js';
 import { GoogleService } from './google.service.js';
 import { SignInService } from './sign-in.service.js';
-import type { SignIn } from './sign-in.service.js';
 
 /** What Google sends back, which may carry more than what is read here. */
 const googleCallback = z.object({
@@ -103,8 +107,9 @@ export class GoogleController {
   /** The app: a number to use once, which the token it gets from Google carries. */
   @Post('nonce')
   @HttpCode(200)
+  @Respond(googleNonceSchema)
   @Header('Cache-Control', 'no-store')
-  async nonce(@Req() request: Request): Promise<{ nonce: string }> {
+  async nonce(@Req() request: Request): Promise<GoogleNonce> {
     this.google.assertConfigured();
     await this.limiter.enforce(
       request,
@@ -115,6 +120,7 @@ export class GoogleController {
 
   @Post('token')
   @HttpCode(200)
+  @Respond(signInSchema)
   async token(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,

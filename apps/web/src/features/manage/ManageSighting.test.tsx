@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeStored } from '../../api/storage';
 import { withPictures } from '../../testing/browser';
 import { fakeApi } from '../../testing/fake-api';
-import { ownSighting, sightingId } from '../../testing/fixtures';
+import { ownSighting, sightingId, me as account } from '../../testing/fixtures';
 import { router } from '../../testing/navigation';
 import { renderWithTexts } from '../../testing/render';
 import { keepPending, loadPending } from '../account/pending';
@@ -295,7 +295,7 @@ describe('one’s own sighting', () => {
   const EXCHANGE_LINK = 'POST /api/v1/auth/link/exchange';
   const signedInAs = (email: string) => ({
     [VIEW]: { data: { email } },
-    [EXCHANGE_LINK]: { data: { me: { id: '1', email }, isNewAccount: false } },
+    [EXCHANGE_LINK]: { data: { me: { ...account, email }, isNewAccount: false } },
   });
 
   it('should sign in with the link of the email and go back where it was asked', async () => {

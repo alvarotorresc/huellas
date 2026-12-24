@@ -199,7 +199,10 @@ describe('a loss told from a profile', () => {
 
 describe('a loss told from scratch', () => {
   const sign = {
-    'POST /api/v1/auth/code': { status: 202, data: { requestId: 'r1' } },
+    'POST /api/v1/auth/code': {
+      status: 202,
+      data: { requestId: '01890000-0000-7000-8000-0000000000d1' },
+    },
     'POST /api/v1/auth/code/verify': { data: { me, isNewAccount: true } },
   };
 

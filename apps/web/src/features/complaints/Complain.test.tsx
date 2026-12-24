@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { writeStored } from '../../api/storage';
 import { fakeApi } from '../../testing/fake-api';
-import { sightingId } from '../../testing/fixtures';
+import { sightingId, me } from '../../testing/fixtures';
 import { renderWithTexts } from '../../testing/render';
 import { Complain } from './Complain';
 
@@ -43,7 +43,7 @@ describe('reporting something', () => {
     writeStored('session', JSON.stringify({ email: 'marta@example.test' }));
     const api = fakeApi({
       [SEND]: [{ error: 'CAPTCHA_REQUIRED' }, { status: 202, data: {} }],
-      'GET /api/v1/me': { data: { id: '1', email: 'marta@example.test' } },
+      'GET /api/v1/me': { data: me },
     });
     renderWithTexts(<Complain target={{ sightingId }} />);
 
