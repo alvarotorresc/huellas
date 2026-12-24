@@ -110,7 +110,9 @@ export function MineScreen() {
   if (!report) {
     return frame(
       <>
-        <PageHead title={t('noneTitle')}>{t('noneLead')}</PageHead>
+        <PageHead title={t('title')}>
+          <strong>{t('noneTitle')}</strong> {t('noneLead')}
+        </PageHead>
         <div className={styles.none}>
           <ButtonLink inline href={routes.lost}>
             {t('lost')}

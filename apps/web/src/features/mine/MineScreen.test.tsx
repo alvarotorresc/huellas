@@ -78,7 +78,8 @@ describe('the report of the missing animal', () => {
     fakeApi(routes({ [REPORTS]: { data: [] } }));
     renderWithTexts(<MineScreen />);
 
-    expect(await heading('No tienes ningún anuncio abierto')).toBeTruthy();
+    expect(await screen.findByText('No tienes ningún anuncio abierto.')).toBeTruthy();
+    expect(await heading('Mi anuncio')).toBeTruthy();
   });
 
   it('should list the sightings with what is left to look at', async () => {

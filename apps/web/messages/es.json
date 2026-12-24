@@ -556,8 +556,7 @@
       "in_custody": "Alguien lo tiene y busca a su familia.",
       "seen": "Alguien lo ha visto suelto por la calle."
     },
-    "approximate": "El sitio es siempre aproximado.",
-    "emptyTitle": "Aquí no hay ninguno ahora"
+    "approximate": "El sitio es siempre aproximado."
   },
   "sightingView": {
     "seen": "Visto el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
@@ -1219,7 +1218,7 @@
     "loading": "Un momento…",
     "failed": "No hemos podido cargar tu anuncio",
     "retry": "Volver a intentarlo",
-    "noneTitle": "No tienes ningún anuncio abierto",
+    "noneTitle": "No tienes ningún anuncio abierto.",
     "noneLead": "Si se ha perdido tu animal, publícalo desde aquí.",
     "lost": "He perdido a mi animal",
     "animals": "Mis animales",
