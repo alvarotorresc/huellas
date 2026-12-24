@@ -181,6 +181,7 @@
     "foundDetail": "Sin cuenta. Medio minuto.",
     "seeMap": "Ver el mapa",
     "nearTitle": "Cerca de ti",
+    "nearMap": "Mapa de lo que hay cerca",
     "nearPlace": "Cerca de {place}",
     "askBody": "Para ver qué hay cerca, dinos dónde. Tu ubicación solo se usa si la pides.",
     "change": "Cambiar de sitio",

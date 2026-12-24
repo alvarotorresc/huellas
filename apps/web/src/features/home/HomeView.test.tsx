@@ -93,6 +93,8 @@ describe('the front door', () => {
     renderWithTexts(<HomeView />);
 
     await userEvent.click(await screen.findByRole('button', { name: 'marker Toby' }));
+    // The map and the list beside it are two places with two names.
+    expect(screen.getByRole('group', { name: 'Mapa de lo que hay cerca' })).toBeTruthy();
     expect(router.push).toHaveBeenCalledWith('/es/H-7K2QX');
     await press('marker Gato visto');
     expect(router.push).toHaveBeenLastCalledWith(expect.stringContaining('?sighting='));

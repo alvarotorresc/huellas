@@ -96,7 +96,7 @@ export function NearbySection() {
         <div className={styles.map}>
           <MapView
             key={area ? `${area.lat},${area.lng}` : 'spain'}
-            label={t('nearTitle')}
+            label={t('nearMap')}
             items={markersOfCards(cards, markerName)}
             center={area ?? SPAIN.center}
             zoom={area ? 13 : SPAIN.zoom}
