@@ -7,6 +7,7 @@ import type {
   RevealedContactDto,
 } from '@huellas/shared';
 import { AppError } from '../common/app-error.js';
+import { madridDay } from '../common/days.js';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';
 import type { GeoQueries } from '../common/ports/geo-queries.port.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
@@ -33,6 +34,12 @@ type Decision = MatchDecisionInput['status'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A decision that is undone also scores the sighting again. */
 const TIMEOUT_MS = 15_000;
+
+/**
+ * Whoever saw the animal hears once a day that a match took their sighting, and
+ * once that it was undone, however often its owner changes their mind.
+ */
+const oncePerDay = (matchId: string) => `${matchId}:${madridDay(new Date())}`;
 
 /** Why a match cannot take that decision now. The database refuses the same. */
 function assertDecidable({ status, lostReport, sighting }: MatchInContext, decision: Decision) {
@@ -175,7 +182,7 @@ export class DecisionsService {
     await tx.contactRequest.deleteMany({
       where: { matchId: id, status: { in: ['PENDING', 'REVIEW'] } },
     });
-    const decision = await logDecision(tx, match, 'ACCEPTED', userId);
+    await logDecision(tx, match, 'ACCEPTED', userId);
     if (!holds) {
       await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });
       return;
@@ -193,7 +200,7 @@ export class DecisionsService {
       key: 'SIGHTING_CONFIRMED',
       recipient: await this.authorOf(tx, match),
       entity: { type: 'SIGHTING', id: sightingId },
-      occurrence: decision.id,
+      occurrence: oncePerDay(id),
       // Whoever saw the animal can take it back from the message.
       params: { lostReportId, token: this.links.token(id) },
     });
@@ -207,7 +214,7 @@ export class DecisionsService {
   ): Promise<void> {
     const { id, sightingId, lostReportId, lostReport, sighting } = match;
     await tx.match.update({ where: { id }, data: { status: decision, holdsSighting: true } });
-    const logged = await logDecision(tx, match, decision, userId);
+    await logDecision(tx, match, decision, userId);
     await this.claims.withdraw(tx, match);
     // One that never held the sighting has nothing to give back nor to take back.
     if (match.holdsSighting) await this.records.release(tx, sightingId, lostReport.animalId);
@@ -216,7 +223,8 @@ export class DecisionsService {
         key: 'SIGHTING_CONFIRMATION_REVERTED',
         recipient: await this.authorOf(tx, match),
         entity: { type: 'SIGHTING', id: sightingId },
-        occurrence: logged.id,
+        occurrence: oncePerDay(id),
+        params: { lostReportId },
       });
     }
     await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });

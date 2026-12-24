@@ -16,6 +16,7 @@ import type { Notification, NotificationKey } from '../generated/prisma/client.j
 import { MAILER, MailError } from '../mail/mailer.js';
 import type { Mailer } from '../mail/mailer.js';
 import { renderEmail } from '../mail/template.js';
+import { isRationed, rationOf } from './address-ration.js';
 import { Composer } from './composer.js';
 import type { Composed } from './composer.js';
 import { standingAlert } from './grouped-alert.js';
@@ -29,6 +30,8 @@ import { EMAIL_TEXTS } from './texts.es.js';
 export const DISPATCH_INTERVAL_MS = 10_000;
 
 const MINUTE_MS = 60_000;
+/** How often a message that does not fit in the day of its address is tried. */
+const RATION_HOLD_MS = 60 * MINUTE_MS;
 const MIN_RETRY_MS = 30_000;
 const MAX_RETRY_MS = 60 * MINUTE_MS;
 /** A message that still fails after this is given up. */
@@ -168,9 +171,16 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
     if (!composed) return this.drop(tx, row);
 
     let send: () => Promise<boolean>;
+    let ration: { toDigest: string; causedBy: string } | undefined;
     if (row.channel === 'EMAIL') {
       const to = params.email ? [params.email] : await this.recipients.emailsFor(tx, row);
       if (to.length === 0) return this.drop(tx, row);
+      if (isRationed(row)) {
+        const toDigest = this.crypto.digest(to[0]!);
+        const { causedBy, full } = await rationOf(tx, row, params, toDigest, now);
+        if (full) return this.hold(tx, row, new Date(now.getTime() + RATION_HOLD_MS));
+        ration = { toDigest, causedBy };
+      }
       send = () => this.sendEmail(row, to, composed);
     } else {
       const userId = await this.recipients.pushUserFor(tx, row);
@@ -202,6 +212,7 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
         status: 'SENT',
         sentAt: now,
         failedAt: null,
+        ...ration,
         params: withoutSealed(paramsOf(row)),
         fallbackDueAt:
           row.channel === 'PUSH' && row.critical

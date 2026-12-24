@@ -57,6 +57,11 @@ export class OldRecordsClock implements Clock {
         ],
       },
     });
+    // The ration of an address only looks at the last day.
+    await prisma.notification.updateMany({
+      where: { sentAt: { lt: days(RETENTION.mailRationDays) }, toDigest: { not: null } },
+      data: { toDigest: null, causedBy: null },
+    });
     // Which report it was about stays, for the figures; the rest of it goes.
     await prisma.$executeRaw`
       UPDATE notifications

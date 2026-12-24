@@ -18,6 +18,8 @@ export const RETENTION = {
   rateLimitDays: 30,
   /** Days until a sent message only keeps what the figures need. */
   notificationDays: 90,
+  /** Days a sent email keeps which address it went to, as a keyed hash. */
+  mailRationDays: 2,
   /** Days the record of what somebody heard through a zone is kept. */
   zoneAlertDays: 90,
   interestMonths: 12,

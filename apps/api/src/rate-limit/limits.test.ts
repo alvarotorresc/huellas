@@ -96,6 +96,10 @@ const RECORDS: Record<keyof typeof QUOTAS | 'contactsPerDay' | 'zonePerDay' | 'z
   picturesPerAccount: own('an account'),
   animalsPerShelter: own('a shelter, spent by its members'),
   picturesPerShelter: own('a shelter, spent by its members'),
+  mailsPerAddressPerDay: [
+    'an address',
+    ['anybody who writes it in', 'the first thing each other account or sighting says, at once'],
+  ],
   signupsPauseAtDiskPercent: [
     'everybody',
     ['whatever fills the disk', 'accounts that exist, and reporting without one'],

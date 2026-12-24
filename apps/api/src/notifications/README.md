@@ -59,6 +59,13 @@ only opens the application.
   (ten minutes for codes and links). While pending, `failedAt` is the first failure.
 - Past a few urgent messages a day about one report, those of each hour leave as one,
   written when it is sent about whichever of its sightings still counts.
+- An address gets eight emails a day, counted by a keyed hash of it, since anybody
+  can leave somebody else's on a sighting and then act on it. Past them the first
+  thing each account or sighting says that day still leaves, and the rest waits.
+  Codes and links to get in, urgent alerts to an owner and the mail of a shelter
+  stay outside.
+- Whoever saw an animal hears once a day that a match took their sighting, and once
+  that it was undone.
 - A row is locked while it is sent, so two processes never send it twice. A process
   that dies between the send and the commit repeats it with the same identifier,
   which the mail provider drops for a while.

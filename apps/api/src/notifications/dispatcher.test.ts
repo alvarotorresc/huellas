@@ -8,7 +8,7 @@ import { MailError } from '../mail/mailer.js';
 import { AT_ONCE, DISPATCH_INTERVAL_MS } from './dispatcher.js';
 import type { QueuedRequest } from './outbox.js';
 import { FakePush, createNotifications } from './testing/harness.js';
-import { createChallenge, createWorld, subscribe } from './testing/world.js';
+import { createChallenge, createUser, createWorld, subscribe } from './testing/world.js';
 
 let database: IsolatedDatabase;
 let notifications: ReturnType<typeof createNotifications>;
@@ -33,6 +33,11 @@ const reminder = (occurrence = '1'): QueuedRequest => ({
   entity: { type: 'LOST_REPORT', id: world.report.id },
   occurrence,
   params: { variant: 'first' },
+});
+/** Sends to one address take turns; these go to an address each. */
+const reminderToAnother = async (occurrence: string): Promise<QueuedRequest> => ({
+  ...reminder(occurrence),
+  recipient: { userId: (await createUser(database.prisma)).id },
 });
 const linked = (): QueuedRequest => ({
   key: 'SIGHTING_LINKED',
@@ -258,7 +263,9 @@ describe('dispatching', () => {
 describe('two processes', () => {
   it('should never send the same message twice', async () => {
     const second = createNotifications(database.prisma);
-    for (let index = 0; index < 30; index += 1) await queue(reminder(`${index}`));
+    for (let index = 0; index < 30; index += 1) {
+      await queue(await reminderToAnother(`${index}`));
+    }
     const slow = () => new Promise((resolve) => setTimeout(resolve, 10));
     notifications.mailer.before = slow;
     second.mailer.before = slow;
@@ -487,7 +494,8 @@ describe('the timer', () => {
         });
     });
     for (const occurrence of ['a', 'b', 'c', 'd', 'e']) {
-      await queue({ ...reminder(occurrence), notBefore: new Date(Date.now() - 1000) });
+      const request = await reminderToAnother(occurrence);
+      await queue({ ...request, notBefore: new Date(Date.now() - 1000) });
     }
 
     const first = notifications.dispatcher.tick();

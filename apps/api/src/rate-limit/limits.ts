@@ -180,6 +180,14 @@ export const QUOTAS = {
   animalsPerShelter: 500,
   picturesPerShelter: 1500,
   /**
+   * Emails to one address in a day that leave as they come. Past them, only the
+   * first thing each account or sighting has to say that day still leaves at once,
+   * so that filling an address never keeps another from being heard there; the
+   * rest waits. Codes to sign in and urgent alerts to an owner have limits of
+   * their own.
+   */
+  mailsPerAddressPerDay: 8,
+  /**
    * How full the disk of the photos gets before new accounts stop, the last step of
    * the ladder. Configurable, and off while developing.
    */

@@ -25,6 +25,7 @@ every quarter of an hour. The figures are provisional until the legal review.
 | Sign-in codes, replaced links, request keys       | A day after they are spent                            | `ExpiredRecordsClock`  | `expired-records.clock.test.ts`          |
 | Numbers asked for to sign in with Google          | When used, or once expired                            | `ExpiredRecordsClock`  | `expired-records.clock.test.ts`          |
 | Text of a sent message                            | 90 days; which report it was about stays              | `OldRecordsClock`      | `test/admin/retention.test.ts`           |
+| Address a sent email went to, hashed, and by whom | 2 days                                                | `OldRecordsClock`      | `test/limits/third-party-mail.test.ts`   |
 | What somebody heard through a zone                | 90 days; about a report, not while it can reopen      | `OldRecordsClock`      | `test/clocks/reports.test.ts`            |
 | Who asked to adopt                                | 12 months                                             | `OldRecordsClock`      | `test/admin/retention.test.ts`           |
 | Rejected requests to be a shelter                 | 12 months                                             | `OldRecordsClock`      | `test/admin/retention.test.ts`           |

@@ -1103,12 +1103,16 @@ model Notification {
   fallbackDueAt       DateTime?           @map("fallback_due_at") @db.Timestamptz(3)
   fallbackSentAt      DateTime?           @map("fallback_sent_at") @db.Timestamptz(3)
   createdAt           DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// The address an email went to, as a keyed hash, and who caused it. Kept a few days.
+  toDigest            String?             @map("to_digest")
+  causedBy            String?             @map("caused_by")
 
   @@unique([dedupeKey, channel])
   @@index([status, notBefore])
   @@index([recipientUserId, createdAt])
   @@index([groupKey, status])
   @@index([fallbackDueAt])
+  @@index([toDigest, sentAt])
   @@map("notifications")
 }
 
