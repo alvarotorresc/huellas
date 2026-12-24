@@ -13,6 +13,7 @@ import { ApiError, request } from '../../api/client';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
+import { holdFragment } from '../manage/held-link';
 import { FlowFrame } from '../shell/FlowFrame';
 import { LinkScreen } from '../shell/LinkScreen';
 import type { CastMember } from '../shell/LinkScreen';
@@ -69,6 +70,8 @@ export const SCREENS: Record<NotificationRule['destination'], Screen> = {
 };
 
 export function screenOf(found: Found, routes: Routes): string | null {
+  // The question about a contact is answered on the screen of the email links.
+  if (found.contactToken) return `${routes.manage}#${found.contactToken}`;
   // A match says which report and sighting, whatever it was announced as.
   if (found.reportId && found.matchId) return SCREENS.MATCHED_SIGHTING(found, routes);
   const screen = SCREENS[found.destination as NotificationRule['destination']];
@@ -108,7 +111,10 @@ export function NotificationLanding({ id: given }: { id?: string }) {
     void request(`${path(id)}/opened`, { method: 'POST', schema: z.unknown() }).catch(
       () => undefined,
     );
-    router.replace(screen);
+    // The router changes the address after the screen is drawn: the token goes by
+    // the place where the screen of the links keeps it.
+    const [address, token] = screen.split('#');
+    router.replace(token && holdFragment(token) ? address! : screen);
   }, [screen, id, router]);
 
   const code = error instanceof ApiError ? error.code : undefined;

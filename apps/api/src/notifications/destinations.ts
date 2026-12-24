@@ -7,6 +7,7 @@ import { AppError } from '../common/app-error.js';
 import type { SessionUser } from '../common/ports/session.port.js';
 import { PUBLIC_SIGHTING } from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { ContactLinks } from '../matches/contact-links.js';
 import type { MatchStatus, Notification } from '../generated/prisma/client.js';
 import { reportState, sightingState } from './current-state.js';
 import { NotificationTracking } from './tracking.js';
@@ -33,12 +34,16 @@ export class Destinations {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tracking: NotificationTracking,
+    private readonly contactLinks: ContactLinks,
   ) {}
 
   async of(id: string, user: SessionUser | null): Promise<NotificationDestination> {
-    const { message } = await this.read(id, user);
+    const { message, signedIn } = await this.read(id, user);
     const { destination } = NOTIFICATIONS[message.key];
-    return { key: message.key, destination, ...(await this.find(message)) };
+    const found = { key: message.key, destination, ...(await this.find(message)) };
+    const asks = signedIn && message.key === 'CONTACT_PERMISSION_REQUESTED';
+    const contactToken = asks ? await this.contactTokenOf(message) : undefined;
+    return { ...found, ...(contactToken && { contactToken }) };
   }
 
   /** Records the tap of whoever the message was for. */
@@ -54,7 +59,7 @@ export class Destinations {
   private async read(
     id: string,
     user: SessionUser | null,
-  ): Promise<{ message: Notification; reader: Reader }> {
+  ): Promise<{ message: Notification; reader: Reader; signedIn?: true }> {
     const message = await this.prisma.notification.findUnique({ where: { id } });
     if (!message) throw notFound();
     const { recipientUserId, recipientSightingId, recipientShelterId } = message;
@@ -81,7 +86,17 @@ export class Destinations {
     const reader = recipientSightingId
       ? { sightingId: recipientSightingId }
       : { userId: user.userId };
-    return { message, reader };
+    return { message, reader, signedIn: true };
+  }
+
+  /** What the email about the same question carries in its link. */
+  private async contactTokenOf({ entityId, params }: Notification): Promise<string | undefined> {
+    const { lostReportId } = params as { lostReportId: string };
+    const match = await this.prisma.match.findUnique({
+      where: { sightingId_lostReportId: { sightingId: entityId!, lostReportId } },
+      select: { id: true },
+    });
+    return match ? this.contactLinks.token(match.id) : undefined;
   }
 
   private async find(message: Notification): Promise<Found> {

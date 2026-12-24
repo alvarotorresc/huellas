@@ -4,6 +4,7 @@ import { fakeApi } from '../../testing/fake-api';
 import { matchId, reportId } from '../../testing/fixtures';
 import { router } from '../../testing/navigation';
 import { renderWithTexts } from '../../testing/render';
+import { readFragment } from '../manage/held-link';
 import { NotificationLanding } from './NotificationLanding';
 
 vi.mock('next/navigation', async () => ({
@@ -16,6 +17,7 @@ const OPENED = 'POST /api/v1/notifications/n1/opened';
 
 afterEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   vi.clearAllMocks();
 });
 
@@ -70,6 +72,25 @@ describe('the link of an email', () => {
     renderWithTexts(<NotificationLanding />);
 
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith(to));
+  });
+
+  it('should open the question about a contact with the token the push did not carry', async () => {
+    fakeApi({
+      [GET]: {
+        data: {
+          key: 'CONTACT_PERMISSION_REQUESTED',
+          destination: 'OWN_SIGHTING',
+          state: 'CURRENT',
+          sightingId: reportId,
+          contactToken: 'c.match.mac',
+        },
+      },
+      [OPENED]: { status: 204 },
+    });
+    renderWithTexts(<NotificationLanding />);
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/e'));
+    expect(readFragment()).toBe('c.match.mac');
   });
 
   it.each(['LOST_REPORT', 'SIGHTING'])('should explain a removed %s right here', async (type) => {

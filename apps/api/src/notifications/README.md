@@ -49,8 +49,8 @@ A reminder, the archive notice and the question about an animal still held can w
 or for the daily ration. Each is checked again when it is sent and dropped if it is no longer true.
 
 Their emails carry a link that acts without signing in, after `#`: `r.…` renews or reopens one
-report (`/api/v1/report-links`), and the live link of a sighting (`s.…`) answers for it. A push
-only opens the application.
+report (`/api/v1/report-links`), and the live link of a sighting (`s.…`) answers for it, as the
+question about a contact does (`c.…`). A push carries none of them: it only opens the application.
 
 ## Delivery
 
@@ -92,6 +92,8 @@ message about several things carries `count`, `lost`, `seen` and `zoneIds`.
 
 `/n/:id` asks `GET /api/v1/notifications/:id` where to go: the screen, the
 identifiers and how things stand now. `POST …/opened` records the tap.
+For the question about a contact it also gives the account that was asked the token to answer
+it (`contactToken`), and the screen of the email opens.
 
 ## Mail
 

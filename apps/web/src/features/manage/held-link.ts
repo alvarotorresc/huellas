@@ -24,6 +24,19 @@ export function hideFragment(): void {
   if (window.location.hash) window.history.replaceState(null, '', window.location.pathname);
 }
 
+/**
+ * Holds a token that did not come in an address, for the screen of the links to
+ * read. `false` when there is no storage to hold it in.
+ */
+export function holdFragment(token: string): boolean {
+  try {
+    window.sessionStorage.setItem(NAME, token);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Once used or spent, it is not wanted again. */
 export function releaseFragment(): void {
   try {

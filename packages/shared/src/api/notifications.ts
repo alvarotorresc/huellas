@@ -34,6 +34,11 @@ export const notificationDestinationSchema = z.strictObject({
   matchId: z.uuid().optional(),
   /** For the list of zone alerts: from when to show it. */
   since: instant.optional(),
+  /**
+   * To answer whether a contact may be given. Only for the account that was asked,
+   * since a push carries none: the message never holds it.
+   */
+  contactToken: z.string().optional(),
   /** For the screens of shelters and of the administration. */
   entity: z.strictObject({ type: z.enum(ENTITY_TYPES), id: z.uuid() }).optional(),
 });
