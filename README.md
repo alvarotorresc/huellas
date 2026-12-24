@@ -164,7 +164,7 @@ and `E2E_GEOCODER_PORT` move them to other ports.
 
 After `pnpm build`, run the built applications with `pnpm --filter @huellas/api start` and
 `pnpm --filter @huellas/web start`. `pnpm --filter @huellas/web check:builds` verifies what both web
-builds produced.
+builds produced, and that the map screen has not grown past its ceiling.
 
 ## Database
 
