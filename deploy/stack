@@ -1,0 +1,268 @@
+#!/usr/bin/env bash
+# The commands of a production installation. See deploy/README.md.
+set -euo pipefail
+
+usage() {
+  cat >&2 <<'EOF'
+usage: deploy/stack <command>
+
+  secrets             create what can be created, and say what is missing
+  update [--no-build] build this checkout, back up, migrate and switch to it
+  rollback            go back to the release before, without touching the database
+  backup              back up now
+  snapshots           list the backups
+  restore [run]       bring back a backup, the newest by default
+  status              what is running
+  compose <args>      docker compose with the files and values of this installation
+EOF
+  exit 64
+}
+
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+ENV_FILE=${STACK_ENV_FILE:-$HERE/.env}
+
+say() { printf '%s\n' "$*"; }
+die() {
+  printf '%s\n' "$*" >&2
+  exit 1
+}
+
+# As docker compose does it: what the shell already has wins over the file.
+load_env() {
+  [ -f "$ENV_FILE" ] || return 0
+  local key value
+  while IFS='=' read -r key value || [ -n "$key" ]; do
+    [[ $key =~ ^[A-Z_][A-Z0-9_]*$ ]] || continue
+    [ -n "${!key:-}" ] || export "$key=$value"
+  done <"$ENV_FILE"
+}
+
+load_env
+export SECRETS_DIR=${SECRETS_DIR:-$HOME/.config/huellas/secrets}
+export DATA_DIR=${DATA_DIR:-$HOME/.local/share/huellas}
+export APP_UID=${APP_UID:-$(id -u)} APP_GID=${APP_GID:-$(id -g)}
+[ "$APP_UID" != 0 ] || die 'Run this as an ordinary user: the containers run as whoever does.'
+if [ -s "$SECRETS_DIR/vapid_public_key" ]; then
+  export VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-$(cat "$SECRETS_DIR/vapid_public_key")}
+fi
+
+# Two lines: the release running and the one before it.
+RELEASE_FILE=$DATA_DIR/release
+release() { [ ! -f "$RELEASE_FILE" ] || sed -n "${1}p" "$RELEASE_FILE"; }
+export IMAGE_TAG=${IMAGE_TAG:-$(release 1)}
+export IMAGE_TAG=${IMAGE_TAG:-local}
+
+compose() {
+  local files=(-f "$HERE/compose.yaml")
+  [ -z "${PROXY_NETWORK:-}" ] || files+=(-f "$HERE/compose.proxy-network.yaml")
+  docker compose --project-directory "$HERE" --env-file "$ENV_FILE" "${files[@]}" "$@"
+}
+
+# ---------------------------------------------------------------- secrets
+
+random() { openssl rand -hex 32; }
+base64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+
+contact_keys() {
+  printf '{"active":1,"keys":{"1":"%s"},"digestKey":"%s"}\n' \
+    "$(openssl rand -base64 32)" "$(openssl rand -base64 32)"
+}
+
+# Writes what a command prints into a secret that does not exist yet.
+generate() {
+  local name=$1
+  shift
+  [ -s "$SECRETS_DIR/$name" ] && return 0
+  rm -f "$SECRETS_DIR/$name"
+  (umask 077 && "$@" >"$SECRETS_DIR/$name")
+  chmod 400 "$SECRETS_DIR/$name"
+  say "  created  $name"
+}
+
+# A Web Push key pair, in the raw form the browsers and the API take.
+vapid_keys() {
+  [ -s "$SECRETS_DIR/vapid_private_key" ] && [ -s "$SECRETS_DIR/vapid_public_key" ] && return 0
+  local pair
+  pair=$(mktemp)
+  openssl ecparam -name prime256v1 -genkey -noout -outform DER -out "$pair"
+  rm -f "$SECRETS_DIR/vapid_private_key" "$SECRETS_DIR/vapid_public_key"
+  (
+    umask 077
+    # The private number follows seven bytes of header; the public point closes it.
+    tail -c +8 "$pair" | head -c 32 | base64url >"$SECRETS_DIR/vapid_private_key"
+    openssl ec -inform DER -in "$pair" -pubout -outform DER 2>/dev/null | tail -c 65 |
+      base64url >"$SECRETS_DIR/vapid_public_key"
+  )
+  chmod 400 "$SECRETS_DIR/vapid_private_key" "$SECRETS_DIR/vapid_public_key"
+  rm -f "$pair"
+  export VAPID_PUBLIC_KEY
+  VAPID_PUBLIC_KEY=$(cat "$SECRETS_DIR/vapid_public_key")
+  say '  created  vapid_private_key, vapid_public_key'
+}
+
+create_secrets() {
+  if [ ! -f "$ENV_FILE" ]; then
+    cp "$HERE/.env.example" "$ENV_FILE"
+    say "Created $ENV_FILE: fill it in."
+    load_env
+  fi
+  mkdir -p "$SECRETS_DIR" "$DATA_DIR"/{photos,mail,backups}
+  chmod 700 "$SECRETS_DIR" "$DATA_DIR" "$DATA_DIR"/{photos,mail,backups}
+
+  local name
+  for name in db_owner_password db_app_password app_secret media_url_secret web_server_key \
+    restic_password; do
+    generate "$name" random
+  done
+  generate contact-keys.json contact_keys
+  vapid_keys
+  # Those that only a provider gives: an empty file is one not filled in yet.
+  for name in brevo_api_key google_client_secret fcm.json; do
+    [ -e "$SECRETS_DIR/$name" ] || (umask 077 && : >"$SECRETS_DIR/$name")
+  done
+}
+
+# Says what somebody still has to provide. Fails when the service cannot start.
+report_missing() {
+  local missing=() name
+  for name in WEB_URL API_URL MAIL_TRANSPORT; do
+    [ -n "${!name:-}" ] || missing+=("$name in $ENV_FILE")
+  done
+  if [ "${MAIL_TRANSPORT:-}" = brevo ]; then
+    [ -n "${MAIL_FROM:-}" ] || missing+=("MAIL_FROM in $ENV_FILE")
+    [ -s "$SECRETS_DIR/brevo_api_key" ] || missing+=("$SECRETS_DIR/brevo_api_key")
+  fi
+  if [ -n "${GOOGLE_CLIENT_ID:-}" ]; then
+    [ -s "$SECRETS_DIR/google_client_secret" ] || missing+=("$SECRETS_DIR/google_client_secret")
+  fi
+  if [ -n "${FCM_CREDENTIALS_FILE:-}" ]; then
+    [ -s "$SECRETS_DIR/fcm.json" ] || missing+=("$SECRETS_DIR/fcm.json")
+  fi
+
+  [ -n "${GOOGLE_CLIENT_ID:-}" ] || say 'Off until configured: signing in with Google.'
+  [ -n "${FCM_CREDENTIALS_FILE:-}" ] || say 'Off until configured: push to the Android app.'
+  if [ ${#missing[@]} -gt 0 ]; then
+    printf 'Missing:\n' >&2
+    printf '  %s\n' "${missing[@]}" >&2
+    return 1
+  fi
+  say 'Nothing required is missing.'
+}
+
+# ---------------------------------------------------------------- releases
+
+running() { [ -n "$(compose ps --status running -q "$1" 2>/dev/null)" ]; }
+
+backup_now() {
+  compose up -d --wait db
+  compose run --rm --no-deps backup backup
+}
+
+checkout_tag() {
+  local tag
+  tag=$(git -C "$HERE" rev-parse --short=12 HEAD)
+  [ -z "$(git -C "$HERE" status --porcelain --untracked-files=no)" ] || tag=$tag-modified
+  printf '%s' "$tag"
+}
+
+# Keeps the images of the two releases that can run, and frees the rest.
+prune_images() {
+  local repository tag
+  for repository in huellas-api huellas-web huellas-migrate huellas-backup; do
+    docker image ls "$repository" --format '{{.Tag}}' | while read -r tag; do
+      [ "$tag" = "$(release 1)" ] || [ "$tag" = "$(release 2)" ] ||
+        docker image rm "$repository:$tag" >/dev/null 2>&1 || true
+    done
+  done
+}
+
+update() {
+  create_secrets
+  report_missing
+  local before tag
+  before=$(release 1)
+  tag=$(checkout_tag)
+
+  if [ "${1:-}" != --no-build ]; then
+    IMAGE_TAG=$tag compose build
+  fi
+  if [ -n "$before" ] && running db; then
+    say 'Backing up before the change...'
+    backup_now
+  fi
+
+  # The backup service is left out of the wait: its health is that of the last
+  # backup, which says nothing about the release.
+  IMAGE_TAG=$tag compose up -d --no-build --remove-orphans
+  IMAGE_TAG=$tag compose up -d --wait --wait-timeout 300 --no-build api web
+  if [ "$tag" != "$before" ]; then
+    printf '%s\n%s\n' "$tag" "$before" >"$RELEASE_FILE"
+  fi
+  prune_images
+  say "Running release $tag."
+}
+
+rollback() {
+  local current previous image newer
+  current=$(release 1)
+  previous=$(release 2)
+  [ -n "$previous" ] || die 'There is no release before this one.'
+  for image in api web backup migrate; do
+    docker image inspect "huellas-$image:$previous" >/dev/null 2>&1 ||
+      die "The image huellas-$image:$previous is gone: check out that commit and run update."
+  done
+
+  # Without the migrations: the schema is never taken back.
+  IMAGE_TAG=$previous compose up -d --no-build --no-deps backup
+  IMAGE_TAG=$previous compose up -d --wait --wait-timeout 300 --no-build --no-deps api web
+  printf '%s\n%s\n' "$previous" "$current" >"$RELEASE_FILE"
+  say "Running release $previous again."
+
+  newer=$(compose exec -T db psql -U huellas -d huellas -At \
+    -c 'SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY 1' |
+    grep -vxF -f <(docker run --rm --network none --entrypoint ls \
+      "huellas-migrate:$previous" prisma/migrations) || true)
+  if [ -n "$newer" ]; then
+    say 'The database keeps these migrations, which that release does not know:'
+    printf '  %s\n' "${newer//$'\n'/$'\n'  }"
+    say 'If it misbehaves with them, go forward again, or restore the backup made before'
+    say 'the update, which loses what was written since.'
+  fi
+}
+
+restore() {
+  local answer
+  if [ "${STACK_YES:-}" != 1 ]; then
+    say 'This replaces the database and the photos with those of the backup.'
+    read -r -p 'Type "restore" to go on: ' answer
+    [ "$answer" = restore ] || die 'Nothing was changed.'
+  fi
+  compose up -d --wait db
+  compose stop api web backup
+  # Each step stops everything that follows when it fails: the service stays closed.
+  compose run --rm --no-deps backup restore data "$@"
+  compose run --rm --no-deps migrate
+  compose run --rm --no-deps backup restore erasures
+  compose up -d --no-build
+  compose up -d --wait --wait-timeout 300 --no-build api web
+  say 'Restored.'
+}
+
+command=${1:-}
+[ $# -eq 0 ] || shift
+case $command in
+  secrets)
+    create_secrets
+    report_missing
+    say "Keep a copy of $SECRETS_DIR/contact-keys.json and restic_password off this machine,"
+    say 'apart from the backups: without them the backups are of no use.'
+    ;;
+  update) update "$@" ;;
+  rollback) rollback ;;
+  backup) backup_now ;;
+  snapshots) compose run --rm --no-deps backup restic snapshots --compact ;;
+  restore) restore "$@" ;;
+  status) compose ps --all ;;
+  compose) compose "$@" ;;
+  *) usage ;;
+esac
