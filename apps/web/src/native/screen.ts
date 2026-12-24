@@ -67,3 +67,17 @@ export function watchEdges(paint: (edges: Edges) => void): () => void {
     window.cancelAnimationFrame(frame);
   };
 }
+
+/**
+ * How many times the phone enlarges every font size, 2 with its text at 200 %.
+ * The styles divide by it what is a drawing and must keep its proportions, or
+ * make room by it for what is not text.
+ */
+export function textZoom(): number {
+  const probe = document.createElement('span');
+  probe.style.fontSize = '100px';
+  document.body.append(probe);
+  const zoom = Number.parseFloat(getComputedStyle(probe).fontSize) / 100;
+  probe.remove();
+  return zoom || 1;
+}

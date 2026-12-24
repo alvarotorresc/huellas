@@ -18,7 +18,7 @@ import { nativeFeedback } from './feedback';
 import { targetOf, webAddressOf } from './links';
 import { nativeNotifications } from './notifications';
 import { inApp, Push, Shell, Vault } from './plugins';
-import { watchEdges } from './screen';
+import { textZoom, watchEdges } from './screen';
 import { vaultSecrets } from './secrets';
 import { installPrint, installShare } from './share';
 
@@ -71,6 +71,12 @@ function PhoneBehaviour() {
     };
     document.addEventListener('click', inTab, true);
     return () => document.removeEventListener('click', inTab, true);
+  }, []);
+
+  // A change of the text size restarts the activity, so once is enough.
+  useEffect(() => {
+    if (!inApp()) return;
+    document.documentElement.style.setProperty('--text-zoom', String(textZoom()));
   }, []);
 
   useEffect(() => {

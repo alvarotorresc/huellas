@@ -2,9 +2,12 @@ package app.lostpets.plugins
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.PixelFormat
 import android.graphics.Rect
-import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -18,6 +21,7 @@ import android.print.PrintManager
 import android.view.PixelCopy
 import android.view.View
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withClip
 import androidx.core.view.WindowCompat
 import app.lostpets.R
 import com.getcapacitor.JSObject
@@ -111,11 +115,7 @@ class ShellPlugin : Plugin() {
         val bottom = color(call.getString("bottom")) ?: return call.reject("bottom")
         activity.runOnUiThread {
             val root = bridge.webView.parent as View
-            // The page covers the middle, where one colour turns into the other.
-            root.background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(top, top, bottom, bottom),
-            )
+            root.background = EdgeColors(root, top, bottom)
             WindowCompat.getInsetsController(activity.window, root).apply {
                 isAppearanceLightStatusBars = Capture.isLight(top)
                 isAppearanceLightNavigationBars = Capture.isLight(bottom)
@@ -126,4 +126,22 @@ class ShellPlugin : Plugin() {
 
     private fun color(hex: String?): Int? =
         hex?.takeIf { it.matches(Regex("#[0-9a-fA-F]{6}")) }?.let(Color::parseColor)
+}
+
+/**
+ * The colour of the top of the page around it, also at the sides of a phone that
+ * lies down, and the colour of its foot under it.
+ */
+private class EdgeColors(private val root: View, private val top: Int, private val bottom: Int) : Drawable() {
+    override fun draw(canvas: Canvas) {
+        canvas.drawColor(top)
+        canvas.withClip(0, root.height - root.paddingBottom, root.width, root.height) { drawColor(bottom) }
+    }
+
+    override fun setAlpha(alpha: Int) = Unit
+
+    override fun setColorFilter(filter: ColorFilter?) = Unit
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = PixelFormat.OPAQUE
 }

@@ -58,7 +58,8 @@
 /*
  * The sheet keeps the shape of A4 and everything in it is measured against its
  * width, so that the preview and the paper are the same drawing. 1cqw of it is
- * 2.1 mm on paper.
+ * 2.1 mm on paper. A phone that enlarges its text would break the drawing, so
+ * the sizes of the letters are divided back.
  */
 .sheet {
   --ink: #430a1d;
@@ -98,6 +99,7 @@
   display: block;
   width: 100%;
   fill: currentColor;
+  /* Drawn in units of the picture, which the text size of a phone does not change. */
   font: 800 197px var(--font-display);
 }
 
@@ -143,21 +145,21 @@
 }
 
 .name[data-size='large'] {
-  font-size: 13cqw;
+  font-size: calc(13cqw / var(--text-zoom, 1));
 }
 
 .name[data-size='medium'] {
-  font-size: 9cqw;
+  font-size: calc(9cqw / var(--text-zoom, 1));
 }
 
 .name[data-size='small'] {
-  font-size: 6cqw;
+  font-size: calc(6cqw / var(--text-zoom, 1));
 }
 
 .marks {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 4.1cqw;
+  font-size: calc(4.1cqw / var(--text-zoom, 1));
   font-weight: 800;
   line-height: 1.14;
   -webkit-box-orient: vertical;
@@ -166,7 +168,7 @@
 
 .since {
   margin-block: 1.8cqw 2cqw;
-  font-size: 3.2cqw;
+  font-size: calc(3.2cqw / var(--text-zoom, 1));
   font-weight: 700;
   line-height: 1.2;
 }
@@ -186,13 +188,13 @@
 .scan,
 .url {
   font-family: var(--font-body);
-  font-size: 2.7cqw;
+  font-size: calc(2.7cqw / var(--text-zoom, 1));
   font-weight: 700;
   line-height: 1.25;
 }
 
 .code {
-  font-size: 9cqw;
+  font-size: calc(9cqw / var(--text-zoom, 1));
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.02em;

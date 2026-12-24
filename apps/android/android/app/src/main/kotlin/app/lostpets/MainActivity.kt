@@ -5,9 +5,11 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.webkit.WebSettings
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -27,9 +29,10 @@ class MainActivity : BridgeActivity() {
     private val photos = PhotoChooser(this)
     private var network: ConnectivityManager.NetworkCallback? = null
     private var offlineNotice: OfflineNotice? = null
+    private var pageDrawn = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        keepSplashUntilDrawn(installSplashScreen())
         forgetOldLink(savedInstanceState)
         listOf(
             ShellPlugin::class.java,
@@ -44,8 +47,12 @@ class MainActivity : BridgeActivity() {
         // Without a WebView there is no bridge, and Capacitor already says so.
         val bridge = bridge ?: return
         val webView = bridge.webView
-        bridge.webViewClient = StaticExportClient(bridge, assets)
+        bridge.webViewClient = StaticExportClient(bridge, assets) { pageDrawn = true }
         webView.webChromeClient = PhotoChromeClient(bridge, photos)
+        // Below 8 px a WebView rounds up, before enlarging: it would break the
+        // small print of the poster, which the page divides by that enlargement.
+        webView.settings.minimumFontSize = 1
+        webView.settings.minimumLogicalFontSize = 1
         // Development reaches an API without a certificate from a page that has one.
         if (BuildConfig.DEBUG) {
             webView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
@@ -60,6 +67,15 @@ class MainActivity : BridgeActivity() {
         network?.let { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) }
         network = null
         super.onDestroy()
+    }
+
+    /**
+     * A WebView is white until its page is drawn, so the splash waits for it. Not
+     * for ever: a page that never draws has to be seen to be understood.
+     */
+    private fun keepSplashUntilDrawn(splash: SplashScreen) {
+        val deadline = SystemClock.uptimeMillis() + SPLASH_LIMIT_MS
+        splash.setKeepOnScreenCondition { !pageDrawn && SystemClock.uptimeMillis() < deadline }
     }
 
     /** Coming back from the recent apps must not open the last tapped link again. */
@@ -102,5 +118,9 @@ class MainActivity : BridgeActivity() {
         network = callback
         connectivity.registerDefaultNetworkCallback(callback)
         if (connectivity.activeNetwork == null) tell(false)
+    }
+
+    private companion object {
+        const val SPLASH_LIMIT_MS = 3_000L
     }
 }
