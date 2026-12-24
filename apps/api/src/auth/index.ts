@@ -1,4 +1,6 @@
 export * from './auth.module.js';
+export { AUTH_CONFIG } from './config.js';
+export type { AuthConfig } from './config.js';
 export { CHALLENGE_SECRETS } from './challenge-secrets.js';
 export type { ChallengeSecrets } from './challenge-secrets.js';
 export { EMAIL_CHANGE_NOTICE, EmailChangeService } from './email-change.service.js';
