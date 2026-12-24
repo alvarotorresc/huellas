@@ -1,6 +1,6 @@
 // Tapping a push lands on a screen where what its words promise can be done. The
-// service worker of the application shows the message and opens its address, as it
-// would for a real one; only the push service in between is missing.
+// service worker of the application takes the message and opens its address, as it
+// would for a real one; the push service and the drawing of the system are missing.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
@@ -48,25 +48,27 @@ async function tapPush(page: Page, id: string): Promise<void> {
   }, API_URL);
   const worker =
     page.context().serviceWorkers()[0] ?? (await page.context().waitForEvent('serviceworker'));
-  await worker.evaluate(async (url) => {
+  await worker.evaluate((url) => {
+    type Shown = { data: { url: string } };
     const scope = globalThis as unknown as {
-      registration: { getNotifications(): Promise<{ data: { url: string } }[]> };
-      dispatchEvent(event: unknown): void;
-      PushEvent: new (type: string, init: object) => unknown;
-      NotificationEvent: new (type: string, init: object) => unknown;
+      registration: { showNotification(title: string, options: Shown): Promise<void> };
+      dispatchEvent(event: Event): void;
+      PushEvent: new (type: string, init: object) => Event;
+      ExtendableEvent: new (type: string) => Event;
+    };
+    // A machine without a desktop does not always draw a notification, so what the
+    // worker asks to show is taken here instead of from the system.
+    let shown: Shown | undefined;
+    scope.registration.showNotification = (_title, options) => {
+      shown = options;
+      return Promise.resolve();
     };
     const data = JSON.stringify({ title: 'Aviso', body: 'Aviso', url, tag: url });
     scope.dispatchEvent(new scope.PushEvent('push', { data }));
-    for (let attempt = 0; attempt < 50; attempt += 1) {
-      const shown = await scope.registration.getNotifications();
-      const notification = shown.find((each) => each.data.url === url);
-      if (notification) {
-        scope.dispatchEvent(new scope.NotificationEvent('notificationclick', { notification }));
-        return;
-      }
-      await new Promise((later) => setTimeout(later, 100));
-    }
-    throw new Error('The push showed nothing');
+    if (!shown) throw new Error('The push showed nothing');
+    const notification = { data: shown.data, close: () => undefined };
+    const tap = new scope.ExtendableEvent('notificationclick');
+    scope.dispatchEvent(Object.defineProperty(tap, 'notification', { value: notification }));
   }, `${WEB_URL}/n/${id}`);
 }
 
