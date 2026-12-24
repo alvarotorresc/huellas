@@ -416,4 +416,26 @@ describe('sheltersByDistance', () => {
       expect(second.nextCursor).toBeNull();
     }),
   );
+
+  it(
+    'should look for a part of a name or of an address, whatever its accents',
+    inDatabase(async (tx) => {
+      const found = await shelter(tx, { name: 'Refugio Ángel Peña' });
+      const elsewhere = await shelter(tx, { name: 'Otra', address: 'Calle Mayor, Cáceres' });
+      const hidden = await shelter(tx, { name: 'Ángel congelado', frozen: true });
+      const unverified = await shelter(tx, { name: 'Ángel sin verificar', verified: false });
+      const search = async (text: string) =>
+        ids((await queries.sheltersByDistance(tx, HERE, undefined, text)).items);
+      const pins = async (text?: string) => ids(await queries.shelterPins(tx, text));
+
+      expect(await search('angel pena')).toEqual([found]);
+      expect(await search('CACERES')).toEqual([elsewhere]);
+      expect(await search("%' OR true --")).toEqual([]);
+      expect(await search('_')).toEqual([]);
+      expect(await pins('ángel')).toEqual([found]);
+      expect(await pins()).toEqual(expect.arrayContaining([found, elsewhere]));
+      expect(await pins()).not.toEqual(expect.arrayContaining([hidden]));
+      expect(await pins()).not.toEqual(expect.arrayContaining([unverified]));
+    }),
+  );
 });

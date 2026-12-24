@@ -1388,6 +1388,32 @@ describe('queued zone alerts', () => {
   );
 });
 
+describe('what a shelter needs', () => {
+  const need = (position: number, title = 'Mantas', detail = 'En invierno se gastan.') => sql`
+    INSERT INTO shelter_needs (shelter_id, position, title, detail)
+    VALUES (pg_temp.id(31), ${String(position)}, '${title}', '${detail}')`;
+
+  accepts(
+    'six of them, at the longest',
+    [1, 2, 3, 4, 5].map((position) => need(position)).join(';') +
+      ';' +
+      need(6, 'a'.repeat(60), 'b'.repeat(140)),
+  );
+  rejects('a seventh', 'ck_shelter_needs_position', need(7));
+  rejects('one before the first', 'ck_shelter_needs_position', need(0));
+  it('rejects two in the same place', async () => {
+    await client.query('SAVEPOINT attempt');
+    await expect(run(need(1))).rejects.toMatchObject({ code: '23505' });
+    await client.query('ROLLBACK TO SAVEPOINT attempt');
+  });
+  rejects('an empty title', 'ck_shelter_needs_title', need(1, '  '));
+  rejects('a title too long', 'ck_shelter_needs_title', need(1, 'a'.repeat(61)));
+  rejects('a title of two lines', 'ck_shelter_needs_title', need(1, 'a\nb'));
+  rejects('an empty line', 'ck_shelter_needs_detail', need(1, 'x', ''));
+  rejects('a line too long', 'ck_shelter_needs_detail', need(1, 'x', 'a'.repeat(141)));
+  rejects('a detail of two lines', 'ck_shelter_needs_detail', need(1, 'x', 'a\rb'));
+});
+
 describe('every rule', () => {
   it('is made to fire by some case above', async () => {
     const declared = await client.query<{ name: string }>(sql`

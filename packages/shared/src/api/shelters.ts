@@ -9,6 +9,7 @@ import {
 } from '../domain/enums.js';
 import { listedShelterAnimalSchema } from './adoption.js';
 import { instant, latLng, phoneNumber, publicText } from './fields.js';
+import { photoSchema } from './photos.js';
 import { publicSightingSchema } from './public.js';
 
 const emailAddress = z
@@ -31,6 +32,23 @@ const freeText = (maxLength: number) =>
 const shelterName = publicText(100).min(2);
 /** The seat of an organisation, published as it is: it is nobody's home. */
 const address = z.string().trim().min(5).max(200);
+
+/** What a shelter says it needs. The database holds the same limits. */
+export const SHELTER_NEED_LIMITS = { items: 6, title: 60, detail: 140 } as const;
+
+const oneLine = (maxLength: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(maxLength)
+    .regex(/^[^\n\r]*$/);
+
+export const shelterNeedSchema = z.strictObject({
+  title: oneLine(SHELTER_NEED_LIMITS.title),
+  detail: oneLine(SHELTER_NEED_LIMITS.detail),
+});
+export type ShelterNeed = z.infer<typeof shelterNeedSchema>;
 
 /** Everything the administrator needs to check an organisation, asked at once. */
 export const verificationRequestSchema = z.strictObject({
@@ -109,6 +127,8 @@ const publicProfile = {
   publicPhone: phoneNumber.nullable(),
   publicEmail: emailAddress,
   description: freeText(1000),
+  /** In the order the shelter wants them read. Sent whole, it replaces the list. */
+  needs: z.array(shelterNeedSchema).max(SHELTER_NEED_LIMITS.items),
 };
 
 export const updateShelterSchema = z
@@ -131,6 +151,7 @@ const shelterFields = {
   publicPhone: z.string().nullable(),
   publicEmail: z.string(),
   description: z.string().nullable(),
+  needs: z.array(z.strictObject({ title: z.string(), detail: z.string() })),
 };
 
 /** The profile as its members see it. */
@@ -162,17 +183,47 @@ export const publicShelterSchema = z.strictObject({
 });
 export type PublicShelter = z.infer<typeof publicShelterSchema>;
 
+/** A part of a name or of an address. Empty, it looks for nothing. */
+const searched = z
+  .string()
+  .trim()
+  .max(100)
+  .transform((text) => text || undefined)
+  .optional();
+
 export const shelterDirectoryQuerySchema = z.strictObject({
   lat: z.coerce.number().min(-90).max(90),
   lng: z.coerce.number().min(-180).max(180),
+  q: searched,
   cursor: z.string().max(200).optional(),
 });
 export type ShelterDirectoryQuery = z.output<typeof shelterDirectoryQuerySchema>;
 
-export const shelterCardSchema = publicShelterSchema.extend({
+const count = z.number().int().min(0);
+
+/** A shelter in the list. What it needs is only read on its page. */
+export const shelterCardSchema = publicShelterSchema.omit({ needs: true }).extend({
   distanceBand: z.enum(['LT_1', '1_3', '3_5', '5_10', 'GT_10']),
+  /** One of its animals in adoption or waiting for its family, when one is public. */
+  photo: photoSchema.nullable(),
+  adoptionCount: count,
+  waitingCount: count,
 });
 export type ShelterCard = z.infer<typeof shelterCardSchema>;
+
+export const shelterPinQuerySchema = z.strictObject({ q: searched });
+export type ShelterPinQuery = z.output<typeof shelterPinQuerySchema>;
+
+/** The most shelters the map draws at once. */
+export const SHELTER_PIN_LIMIT = 2000;
+
+/** Where every shelter is, for the map of the directory. */
+export const shelterPinSchema = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  location: latLng,
+});
+export type ShelterPin = z.infer<typeof shelterPinSchema>;
 
 export const publicShelterPageSchema = z.strictObject({
   shelter: publicShelterSchema,

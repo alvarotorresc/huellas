@@ -3,10 +3,10 @@ import type { PublicShelter, Shelter, Verification } from '@huellas/shared';
 import { versionOf } from '../common/version-of.js';
 import type { ShelterChange, VerificationRequest } from '../generated/prisma/client.js';
 import { toPendingChange } from './identity-changes.service.js';
-import type { ShelterRow } from './shelter-access.js';
+import type { ShelterProfileRow, ShelterRow } from './shelter-access.js';
 
 /** The part of a profile anybody may read. Its place is published as it is. */
-function profileOf(shelter: ShelterRow) {
+function summaryOf(shelter: ShelterRow) {
   return {
     id: shelter.id,
     name: shelter.name,
@@ -20,13 +20,20 @@ function profileOf(shelter: ShelterRow) {
   };
 }
 
-export const toPublicShelter = (shelter: ShelterRow): PublicShelter => ({
-  ...profileOf(shelter),
-  verified: true,
+/** A shelter in the list, without what only its page says. */
+export const toShelterSummary = (shelter: ShelterRow) => ({
+  ...summaryOf(shelter),
+  verified: true as const,
 });
 
-export const toShelter = (shelter: ShelterRow, pending?: ShelterChange | null): Shelter => ({
-  ...profileOf(shelter),
+export const toPublicShelter = (shelter: ShelterProfileRow): PublicShelter => ({
+  ...toShelterSummary(shelter),
+  needs: shelter.needs,
+});
+
+export const toShelter = (shelter: ShelterProfileRow, pending?: ShelterChange | null): Shelter => ({
+  ...summaryOf(shelter),
+  needs: shelter.needs,
   status: shelter.status,
   // Every shelter is born from the approval of its request.
   verification: shelter.verification!.status,

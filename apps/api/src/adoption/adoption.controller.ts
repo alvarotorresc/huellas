@@ -1,14 +1,29 @@
-import { acceptAnimalTransferSchema, adoptionInterestSchema, animalSchema } from '@huellas/shared';
-import type { AcceptAnimalTransfer, AdoptionInterestInput, AnimalDto } from '@huellas/shared';
-import { Body, Controller, HttpCode, Inject, Param, Post, Req } from '@nestjs/common';
+import {
+  acceptAnimalTransferSchema,
+  adoptionCardSchema,
+  adoptionInterestSchema,
+  adoptionListQuerySchema,
+  animalSchema,
+} from '@huellas/shared';
+import type {
+  AcceptAnimalTransfer,
+  AdoptionCard,
+  AdoptionInterestInput,
+  AdoptionListQuery,
+  AnimalDto,
+} from '@huellas/shared';
+import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { NoStore } from '../common/no-store.js';
+import type { Page } from '../common/page.js';
 import { SESSION_PORT } from '../common/ports/session.port.js';
 import type { SessionPort, SessionUser } from '../common/ports/session.port.js';
 import { CurrentUser, SignedIn } from '../common/session.js';
-import { Respond, ZodPipe } from '../common/validation.js';
+import { Respond, RespondPage, ZodPipe } from '../common/validation.js';
 import { idempotencyKey } from '../idempotency/index.js';
+import { LIMITS, RateLimitService } from '../rate-limit/index.js';
+import { AdoptionListService } from './adoption-list.service.js';
 import { HandoverService } from './handover.service.js';
 import { InterestsService } from './interests.service.js';
 
@@ -28,6 +43,24 @@ export class AnimalTransfersController {
     @Body(new ZodPipe(acceptAnimalTransferSchema)) body: AcceptAnimalTransfer,
   ): Promise<AnimalDto> {
     return this.handover.accept(request, user.userId, body);
+  }
+}
+
+@Controller('v1/public/animals')
+export class AdoptionListController {
+  constructor(
+    private readonly listed: AdoptionListService,
+    private readonly limits: RateLimitService,
+  ) {}
+
+  @Get()
+  @RespondPage(adoptionCardSchema)
+  async list(
+    @Req() request: Request,
+    @Query(new ZodPipe(adoptionListQuerySchema)) query: AdoptionListQuery,
+  ): Promise<Page<AdoptionCard>> {
+    await this.limits.enforce(request, this.limits.forOrigin(request, LIMITS.explore));
+    return this.listed.list(query);
   }
 }
 

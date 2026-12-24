@@ -1,7 +1,12 @@
 // What anybody sees of the shelters: the list by distance and the page of each.
 // A shelter that is frozen or revoked answers like one that never existed.
 import { distanceBand } from '@huellas/shared';
-import type { PublicShelterPage, ShelterCard, ShelterDirectoryQuery } from '@huellas/shared';
+import type {
+  PublicShelterPage,
+  ShelterCard,
+  ShelterDirectoryQuery,
+  ShelterPin,
+} from '@huellas/shared';
 import { ADOPTION_STEPS } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
@@ -11,12 +16,14 @@ import type { GeoQueries } from '../common/ports/geo-queries.port.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import { toPhotoDto } from '../common/photos/photo-dto.js';
+import { publicPhoto } from '../common/views/public-fields.js';
 import { PUBLIC_SIGHTING, toPublicSighting } from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { ADOPTABLE_ANIMAL, toAdoptableAnimal } from '../public/public-views.js';
 import type { AnimalRow } from '../public/public-views.js';
-import { isOperating, SHELTER_WITH_VERIFICATION } from './shelter-access.js';
-import { toPublicShelter } from './views.js';
+import { cardFacts } from './card-facts.js';
+import { isOperating, SHELTER_PROFILE, SHELTER_WITH_VERIFICATION } from './shelter-access.js';
+import { toPublicShelter, toShelterSummary } from './views.js';
 
 @Injectable()
 export class DirectoryService {
@@ -26,25 +33,41 @@ export class DirectoryService {
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
 
-  async list({ lat, lng, cursor }: ShelterDirectoryQuery): Promise<Page<ShelterCard>> {
-    const found = await this.geo.sheltersByDistance(this.prisma, { lat, lng }, cursor);
-    const rows = await this.prisma.shelter.findMany({
-      where: { id: { in: found.items.map((item) => item.id) } },
-      include: SHELTER_WITH_VERIFICATION,
-    });
+  async list({ lat, lng, q, cursor }: ShelterDirectoryQuery): Promise<Page<ShelterCard>> {
+    const found = await this.geo.sheltersByDistance(this.prisma, { lat, lng }, cursor, q);
+    const ids = found.items.map((item) => item.id);
+    const [rows, facts] = await Promise.all([
+      this.prisma.shelter.findMany({
+        where: { id: { in: ids } },
+        include: SHELTER_WITH_VERIFICATION,
+      }),
+      cardFacts(this.prisma, ids),
+    ]);
     const cards = found.items.flatMap(({ id, distanceMeters }) => {
       const shelter = rows.find((row) => row.id === id);
-      return shelter && isOperating(shelter)
-        ? [{ ...toPublicShelter(shelter), distanceBand: distanceBand(distanceMeters) }]
-        : [];
+      if (!shelter || !isOperating(shelter)) return [];
+      const { adoptionCount, waitingCount, photo } = facts.find((each) => each.id === id)!;
+      return [
+        {
+          ...toShelterSummary(shelter),
+          distanceBand: distanceBand(distanceMeters),
+          adoptionCount,
+          waitingCount,
+          photo: photo && publicPhoto(photo, this.storage),
+        },
+      ];
     });
     return new Page(cards, found.nextCursor);
+  }
+
+  pins(q?: string): Promise<ShelterPin[]> {
+    return this.geo.shelterPins(this.prisma, q);
   }
 
   async page(shelterId: string): Promise<PublicShelterPage> {
     const shelter = await this.prisma.shelter.findUnique({
       where: { id: shelterId },
-      include: SHELTER_WITH_VERIFICATION,
+      include: SHELTER_PROFILE,
     });
     if (!shelter || !isOperating(shelter)) throw new AppError('NOT_AVAILABLE', 404);
 

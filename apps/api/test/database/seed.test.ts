@@ -62,6 +62,14 @@ describe('the development data', () => {
     expect(rows).toEqual([{ status: 'APPROVED', member: 'ACTIVE', animal: 'ADOPTION_AVAILABLE' }]);
   });
 
+  it('should have what that shelter needs, in order', async () => {
+    const { rows } = await client.query<{ position: number }>(`
+      SELECT position FROM shelter_needs
+      WHERE shelter_id = '5eed0000-0000-4000-8000-000000000071' ORDER BY position`);
+
+    expect(rows.map(({ position }) => position)).toEqual([1, 2, 3]);
+  });
+
   it('should place the bike sighting more than a kilometre from the loss', async () => {
     const { rows } = await client.query<{ meters: number }>(`
       SELECT ST_Distance(s.exact_geo, r.exact_geo) AS meters FROM sightings s, lost_reports r

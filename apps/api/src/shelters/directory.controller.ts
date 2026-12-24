@@ -3,8 +3,16 @@ import {
   publicShelterPageSchema,
   shelterCardSchema,
   shelterDirectoryQuerySchema,
+  shelterPinQuerySchema,
+  shelterPinSchema,
 } from '@huellas/shared';
-import type { PublicShelterPage, ShelterCard, ShelterDirectoryQuery } from '@huellas/shared';
+import type {
+  PublicShelterPage,
+  ShelterCard,
+  ShelterDirectoryQuery,
+  ShelterPin,
+  ShelterPinQuery,
+} from '@huellas/shared';
 import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';
@@ -29,6 +37,17 @@ export class DirectoryController {
   ): Promise<Page<ShelterCard>> {
     await this.limits.enforce(request, this.limits.forOrigin(request, LIMITS.explore));
     return this.directory.list(query);
+  }
+
+  /** Declared before `:id`, which would take it for the name of a shelter. */
+  @Get('pins')
+  @Respond(z.array(shelterPinSchema))
+  async pins(
+    @Req() request: Request,
+    @Query(new ZodPipe(shelterPinQuerySchema)) { q }: ShelterPinQuery,
+  ): Promise<ShelterPin[]> {
+    await this.limits.enforce(request, this.limits.forOrigin(request, LIMITS.explore));
+    return this.directory.pins(q);
   }
 
   @Get(':id')
