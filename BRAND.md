@@ -79,7 +79,8 @@ What to replace:
 
 - the name, the prefix of the codes and the identifiers, in
   [`app-config.ts`](./packages/shared/src/app-config.ts);
-- the logo, in [`apps/web/src/ui/brand`](./apps/web/src/ui/brand) and [`brand/`](./brand);
+- the logo, in [`apps/web/src/ui/brand`](./apps/web/src/ui/brand),
+  [`apps/web/public/brand`](./apps/web/public/brand) and [`brand/`](./brand);
 - the icons, in [`apps/web/src/app`](./apps/web/src/app) and
   [`apps/web/public/icons`](./apps/web/public/icons);
 - the pictures for links, in [`apps/web/public/share`](./apps/web/public/share);

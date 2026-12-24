@@ -1,8 +1,10 @@
-import { render } from '@testing-library/react';
+import { appConfig } from '@huellas/shared';
+import { render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ON_DARK, ON_DARK_SMALL, ON_LIGHT, ON_LIGHT_SMALL } from './drawings';
+import { ON_DARK_SMALL, ON_LIGHT_SMALL } from './drawings';
+import { ON_DARK, ON_LIGHT } from './large';
 import { Logo } from './Logo';
 import { Wordmark } from './Wordmark';
 
@@ -45,9 +47,10 @@ describe('the logo', () => {
   });
 
   it('should be only the one for the dark on a ground that is always dark', () => {
-    const { container } = render(<Wordmark ground="dark" />);
+    render(<Wordmark ground="dark" />);
+    const source = screen.getByRole('img', { name: appConfig.displayName }).getAttribute('src')!;
+    const served = readFileSync(join(import.meta.dirname, '../../../public', source), 'utf8');
 
-    expect(container.querySelectorAll('svg')).toHaveLength(1);
-    expect(container.querySelector('svg')!.getAttribute('viewBox')).toBe(ON_DARK.viewBox);
+    expect(served).toBe(file('logo-on-dark.svg'));
   });
 });

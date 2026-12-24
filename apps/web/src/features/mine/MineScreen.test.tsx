@@ -290,7 +290,7 @@ describe('closing', () => {
     expect(feedback.play).not.toHaveBeenCalled();
     expect(feedback.vibrate).not.toHaveBeenCalled();
     expect(packIsAway()).toBe(true);
-    expect(document.querySelector('img')).toBeNull();
+    expect(document.querySelector('main img')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Compartir' })).toBeNull();
   });
 

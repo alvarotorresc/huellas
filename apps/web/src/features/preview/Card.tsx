@@ -3,7 +3,8 @@
 // box says that it is `flex`, which is all that the drawing knows.
 import type { Species } from '@huellas/shared';
 import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
-import { BLACK, CORAL, ON_DARK, ON_LIGHT } from '../../ui/brand/drawings';
+import { BLACK, CORAL } from '../../ui/brand/drawings';
+import { ON_DARK, ON_LIGHT } from '../../ui/brand/large';
 import { Logo } from '../../ui/brand/Logo';
 import { fitting } from './words';
 

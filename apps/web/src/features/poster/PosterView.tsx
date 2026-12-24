@@ -7,7 +7,7 @@ import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { ON_LIGHT } from '../../ui/brand/drawings';
+import { ON_LIGHT } from '../../ui/brand/large';
 import { Logo } from '../../ui/brand/Logo';
 import { Breadcrumbs } from '../../ui/Breadcrumbs';
 import { SharePosterSlot } from '../../native/slots';

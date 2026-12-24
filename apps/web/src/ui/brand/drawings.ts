@@ -1,12 +1,15 @@
 // The drawing of the brand, as paths: the lying cat is the first letter. The same files
 // are in `brand/`, at the root, for whoever needs them outside the code; a test keeps
 // both alike. How to use them is in `BRAND.md`.
+//
+// Here are the small versions, which the header takes to every page; the ones to see large
+// are apart, in `large.ts`, so that no page carries them for nothing.
 
 /** Warm black and bone are only for the brand; coral is the one of the design. */
 export const BLACK = '#1B0F13';
 export const BONE = '#F6ECE7';
 export const CORAL = '#FF937F';
-const WHITE = '#fff';
+export const WHITE = '#fff';
 
 export interface Drawing {
   viewBox: string;
@@ -35,29 +38,11 @@ export const LETTERS = [
   ],
 ] as const;
 
-const BODY =
+/** The black of the cat on a light ground, the same at any size. */
+export const BODY =
   'M13 0A9 9 0 0 1 4 -9L4 -30.48A130 130 0 0 0 -2.48 -71.01L-2.08 -69.78A8.6 8.6 0 0 1 3.62 -80.7L3.24 -80.59A8.6 8.6 0 0 1 14 -74.65L15.82 -68.08A147.2 147.2 0 0 1 21.2 -28.66L21.2 -27.5A8 8 0 0 0 29.2 -19.5L35.63 -19.5A3.5 3.5 0 0 0 39.13 -22.87L39.99 -45.92A3.4 3.4 0 0 1 46.27 -47.59L52.47 -37.65A3.5 3.5 0 0 0 55.44 -36L68.56 -36A3.5 3.5 0 0 0 71.53 -37.65L75.33 -43.75A1.2 1.2 0 0 1 76.5 -44.3L82.59 -43.53A1.2 1.2 0 0 1 83.63 -42.38L84.5 -15.48A15 15 0 0 1 69.51 0Z';
 
-/** On white, coral and any light ground. From 40 px of height. */
-export const ON_LIGHT: Drawing = {
-  viewBox: '-2.6 -81 252.1 100',
-  lift: 0,
-  letters: 87.4,
-  ink: BLACK,
-  cat: [
-    [BODY, BLACK],
-    [
-      'M42.63 -21.59A8.2 8.2 0 0 1 57.37 -21.59A2 2 0 0 1 53.77 -19.84A4.2 4.2 0 0 0 46.23 -19.84A2 2 0 0 1 42.63 -21.59ZM66.63 -21.59A8.2 8.2 0 0 1 81.37 -21.59A2 2 0 0 1 77.77 -19.84A4.2 4.2 0 0 0 70.23 -19.84A2 2 0 0 1 66.63 -21.59Z',
-      WHITE,
-    ],
-    [
-      'M58.95 -13.1h6.09c1.78 0 2.52 1.78 1.37 3.04l-2.42 2.73c-1.16 1.31 -2.84 1.31 -3.99 0l-2.42 -2.73c-1.16 -1.26 -.42 -3.04 1.37 -3.04z',
-      CORAL,
-    ],
-  ],
-};
-
-/** The same under 40 px: larger eyes and nose. */
+/** On white, coral and any light ground, under 40 px of height: with a larger face. */
 export const ON_LIGHT_SMALL: Drawing = {
   viewBox: '-2.6 -81 252.1 100',
   lift: 0,
@@ -76,33 +61,8 @@ export const ON_LIGHT_SMALL: Drawing = {
   ],
 };
 
-/** On charcoal and garnet: still a black cat, with an outline of the colour of the letters. */
-export const ON_DARK: Drawing = {
-  viewBox: '-6.2 -86.76 259.7 105.76',
-  lift: -2.16,
-  letters: 91.4,
-  ink: BONE,
-  cat: [
-    [
-      'M13 3.6A12.6 12.6 0 0 1 .4 -9L.4 -30.48A126.4 126.4 0 0 0 -5.9 -69.89L-5.5 -68.66A12.2 12.2 0 0 1 2.59 -84.15L2.21 -84.03A12.2 12.2 0 0 1 17.47 -75.62L19.29 -69.05A150.8 150.8 0 0 1 24.8 -28.66L24.8 -27.5A4.4 4.4 0 0 0 29.2 -23.1L34.95 -23.1A.6 .6 0 0 0 35.55 -23.68L36.39 -46.05A7 7 0 0 1 49.32 -49.5L55.32 -39.88A.6 .6 0 0 0 55.83 -39.6L68.17 -39.6A.6 .6 0 0 0 68.68 -39.88L73.5 -47.61A1.2 1.2 0 0 1 74.67 -48.17L86.08 -46.71A1.2 1.2 0 0 1 87.13 -45.56L88.1 -15.6A18.6 18.6 0 0 1 69.51 3.6Z',
-      BONE,
-    ],
-    [
-      'M13 -1.9A7.1 7.1 0 0 1 5.9 -9L5.9 -30.48A131.9 131.9 0 0 0 -.68 -71.6L-.27 -70.38A6.7 6.7 0 0 1 4.17 -78.88L3.79 -78.77A6.7 6.7 0 0 1 12.17 -74.14L13.99 -67.57A145.3 145.3 0 0 1 19.3 -28.66L19.3 -27.5A9.9 9.9 0 0 0 29.2 -17.6L35.63 -17.6A5.4 5.4 0 0 0 41.02 -22.8L41.89 -45.85A1.5 1.5 0 0 1 44.66 -46.59L50.86 -36.64A5.4 5.4 0 0 0 55.44 -34.1L68.56 -34.1A5.4 5.4 0 0 0 73.14 -36.64L76.3 -41.71A1.2 1.2 0 0 1 77.47 -42.26L80.74 -41.85A1.2 1.2 0 0 1 81.79 -40.7L82.6 -15.42A13.1 13.1 0 0 1 69.51 -1.9Z',
-      BLACK,
-    ],
-    [
-      'M43.88 -21.58A7.7 7.7 0 0 1 57.72 -21.58A1.9 1.9 0 0 1 54.31 -19.91A3.9 3.9 0 0 0 47.29 -19.91A1.9 1.9 0 0 1 43.88 -21.58ZM66.28 -21.58A7.7 7.7 0 0 1 80.12 -21.58A1.9 1.9 0 0 1 76.71 -19.91A3.9 3.9 0 0 0 69.69 -19.91A1.9 1.9 0 0 1 66.28 -21.58Z',
-      BONE,
-    ],
-    [
-      'M58.95 -13.3h6.09c1.78 0 2.52 1.78 1.37 3.04l-2.42 2.73c-1.16 1.31 -2.84 1.31 -3.99 0l-2.42 -2.73c-1.16 -1.26 -.42 -3.04 1.37 -3.04z',
-      CORAL,
-    ],
-  ],
-};
-
-/** The same under 40 px, with a thicker outline. */
+/** On charcoal and garnet, under 40 px: still a black cat, with an outline of the colour of
+ * the letters. */
 export const ON_DARK_SMALL: Drawing = {
   viewBox: '-7.8 -89.32 262.9 108.32',
   lift: -3.12,
