@@ -121,6 +121,13 @@
   padding-bottom: var(--space-7);
 }
 
+/* One animal on its own, away from the edges of the screen. */
+.single {
+  gap: var(--space-3);
+  padding-inline: var(--space-5);
+  padding-top: var(--space-3);
+}
+
 .hero {
   display: grid;
   gap: var(--space-2);

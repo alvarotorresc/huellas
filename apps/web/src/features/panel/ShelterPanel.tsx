@@ -201,7 +201,11 @@ export function ShelterPanel({ shelterId, shelters, invited, onJoined }: Props) 
         </div>
       </header>
       <main id="content" className={styles.main} tabIndex={-1}>
-        {invited.length > 0 && <Invitations invited={invited} onJoined={onJoined} />}
+        {invited.length > 0 && (
+          <div className={styles.invitations}>
+            <Invitations invited={invited} onJoined={onJoined} />
+          </div>
+        )}
         {body}
       </main>
     </div>
