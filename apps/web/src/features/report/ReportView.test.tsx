@@ -92,7 +92,7 @@ describe('the public page of an open report', () => {
 
     await press('Mostrar teléfono');
 
-    const call = await screen.findByRole('link', { name: 'Llamar al +34600000000' });
+    const call = await screen.findByRole('link', { name: 'Llamar al 600 000 000' });
     expect(call.getAttribute('href')).toBe('tel:+34600000000');
     expect(api.calls[0]!.body).toEqual({ captcha: 'solved' });
     expect(screen.getByText(/Huellas nunca te pedirá dinero/)).toBeTruthy();

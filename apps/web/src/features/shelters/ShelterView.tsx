@@ -12,6 +12,7 @@ import {
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Photo } from '../../ui/Photo';
+import { spokenPhone } from '../../ui/phone';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { Complain } from '../complaints/Complain';
 import { headFirst } from '../animal/photo';
@@ -55,7 +56,7 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
           {shelter.publicPhone && (
             <li>
               <Phone weight="bold" aria-hidden="true" />
-              <a href={`tel:${shelter.publicPhone}`}>{shelter.publicPhone}</a>
+              <a href={`tel:${shelter.publicPhone}`}>{spokenPhone(shelter.publicPhone)}</a>
             </li>
           )}
           <li>

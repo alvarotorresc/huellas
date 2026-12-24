@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import styles from './ContactCard.module.css';
 import { enter } from './motion';
+import { spokenPhone } from './phone';
 import { Photo } from './Photo';
 import type { PhotoSource } from './Photo';
 
@@ -47,7 +48,7 @@ export function ContactCard({ name, district, phone, email, photo }: Props) {
         </div>
         {phone && (
           <a className={styles.phone} href={dial}>
-            {phone}
+            {spokenPhone(phone)}
           </a>
         )}
         {email && (

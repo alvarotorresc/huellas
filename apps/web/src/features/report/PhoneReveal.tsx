@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { ApiError } from '../../api/client';
 import { ownerPhone } from '../../api/public';
 import { Button } from '../../ui/Button';
+import { spokenPhone } from '../../ui/phone';
 import { useErrorText } from '../shell/useErrorText';
 import { useHydrated } from '../shell/useHydrated';
 import styles from './Report.module.css';
@@ -59,7 +60,7 @@ export function PhoneReveal({ code }: { code: string }) {
           </p>
           <a className={styles.call} href={`tel:${phone.phone}`}>
             <Phone weight="fill" aria-hidden="true" />
-            {t('call', { phone: phone.phone })}
+            {t('call', { phone: spokenPhone(phone.phone) })}
           </a>
         </>
       ) : (

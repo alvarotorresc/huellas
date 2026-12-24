@@ -102,7 +102,7 @@ describe('the page of a shelter', () => {
     renderWithTexts(<SheltersPage />);
 
     expect(await screen.findByRole('heading', { name: 'Protectora de muestra' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: '+34600000000' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: '600 000 000' }).getAttribute('href')).toBe(
       'tel:+34600000000',
     );
     const card = screen.getByRole('article', { name: 'Luna' });
