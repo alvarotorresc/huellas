@@ -248,6 +248,7 @@ describe('the shelters on the front door', () => {
     description: null,
     verified: true,
   };
+  const summary = { ...shelter, photo: null, adoptionCount: 1, waitingCount: 0 };
   const luna = {
     code: 'H-22222',
     status: 'ADOPTION_AVAILABLE',
@@ -269,11 +270,15 @@ describe('the shelters on the front door', () => {
     chipLast4: null,
     photos: [],
   };
-  const one = { [SHELTERS]: { data: [{ ...shelter, distanceBand: '1_3' }] } };
+  const one = { [SHELTERS]: { data: [{ ...summary, distanceBand: '1_3' }] } };
+  const profile = { ...shelter, needs: [] };
+  const ADOPTIONS = 'GET /api/v1/public/animals';
   const page = `${SHELTERS}/${shelter.id}`;
 
   it('should show the nearest one with its animals', async () => {
-    fakeApi(routes({ ...one, [page]: { data: { shelter, sightings: [], animals: [luna] } } }));
+    fakeApi(
+      routes({ ...one, [page]: { data: { shelter: profile, sightings: [], animals: [luna] } } }),
+    );
     renderWithTexts(<HomeView />);
 
     const link = await card(/Protectora de muestra.*Protectora verificada.*1 en adopción/);
@@ -283,8 +288,49 @@ describe('the shelters on the front door', () => {
     );
   });
 
-  it('should say so when it has nobody in adoption', async () => {
-    fakeApi(routes({ ...one, [page]: { data: { shelter, sightings: [], animals: [] } } }));
+  it('should show those of other shelters while it offers none', async () => {
+    const adopted = { ...luna, code: 'H-33333', name: 'Kira', status: 'ADOPTED' };
+    const other = { id: '01890000-0000-7000-8000-000000000083', name: 'Casa Gata' };
+    const listed = ['Pepa', 'Simba', 'Toby', 'Nala', 'Bruno'].map((name, index) => ({
+      code: `H-5555${String(index)}`,
+      status: 'ADOPTION_AVAILABLE',
+      name,
+      species: 'CAT',
+      colors: [],
+      breedKey: null,
+      size: null,
+      sex: null,
+      approxAgeMonths: null,
+      photo: null,
+      shelter: other,
+    }));
+    fakeApi(
+      routes({
+        ...one,
+        [page]: { data: { shelter: profile, sightings: [], animals: [adopted] } },
+        [ADOPTIONS]: { data: listed },
+      }),
+    );
+    renderWithTexts(<HomeView />);
+
+    const pepa = await screen.findByRole('link', { name: /^Pepa.*Casa Gata/ });
+    expect(pepa.getAttribute('href')).toBe(`/es/shelters/${other.id}#animal-H-55550`);
+    expect(screen.getByText(/en otras protectoras/)).toBeTruthy();
+    // Four of them, and nobody who already has a home.
+    expect(screen.getByRole('link', { name: /^Nala/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Bruno/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Kira/ })).toBeNull();
+    expect(screen.getByText('Ahora no tiene animales publicados')).toBeTruthy();
+  });
+
+  it('should say so when nobody is in adoption anywhere', async () => {
+    fakeApi(
+      routes({
+        ...one,
+        [page]: { data: { shelter: profile, sightings: [], animals: [] } },
+        [ADOPTIONS]: { data: [] },
+      }),
+    );
     renderWithTexts(<HomeView />);
 
     expect(await screen.findByText(/no tiene animales en adopción/)).toBeTruthy();

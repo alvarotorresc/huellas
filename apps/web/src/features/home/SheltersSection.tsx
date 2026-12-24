@@ -1,16 +1,23 @@
 'use client';
 
-// A shelter close by and its animals, or what shelters are here for while there is none.
-import type { ListedShelterAnimal, PublicShelterPage } from '@huellas/shared';
-import { Cat, Dog, HouseLine, MapPin, PawPrint, SealCheck } from '@phosphor-icons/react/dist/ssr';
+// A shelter close by and its animals, or those of others while it offers none, or what
+// shelters are here for while there is none.
+import type {
+  AdoptionCard,
+  ListedShelterAnimal,
+  PhotoDto,
+  PublicShelterPage,
+} from '@huellas/shared';
+import { Cat, Dog, MapPin, PawPrint, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCallback } from 'react';
-import { shelterDirectory, shelterPage } from '../../api/directory';
+import { adoptions, shelterDirectory, shelterPage } from '../../api/directory';
 import { useArea } from '../../geo/useArea';
 import { ButtonLink } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { IconTile } from '../../ui/IconTile';
+import { PackCharacter } from '../../ui/pack/PackCharacter';
 import { Photo } from '../../ui/Photo';
 import { Section } from '../../ui/Section';
 import { Skeleton } from '../../ui/Skeleton';
@@ -19,6 +26,7 @@ import { useAnimalText } from '../animal/describe';
 import { headFirst } from '../animal/photo';
 import { SPAIN_VIEW } from '../explore/bounds';
 import { useAgeText } from '../shelters/age';
+import { animalAnchor } from '../shelters/anchors';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
@@ -26,6 +34,16 @@ import styles from './SheltersSection.module.css';
 import { useNear } from './useNear';
 
 const SHOWN = 4;
+
+interface Close {
+  page: PublicShelterPage;
+  /** Animals of other shelters, asked for only when this one offers none. */
+  elsewhere: AdoptionCard[];
+}
+
+/** Those that can still be adopted. */
+const offeredBy = ({ animals }: PublicShelterPage): ListedShelterAnimal[] =>
+  animals.filter(({ status }) => status !== 'ADOPTED');
 
 export function SheltersSection() {
   const t = useTranslations('home');
@@ -36,9 +54,12 @@ export function SheltersSection() {
   const { lat, lng } = area ?? SPAIN_VIEW.center;
 
   const load = useCallback(
-    async (signal: AbortSignal): Promise<PublicShelterPage | null> => {
+    async (signal: AbortSignal): Promise<Close | null> => {
       const [nearest] = (await shelterDirectory({ lat, lng }, undefined, signal)).data;
-      return nearest ? shelterPage(nearest.id, { signal }) : null;
+      if (!nearest) return null;
+      const page = await shelterPage(nearest.id, { signal });
+      const elsewhere = offeredBy(page).length > 0 ? [] : (await adoptions({}, signal)).data;
+      return { page, elsewhere: elsewhere.slice(0, SHOWN) };
     },
     [lat, lng],
   );
@@ -46,7 +67,7 @@ export function SheltersSection() {
 
   let body;
   if (data) {
-    body = <Nearest page={data} />;
+    body = <Nearest {...data} />;
   } else if (data === null) {
     body = <None />;
   } else if (error !== undefined) {
@@ -85,14 +106,15 @@ export function SheltersSection() {
   );
 }
 
-function Nearest({ page: { shelter, animals, sightings } }: { page: PublicShelterPage }) {
+function Nearest({ page, elsewhere }: Close) {
   const t = useTranslations('home');
   const words = useTranslations('shelters');
   const routes = useRoutes();
+  const { shelter, sightings } = page;
+  const offered = offeredBy(page);
   const picture =
-    animals.find(({ photos }) => photos.length > 0)?.photos[0] ??
+    offered.find(({ photos }) => photos.length > 0)?.photos[0] ??
     sightings.find(({ photo }) => photo)?.photo;
-  const shown = animals.slice(0, SHOWN);
 
   return (
     <div className={styles.nearest}>
@@ -100,8 +122,8 @@ function Nearest({ page: { shelter, animals, sightings } }: { page: PublicShelte
         {picture ? (
           <Photo {...headFirst(picture)} alt="" className={styles.picture} />
         ) : (
-          <span className={`${styles.picture} ${styles.unpictured}`}>
-            <HouseLine weight="fill" aria-hidden="true" />
+          <span className={`${styles.picture} ${styles.nophoto}`}>
+            <PackCharacter character="mongrel" mood="attentive" look={[0.4, 0]} />
           </span>
         )}
         <span className={styles.about}>
@@ -117,18 +139,38 @@ function Nearest({ page: { shelter, animals, sightings } }: { page: PublicShelte
           </span>
           <span className={styles.fact}>
             <PawPrint weight="bold" aria-hidden="true" />
-            {t('shelterCounts', { adoption: animals.length, waiting: sightings.length })}
+            {t('shelterCounts', { adoption: offered.length, waiting: sightings.length })}
           </span>
         </span>
       </Link>
-      {shown.length > 0 ? (
+      {offered.length > 0 ? (
         <ul className={styles.adoptions}>
-          {shown.map((animal) => (
+          {offered.slice(0, SHOWN).map((animal) => (
             <li key={animal.code}>
-              <Adoption animal={animal} />
+              <Adoption
+                animal={animal}
+                photo={animal.photos[0]}
+                href={routes.adoption(animal.code)}
+              />
             </li>
           ))}
         </ul>
+      ) : elsewhere.length > 0 ? (
+        <div className={styles.elsewhere}>
+          <p>{t('shelterElsewhere')}</p>
+          <ul className={styles.adoptions}>
+            {elsewhere.map((animal) => (
+              <li key={animal.code}>
+                <Adoption
+                  animal={animal}
+                  photo={animal.photo}
+                  by={animal.shelter.name}
+                  href={`${routes.shelter(animal.shelter.id)}#${animalAnchor(animal.code)}`}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
         <p className={styles.words}>{t('shelterNoAnimals')}</p>
       )}
@@ -136,15 +178,21 @@ function Nearest({ page: { shelter, animals, sightings } }: { page: PublicShelte
   );
 }
 
-function Adoption({ animal }: { animal: ListedShelterAnimal }) {
-  const routes = useRoutes();
+interface AdoptionProps {
+  animal: ListedShelterAnimal | AdoptionCard;
+  photo: PhotoDto | null | undefined;
+  /** Who offers it, when it is not the shelter next to it. */
+  by?: string;
+  href: string;
+}
+
+function Adoption({ animal, photo, by, href }: AdoptionProps) {
   const text = useAnimalText();
   const age = useAgeText();
-  const [photo] = animal.photos;
   const Silhouette = animal.species === 'CAT' ? Cat : Dog;
 
   return (
-    <Link href={routes.adoption(animal.code)} className={styles.adoption}>
+    <Link href={href} className={styles.adoption}>
       {photo ? (
         <Photo {...headFirst(photo)} alt="" className={styles.face} />
       ) : (
@@ -157,6 +205,7 @@ function Adoption({ animal }: { animal: ListedShelterAnimal }) {
         {text.summary(animal)}
         {animal.approxAgeMonths !== null && `. ${age(animal.approxAgeMonths)}`}
       </span>
+      {by && <span className={styles.words}>{by}</span>}
     </Link>
   );
 }
