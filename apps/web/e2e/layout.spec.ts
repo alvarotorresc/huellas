@@ -143,3 +143,31 @@ test.describe('before any script has run', () => {
     await expect(page.getByText('Para ver qué hay cerca, dinos dónde.')).toBeVisible();
   });
 });
+
+test.describe('with a mouse', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+
+  /** Choices past the edge of a row that cannot be dragged. */
+  const outOfReach = (labels: (HTMLElement | SVGElement)[]) =>
+    labels.filter((label) => {
+      const row = label.parentElement!;
+      return label.getBoundingClientRect().right > row.getBoundingClientRect().right;
+    }).length;
+
+  test('every moment of a sighting can be chosen', async ({ page }) => {
+    await page.goto('/es/sighting');
+    await sawADog(page);
+    await expect(page.getByRole('radio', { name: 'En otro momento' })).toBeAttached();
+
+    const rows = page.getByRole('group', { name: '¿Cuándo?' }).locator('label');
+    expect(await rows.evaluateAll(outOfReach)).toBe(0);
+  });
+
+  test('every date of the map can be chosen', async ({ page }) => {
+    await page.goto('/es/explore');
+    const dates = page.getByRole('group', { name: 'Desde cuándo' }).locator('label');
+    await expect(dates.first()).toBeVisible();
+
+    expect(await dates.evaluateAll(outOfReach)).toBe(0);
+  });
+});

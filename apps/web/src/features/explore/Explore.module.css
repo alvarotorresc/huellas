@@ -249,6 +249,13 @@
   flex: none;
 }
 
+/* A mouse cannot drag a row with no scrollbar: there it takes a second line. */
+@media (hover: hover) and (pointer: fine) {
+  .more fieldset > div {
+    flex-wrap: wrap;
+  }
+}
+
 .nothing {
   padding: var(--space-3) var(--space-5);
 }
