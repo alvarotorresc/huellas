@@ -2,7 +2,7 @@
 // the photo is served again as a square JPEG around the face.
 import type { OpenPublicLostReport } from '@huellas/shared';
 import sharp from 'sharp';
-import { mediaUrl } from '../../api/config';
+import { apiCallUrl } from '../../api/config';
 import { loadReport } from './load';
 import { PREVIEW_SIZE } from './metadata';
 
@@ -16,7 +16,9 @@ export function squareAround(width: number, height: number, focal: { x: number; 
 
 async function jpegOf([photo]: OpenPublicLostReport['photos']): Promise<Buffer | null> {
   if (!photo) return null;
-  const response = await fetch(mediaUrl(photo.urls.full), { cache: 'no-store' });
+  const response = await fetch(new URL(photo.urls.full, apiCallUrl()), {
+    cache: 'no-store',
+  });
   if (!response.ok) return null;
   const picture = sharp(Buffer.from(await response.arrayBuffer()));
   const { width, height } = await picture.metadata();
