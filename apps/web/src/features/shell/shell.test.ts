@@ -8,6 +8,11 @@ describe('routes', () => {
     expect(routes.report('H-7K2QX')).toBe('/es/H-7K2QX');
     expect(routes.poster('H-7K2QX')).toBe('/es/H-7K2QX/poster');
     expect(routes.seenReport('H-7K2QX')).toBe('/es/sighting?report=H-7K2QX');
+    // The same form, with its first question answered by the entry itself.
+    expect([routes.found, routes.seen]).toEqual([
+      '/es/sighting?kind=found',
+      '/es/sighting?kind=seen',
+    ]);
   });
 
   it('should carry the code in the query inside the app', () => {

@@ -21,6 +21,10 @@
   max-width: calc(var(--reading-width) + 2 * var(--inset));
 }
 
+.alone[data-wide] > * {
+  max-width: none;
+}
+
 .flow {
   padding-block: clamp(16px, 2.6vw, 44px) 0;
 }
@@ -165,6 +169,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: 2rem;
+  }
+
+  /* Level with the card beside it, which has a title over it. */
+  .aside > .help:not(:first-child) {
+    margin-top: 2.45rem;
   }
 }
 

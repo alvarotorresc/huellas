@@ -280,7 +280,28 @@
     "step": "Paso {step} de {total}",
     "last": "Último paso",
     "done": ", hecho",
-    "doneChange": ", hecho. Cambiar"
+    "doneChange": ", hecho. Cambiar",
+    "back": "Atrás",
+    "next": "Seguir",
+    "recovered": "Hemos recuperado lo que llevabas.",
+    "restart": "Empezar de nuevo",
+    "speciesMissing": "Elige perro o gato.",
+    "face": "Toca su cara en la foto",
+    "faceLead": "Así sale centrada en el mapa, en la lista y en el cartel. Con el teclado, usa las flechas.",
+    "preview": "Así va quedando",
+    "photoAlt": "La foto que has puesto",
+    "zone": "La zona que has marcado",
+    "missing": {
+      "photo": "Aquí irá su foto",
+      "name": "Su nombre",
+      "species": "Perro o gato",
+      "looks": "Cómo es",
+      "place": "Por dónde",
+      "time": "Cuándo"
+    },
+    "hidden": "Esto no sale en la web",
+    "hiddenPlace": "El sitio exacto: sale una zona de 500 m.",
+    "hiddenChip": "El número de chip entero: salen las cuatro últimas cifras."
   },
   "help": {
     "title": "¿En qué te ayudamos?",

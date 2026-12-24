@@ -7,6 +7,7 @@ type Routes = ReturnType<typeof routesFor>;
 export type Place =
   | 'home'
   | 'explore'
+  | 'sighting'
   | 'mine'
   | 'animals'
   | 'zones'
@@ -24,8 +25,8 @@ export const FOOT_ID = 'places';
 export const happenings = (routes: Routes) =>
   [
     { key: 'lost', href: routes.lost, tone: 'ruby' },
-    { key: 'found', href: routes.sighting, tone: 'blue' },
-    { key: 'seen', href: routes.sighting, tone: 'amber' },
+    { key: 'found', href: routes.found, tone: 'blue' },
+    { key: 'seen', href: routes.seen, tone: 'amber' },
   ] as const;
 
 /** What belongs to one person. */

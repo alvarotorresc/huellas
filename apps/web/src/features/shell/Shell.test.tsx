@@ -22,7 +22,8 @@ const opened = (name: string) =>
 
 /** Whether a build has a page at an address of ours. */
 function exists(href: string): boolean {
-  const [path = '', part] = href.split('#');
+  const [address = '', part] = href.split('#');
+  const [path = ''] = address.split('?');
   const [guide] = /(?<=^\/es\/help\/).+/.exec(path) ?? [];
   if (guide) return (GUIDES as readonly string[]).includes(guide);
   if (part && !(TRANSPARENCY_PARTS as readonly string[]).includes(part)) return false;

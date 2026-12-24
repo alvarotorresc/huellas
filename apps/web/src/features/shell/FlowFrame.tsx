@@ -8,6 +8,7 @@ import type { ReactNode, Ref } from 'react';
 import { TopBar } from '../../ui/Block';
 import { StepDachshund } from '../../ui/pack/StepDachshund';
 import styles from './FlowFrame.module.css';
+import type { Place } from './places';
 import { Shell } from './Shell';
 
 export interface FlowSteps {
@@ -31,21 +32,33 @@ interface FlowProps {
   ref?: Ref<HTMLDivElement>;
 }
 
-/** Without a title it is an answer or a goodbye: one column, with no form around it. */
+/**
+ * Without a title it is an answer or a goodbye: one column, with no form around it.
+ * `wide` gives it the whole page, and `tabs` the bar of a phone, while nothing is
+ * being filled in.
+ */
 export function FlowFrame({
   title,
   ref,
   children,
+  wide = false,
+  tabs = false,
+  current,
   ...flow
-}: Omit<FlowProps, 'title'> & { title?: string }) {
+}: Omit<FlowProps, 'title'> & {
+  title?: string;
+  wide?: boolean;
+  tabs?: boolean;
+  current?: Place;
+}) {
   return (
-    <Shell tabs={false}>
+    <Shell tabs={tabs} current={current}>
       {title ? (
         <Flow title={title} ref={ref} {...flow}>
           {children}
         </Flow>
       ) : (
-        <div className={styles.alone} ref={ref}>
+        <div className={styles.alone} data-wide={wide || undefined} ref={ref}>
           {children}
         </div>
       )}
