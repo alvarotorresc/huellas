@@ -147,7 +147,7 @@ export class ChallengeService {
 
     if (!right) {
       this.logger.warn({ kind }, 'Sign-in code rejected');
-      if (attempt.warnOwner && kind !== 'EMAIL_CHANGE_CODE') await this.warn(inbox);
+      if (attempt.warnOwner && kind !== 'EMAIL_CHANGE_CODE') await this.warn(request, inbox);
       if (attempt.locks.length === 0) throw new AppError('INVALID_CODE', 400);
       await this.limiter.consume(attempt.locks);
       throw this.locked(request, this.config.lockSeconds);
@@ -273,11 +273,14 @@ export class ChallengeService {
     };
   }
 
-  /** Sends the owner a link, which no number of wrong codes can block. */
-  private async warn(email: string): Promise<void> {
+  /**
+   * Sends the owner a link, which no number of wrong codes can block. It counts
+   * as an email caused by whoever typed them.
+   */
+  private async warn(request: Request, email: string): Promise<void> {
     const once = [{ rule: LIMITS.wrongCodesBeforeWarning, subject: email }];
     if (!(await this.limiter.consume(once)).ok) return;
-    const send = await this.mail.withinDay(false);
+    const send = await this.mail.toStranger(request, 'warning', email);
     await this.issue('LOGIN_LINK', email, { send });
   }
 
