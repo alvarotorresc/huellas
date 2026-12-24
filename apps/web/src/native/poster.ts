@@ -1,5 +1,6 @@
 // The poster as a picture, to send it or keep it: what is on the screen, as it is.
 import type { SharePlugin } from '@capacitor/share';
+import { inTime, PERSON } from './answer';
 import type { ShellPlugin } from './plugins';
 
 const frame = () => new Promise((resolve) => window.requestAnimationFrame(resolve));
@@ -23,12 +24,12 @@ export async function sharePoster(
     await frame();
     await frame();
     const { x, y, width, height } = sheet.getBoundingClientRect();
-    ({ uri } = await shell.capture({ x, y, width, height }));
+    ({ uri } = await inTime(() => shell.capture({ x, y, width, height })));
   } finally {
     sheet.style.zoom = zoom;
   }
   try {
-    await share.share({ files: [uri] });
+    await inTime(() => share.share({ files: [uri] }), PERSON);
   } catch (error) {
     if (!(error instanceof Error && /cancel/i.test(error.message))) throw error;
   }

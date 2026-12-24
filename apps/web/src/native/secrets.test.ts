@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { vaultSecrets } from './secrets';
 
 function vault(kept: Record<string, string> = {}) {
@@ -57,5 +57,76 @@ describe('the secrets of the session', () => {
     secrets.write('session-token', 'abc');
 
     expect(secrets.read('session-token')).toBe('abc');
+  });
+});
+
+describe('a phone that does not answer', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const silence = () => new Promise<{ value: string | null }>(() => undefined);
+
+  it('should not be waited for, and should lose nothing it keeps', async () => {
+    const phone = vault({ 'session-token': 'abc' });
+    phone.get.mockImplementation(silence);
+    const secrets = vaultSecrets(phone);
+    const done = vi.fn();
+    void secrets.ready?.then(done);
+
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(done).toHaveBeenCalled();
+    expect(secrets.read('session-token')).toBeNull();
+    expect(secrets.unread?.('session-token')).toBe(true);
+    expect(phone.get).toHaveBeenCalledTimes(4);
+    expect(phone.remove).not.toHaveBeenCalled();
+    expect(phone.kept).toEqual({ 'session-token': 'abc' });
+  });
+
+  it('should be asked once more', async () => {
+    const phone = vault({ 'session-token': 'abc' });
+    phone.get.mockImplementationOnce(silence);
+    const secrets = vaultSecrets(phone);
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    await secrets.ready;
+
+    expect(secrets.read('session-token')).toBe('abc');
+    expect(secrets.unread?.('session-token')).toBe(false);
+  });
+
+  it('should still be heard when its answer arrives late', async () => {
+    const phone = vault();
+    let answer: (kept: { value: string }) => void = () => undefined;
+    phone.get.mockImplementationOnce(
+      () => new Promise((resolve: typeof answer) => (answer = resolve)),
+    );
+    phone.get.mockImplementation(silence);
+    const secrets = vaultSecrets(phone);
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    answer({ value: 'abc' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(secrets.read('session-token')).toBe('abc');
+    expect(secrets.unread?.('session-token')).toBe(false);
+  });
+
+  it('should not leave unread what was written since', async () => {
+    const phone = vault();
+    phone.get.mockImplementation(silence);
+    const secrets = vaultSecrets(phone);
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    secrets.write('session-token', 'new');
+
+    expect(secrets.unread?.('session-token')).toBe(false);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(phone.kept).toEqual({ 'session-token': 'new' });
   });
 });
