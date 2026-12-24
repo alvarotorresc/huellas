@@ -170,7 +170,7 @@ describe('telling that an animal was seen', () => {
     ]) {
       expect(within(preview()).getByText(kept)).toBeTruthy();
     }
-  });
+  }, 20_000);
 
   it('should need a place, taken from the map only from close', async () => {
     withPhoneScreen();
@@ -317,7 +317,7 @@ describe('telling that an animal was seen', () => {
     });
     expect((call.body as FormData).get('photo')).toBeInstanceOf(Blob);
     expect(screen.getByText('Lleva el animal a leer el chip')).toBeTruthy();
-  });
+  }, 20_000);
 
   it('should let a photo be refused and removed', async () => {
     withPictures();

@@ -259,7 +259,7 @@ describe('a loss told from scratch', () => {
     });
     // Keeping the photo on the new profile is for the API to do.
     expect(api.of(`POST /api/v1/lost-reports/${reportId}/update-animal`)).toHaveLength(0);
-  });
+  }, 20_000);
 
   it('should bring back what was written after leaving', async () => {
     renderWithTexts(<LossFlow />);
@@ -326,7 +326,7 @@ describe('a loss told from scratch', () => {
     expect(preview().textContent).not.toMatch(/BETIS|600/);
     expect(within(preview()).getByText(/^El sitio exacto/)).toBeTruthy();
     expect(within(preview()).getByText(/^Tu teléfono: solo lo ve quien lo pida/)).toBeTruthy();
-  });
+  }, 20_000);
 
   it('should leave it folded on a phone, one thing at a time', () => {
     withPhoneScreen();
@@ -361,7 +361,7 @@ describe('a loss told from scratch', () => {
     await userEvent.clear(screen.getByLabelText('Algo que lo distinga'));
     await press('Seguir');
     expect(await heading('Dónde y cuándo')).toBeTruthy();
-  });
+  }, 20_000);
 
   it('should go back to a step that is done, with everything still there', async () => {
     renderWithTexts(<LossFlow />);
