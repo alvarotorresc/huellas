@@ -102,7 +102,8 @@ test('verification and members, from the first request to the last goodbye', asy
 
     const invited = await (await phone(browser)).newPage();
     await invited.goto(await linkSentTo(helper, /https?:\/\/\S+\/n\/[\w-]+/));
-    await invited.getByRole('link', { name: 'Ir al panel de protectora' }).click();
+    // Straight to the panel, which asks to sign in.
+    await expect(invited).toHaveURL(/\/es\/panel/);
     await signInByCode(invited, helper);
     await invited.getByRole('button', { name: `Unirme a ${name} del río` }).click();
     await expect(invited.getByRole('heading', { name: 'Recogidos' })).toBeVisible();
