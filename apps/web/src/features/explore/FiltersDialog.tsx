@@ -23,6 +23,15 @@ export function FiltersDialog({ active, result, onClear, children }: Props) {
   const common = useTranslations('common');
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
+  const openedRef = useRef(false);
+
+  // The sheet leaves the page when it closes, so the browser cannot give the
+  // focus back to the button that opened it.
+  useEffect(() => {
+    if (open) openedRef.current = true;
+    else if (openedRef.current) openerRef.current?.focus();
+  }, [open]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -34,6 +43,7 @@ export function FiltersDialog({ active, result, onClear, children }: Props) {
   return (
     <>
       <button
+        ref={openerRef}
         type="button"
         className={styles.filtersButton}
         aria-haspopup="dialog"

@@ -84,6 +84,11 @@
   outline: 0;
 }
 
+/* What takes the focus scrolls clear of the bar, not under it. */
+:global(html):has(.tabs) {
+  scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
 .tabs {
   position: sticky;
   bottom: 0;

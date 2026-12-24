@@ -81,3 +81,13 @@ test('loading words with nothing above them keep off the top edge', async ({ pag
   });
   expect(room).toBeGreaterThanOrEqual(16);
 });
+
+test('what is brought into view stays clear of the bar at the bottom', async ({ page }) => {
+  await page.goto('/es');
+  const code = page.getByRole('button', { name: 'Abrir' });
+  await code.evaluate((element) => element.scrollIntoView({ block: 'end' }));
+
+  const button = (await code.boundingBox())!;
+  const bar = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!;
+  expect(button.y + button.height).toBeLessThanOrEqual(bar.y);
+});

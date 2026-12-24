@@ -105,7 +105,8 @@ describe('the map and the list', () => {
     await waitFor(() => expect(calls.of(LIST).at(-1)!.query.get('since')).toBeNull());
     await press(/^Ver: \d|^Ver: [a-záéíóúñ]/);
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Filtros' })).toBeTruthy();
+    // Whoever uses a keyboard goes on from where they were.
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Filtros' }));
   });
 
   it('should start where it was left, with a choice of distance', async () => {
