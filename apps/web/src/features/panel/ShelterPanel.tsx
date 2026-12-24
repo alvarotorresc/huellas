@@ -16,16 +16,15 @@ import type {
   ShelterSighting,
   ShelterTransfer,
 } from '@huellas/shared';
-import { appConfig } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback } from 'react';
 import { intakes, shelterAnimals, shelterProfile, shelterTransfers } from '../../api/panel';
-import { Wordmark } from '../../ui/brand/Wordmark';
 import { PackCharacter } from '../../ui/pack/PackCharacter';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { useRoutes } from '../shell/routes';
+import { Shell } from '../shell/Shell';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
 import { Adoptions } from './Adoptions';
@@ -156,59 +155,53 @@ export function ShelterPanel({ shelterId, shelters, invited, onJoined }: Props) 
   }
 
   return (
-    <div className={styles.frame}>
-      <a href="#content" className={styles.skip}>
-        {t('toContent')}
-      </a>
-      <header className={styles.side}>
-        <Link
-          href={routes.home}
-          className={styles.brand}
-          aria-label={t('homeLink', { brand: appConfig.displayName })}
-        >
-          <Wordmark />
-        </Link>
-        <nav className={styles.menu} aria-label={t('menu')}>
-          {TABS.map((each) => {
-            const Icon = ICONS[each];
-            return (
-              <Link key={each} href={to(each)} aria-current={each === tab ? 'page' : undefined}>
-                <Icon weight={each === tab ? 'fill' : 'bold'} aria-hidden="true" />
-                <span>{t(`tabs.${each}`)}</span>
-                {counts[each] ? <b>{counts[each]}</b> : null}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className={styles.who}>
-          <p>
-            <strong>{profile.data?.name ?? shelters.find((s) => s.id === shelterId)?.name}</strong>
-          </p>
-          {shelters.length > 1 &&
-            shelters
-              .filter((each) => each.id !== shelterId)
-              .map((each) => (
-                <Link key={each.id} href={`${routes.panel}?shelter=${each.id}`}>
-                  {t('switchTo', { name: each.name })}
+    <Shell tabs={false}>
+      <div className={styles.frame}>
+        <div className={styles.side}>
+          <nav className={styles.menu} aria-label={t('menu')}>
+            {TABS.map((each) => {
+              const Icon = ICONS[each];
+              return (
+                <Link key={each} href={to(each)} aria-current={each === tab ? 'page' : undefined}>
+                  <Icon weight={each === tab ? 'fill' : 'bold'} aria-hidden="true" />
+                  <span>{t(`tabs.${each}`)}</span>
+                  {counts[each] ? <b>{counts[each]}</b> : null}
                 </Link>
-              ))}
-          <Link href={routes.shelter(shelterId)} data-wide>
-            {t('publicPage')}
-          </Link>
-          <div className={styles.cat} aria-hidden="true">
-            <PackCharacter character="loafcat" />
+              );
+            })}
+          </nav>
+          <div className={styles.who}>
+            <p>
+              <strong>
+                {profile.data?.name ?? shelters.find((s) => s.id === shelterId)?.name}
+              </strong>
+            </p>
+            {shelters.length > 1 &&
+              shelters
+                .filter((each) => each.id !== shelterId)
+                .map((each) => (
+                  <Link key={each.id} href={`${routes.panel}?shelter=${each.id}`}>
+                    {t('switchTo', { name: each.name })}
+                  </Link>
+                ))}
+            <Link href={routes.shelter(shelterId)} data-wide>
+              {t('publicPage')}
+            </Link>
+            <div className={styles.cat} aria-hidden="true">
+              <PackCharacter character="loafcat" />
+            </div>
           </div>
         </div>
-      </header>
-      <main id="content" className={styles.main} tabIndex={-1}>
-        {invited.length > 0 && (
-          <div className={styles.invitations}>
-            <Invitations invited={invited} onJoined={onJoined} />
-          </div>
-        )}
-        {body}
-      </main>
-    </div>
+        <div className={styles.main}>
+          {invited.length > 0 && (
+            <div className={styles.invitations}>
+              <Invitations invited={invited} onJoined={onJoined} />
+            </div>
+          )}
+          {body}
+        </div>
+      </div>
+    </Shell>
   );
 }
 

@@ -4,17 +4,16 @@
 // the gravest first, and every decision in two steps that say what will happen.
 import { CASE_KINDS } from '@huellas/shared';
 import type { CaseKind } from '@huellas/shared';
-import { appConfig } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { fetchMe } from '../../api/account';
-import { Wordmark } from '../../ui/brand/Wordmark';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
 import { useRoutes } from '../shell/routes';
+import { Shell } from '../shell/Shell';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
 import styles from './Admin.module.css';
@@ -97,18 +96,8 @@ export function AdminScreen() {
   }
 
   return (
-    <div className={styles.frame}>
-      <a href="#content" className={styles.skip}>
-        {t('toContent')}
-      </a>
-      <header className={styles.header}>
-        <Link
-          href={routes.home}
-          className={styles.brand}
-          aria-label={t('homeLink', { brand: appConfig.displayName })}
-        >
-          <Wordmark />
-        </Link>
+    <Shell tabs={false}>
+      <div className={styles.frame}>
         {me.data?.isAdmin && (
           <nav aria-label={t('menu')}>
             <ul className={styles.menu}>
@@ -126,10 +115,8 @@ export function AdminScreen() {
             </ul>
           </nav>
         )}
-      </header>
-      <main id="content" className={styles.main} tabIndex={-1}>
-        {body}
-      </main>
-    </div>
+        <div className={styles.main}>{body}</div>
+      </div>
+    </Shell>
   );
 }

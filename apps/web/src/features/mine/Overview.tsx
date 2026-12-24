@@ -3,8 +3,8 @@
 import { CheckCircle, Clock, PencilSimple, Printer } from '@phosphor-icons/react/dist/ssr';
 import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useState } from 'react';
+import { Button, ButtonLink } from '../../ui/Button';
 import { MapView } from '../../ui/map/MapView';
 import type { MapItem } from '../../ui/map/MapView';
 import { Photo } from '../../ui/Photo';
@@ -169,28 +169,33 @@ export function Overview(props: Props) {
       )}
 
       <div className={styles.actions}>
-        <Link href={at('&close=1')} className={styles.secondary}>
-          <CheckCircle weight="bold" aria-hidden="true" />
+        <ButtonLink
+          variant="secondary"
+          icon={<CheckCircle weight="bold" aria-hidden="true" />}
+          href={at('&close=1')}
+        >
           {t('found', { name })}
-        </Link>
-        <button
-          type="button"
-          className={styles.quiet}
+        </ButtonLink>
+        <Button
+          variant="text"
+          icon={<Printer weight="bold" aria-hidden="true" />}
           aria-expanded={spreading}
           onClick={() => setSpreading(!spreading)}
         >
-          <Printer weight="bold" aria-hidden="true" />
           {t('spread')}
-        </button>
+        </Button>
         {spreading && <Spread report={report} />}
-        <Link href={at('&edit=1')} className={styles.quiet}>
-          <PencilSimple weight="bold" aria-hidden="true" />
+        <ButtonLink
+          variant="text"
+          icon={<PencilSimple weight="bold" aria-hidden="true" />}
+          href={at('&edit=1')}
+        >
           {t('edit')}
-        </Link>
+        </ButtonLink>
         {others.map((other) => (
-          <Link key={other.id} href={`${routes.mine}?report=${other.id}`} className={styles.quiet}>
+          <ButtonLink variant="text" key={other.id} href={`${routes.mine}?report=${other.id}`}>
             {t('other', { name: other.name ?? t('yourAnimal') })}
-          </Link>
+          </ButtonLink>
         ))}
       </div>
     </div>

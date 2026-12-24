@@ -1,15 +1,19 @@
+/* In line with the page: what is inside brings its own room at the sides. */
 .header {
-  padding-inline: max(0px, calc((100% - 960px) / 2));
+  padding-inline: calc(var(--page-inline) - var(--space-5));
 }
 
 .body {
+  --content-inline: 0px;
   display: grid;
   align-content: start;
   gap: var(--space-4);
   width: 100%;
-  max-width: 960px;
-  margin: 0 auto;
-  padding: var(--space-4) var(--space-5) var(--space-6);
+  padding: var(--space-4) var(--page-inline) var(--space-6);
+}
+
+.body > :not(ul) {
+  max-width: var(--reading-width);
 }
 
 .near {
@@ -42,6 +46,11 @@
   gap: var(--space-3);
 }
 
+.directory,
+.waiting {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+
 .card {
   display: grid;
   gap: var(--space-1);
@@ -49,7 +58,7 @@
   padding: var(--space-4);
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  box-shadow: inset 0 0 0 2px var(--color-line);
+  box-shadow: inset 0 0 0 1px var(--color-line);
   color: inherit;
   text-decoration: none;
   transition: transform var(--duration-press) var(--ease-out);
@@ -61,7 +70,7 @@
 
 .name {
   display: block;
-  font: var(--type-section);
+  font: var(--type-subsection);
   overflow-wrap: anywhere;
 }
 
@@ -116,29 +125,34 @@
   align-content: start;
   gap: var(--space-6);
   width: 100%;
-  max-width: 960px;
-  margin: 0 auto;
-  padding-bottom: var(--space-7);
+}
+
+.page > :not(.hero) {
+  margin-inline: var(--page-inline);
 }
 
 /* One animal on its own, away from the edges of the screen. */
 .single {
   gap: var(--space-3);
-  padding-inline: var(--space-5);
   padding-top: var(--space-3);
+}
+
+.single > * {
+  max-width: var(--reading-width);
 }
 
 .hero {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-5);
-  border-radius: 0 0 var(--radius-block) var(--radius-block);
+  padding: var(--space-7) var(--page-inline);
 }
 
 .hero h1 {
-  font: var(--type-poster);
-  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+}
+
+.hero > p {
+  max-width: var(--reading-width);
 }
 
 .hero .verified {
@@ -148,7 +162,6 @@
 .contact {
   display: grid;
   gap: var(--space-1);
-  padding: 0 var(--space-5);
 }
 
 .contact li {
@@ -176,22 +189,6 @@
 .section {
   display: grid;
   gap: var(--space-3);
-  padding: 0 var(--space-5);
-}
-
-.free {
-  display: flex;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--color-soft);
-  font: var(--type-data);
-}
-
-.free svg {
-  flex: none;
-  width: 24px;
-  height: 24px;
 }
 
 .animals {
@@ -260,7 +257,7 @@
 }
 
 .error {
-  color: var(--color-lost);
+  color: var(--color-error);
   font: var(--type-data);
   font-weight: 700;
 }
@@ -279,10 +276,6 @@
   width: 72px;
   height: 72px;
   border-radius: var(--radius-control);
-}
-
-.own {
-  text-align: center;
 }
 
 @media (min-width: 700px) {

@@ -11,16 +11,16 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { answerContactRequest, takeContactBack, viewContactRequest } from '../../api/finder';
-import { Block } from '../../ui/Block';
 import { Button } from '../../ui/Button';
 import { ChipGroup } from '../../ui/ChipGroup';
+import { MoneyNotice } from '../../ui/Notice';
 import { Photo } from '../../ui/Photo';
 import { SensitivePhoto } from '../../ui/SensitivePhoto';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
 import { FlowFrame } from '../shell/FlowFrame';
-import { BrandLink, LinkScreen } from '../shell/LinkScreen';
+import { LinkScreen } from '../shell/LinkScreen';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
@@ -110,8 +110,7 @@ export function FinderScreen({ token }: { token: string }) {
 
   return (
     <FlowFrame>
-      <Block className={styles.head}>
-        <BrandLink />
+      <div className={styles.head}>
         <p className={styles.about}>{t('about', { brand: appConfig.displayName })}</p>
         <h1 ref={titleRef} tabIndex={-1}>
           {heading()}
@@ -131,7 +130,7 @@ export function FinderScreen({ token }: { token: string }) {
             </ul>
           </>
         )}
-      </Block>
+      </div>
 
       {!data && !error && <LoadingList message={t('opening')} count={1} />}
       {!data && error !== undefined && (
@@ -153,9 +152,7 @@ export function FinderScreen({ token }: { token: string }) {
             onConfirm={(reason) => void act('undo', () => takeContactBack(token, reason))}
           />
         )}
-        {(stage === 'ask' || stage === 'gave' || stage === 'confirmed') && (
-          <p className={styles.quiet}>{t('money')}</p>
-        )}
+        {(stage === 'ask' || stage === 'gave' || stage === 'confirmed') && <MoneyNotice />}
         {stage !== 'ask' && (
           <p role="alert" className={styles.problem}>
             {problem}

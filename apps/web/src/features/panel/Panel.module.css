@@ -2,68 +2,36 @@
  * The panel: a menu with what is waiting, and the data next to it. Made for a
  * computer at the shelter, and usable on the phone in the yard.
  */
-.introHeader,
-.intro {
-  padding-inline: max(var(--space-5), calc((100% - 560px) / 2));
-}
-
 .introHeader {
-  padding-inline: max(0px, calc((100% - 560px) / 2));
+  padding-inline: calc(var(--page-inline) - var(--space-5));
 }
 
 .intro {
+  --content-inline: 0px;
   display: grid;
   align-content: start;
   gap: var(--space-4);
-  padding-block: var(--space-4) var(--space-7);
+  padding: var(--space-5) var(--page-inline) 0;
+}
+
+.intro > * {
+  max-width: var(--reading-width);
 }
 
 .frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  min-height: 100dvh;
   align-content: start;
-}
-
-.skip {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  z-index: 20;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--color-action);
-  color: var(--color-on-action);
-  font: var(--type-data);
-  transform: translateY(-200%);
-}
-
-.skip:focus {
-  transform: none;
+  width: 100%;
 }
 
 .side {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
   min-width: 0;
   border-bottom: 1px solid var(--color-line);
-  background: var(--color-surface);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  min-height: 56px;
-  padding: 0 var(--space-4);
-  color: inherit;
-  font-size: 1.75rem;
-  text-decoration: none;
 }
 
 .menu {
   display: grid;
-  grid-column: 1 / -1;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-1);
   padding: 0 var(--space-3) var(--space-3);
@@ -98,8 +66,8 @@
 }
 
 .menu a[aria-current] {
-  background: var(--color-action);
-  color: var(--color-on-action);
+  background: var(--color-strong);
+  color: var(--color-on-strong);
 }
 
 .menu svg {
@@ -128,15 +96,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
   column-gap: var(--space-4);
-  grid-column: 2;
-  grid-row: 1;
   min-width: 0;
-  padding: 0 var(--space-4);
+  padding: var(--space-2) var(--space-4);
   color: var(--color-text-muted);
   font: var(--type-small);
-  text-align: right;
 }
 
 .who a {
@@ -156,6 +120,7 @@
 }
 
 .main {
+  --content-inline: 0px;
   min-width: 0;
   padding: var(--space-4) var(--space-4) calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
   outline: 0;
@@ -165,7 +130,6 @@
   display: grid;
   align-content: start;
   gap: var(--space-4);
-  max-width: 1100px;
 }
 
 .head {
@@ -206,7 +170,7 @@
 }
 
 .secondary {
-  box-shadow: inset 0 0 0 2.5px var(--color-border);
+  box-shadow: inset 0 0 0 2px var(--color-border);
   color: var(--color-text);
 }
 
@@ -257,7 +221,7 @@
 }
 
 .error {
-  color: var(--color-lost);
+  color: var(--color-error);
   font: var(--type-data);
   font-weight: 700;
 }
@@ -273,14 +237,14 @@
   flex: none;
   width: 60px;
   height: 60px;
-  border-radius: 15px;
+  border-radius: var(--radius-control);
 }
 
 .unpictured {
   display: grid;
   place-items: center;
   background: var(--color-soft);
-  font: var(--type-section);
+  font: var(--type-subsection);
 }
 
 .large {
@@ -388,7 +352,7 @@ li[data-selected] .waiting {
 
 .confirmed {
   background: var(--color-home-soft);
-  color: var(--color-home);
+  color: var(--color-green-ink);
 }
 
 .inline {
@@ -410,7 +374,7 @@ li[data-selected] .waiting {
   padding: var(--space-4);
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  box-shadow: inset 0 0 0 2px var(--color-line);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .lost,
@@ -536,7 +500,7 @@ li[data-selected] .waiting {
 .choice input {
   width: 24px;
   height: 24px;
-  accent-color: var(--color-action);
+  accent-color: var(--color-strong);
 }
 
 .chosen {
@@ -620,11 +584,11 @@ li[data-selected] .waiting {
   border: 0;
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  box-shadow: inset 0 0 0 2px var(--color-line);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .draft[data-missing] {
-  box-shadow: inset 0 0 0 3px var(--color-lost);
+  box-shadow: inset 0 0 0 2px var(--color-error);
 }
 
 .published {
@@ -675,9 +639,9 @@ li[data-selected] .waiting {
 }
 
 .species input:checked + span {
-  background: var(--color-action);
+  background: var(--color-strong);
   box-shadow: none;
-  color: var(--color-on-action);
+  color: var(--color-on-strong);
 }
 
 .species input:focus-visible + span {
@@ -722,7 +686,7 @@ li[data-selected] .waiting {
   min-height: 48px;
   padding: 0 var(--space-3);
   border: 2px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text);
   font: var(--type-data);
@@ -730,7 +694,7 @@ li[data-selected] .waiting {
 }
 
 .fields input[aria-invalid='true'] {
-  border-color: var(--color-lost);
+  border-color: var(--color-error);
 }
 
 .fields .check {
@@ -746,7 +710,7 @@ li[data-selected] .waiting {
   width: 22px;
   min-height: 22px;
   height: 22px;
-  accent-color: var(--color-action);
+  accent-color: var(--color-strong);
 }
 
 .bar {
@@ -768,23 +732,19 @@ li[data-selected] .waiting {
   .frame {
     grid-template-columns: 236px minmax(0, 1fr);
     align-content: stretch;
+    padding-inline: calc(var(--page-inline) - var(--space-4)) var(--page-inline);
   }
 
   .side {
     position: sticky;
-    top: 0;
+    top: var(--header-height);
     display: flex;
     flex-direction: column;
     align-self: start;
-    height: 100dvh;
+    min-height: calc(100dvh - var(--header-height));
+    padding-top: var(--space-5);
     border-right: 1px solid var(--color-line);
     border-bottom: 0;
-  }
-
-  .brand {
-    min-height: 88px;
-    padding: 0 var(--space-5);
-    font-size: 2rem;
   }
 
   .menu {
@@ -813,16 +773,13 @@ li[data-selected] .waiting {
     text-align: center;
   }
 
-  /* At the foot of the menu, on a salmon block with the cat. */
+  /* At the foot of the menu, with the cat. */
   .who {
-    --color-focus: var(--color-on-block);
-    background: var(--color-salmon);
-    color: var(--color-on-block);
     display: block;
     margin-top: auto;
-    text-align: left;
-    overflow: hidden;
     padding: var(--space-4) var(--space-5) 0;
+    overflow: hidden;
+    border-top: 1px solid var(--color-line);
     font: var(--type-data);
     font-weight: 500;
   }
@@ -838,7 +795,7 @@ li[data-selected] .waiting {
   }
 
   .main {
-    padding: var(--space-5) var(--space-6) var(--space-7);
+    padding: var(--space-5) 0 var(--space-5) var(--space-6);
   }
 
   .columns,
@@ -869,8 +826,8 @@ li[data-selected] .waiting {
   }
 
   .bar {
-    margin: 0 calc(-1 * var(--space-6));
-    padding-inline: var(--space-6);
+    margin: 0;
+    padding-inline: 0;
   }
 
   .bar > * {
@@ -899,14 +856,14 @@ li[data-selected] .waiting {
 
   .aside {
     position: sticky;
-    top: var(--space-4);
+    top: calc(var(--header-height) + var(--space-4));
     display: block;
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100dvh - var(--header-height) - 32px);
     overflow-y: auto;
     padding: var(--space-4);
     border-radius: var(--radius-sheet);
     background: var(--color-surface);
-    box-shadow: inset 0 0 0 2px var(--color-line);
+    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 }
 
@@ -934,7 +891,7 @@ li[data-selected] .waiting {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-lost);
+  color: var(--color-error);
   font: var(--type-data);
   font-weight: 800;
 }

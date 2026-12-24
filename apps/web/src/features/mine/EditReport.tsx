@@ -15,7 +15,7 @@ import {
 } from '../../api/owner';
 import { ApiError } from '../../api/client';
 import { phoneOf } from '../../drafts/payload';
-import { Block, Question, TopBar } from '../../ui/Block';
+import { Question, TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';
 import { Reauth } from '../account/Reauth';
@@ -109,10 +109,8 @@ export function EditReport({ report, onSaved, onBack }: Props) {
 
   return (
     <>
-      <Block>
-        <TopBar onBack={onBack} />
-        <Question title={t('editTitle', { name })} />
-      </Block>
+      <TopBar onBack={onBack} />
+      <Question title={t('editTitle', { name })} />
       <div className={styles.body}>
         <PhotoManager
           photos={report.photos}

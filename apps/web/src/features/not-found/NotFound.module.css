@@ -1,17 +1,23 @@
 .page {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   justify-items: start;
-  max-width: 520px;
-  margin: 0 auto;
-  padding: var(--space-7) var(--space-5);
+  padding: var(--space-section) var(--page-inline);
 }
 
-.page a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  color: inherit;
-  font: var(--type-data);
-  text-underline-offset: 4px;
+.page p {
+  max-width: var(--reading-width);
+  color: var(--color-text-muted);
+  font: var(--type-lead);
+}
+
+.cat {
+  height: 120px;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: var(--space-3);
 }

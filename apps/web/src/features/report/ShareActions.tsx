@@ -2,7 +2,7 @@
 
 import { ShareNetwork, WhatsappLogo } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { useHydrated } from '../shell/useHydrated';
 import { useShare } from '../shell/useShare';
 import styles from './Report.module.css';
@@ -19,15 +19,15 @@ export function WhatsappLink(shared: Props) {
   const t = useTranslations('report');
 
   return (
-    <a
-      className={styles.whatsapp}
+    <ButtonLink
+      variant="secondary"
+      icon={<WhatsappLogo weight="fill" aria-hidden="true" />}
       href={whatsappUrl(shared)}
       target="_blank"
       rel="noreferrer noopener"
     >
-      <WhatsappLogo weight="fill" aria-hidden="true" />
       {t('whatsapp')}
-    </a>
+    </ButtonLink>
   );
 }
 

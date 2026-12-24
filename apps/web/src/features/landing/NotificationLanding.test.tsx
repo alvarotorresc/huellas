@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi } from '../../testing/fake-api';
 import { matchId, reportId } from '../../testing/fixtures';
 import { router } from '../../testing/navigation';
-import { renderWithTexts } from '../../testing/render';
+import { packIsAway, renderWithTexts } from '../../testing/render';
 import { holdFragment, readFragment } from '../manage/held-link';
 import { NotificationLanding } from './NotificationLanding';
 
@@ -126,7 +126,7 @@ describe('the link of an email', () => {
     renderWithTexts(<NotificationLanding />);
 
     expect(await screen.findByText(/Lo hemos retirado tras revisar una denuncia/)).toBeTruthy();
-    expect(document.querySelector('[data-pack]')).toBeNull();
+    expect(packIsAway()).toBe(true);
     expect(router.replace).not.toHaveBeenCalled();
   });
 

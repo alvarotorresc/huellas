@@ -29,7 +29,7 @@ export function SendFailure(props: Props) {
 
   if (error.code === 'IDEMPOTENCY_KEY_REUSED') {
     return (
-      <div className={styles.reused} role="alert">
+      <div className={styles.reused} role="alert" data-grave>
         <h1>{t('reusedTitle')}</h1>
         <p>{t('reusedBody')}</p>
         <Button onClick={onSendAnother} loading={sending} loadingLabel={t('sending')}>

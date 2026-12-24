@@ -33,7 +33,7 @@
 }
 
 .form h2 {
-  font: var(--type-section);
+  font: var(--type-subsection);
 }
 
 .sent {
@@ -45,7 +45,7 @@
 }
 
 .problem {
-  color: var(--color-lost);
+  color: var(--color-error);
   font: var(--type-data);
   font-weight: 700;
 }

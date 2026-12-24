@@ -7,8 +7,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { report as readReport } from '../../api/owner';
-import { Block, Question, TopBar } from '../../ui/Block';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { PackCharacter } from '../../ui/pack/PackCharacter';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { PushPrompt } from '../notifications/PushPrompt';
@@ -16,14 +15,12 @@ import { whatsappUrl } from '../report/share';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
-import { useRouter } from 'next/navigation';
 import styles from './Lost.module.css';
 import { useLossMessage } from './share';
 
 export function Published({ id, report }: { id: string; report?: OwnerLostReport }) {
   const t = useTranslations('loss');
   const routes = useRoutes();
-  const router = useRouter();
   const errorText = useErrorText();
   const load = useCallback((signal: AbortSignal) => readReport(id, signal), [id]);
   const read = useLoad(report ? null : load);
@@ -45,21 +42,21 @@ export function Published({ id, report }: { id: string; report?: OwnerLostReport
   const name = shown.name ?? t('yourAnimal');
   return (
     <>
-      <Block className={styles.done}>
-        <TopBar onClose={() => router.push(routes.home)} />
-        <Question title={t('publishedTitle')}>{t('publishedBody', { name })}</Question>
-        <div className={styles.mascot}>
-          <PackCharacter character="mongrel" mood="happy" look={[-0.6, 0.4]} peek />
+      <div className={styles.done}>
+        <div className={styles.mascot} aria-hidden="true">
+          <PackCharacter character="mongrel" mood="attentive" look={[0.6, 0.4]} peek />
         </div>
-      </Block>
+        <h1>{t('publishedTitle')}</h1>
+        <p>{t('publishedBody', { name })}</p>
+      </div>
       <Spread report={shown} />
       <div className={styles.body}>
         <PushPrompt reason="report" />
       </div>
       <div className={styles.bottom}>
-        <Link className={styles.secondary} href={`${routes.mine}?report=${shown.id}`}>
+        <ButtonLink variant="secondary" href={`${routes.mine}?report=${shown.id}`}>
           {t('seeSightings', { name })}
-        </Link>
+        </ButtonLink>
       </div>
     </>
   );
@@ -87,15 +84,14 @@ export function Spread({ report }: { report: OwnerLostReport }) {
       <p className={styles.message}>
         {message.text} <span className={styles.url}>{message.url.replace(/^https?:\/\//, '')}</span>
       </p>
-      <a
-        className={styles.action}
+      <ButtonLink
+        icon={<WhatsappLogo weight="fill" aria-hidden="true" />}
         href={whatsappUrl(message)}
         target="_blank"
         rel="noreferrer noopener"
       >
-        <WhatsappLogo weight="fill" aria-hidden="true" />
         {t('whatsapp')}
-      </a>
+      </ButtonLink>
       <Button
         variant="secondary"
         icon={<LinkIcon weight="bold" aria-hidden="true" />}

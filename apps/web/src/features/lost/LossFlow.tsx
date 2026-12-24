@@ -15,7 +15,7 @@ import { useFeedback } from '../../platform/FeedbackContext';
 import { OfflineBanner } from '../../ui/States';
 import { useSession } from '../account/useSession';
 import { valuesOf } from '../animals/fields';
-import { FlowFrame } from '../shell/FlowFrame';
+import { FlowFrame, FlowHelp } from '../shell/FlowFrame';
 import { useRoutes } from '../shell/routes';
 import { useLoad } from '../shell/useLoad';
 import { useOnline } from '../shell/useMedia';
@@ -35,6 +35,9 @@ import type { Outcome } from './useLossSend';
 
 /** A draft kept longer than this is not published on its own after signing in. */
 const RESUME_MINUTES = 60;
+
+/** The steps that are counted. Signing in, to publish, comes after them. */
+const STEPS = ['species', 'photo', 'traits', 'place'] as const;
 
 /** The questions that remain to be asked, in order. */
 function stepsOf(draft: LossDraft): LossStep[] {
@@ -60,7 +63,7 @@ export function LossFlow() {
   const list = useLoad(session ? animals : null);
   const wanted = params.get('animal');
   const publishedId = params.get('published');
-  const frameRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
 
   const onDone = useCallback(
     (outcome: Outcome) => {
@@ -269,8 +272,35 @@ export function LossFlow() {
     );
   }
 
+  // What went out, or did not, is no longer a form.
+  const asking = screen !== 'published' && screen !== 'failed';
+  const steps = STEPS.map((id) => t(`steps.${id}`));
+  // From a profile there is less to ask, and it is not always the same.
+  const at = review || step === 'account' ? steps.length + 1 : STEPS.indexOf(step as never) + 1;
+
   return (
-    <FlowFrame ref={frameRef}>
+    <FlowFrame
+      ref={frameRef}
+      title={asking ? t('flowTitle') : undefined}
+      lead={t('flowLead')}
+      steps={
+        at > 0 && !draft.animalId
+          ? {
+              names: steps,
+              current: at,
+              onStep: review || sending ? undefined : (next) => go(STEPS[next - 1]!),
+            }
+          : undefined
+      }
+      aside={
+        <FlowHelp
+          title={t('helpTitle')}
+          more={{ label: t('helpMore'), href: routes.guide('first-hour') }}
+        >
+          {t('helpBody')}
+        </FlowHelp>
+      }
+    >
       {!online && screen !== 'published' && <OfflineBanner draft />}
       {content}
     </FlowFrame>

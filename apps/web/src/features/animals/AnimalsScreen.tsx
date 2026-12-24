@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { animals } from '../../api/owner';
+import { ButtonLink } from '../../ui/Button';
 import { Block, Question, TopBar } from '../../ui/Block';
 import { Photo } from '../../ui/Photo';
 import { ErrorState, LoadingList } from '../../ui/States';
@@ -100,7 +101,7 @@ export function AnimalsScreen() {
   }
 
   return (
-    <Shell onBlock>
+    <Shell current="animals">
       <Block className={styles.header}>
         {inOne && <TopBar onBack={() => router.push(routes.animals)} />}
         <Question title={title}>{inOne ? undefined : t('why')}</Question>
@@ -142,10 +143,13 @@ function AnimalList({ animals }: { animals: AnimalDto[] }) {
           );
         })}
       </ul>
-      <Link href={`${routes.animals}?new=1`} className={styles.secondary}>
-        <Plus weight="bold" aria-hidden="true" />
+      <ButtonLink
+        variant="secondary"
+        icon={<Plus weight="bold" aria-hidden="true" />}
+        href={`${routes.animals}?new=1`}
+      >
         {t('add')}
-      </Link>
+      </ButtonLink>
     </>
   );
 }

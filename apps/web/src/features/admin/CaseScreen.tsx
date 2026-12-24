@@ -19,7 +19,7 @@ import {
 } from '../../api/admin';
 import { isContentChanged } from '../../api/client';
 import { emailOf } from '../../drafts/payload';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { ChipGroup } from '../../ui/ChipGroup';
 import { LoadingList } from '../../ui/States';
 import { TextField } from '../../ui/TextField';
@@ -321,9 +321,9 @@ function Decisions({
 
   if (kind === 'VERIFICATION') {
     return (
-      <Link href={`${routes.admin}?view=verifications`} className={styles.primary}>
+      <ButtonLink href={`${routes.admin}?view=verifications`}>
         {t('case.toVerifications')}
-      </Link>
+      </ButtonLink>
     );
   }
   if (kind === 'FROZEN_SHELTER') {

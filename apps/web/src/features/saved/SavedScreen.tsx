@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { savedReports, saveReport, unsaveReport } from '../../api/saved';
+import { ButtonLink } from '../../ui/Button';
 import { Block, Question } from '../../ui/Block';
 import { ReportCard } from '../../ui/ReportCard';
 import { ErrorState, LoadingList } from '../../ui/States';
@@ -72,9 +73,7 @@ export function SavedScreen() {
     body = (
       <>
         <p>{t('empty')}</p>
-        <Link href={routes.explore} className={styles.action}>
-          {t('seeMap')}
-        </Link>
+        <ButtonLink href={routes.explore}>{t('seeMap')}</ButtonLink>
       </>
     );
   } else {
@@ -90,7 +89,7 @@ export function SavedScreen() {
   }
 
   return (
-    <Shell onBlock>
+    <Shell current="saved">
       <Block className={styles.header}>
         <Question title={t('title')}>{session === null ? t('signIn') : t('why')}</Question>
       </Block>

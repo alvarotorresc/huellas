@@ -147,12 +147,15 @@ describe('the picture of a poster', () => {
     const phone = shell();
     phone.capture.mockImplementation(() => {
       expect(element.style.zoom).toBe('0.5');
+      // The header, which stays in sight, is told to let go.
+      expect(document.documentElement.dataset.capture).toBe('');
       return Promise.resolve({ uri: 'file:///poster.png' });
     });
 
     await sharePoster(element, phone, { share: () => Promise.reject(new Error('Share canceled')) });
 
     expect(element.style.zoom).toBe('');
+    expect(document.documentElement.dataset.capture).toBeUndefined();
   });
 
   it('should say when it cannot be shared, and put the sheet back', async () => {

@@ -74,7 +74,7 @@ describe('the map and the list', () => {
     expect(screen.getByRole('link', { name: /Toby/ }).getAttribute('href')).toBe('/es/H-7K2QX');
     await waitFor(() => expect(screen.getByRole('button', { name: 'marker Toby' })).toBeTruthy());
     expect(screen.getByRole('button', { name: 'marker Gato visto' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'marker Perro recogido' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'marker Perro encontrado' })).toBeTruthy();
     expect(calls.of(LIST)[0]!.query.get('radiusKm')).toBe('500');
 
     await press('move the map');

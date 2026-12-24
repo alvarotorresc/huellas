@@ -2,10 +2,9 @@
 
 import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
-import { Block, Question, TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
 import { OptionCard } from '../../ui/OptionCard';
-import { StepDachshund } from '../../ui/pack/StepDachshund';
+import { StepHead } from '../shell/FlowFrame';
 import styles from './Lost.module.css';
 import type { StepProps } from './step';
 
@@ -24,11 +23,9 @@ export function StepSpecies({ draft, update, onBack, onNext, signedIn, onSignIn 
 
   return (
     <>
-      <Block>
-        <TopBar onBack={onBack} step={{ step: 1, total: 4 }} />
-        <Question title={t('species')}>{t('speciesLead')}</Question>
-        <StepDachshund step={1} />
-      </Block>
+      <StepHead title={t('species')} onBack={onBack}>
+        {t('speciesLead')}
+      </StepHead>
       <div className={styles.body}>
         <OptionCard icon={Dog} title={t('dog')} onClick={() => choose('DOG')} />
         <OptionCard icon={Cat} title={t('cat')} onClick={() => choose('CAT')} />

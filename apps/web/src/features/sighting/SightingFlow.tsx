@@ -13,7 +13,7 @@ import { clearDraft } from '../../drafts/sighting-draft';
 import { AnswerChip } from '../../ui/Block';
 import { Photo } from '../../ui/Photo';
 import { photoSource } from '../animal/photo';
-import { FlowFrame } from '../shell/FlowFrame';
+import { FlowFrame, FlowHelp } from '../shell/FlowFrame';
 import { useRoutes } from '../shell/routes';
 import { Candidates } from './Candidates';
 import { SendFailure } from './SendFailure';
@@ -29,6 +29,8 @@ import { useDraft } from './useDraft';
 import { useSend } from './useSend';
 
 type Result = { created: CreatedSighting; choosing: boolean; linked: boolean };
+
+const STEPS = ['animal', 'place', 'photo', 'contact'] as const;
 
 /** The code in the address, as written on the poster. */
 function reportFrom(value: string | null): string | undefined {
@@ -51,7 +53,7 @@ export function SightingFlow() {
   const [result, setResult] = useState<Result | null>(null);
   const [about, setAbout] = useState<About>();
   const [captcha] = useState(() => captchaSource());
-  const frameRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const report = draft.fromReportCode;
 
   const onSent = useCallback((created: CreatedSighting) => {
@@ -207,5 +209,22 @@ export function SightingFlow() {
     );
   }
 
-  return <FlowFrame ref={frameRef}>{content}</FlowFrame>;
+  return (
+    <FlowFrame
+      ref={frameRef}
+      title={result || error ? undefined : t('flowTitle')}
+      lead={t('flowLead')}
+      steps={{ names: STEPS.map((id) => t(`steps.${id}`)), current: draft.step, onStep: go }}
+      aside={
+        <FlowHelp
+          title={t('helpTitle')}
+          more={{ label: t('helpMore'), href: routes.guide('found') }}
+        >
+          {t('helpBody')}
+        </FlowHelp>
+      }
+    >
+      {content}
+    </FlowFrame>
+  );
 }

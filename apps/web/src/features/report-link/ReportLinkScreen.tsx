@@ -11,7 +11,7 @@ import { ApiError } from '../../api/client';
 import { lostReport } from '../../api/public';
 import { keepReport, viewReportLink } from '../../api/report-links';
 import { useFeedback } from '../../platform/FeedbackContext';
-import { Button } from '../../ui/Button';
+import { Button, ButtonLink } from '../../ui/Button';
 import { Photo } from '../../ui/Photo';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { photoSource } from '../animal/photo';
@@ -26,11 +26,11 @@ import { useLoad } from '../shell/useLoad';
 
 /** Somebody is still looking: she is all ears. */
 const LOOKING: readonly CastMember[] = [
-  { character: 'podenco', mood: 'attentive', look: [0, 0.9] },
+  { character: 'mongrel', mood: 'attentive', look: [0, 0.9] },
 ];
 const BACK_ON: readonly CastMember[] = [
   { character: 'mongrel', mood: 'happy', look: [0.4, 0.8] },
-  { character: 'podenco', mood: 'happy', look: [-0.4, 0.8] },
+  { character: 'alleycat', mood: 'happy', look: [-0.4, 0.8] },
 ];
 const ASLEEP: readonly CastMember[] = [{ character: 'loafcat' }];
 
@@ -124,9 +124,7 @@ export function ReportLinkScreen({ token }: { token: string }) {
     if (expired || done || !data?.action) {
       return (
         <>
-          <Link href={routes.mine} className={styles.main}>
-            {t('toMine')}
-          </Link>
+          <ButtonLink href={routes.mine}>{t('toMine')}</ButtonLink>
           {refusal}
         </>
       );
@@ -138,9 +136,9 @@ export function ReportLinkScreen({ token }: { token: string }) {
         </Button>
         {data.action === 'RENEW' && (
           <>
-            <Link href={`${routes.mine}?code=${data.code}&close=1`} className={styles.other}>
+            <ButtonLink variant="secondary" href={`${routes.mine}?code=${data.code}&close=1`}>
               {t('close')}
-            </Link>
+            </ButtonLink>
             <p className={styles.quiet}>{t('closeNeedsAccount')}</p>
           </>
         )}

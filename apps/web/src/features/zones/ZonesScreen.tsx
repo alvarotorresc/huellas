@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { alertZones } from '../../api/zones';
+import { ButtonLink } from '../../ui/Button';
 import { Block, Question } from '../../ui/Block';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { SignIn } from '../account/SignIn';
@@ -126,7 +127,7 @@ export function ZonesScreen() {
   }
 
   return (
-    <Shell current="zones" onBlock>
+    <Shell current="zones">
       <Block className={styles.header}>
         <Question title={t('title')}>{t('why')}</Question>
       </Block>
@@ -170,10 +171,13 @@ function ZoneList({ zones }: { zones: AlertZone[] }) {
         })}
       </ul>
       {zones.length < limits.alertZonesPerUser ? (
-        <Link href={`${routes.zones}?new=1`} className={styles.secondary}>
-          <Plus weight="bold" aria-hidden="true" />
+        <ButtonLink
+          variant="secondary"
+          icon={<Plus weight="bold" aria-hidden="true" />}
+          href={`${routes.zones}?new=1`}
+        >
           {t('add')}
-        </Link>
+        </ButtonLink>
       ) : (
         <p className={styles.hint}>{t('full', { max: limits.alertZonesPerUser })}</p>
       )}

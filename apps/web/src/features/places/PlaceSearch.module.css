@@ -9,7 +9,7 @@
   border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: inset 0 0 0 2px var(--color-line);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
 .list li + li {

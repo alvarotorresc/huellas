@@ -4,13 +4,8 @@
   padding: var(--space-5) var(--space-5) var(--space-6);
 }
 
-.head > a {
-  justify-self: start;
-  margin: 0;
-}
-
 .head h1:focus-visible {
-  outline: 3px solid var(--color-on-block);
+  outline: 3px solid var(--color-focus);
   outline-offset: 4px;
 }
 
@@ -54,7 +49,7 @@
 
 .animal h2,
 .takeBack h2 {
-  font: var(--type-section);
+  font: var(--type-subsection);
 }
 
 .hero {
@@ -92,7 +87,7 @@
 }
 
 .problem {
-  color: var(--color-lost);
+  color: var(--color-error);
   font: var(--type-data);
   font-weight: 700;
 }

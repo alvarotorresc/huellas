@@ -24,6 +24,15 @@ import { GET } from './[locale]/[code]/image/route.server';
 import PackagedReportPage from './[locale]/report/page.static';
 import PackagedPosterPage from './[locale]/report/poster/page.static';
 import GlobalNotFound from './global-not-found';
+import HelpPage, { generateMetadata as helpMetadata } from './[locale]/help/page';
+import GuidePage, {
+  generateMetadata as guideMetadata,
+  generateStaticParams as guideParams,
+} from './[locale]/help/[guide]/page';
+import HowItWorksPage, { generateMetadata as howMetadata } from './[locale]/how-it-works/page';
+import TransparencyPage, {
+  generateMetadata as transparencyMetadata,
+} from './[locale]/transparency/page';
 
 // Outside the React Server Components runtime these only work as stand-ins.
 vi.mock('next-intl/server', async () => {
@@ -71,7 +80,7 @@ describe('pages', () => {
 
     expect(html).toContain('<html lang="es"');
     expect(html).toContain('He visto o encontrado un animal');
-    expect(html).toContain('He perdido a mi mascota');
+    expect(html).toContain('He perdido a mi animal');
     expect(html).toContain('OpenStreetMap');
   });
 
@@ -97,7 +106,7 @@ describe('pages', () => {
 
   it('should point every variant of the home to the address with the language', async () => {
     const expected = {
-      title: 'Huellas: mascotas perdidas y vistas cerca de ti',
+      title: 'Huellas: perros y gatos perdidos y encontrados',
       alternates: { canonical: '/es' },
     };
 
@@ -116,6 +125,37 @@ describe('pages', () => {
     ]) {
       await expect(metadata).resolves.toMatchObject({ robots: { index: false } });
     }
+  });
+
+  it.each([
+    [HowItWorksPage, howMetadata, 'Cómo funciona', '/es/how-it-works'],
+    [HelpPage, helpMetadata, '¿En qué te ayudamos?', '/es/help'],
+    [TransparencyPage, transparencyMetadata, 'Transparencia', '/es/transparency'],
+  ])('should explain itself, and be found: %#', async (Page, metadata, title, canonical) => {
+    expect(render(await Page({ params: params('es') }))).toContain(`<h1>${title}</h1>`);
+    await expect(metadata({ params: params('es') })).resolves.toMatchObject({
+      alternates: { canonical },
+      description: expect.stringMatching(/\.$/) as string,
+    });
+  });
+
+  it('should have a page for each guide, and none for any other word', async () => {
+    const guides = guideParams();
+    expect(guides).toHaveLength(5);
+    for (const { guide } of guides) {
+      const { title, lead } = messages.help.guides[guide];
+      const props = { params: Promise.resolve({ locale: 'es', guide }) };
+
+      expect(render(await GuidePage(props))).toContain(`<h1>${title}</h1>`);
+      await expect(guideMetadata(props)).resolves.toMatchObject({
+        title: `${title} · Huellas`,
+        description: lead,
+        alternates: { canonical: `/es/help/${guide}` },
+      });
+    }
+
+    const other = { params: Promise.resolve({ locale: 'es', guide: 'lo-que-sea' }) };
+    await expect(GuidePage(other)).rejects.toThrow('404');
   });
 
   it('should render the screens that fill themselves in the browser', async () => {
@@ -170,13 +210,13 @@ describe('pages', () => {
     await expect(under('lo-que-sea')).rejects.toThrow('404');
     // A code with no report behind it is answered by the report, in its own words.
     await expect(under('H-7K2QX')).resolves.toBe('the report');
-    expect(render(<PageNotFound />)).toContain('No hemos encontrado esta página.');
+    expect(render(<PageNotFound />)).toContain('Esta página no está');
   });
 
   it('should explain in the default language that a page does not exist', () => {
     const html = render(<GlobalNotFound />);
 
     expect(html).toContain('<html lang="es"');
-    expect(html).toContain('No hemos encontrado esta página.');
+    expect(html).toContain('Esta página no está');
   });
 });

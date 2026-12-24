@@ -7,11 +7,11 @@ import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { decideMatch } from '../../api/owner';
-import { Block, Question, TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
 import type { Decision } from '../../ui/DecisionButtons';
 import { MatchCard } from '../match/MatchCard';
 import { useErrorText } from '../shell/useErrorText';
+import { StepHead } from '../shell/FlowFrame';
 import styles from './Lost.module.css';
 
 const STATUS = { accepted: 'ACCEPTED', rejected: 'REJECTED', unsure: 'UNSURE' } as const;
@@ -43,12 +43,9 @@ export function Review({ report, matches, onMatches, sending, onPublish, onBack 
 
   return (
     <>
-      <Block>
-        <TopBar onBack={onBack} />
-        <Question title={t('reviewTitle')}>
-          {t('reviewLead', { count: matches.length, name })}
-        </Question>
-      </Block>
+      <StepHead title={t('reviewTitle')} onBack={onBack}>
+        {t('reviewLead', { count: matches.length, name })}
+      </StepHead>
       <div className={styles.body}>
         <p role="alert" className={styles.error}>
           {problem}

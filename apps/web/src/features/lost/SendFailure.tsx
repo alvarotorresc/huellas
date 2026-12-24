@@ -4,11 +4,10 @@
 // kept and what to press.
 import { ArrowCounterClockwise, Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import type { ApiError } from '../../api/client';
 import type { LossDraft } from '../../drafts/loss-draft';
-import { Block, Question } from '../../ui/Block';
-import { Button } from '../../ui/Button';
+import { Question } from '../../ui/Block';
+import { Button, ButtonLink } from '../../ui/Button';
 import { DraftCard } from '../../ui/DraftCard';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
@@ -32,13 +31,9 @@ export function SendFailure({ error, name, draft, sending, onRetry, onReview }: 
   if (error.code === 'ANIMAL_HAS_OPEN_REPORT') {
     return (
       <>
-        <Block>
-          <Question title={t('openTitle', { name })}>{t('openBody')}</Question>
-        </Block>
+        <Question title={t('openTitle', { name })}>{t('openBody')}</Question>
         <div className={styles.body}>
-          <Link className={styles.action} href={routes.mine}>
-            {t('seeReport')}
-          </Link>
+          <ButtonLink href={routes.mine}>{t('seeReport')}</ButtonLink>
         </div>
       </>
     );
@@ -47,7 +42,7 @@ export function SendFailure({ error, name, draft, sending, onRetry, onReview }: 
   const Silhouette = draft.values.species === 'CAT' ? Cat : Dog;
   return (
     <>
-      <div className={styles.failure}>
+      <div className={styles.failure} data-grave>
         <div role="alert">
           <h1>{t('failTitle')}</h1>
           <p>{error.offline ? t('failOffline') : errorText(error)}</p>

@@ -5,9 +5,9 @@
 // back button works and the packaged app needs no more pages.
 import type { OwnerLostReport } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { ButtonLink } from '../../ui/Button';
 import { OfflineBanner, ErrorState, LoadingList } from '../../ui/States';
 import { Block, Question } from '../../ui/Block';
 import { SignIn } from '../account/SignIn';
@@ -90,12 +90,10 @@ export function MineScreen() {
           <Question title={t('noneTitle')}>{t('noneLead')}</Question>
         </Block>
         <div className={styles.body}>
-          <Link href={routes.lost} className={styles.action}>
-            {t('lost')}
-          </Link>
-          <Link href={routes.animals} className={styles.secondary}>
+          <ButtonLink href={routes.lost}>{t('lost')}</ButtonLink>
+          <ButtonLink variant="secondary" href={routes.animals}>
             {t('animals')}
-          </Link>
+          </ButtonLink>
         </div>
       </>,
       false,
@@ -103,13 +101,13 @@ export function MineScreen() {
   }
 
   if (report.status === 'CLOSED') {
-    return (
+    return report.closeReason === 'FOUND' ? (
+      <Shell>
+        <CameHome report={report} celebrate={justClosed === report.id} />
+      </Shell>
+    ) : (
       <FlowFrame>
-        {report.closeReason === 'FOUND' ? (
-          <CameHome report={report} celebrate={justClosed === report.id} />
-        ) : (
-          <ClosedQuietly report={report} />
-        )}
+        <ClosedQuietly report={report} />
       </FlowFrame>
     );
   }

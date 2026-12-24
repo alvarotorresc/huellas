@@ -5,11 +5,11 @@
 import { notificationDestinationSchema } from '@huellas/shared';
 import type { NotificationDestination, NotificationRule } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect } from 'react';
 import { z } from 'zod';
 import { ApiError, request } from '../../api/client';
+import { ButtonLink } from '../../ui/Button';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
@@ -20,7 +20,6 @@ import type { CastMember } from '../shell/LinkScreen';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
-import styles from './Landing.module.css';
 
 const path = (id: string) => `/api/v1/notifications/${encodeURIComponent(id)}`;
 
@@ -134,11 +133,7 @@ export function NotificationLanding({ id: given }: { id?: string }) {
   } else if (missing) {
     // An invitation to a shelter may be opened with another account than the invited one.
     lead = <p>{t('invited')}</p>;
-    actions = (
-      <Link href={routes.panel} className={styles.main}>
-        {t('toPanel')}
-      </Link>
-    );
+    actions = <ButtonLink href={routes.panel}>{t('toPanel')}</ButtonLink>;
   } else if (!found && error !== undefined) {
     actions = (
       <ErrorState

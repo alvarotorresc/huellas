@@ -2,11 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Block, Question, TopBar } from '../../ui/Block';
 import { Button } from '../../ui/Button';
-import { StepDachshund } from '../../ui/pack/StepDachshund';
 import { AnimalFields } from '../animals/AnimalFields';
 import { badChip } from '../animals/fields';
+import { StepHead } from '../shell/FlowFrame';
 import styles from './Lost.module.css';
 import type { StepProps } from './step';
 
@@ -25,11 +24,9 @@ export function StepTraits({ draft, update, onBack, onNext }: StepProps) {
 
   return (
     <>
-      <Block>
-        <TopBar onBack={onBack} step={draft.animalId ? undefined : { step: 3, total: 4 }} />
-        <Question title={t('traits')}>{t('traitsLead')}</Question>
-        <StepDachshund step={3} />
-      </Block>
+      <StepHead title={t('traits')} onBack={onBack}>
+        {t('traitsLead')}
+      </StepHead>
       <div className={styles.body}>
         <AnimalFields
           value={values}

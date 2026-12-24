@@ -2,13 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 import { signupsPaused } from '../../api/signups';
-import { Block, Question, TopBar } from '../../ui/Block';
 import { Spinner } from '../../ui/Spinner';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
 import { Waitlist } from '../account/Waitlist';
 import { useRoutes } from '../shell/routes';
 import { useLoad } from '../shell/useLoad';
+import { StepHead } from '../shell/FlowFrame';
 import styles from './Lost.module.css';
 import type { Sending } from './useLossSend';
 
@@ -28,12 +28,9 @@ export function StepAccount({ wanted, sending, onBack }: Props) {
 
   return (
     <>
-      <Block>
-        <TopBar onBack={onBack} />
-        <Question title={t(wanted ? 'accountTitle' : 'signInTitle')}>
-          {wanted ? t('accountLead') : undefined}
-        </Question>
-      </Block>
+      <StepHead title={t(wanted ? 'accountTitle' : 'signInTitle')} onBack={onBack}>
+        {wanted ? t('accountLead') : undefined}
+      </StepHead>
       <div className={styles.body}>
         {session ? (
           <p className={styles.progress} role="status">

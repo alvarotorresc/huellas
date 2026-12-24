@@ -1,11 +1,14 @@
 .body {
+  --content-inline: 0px;
   display: grid;
   align-content: start;
   gap: var(--space-4);
   width: 100%;
-  max-width: 560px;
-  margin: 0 auto;
-  padding: var(--space-5) var(--space-5) var(--space-7);
+  padding: var(--space-5) var(--page-inline) var(--space-7);
+}
+
+.body > * {
+  max-width: var(--reading-width);
 }
 
 .editor,
@@ -60,7 +63,7 @@
 
 .name {
   display: block;
-  font: var(--type-section);
+  font: var(--type-subsection);
   overflow-wrap: anywhere;
 }
 
@@ -68,42 +71,6 @@
   display: block;
   color: var(--color-text-muted);
   font: var(--type-small);
-}
-
-.primary,
-.secondary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 60px;
-  padding: 8px 18px;
-  border-radius: var(--radius-control);
-  font: var(--type-button);
-  text-align: center;
-  text-decoration: none;
-  transition: transform var(--duration-press) var(--ease-out);
-}
-
-.primary {
-  background: var(--color-action);
-  color: var(--color-on-action);
-}
-
-.secondary {
-  box-shadow: inset 0 0 0 2.5px var(--color-border);
-  color: var(--color-text);
-}
-
-.primary:active,
-.secondary:active {
-  transform: scale(var(--press-scale));
-}
-
-.primary svg,
-.secondary svg {
-  width: 24px;
-  height: 24px;
 }
 
 .uploading {
@@ -118,7 +85,7 @@
 }
 
 .error {
-  color: var(--color-lost);
+  color: var(--color-error);
   font: var(--type-data);
   font-weight: 700;
 }
@@ -153,8 +120,9 @@
   background: var(--color-surface);
 }
 
+/* In line with the page: what is inside brings its own room at the sides. */
 .header {
-  padding-inline: max(0px, calc((100% - 560px) / 2));
+  padding-inline: calc(var(--page-inline) - var(--space-5));
 }
 
 .adoption {

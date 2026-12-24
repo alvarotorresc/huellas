@@ -3,51 +3,15 @@
  * computer. Words and controls, nothing else.
  */
 .frame {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
-.skip {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  z-index: 20;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--color-action);
-  color: var(--color-on-action);
-  font: var(--type-data);
-  transform: translateY(-200%);
-}
-
-.skip:focus {
-  transform: none;
-}
-
-.header {
-  display: grid;
-  gap: var(--space-1);
-  padding: 0 var(--space-3) var(--space-2);
-  border-bottom: 1px solid var(--color-line);
-  background: var(--color-surface);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  min-height: 52px;
-  padding: 0 var(--space-2);
-  color: inherit;
-  font-size: 1.5rem;
-  text-decoration: none;
+  padding: var(--space-3) var(--page-inline) 0;
 }
 
 .menu {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-1);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .menu a {
@@ -64,20 +28,19 @@
 }
 
 .menu a[aria-current] {
-  background: var(--color-action);
-  color: var(--color-on-action);
+  background: var(--color-strong);
+  color: var(--color-on-strong);
 }
 
 .main {
+  --content-inline: 0px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-4);
   width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: var(--space-5) var(--space-4) calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
-  outline: 0;
+  max-width: 48rem;
+  padding: var(--space-5) 0 0;
   overflow-wrap: anywhere;
 }
 
@@ -90,7 +53,7 @@
 }
 
 .block h2 {
-  font: var(--type-section);
+  font: var(--type-subsection);
 }
 
 .block h3,
@@ -161,7 +124,7 @@
 }
 
 .urgency[data-urgency='CONTACT'] {
-  color: var(--color-lost);
+  color: var(--color-error);
 }
 
 .urgency svg {
@@ -251,18 +214,6 @@
   text-underline-offset: 4px;
 }
 
-.primary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 60px;
-  border-radius: var(--radius-control);
-  background: var(--color-action);
-  color: var(--color-on-action);
-  font: var(--type-button);
-  text-decoration: none;
-}
-
 .choices,
 .form {
   display: grid;
@@ -276,7 +227,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-4);
-  border: 2.5px solid var(--color-border);
+  border: 2px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-surface);
 }
@@ -301,7 +252,7 @@
 }
 
 .problem {
-  color: var(--color-lost);
+  color: var(--color-error);
   font: var(--type-data);
   font-weight: 700;
 }

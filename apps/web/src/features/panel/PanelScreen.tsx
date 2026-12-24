@@ -68,7 +68,7 @@ export function PanelScreen() {
   }
 
   return (
-    <Shell onBlock>
+    <Shell>
       <Block className={styles.introHeader}>
         <Question title={t('introTitle')}>{t('introLead')}</Question>
       </Block>

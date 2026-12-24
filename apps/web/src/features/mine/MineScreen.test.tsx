@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/react';
+import { WARNING_TEXTS } from '@huellas/shared';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withPictures } from '../../testing/browser';
@@ -12,7 +13,7 @@ import {
   reportId,
 } from '../../testing/fixtures';
 import { router, setQuery } from '../../testing/navigation';
-import { fakeFeedback, renderWithTexts } from '../../testing/render';
+import { fakeFeedback, packIsAway, renderWithTexts } from '../../testing/render';
 import { forgetCheck, signedIn } from '../account/useSession';
 import { MineScreen } from './MineScreen';
 
@@ -177,7 +178,7 @@ describe('a sighting', () => {
     await confirm();
 
     expect(await screen.findByRole('link', { name: 'Llamar' })).toBeTruthy();
-    expect(screen.getByText(/nunca pide dinero/)).toBeTruthy();
+    expect(within(screen.getByRole('main')).getByText(WARNING_TEXTS.es.SCAM_WARNING)).toBeTruthy();
     expect(screen.getByText(/Está en un veterinario/)).toBeTruthy();
     // The contact comes first and takes the focus.
     expect(document.activeElement).toBe(
@@ -268,7 +269,7 @@ describe('closing', () => {
     expect(await heading('El anuncio de Toby está cerrado')).toBeTruthy();
     expect(feedback.play).not.toHaveBeenCalled();
     expect(feedback.vibrate).not.toHaveBeenCalled();
-    expect(document.querySelector('[data-pack]')).toBeNull();
+    expect(packIsAway()).toBe(true);
     expect(document.querySelector('img')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Compartir' })).toBeNull();
   });
