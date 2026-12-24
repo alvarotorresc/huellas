@@ -9,7 +9,15 @@ export const GUIDES = ['first-hour', 'found', 'scams', 'posters', 'shelters'] as
 export type Guide = (typeof GUIDES)[number];
 
 /** The parts of the transparency page that other pages point at. */
-export const TRANSPARENCY_PARTS = ['who', 'code', 'taking-part'] as const;
+export const TRANSPARENCY_PARTS = [
+  'who',
+  'cost',
+  'money',
+  'data',
+  'usage',
+  'code',
+  'taking-part',
+] as const;
 export type TransparencyPart = (typeof TRANSPARENCY_PARTS)[number];
 
 export function routesFor(locale: string, target = process.env.BUILD_TARGET) {
@@ -32,6 +40,7 @@ export function routesFor(locale: string, target = process.env.BUILD_TARGET) {
     about: `${base}/about`,
     privacy: `${base}/privacy`,
     terms: `${base}/terms`,
+    credits: `${base}/credits`,
     howItWorks: `${base}/how-it-works`,
     help: `${base}/help`,
     guide: (guide: Guide) => `${base}/help/${guide}`,

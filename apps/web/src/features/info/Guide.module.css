@@ -1,0 +1,161 @@
+/* A text to read, with what it has at one side and what else there is at the other. */
+.page {
+  padding: clamp(12px, 1.2vw, 20px) var(--page-inline) var(--space-section);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 44rem) minmax(16rem, 1fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 88px);
+}
+
+.contents,
+.aside {
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
+}
+
+.contents h2,
+.aside h2 {
+  font: 700 1.15rem/1.3 var(--font-display);
+}
+
+.contents ol {
+  margin-top: 0.6rem;
+  border-left: 2px solid light-dark(var(--color-line), var(--color-coral-soft));
+}
+
+.contents a {
+  display: block;
+  padding: 0.5rem 0 0.5rem 1rem;
+  line-height: 1.35;
+  text-decoration-line: none;
+}
+
+.article header {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.article header p {
+  max-width: var(--reading-width);
+  color: var(--color-text-muted);
+  font: var(--type-lead);
+}
+
+.article small {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.article section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  margin-top: 2.3rem;
+}
+
+.article section h2 {
+  font-size: 1.65rem;
+}
+
+.list {
+  display: grid;
+  gap: 0.65rem;
+  padding-left: 1.4rem;
+  list-style: disc;
+}
+
+ol.list {
+  list-style: decimal;
+}
+
+.list li::marker {
+  color: var(--color-underline);
+  font-weight: 700;
+}
+
+.pairs {
+  display: grid;
+  gap: 1rem;
+}
+
+.pairs > div {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: light-dark(transparent, var(--color-surface));
+  box-shadow: var(--shadow-card);
+}
+
+.pairs dt {
+  margin-bottom: 0.35rem;
+  color: light-dark(var(--color-heading), var(--color-ruby-ink));
+  font: 700 1.2rem/1.3 var(--font-display);
+}
+
+.aside {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.photo {
+  aspect-ratio: 4 / 3;
+}
+
+.aside ul {
+  margin-top: 0.4rem;
+}
+
+.aside li a {
+  display: block;
+  padding: 0.5rem 0;
+}
+
+@media (min-width: 2400px) {
+  .columns {
+    grid-template-columns: 20rem minmax(0, 52rem) minmax(0, 36rem);
+    justify-content: space-between;
+  }
+
+  .article {
+    font-size: 1.1875rem;
+  }
+}
+
+@media (max-width: 1139px) {
+  .columns {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+
+  .aside {
+    position: static;
+    grid-column: 2;
+  }
+
+  .photo {
+    display: none;
+  }
+}
+
+/* On a phone the titles are found with a thumb, and a list of them is in the way. */
+@media (max-width: 899px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contents {
+    display: none;
+  }
+
+  .aside {
+    grid-column: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contents a:hover {
+    text-decoration-line: underline;
+  }
+}

@@ -144,7 +144,7 @@ export function Footer({ packaged = process.env.BUILD_TARGET === 'static' }) {
       <div className={styles.last}>
         <nav aria-label={sources('pages')}>
           <ul>
-            {(['about', 'privacy', 'terms'] as const).map((page) => (
+            {(['about', 'privacy', 'terms', 'credits'] as const).map((page) => (
               <li key={page}>
                 <Link href={routes[page]}>{sources(page, { brand: appConfig.displayName })}</Link>
               </li>

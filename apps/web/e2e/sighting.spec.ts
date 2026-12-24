@@ -9,7 +9,7 @@ test('somebody tells of a loose dog with a photo in under thirty seconds', async
   const photo = await bigPhoto(page, 900, 700);
   const started = Date.now();
 
-  await page.getByRole('link', { name: /He visto o encontrado/ }).click();
+  await page.getByRole('main').getByRole('link', { name: 'He visto un animal' }).click();
   await sawADog(page);
   await placeAndTime(page);
   await page.locator('input[type=file]').setInputFiles({

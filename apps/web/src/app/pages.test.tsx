@@ -2,8 +2,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import messages from '../../messages/es.json';
 import { openReport } from '../testing/fixtures';
+import { messages } from '../testing/render';
 import DefaultLayout from './(default)/layout';
 import DefaultPage, { generateMetadata as defaultMetadata } from './(default)/page';
 import ManagePage, { generateMetadata as manageMetadata } from './(default)/e/page';
@@ -37,7 +37,7 @@ import TransparencyPage, {
 // Outside the React Server Components runtime these only work as stand-ins.
 vi.mock('next-intl/server', async () => {
   const { createTranslator } = await import('next-intl');
-  const { default: catalog } = await import('../../messages/es.json');
+  const { messages: catalog } = await import('../testing/render');
   return {
     setRequestLocale: vi.fn(),
     getMessages: () => Promise.resolve(catalog),
@@ -79,7 +79,7 @@ describe('pages', () => {
     );
 
     expect(html).toContain('<html lang="es"');
-    expect(html).toContain('He visto o encontrado un animal');
+    expect(html).toContain('¿Has perdido o encontrado un perro o un gato?');
     expect(html).toContain('He perdido a mi animal');
     expect(html).toContain('OpenStreetMap');
   });
@@ -92,7 +92,7 @@ describe('pages', () => {
     );
 
     expect(html).toContain('<html lang="es"');
-    expect(html).toContain('He visto o encontrado un animal');
+    expect(html).toContain('¿Has perdido o encontrado un perro o un gato?');
   });
 
   it('should build one page per supported language', () => {

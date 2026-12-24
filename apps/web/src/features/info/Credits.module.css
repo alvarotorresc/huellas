@@ -1,0 +1,36 @@
+.lead {
+  max-width: var(--reading-width);
+  margin-top: 0.7rem;
+  color: var(--color-text-muted);
+  font: var(--type-lead);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1.4rem;
+  margin-block: 2rem;
+}
+
+.photos li {
+  display: flex;
+  gap: 1rem;
+  line-height: 1.45;
+}
+
+.photo {
+  width: 96px;
+  height: 96px;
+}
+
+.photos p {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.2rem;
+}
+
+.photos small {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}

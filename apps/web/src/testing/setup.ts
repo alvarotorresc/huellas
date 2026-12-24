@@ -22,6 +22,18 @@ if (inBrowser) {
   }
   globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
 
+  // Everything is in sight, since nothing has a place.
+  class IntersectionObserverStub {
+    constructor(private readonly callback: (entries: { isIntersecting: boolean }[]) => void) {}
+    observe() {
+      this.callback([{ isIntersecting: true }]);
+    }
+    unobserve() {}
+    disconnect() {}
+  }
+  globalThis.IntersectionObserver ??=
+    IntersectionObserverStub as unknown as typeof IntersectionObserver;
+
   if (!('matchMedia' in window)) {
     const value = (media: string) => ({
       matches: false,

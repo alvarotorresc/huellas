@@ -31,9 +31,12 @@ type Screen =
   | 'shelters'
   | 'panel'
   | 'admin'
-  | 'about'
   | 'privacy'
-  | 'terms';
+  | 'terms'
+  | 'credits';
+
+/** Those among them with something of their own to say about what they are. */
+const DESCRIBED: readonly Screen[] = ['privacy', 'terms', 'credits'];
 
 /** Screens that people use, and that search engines need not list. */
 export async function screenMetadata(locale: Locale, screen: Screen): Promise<Metadata> {
@@ -42,15 +45,29 @@ export async function screenMetadata(locale: Locale, screen: Screen): Promise<Me
   return {
     metadataBase: new URL(WEB_URL),
     title: t(`${screen}Title`, { brand: appConfig.displayName }),
-    description: t('description'),
+    description: DESCRIBED.includes(screen)
+      ? t(`${screen as 'privacy'}Description`)
+      : t('description'),
     robots: screen === 'explore' ? undefined : { index: false },
   };
 }
+
+/** Its one address, and what a message shows of it when somebody passes it on. */
+const addressed = (locale: Locale, path: string, type: 'website' | 'article' = 'website') => ({
+  alternates: { canonical: `/${locale}/${path}` },
+  openGraph: {
+    siteName: appConfig.displayName,
+    locale: 'es_ES',
+    type,
+    url: `/${locale}/${path}`,
+  },
+});
 
 const READING = {
   howItWorks: 'how-it-works',
   help: 'help',
   transparency: 'transparency',
+  about: 'about',
 } as const;
 
 /** Pages to read, that search engines should list: each one says what it is about. */
@@ -65,7 +82,7 @@ export async function readingMetadata(
     metadataBase: new URL(WEB_URL),
     title: t(`${page}Title`, { brand }),
     description: t(`${page}Description`, { brand }),
-    alternates: { canonical: `/${locale}/${READING[page]}` },
+    ...addressed(locale, READING[page]),
   };
 }
 
@@ -80,6 +97,6 @@ export async function guideMetadata(locale: Locale, guide: Guide): Promise<Metad
       brand: appConfig.displayName,
     }),
     description: help(`guides.${guide}.lead`),
-    alternates: { canonical: `/${locale}/help/${guide}` },
+    ...addressed(locale, `help/${guide}`, 'article'),
   };
 }

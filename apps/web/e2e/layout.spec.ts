@@ -85,10 +85,10 @@ test('loading words with nothing above them keep off the top edge', async ({ pag
 
 test('what is brought into view stays clear of the bar at the bottom', async ({ page }) => {
   await page.goto('/es');
-  const code = page.getByRole('button', { name: 'Abrir' });
-  await code.evaluate((element) => element.scrollIntoView({ block: 'end' }));
+  const locate = page.getByRole('button', { name: 'Usar mi ubicación' });
+  await locate.evaluate((element) => element.scrollIntoView({ block: 'end' }));
 
-  const button = (await code.boundingBox())!;
+  const button = (await locate.boundingBox())!;
   const bar = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!;
   expect(button.y + button.height).toBeLessThanOrEqual(bar.y);
 });
@@ -105,7 +105,7 @@ test('the addresses that are found show above the bar at the bottom', async ({ p
   );
   await page.goto('/es');
   // As it is reached with a finger: the field in sight, and nothing below it.
-  const field = page.getByLabel('Buscar una dirección');
+  const field = page.getByLabel('Busca una ciudad o el código de un cartel');
   await field.evaluate((element) => element.scrollIntoView({ block: 'end' }));
   await field.pressSequentially('Calle Betis');
 
@@ -154,7 +154,7 @@ test('nothing on the page asks for what the content policy forbids', async ({ pa
   });
   await page.goto('/es');
   await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
-  await expect(page.getByRole('button', { name: 'Cambiar de sitio' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Volver a toda España' })).toBeVisible();
 
   expect(await page.evaluate(() => (window as unknown as { blocked: string[] }).blocked)).toEqual(
     [],

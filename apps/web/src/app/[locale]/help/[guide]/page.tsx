@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { GuidePage } from '../../../../features/info/HelpPage';
+import { GuidePage } from '../../../../features/info/GuidePage';
 import { GUIDES } from '../../../../features/shell/routes';
 import type { Guide } from '../../../../features/shell/routes';
 import { guideMetadata } from '../../../../i18n/metadata';

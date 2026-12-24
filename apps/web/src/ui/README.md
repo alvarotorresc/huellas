@@ -46,6 +46,8 @@ reads on it: set `data-tone` and paint with `--tone-soft` and `--tone-ink`.
   `CardList` does both.
 - **Several questions:** `Questions`. They open without scripts too.
 - **Where one is:** `Breadcrumbs`. **Anything invented:** `ExampleTag`.
+- **A photo for an example:** the ones in `../features/info/examples.ts`, always with an
+  `ExampleTag` close by. Their origin is in `public/examples/README.md`.
 - **Other boxes and icons:** `Card` and `IconTile`.
 
 ## Around a page
@@ -62,7 +64,8 @@ reads on it: set `data-tone` and paint with `--tone-soft` and `--tone-ink`.
 
 ## Rules
 
-- Texts come from `messages/`, by key.
+- Texts come from `messages/`, by key. Those of the pages to read go in the `reading`
+  file, which the browser does not get as data: see `../i18n/reading.ts`.
 - Touch targets are at least 44 px, and nothing depends on colour alone.
 - Only `transform` and `opacity` move, nothing loops, and with reduced motion
   things fade or appear. Scripted animations go through `motion.ts`.

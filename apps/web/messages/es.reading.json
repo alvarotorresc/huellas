@@ -1,0 +1,800 @@
+{
+  "guides": {
+    "contents": "En esta guía",
+    "others": "Otras guías",
+    "minutes": "{count} minutos de lectura",
+    "first-hour": {
+      "minutes": 4,
+      "keywords": "perro gato perdido perdida escapado no aparece robado buscar chip policía 48 horas",
+      "sections": [
+        {
+          "id": "first-minutes",
+          "title": "Lo primero, en los primeros diez minutos",
+          "blocks": [
+            {
+              "text": "Respira y vuelve al último sitio donde lo viste. En la primera hora suelen andar cerca."
+            },
+            {
+              "list": [
+                "Llámalo con voz normal, la de darle de comer. Si gritas, se asusta más.",
+                "Deja a alguien en casa con la puerta del portal abierta, si se puede. Muchos vuelven solos.",
+                "Lleva algo que huela a casa, su comida y la correa."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dog",
+          "title": "Si es un perro",
+          "blocks": [
+            {
+              "text": "Un perro asustado corre y luego busca el camino de vuelta. Recorre el paseo de todos los días y pregunta a quien esté en la calle: barrenderos, terrazas, gente con otros perros."
+            },
+            {
+              "text": "Si lo ves, no corras hacia él. Agáchate de lado, llámalo y deja que se acerque. Si corres detrás, lo más fácil es volver a perderlo."
+            }
+          ]
+        },
+        {
+          "id": "cat",
+          "title": "Si es un gato",
+          "blocks": [
+            {
+              "text": "Un gato que vive en casa no suele alejarse: se esconde y se queda callado. Mira en tu propio edificio antes que en la calle."
+            },
+            {
+              "list": [
+                "Debajo de los coches, en el garaje, en el cuarto de contadores y en los patios.",
+                "Con una linterna, aunque sea de día: le brillan los ojos.",
+                "De madrugada, cuando no hay ruido. Es cuando se atreven a salir."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "publish",
+          "title": "Publica su anuncio y pásalo",
+          "blocks": [
+            {
+              "text": "Hazlo mientras alguien sigue buscando. Son cuatro pasos y se tarda unos tres minutos. Con el anuncio publicado, mándalo al grupo de vecinos, al del colegio y a la tienda de abajo."
+            },
+            {
+              "go": "lost"
+            }
+          ]
+        },
+        {
+          "id": "calls",
+          "title": "Llama a estos sitios",
+          "blocks": [
+            {
+              "list": [
+                "<b>La policía local.</b> En muchas ciudades es el 092. Recoge a los animales sueltos o sabe quién lo hace.",
+                "<b>Las clínicas veterinarias y las protectoras de la zona.</b> Diles que lleva chip, si lo lleva. <shelters>Ver protectoras</shelters>",
+                "<b>El registro del chip.</b> Avisa de que se ha perdido y comprueba que tu teléfono está bien puesto. En <registry>REIAC</registry> encuentras el de tu comunidad."
+              ]
+            },
+            {
+              "note": "<b>Tienes 48 horas para comunicarlo.</b> La ley obliga a avisar en ese plazo a la autoridad de que tu animal se ha perdido. Tu policía local o tu ayuntamiento te dicen cómo. <law>Ley 7/2023, artículo 24</law>"
+            }
+          ]
+        },
+        {
+          "id": "night",
+          "title": "Antes de que se haga de noche",
+          "blocks": [
+            {
+              "text": "Imprime el cartel y pon unos cuantos en los cruces de alrededor. Deja en la puerta de casa su manta o una camiseta tuya usada. Y carga el móvil: si alguien avisa, querrás cogerlo."
+            },
+            {
+              "text": "<posters>Cómo poner carteles para que se vean</posters>"
+            }
+          ]
+        }
+      ]
+    },
+    "found": {
+      "minutes": 3,
+      "keywords": "chip veterinario policía recogido suelto calle quedármelo herido collar chapa",
+      "sections": [
+        {
+          "id": "safety",
+          "title": "Primero, que nadie se haga daño",
+          "blocks": [
+            {
+              "text": "Acércate despacio y de lado, sin mirarlo fijo. Si gruñe o se aleja, no insistas: haz una foto y avisa de dónde está. Si está herido o en una carretera, llama al 112."
+            }
+          ]
+        },
+        {
+          "id": "tag",
+          "title": "Mira si lleva chapa",
+          "blocks": [
+            {
+              "text": "Muchos collares llevan un teléfono. Es lo más rápido: en una llamada puede estar en su casa."
+            }
+          ]
+        },
+        {
+          "id": "chip",
+          "title": "Que le lean el chip",
+          "blocks": [
+            {
+              "text": "El chip no se ve ni se nota. Lo leen en un momento en una clínica veterinaria o en la policía local. Llama antes para preguntar si pueden atenderte."
+            }
+          ]
+        },
+        {
+          "id": "report",
+          "title": "Avisa aquí",
+          "blocks": [
+            {
+              "text": "Pon dónde y cuándo lo encontraste, y una foto. No hace falta cuenta. Al terminar te enseñamos los perdidos que se le parecen, por si es uno de ellos."
+            },
+            {
+              "go": "found"
+            }
+          ]
+        },
+        {
+          "id": "keeping",
+          "title": "¿Me lo puedo quedar?",
+          "blocks": [
+            {
+              "text": "De momento, no: puede tener una familia buscándolo. Recoger a los animales perdidos es cosa del ayuntamiento, así que avisa a la policía local y pregunta si puedes cuidarlo tú mientras tanto. <law>Ley 7/2023, artículo 22</law>"
+            }
+          ]
+        },
+        {
+          "id": "handover",
+          "title": "Cuando alguien diga que es suyo",
+          "blocks": [
+            {
+              "text": "Pídele algo que solo sepa su familia: una foto antigua, la cartilla, una seña que no salga en tu aviso. Quedad en la clínica veterinaria o en un sitio con gente. Y entrégalo sin pedir nada a cambio."
+            }
+          ]
+        }
+      ]
+    },
+    "scams": {
+      "minutes": 3,
+      "keywords": "me piden dinero bizum rescate código sms engaño timo pagar transportista denunciar extorsión recompensa",
+      "sections": [
+        {
+          "id": "rule",
+          "title": "La regla que vale para todo",
+          "blocks": [
+            {
+              "money": true
+            },
+            {
+              "text": "Quien ha encontrado a un animal y quiere devolverlo no pide un adelanto. {brand} tampoco te va a cobrar nunca, ni por publicar ni por ver un contacto."
+            }
+          ]
+        },
+        {
+          "id": "tricks",
+          "title": "Los engaños más comunes",
+          "blocks": [
+            {
+              "pairs": [
+                {
+                  "term": "«Lo tengo, pero mándame antes el dinero del veterinario»",
+                  "text": "No mandes nada. Ofrécete a ir tú a la clínica y pagar allí, con la factura delante y tu animal contigo."
+                },
+                {
+                  "term": "«Estoy fuera, te lo manda un transportista»",
+                  "text": "Es mentira. Nadie envía a casa un perro perdido a cambio de un pago por adelantado."
+                },
+                {
+                  "term": "«Te he mandado un código, dímelo para comprobar que eres tú»",
+                  "text": "Ese código sirve para entrar en tu WhatsApp o en tu banco. No se lo des a nadie."
+                },
+                {
+                  "term": "«Si no pagas, no lo vuelves a ver»",
+                  "text": "Es un delito. No contestes, guarda los mensajes y ve a la policía."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "proof",
+          "title": "Cómo saber si de verdad lo tiene",
+          "blocks": [
+            {
+              "text": "Pide una foto de hoy, con algo que no se pueda preparar: tu animal al lado de un papel con la fecha, o una videollamada corta. Pregunta por una seña que no hayas puesto en el anuncio. Por eso va bien guardarse una."
+            }
+          ]
+        },
+        {
+          "id": "meeting",
+          "title": "Si quedas con alguien",
+          "blocks": [
+            {
+              "text": "Mejor de día, en una clínica veterinaria o en un sitio con gente, y acompañado. En la clínica, además, leen el chip y sales de dudas."
+            }
+          ]
+        },
+        {
+          "id": "asked",
+          "title": "Si ya te han pedido dinero",
+          "blocks": [
+            {
+              "list": [
+                "No pagues, ni siquiera una cantidad pequeña.",
+                "Haz capturas de los mensajes, del número y del perfil.",
+                "Denúncialo en la Policía Nacional (091) o en la Guardia Civil (062).",
+                "Si ha sido por un aviso de esta web, pulsa «Denunciar este aviso». Lo revisa una persona."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paid",
+          "title": "Si ya has pagado",
+          "blocks": [
+            {
+              "text": "Llama a tu banco ahora mismo y pide que anulen el pago. Después, pon la denuncia con las capturas. Le pasa a mucha gente en un mal momento: contarlo ayuda a que no le pase al siguiente."
+            }
+          ]
+        }
+      ]
+    },
+    "posters": {
+      "minutes": 2,
+      "keywords": "imprimir cartel farola papel tiendas código qr",
+      "sections": [
+        {
+          "id": "content",
+          "title": "Qué tiene que llevar",
+          "blocks": [
+            {
+              "text": "La foto, muy grande. La palabra PERDIDO. El barrio y el día. Poco más: quien pasa andando lo mira dos segundos. El cartel que sale de aquí ya está hecho así, y lleva un código para avisar con el móvil."
+            },
+            {
+              "text": "Lo tienes en cuanto publicas el anuncio, en color o en blanco y negro. <mine>Ir a mi anuncio</mine>"
+            }
+          ]
+        },
+        {
+          "id": "where",
+          "title": "Dónde ponerlos",
+          "blocks": [
+            {
+              "text": "En los cruces por donde se pasa a pie, a la altura de los ojos. En los parques de perros, las clínicas, el supermercado, el colegio y la parada del autobús. En las tiendas, pide permiso: suelen decir que sí."
+            }
+          ]
+        },
+        {
+          "id": "how-many",
+          "title": "Cuántos",
+          "blocks": [
+            {
+              "text": "Empieza con diez o quince alrededor de donde se perdió. Si al día siguiente alguien lo ha visto en otro sitio, pon más allí."
+            }
+          ]
+        },
+        {
+          "id": "lasting",
+          "title": "Que duren",
+          "blocks": [
+            {
+              "text": "Mételos en una funda de plástico con la abertura hacia abajo. Pasa cada dos días a reponer los que falten. Aunque los arranquen, el anuncio sigue en la web."
+            }
+          ]
+        },
+        {
+          "id": "after",
+          "title": "Cuando vuelva",
+          "blocks": [
+            {
+              "text": "Quítalos. Así, la próxima vez que alguien vea un cartel, sabrá que es de verdad."
+            }
+          ]
+        }
+      ]
+    },
+    "shelters": {
+      "minutes": 3,
+      "keywords": "verificada verificación refugio asociación apuntarse adopción panel equipo",
+      "sections": [
+        {
+          "id": "why",
+          "title": "Qué ganáis",
+          "blocks": [
+            {
+              "text": "Una página propia con vuestros animales, el horario y cómo contactaros. Y cuando recogéis uno, la web lo compara con los anuncios de quien está buscando."
+            }
+          ]
+        },
+        {
+          "id": "joining",
+          "title": "Cómo os apuntáis",
+          "blocks": [
+            {
+              "steps": [
+                "Una persona entra con su correo y pide la verificación.",
+                "Escribe el nombre, la dirección y un correo. Si tenéis teléfono, CIF, web o redes, también: ayudan a comprobarlo antes.",
+                "Lo revisa una persona, a mano. Si algo no cuadra, os dice el motivo y podéis volver a pedirla.",
+                "Con el visto bueno, ya podéis publicar e invitar a más gente del equipo."
+              ]
+            },
+            {
+              "go": "panel"
+            }
+          ]
+        },
+        {
+          "id": "verified",
+          "title": "Qué quiere decir «verificada»",
+          "blocks": [
+            {
+              "text": "Que hemos comprobado que la protectora existe y que quien publica es de allí. Si alguien vende animales o engaña, se le retira."
+            }
+          ]
+        },
+        {
+          "id": "publishing",
+          "title": "Qué podéis publicar",
+          "blocks": [
+            {
+              "list": [
+                "Los animales que recogéis y esperan a su familia.",
+                "Los que dais en adopción, con su carácter y lo que pedís a quien adopta.",
+                "Quiénes sois, vuestro horario y cómo hablar con vosotros."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Lo que no se puede",
+          "blocks": [
+            {
+              "text": "Vender animales, ni pedir dinero por darlos en adopción o por devolverlos a su familia."
+            }
+          ]
+        }
+      ]
+    },
+    "joining": "Pedir la verificación"
+  },
+  "howItWorks": {
+    "title": "Cómo funciona",
+    "lead": "Alguien pierde a su animal. Otra persona lo ve o lo recoge. {brand} hace que se encuentren, y es gratis para los dos.",
+    "lostTitle": "Si has perdido al tuyo",
+    "lost": [
+      {
+        "title": "Publicas su anuncio",
+        "text": "Una foto, cómo es y por dónde se perdió. Unos tres minutos."
+      },
+      {
+        "title": "Lo repartes",
+        "text": "Te damos el mensaje para WhatsApp escrito y el cartel listo para imprimir."
+      },
+      {
+        "title": "Te llegan avisos",
+        "text": "Por correo, cuando alguien vea a un animal que se le parezca mucho."
+      },
+      {
+        "title": "Dices si es el tuyo",
+        "text": "Comparas las fotos. Si lo es, ves el contacto que dejó quien avisó y le llamas."
+      }
+    ],
+    "foundTitle": "Si has encontrado o visto uno",
+    "found": [
+      {
+        "title": "Dices dónde y cuándo",
+        "text": "Sin cuenta y en menos de un minuto. Con eso ya ayudas."
+      },
+      {
+        "title": "Pones una foto, si puedes",
+        "text": "Aunque salga movida."
+      },
+      {
+        "title": "Miras si es uno de los perdidos",
+        "text": "Te enseñamos los que se le parecen por la zona, por si lo reconoces."
+      },
+      {
+        "title": "Dejas un contacto",
+        "text": "Solo es obligatorio si lo tienes contigo. Es para la familia que diga que es suyo."
+      }
+    ],
+    "caseTitle": "El caso de Toby, de principio a fin",
+    "caseLead": "Una historia inventada que enseña qué hace cada uno.",
+    "case": {
+      "escape": {
+        "when": "Martes, 18:30",
+        "title": "Toby se escapa",
+        "text": "Un ruido lo asusta en la calle Betis, en Triana. Marta lo busca media hora y no aparece.",
+        "photo": "Toby, un perro canela, en la calle"
+      },
+      "publish": {
+        "when": "Martes, 19:15",
+        "title": "Marta publica el anuncio",
+        "text": "Desde el móvil, en la misma calle. Luego lo manda al grupo de vecinos e imprime el cartel.",
+        "photo": "La foto del anuncio: la cara de Toby"
+      },
+      "seen": {
+        "when": "Martes, 19:20",
+        "title": "Javi lo ve y avisa",
+        "text": "Va en bici por el puente de San Telmo. Hace una foto movida, pone el sitio y sigue. No tiene cuenta ni la necesita. A Marta le llega un correo.",
+        "photo": "Foto movida de Toby de espaldas"
+      },
+      "found": {
+        "when": "Jueves, 10:15",
+        "title": "Lucía lo encuentra en su portal",
+        "text": "Lo mete en casa, lo lleva a que le lean el chip y avisa. Deja su teléfono para la familia.",
+        "photo": "Toby, quieto en la acera"
+      },
+      "home": {
+        "when": "Jueves, 13:00",
+        "title": "Toby vuelve a casa",
+        "text": "Marta dice que es él, ve el teléfono de Lucía y la llama. Al cerrar el anuncio, a Lucía le llega un mensaje: «Toby ya está con los suyos».",
+        "photo": "Toby dormido en su manta"
+      }
+    },
+    "likeTitle": "Cómo sabemos si dos animales se parecen",
+    "likeLead": "La web compara lo que ha puesto cada uno y te enseña un porcentaje con sus motivos.",
+    "likeMeaning": "Un 85 % quiere decir que casi todo encaja: es un perro mediano, canela, de pelo corto, y lo vieron cerca y el mismo día. No quiere decir que sea él. Eso lo decides tú, mirando la foto.",
+    "likeChip": "Si le han leído el chip y el número es el mismo, la web te lo dice. Aun así, compruébalo tú.",
+    "likeMine": "Toby",
+    "likeTheirs": "El del aviso",
+    "likeAgrees": ["Perro mediano, color canela", "Pelo corto", "Entre 1 y 3 km, el mismo día"],
+    "likeDoubt": "No se sabe si lleva collar: el aviso no lo dice",
+    "endTitle": "Cuando se acaba",
+    "homeTitle": "Vuelve a casa",
+    "homeLead": "Para esto existe esta web. Cierras el anuncio y ya está.",
+    "homeThen": [
+      "Sale del mapa",
+      "Tu teléfono deja de verse",
+      "A quien ayudó con su aviso le llega un «gracias, ya está con los suyos»"
+    ],
+    "stillTitle": "Sigues buscando",
+    "stillLead": "El anuncio sigue abierto. Te escribimos de vez en cuando.",
+    "still": [
+      {
+        "day": "30 días",
+        "text": "Te preguntamos si sigues buscando"
+      },
+      {
+        "day": "60 días",
+        "text": "Te lo preguntamos otra vez"
+      },
+      {
+        "day": "90 días",
+        "text": "Si no contestas, se archiva. Durante un año lo abres de nuevo con un toque"
+      }
+    ],
+    "otherTitle": "Lo cierras por otro motivo",
+    "otherText": "No te preguntamos cuál. Se quita del mapa y no te escribimos más sobre él."
+  },
+  "transparency": {
+    "title": "Transparencia",
+    "lead": "Quién hace {brand}, qué cuesta, qué sabemos de ti y cómo comprobarlo.",
+    "source": "Ver el código en GitHub",
+    "contents": "En esta página",
+    "summary": [
+      {
+        "title": "Gratis",
+        "text": "para todo el mundo, siempre"
+      },
+      {
+        "title": "Sin publicidad",
+        "text": "y sin vender ni ceder datos"
+      },
+      {
+        "title": "Sin ánimo de lucro",
+        "text": "es un proyecto personal"
+      },
+      {
+        "title": "Código abierto",
+        "text": "lo puede revisar cualquiera"
+      }
+    ],
+    "parts": {
+      "who": {
+        "title": "Quién lo hace y por qué",
+        "text": [
+          "{brand} lo hace una persona, en su tiempo libre. No hay empresa, ni inversores, ni oficina.",
+          "Empezó con un gato. Lo recogió de la calle, puso carteles para encontrar a su familia y se los arrancaban. Nadie se enteró en el barrio. {brand} nace de ahí: un cartel que no se puede arrancar y que llega a la gente que vive cerca.",
+          "La idea es que no dependa siempre de una sola persona. Por eso está abierto y por eso se estudia crear una asociación."
+        ]
+      },
+      "cost": {
+        "title": "Cuánto cuesta",
+        "text": [
+          "Todavía no hay cuentas que enseñar, porque la web no está publicada. Cuando lo esté, aquí saldrá lo que se paga cada mes por cada una de estas cosas."
+        ],
+        "head": ["En qué se irá", "Cómo se paga"],
+        "rows": [
+          ["Servidor, con las fotos y las copias de seguridad", "Una cuota al mes"],
+          ["Dominio", "Una cuota al año"],
+          ["Correos", "Gratis hasta un número de envíos al día"],
+          ["Mapa, de OpenFreeMap", "Gratis"],
+          ["Buscador de direcciones, de CartoCiudad", "Gratis"]
+        ],
+        "after": "Si un día falta sitio, lo primero que se recorta son las fotos antiguas. Los correos a quien busca a su animal van por delante de los demás."
+      },
+      "money": {
+        "title": "De dónde sale el dinero",
+        "text": [
+          "Del bolsillo de quien lo hace. No entra dinero de anuncios, ni de vender datos, ni de recompensas.",
+          "Si más adelante se piden donaciones, serán voluntarias y solo para pagar esos gastos. Quien done no tendrá ninguna ventaja sobre quien no."
+        ]
+      },
+      "data": {
+        "title": "Qué guardamos y cuánto tiempo",
+        "text": [
+          "Lo justo para que funcione. Para publicar o avisar no te pedimos ni tu nombre ni tu dirección."
+        ],
+        "head": ["Qué", "Quién lo ve", "Cuánto se guarda"],
+        "rows": [
+          ["Tu correo", "Solo tú", "Hasta que borras la cuenta"],
+          [
+            "El anuncio, con foto y señas",
+            "Todo el mundo mientras está abierto",
+            "Al cerrarlo sale del mapa. Las fotos se borran a los 12 meses, o a los 6 si falta sitio"
+          ],
+          [
+            "El sitio exacto donde se perdió",
+            "Tú. En el mapa sale una zona de 500 metros",
+            "Se borra al cerrar el anuncio, o a los 12 meses de archivarlo"
+          ],
+          [
+            "Tu teléfono, si lo pones",
+            "Quien pulsa «Mostrar teléfono»",
+            "Hasta que lo quitas o cierras el anuncio, o a los 12 meses de archivarlo"
+          ],
+          [
+            "El contacto de quien avisa",
+            "La familia que dice que es su animal",
+            "30 días más desde que el aviso se cierra. Si se archivó con un anuncio, hasta que ese anuncio ya no se pueda abrir"
+          ],
+          [
+            "El número de chip",
+            "Tú. Los demás, las cuatro últimas cifras",
+            "Lo mismo que la ficha del animal"
+          ],
+          ["Tus zonas", "Solo tú", "Hasta que las borras"],
+          [
+            "Quién ha visto un contacto",
+            "La administración de la web",
+            "24 meses, también si se borra la cuenta, pero sin correo ni nombre"
+          ],
+          ["Tu dirección IP y tu dispositivo", "Nadie. Sirven para frenar abusos", "30 días"]
+        ],
+        "after": "Quien administra la web puede ver un sitio exacto o leer un contacto si tiene que revisar algo. Para leer un contacto tiene que escribir por qué, y queda apuntado.",
+        "erasing": "Si borras tu cuenta, se borra al momento. En las copias de seguridad desaparece en un máximo de 35 días.",
+        "review": "Los plazos están pendientes de una revisión legal antes de publicar la web. La lista completa está en <privacy>Privacidad</privacy>."
+      },
+      "usage": {
+        "title": "Cómo se usa",
+        "text": [
+          "La web todavía no está publicada, así que no hay cifras. Cuando las haya, saldrán aquí, también las que no queden bien.",
+          "Lo que más nos importa medir es cuántos vuelven a casa y si a quien avisa se le contesta."
+        ]
+      },
+      "code": {
+        "title": "Código abierto",
+        "text": [
+          "Todo el programa está publicado, con licencia AGPL. Cualquiera puede leerlo, comprobar que hace lo que decimos o montar uno igual en otro país."
+        ]
+      },
+      "taking-part": {
+        "title": "Cómo ayudar",
+        "items": {
+          "zone": "<b>Activa tu zona.</b> Es lo que más ayuda: que haya gente cerca cuando se pierda uno. <zones>Poner mi zona</zones>",
+          "share": "<b>Pasa los anuncios de tu barrio.</b> Un mensaje en el grupo de vecinos llega a gente que no pasa por delante del cartel. <map>Ver el mapa</map>",
+          "shelter": "<b>Cuéntaselo a una protectora.</b> Se apuntan gratis. <shelterGuide>Cómo se apuntan</shelterGuide>",
+          "code": "<b>Echa una mano con el código, los textos o los fallos.</b> Está todo en <source>GitHub</source>."
+        }
+      }
+    }
+  },
+  "credits": {
+    "title": "Créditos de las fotos",
+    "lead": "Los ejemplos de esta web usan fotos de Wikimedia Commons que sus autores han dejado libres. Los nombres y las historias de los animales son inventados. Gracias a quienes las compartieron.",
+    "licence": "CC0, dominio público",
+    "changes": "Cambios: {changes}",
+    "photos": {
+      "toby": {
+        "shows": "Toby",
+        "changes": "recortada y un poco más clara"
+      },
+      "tobySeen": {
+        "shows": "Toby, visto en la calle",
+        "changes": "recortada, girada y movida, para que parezca hecha con prisa"
+      },
+      "tobyHome": {
+        "shows": "Toby en casa. Es otro perro que se le parece",
+        "changes": "recortada"
+      },
+      "misi": {
+        "shows": "Misi",
+        "changes": "recortada"
+      },
+      "nala": {
+        "shows": "Nala",
+        "changes": "recortada"
+      }
+    },
+    "rest": "Los iconos son de <phosphor>Phosphor</phosphor>. Las letras, Gabarito y Hanken Grotesk."
+  },
+  "legal": {
+    "draft": "Borrador. Todavía no lo ha revisado nadie y puede cambiar.",
+    "about": {
+      "title": "Qué es {brand}",
+      "sections": [
+        {
+          "title": "Para encontrar animales perdidos",
+          "text": [
+            "{brand} es una web para que los perros y gatos perdidos en España vuelvan a casa. Es como un cartel que no se puede arrancar y que llega a la gente de alrededor."
+          ]
+        },
+        {
+          "title": "Si se ha perdido tu animal",
+          "text": [
+            "Publicas su anuncio con una foto, sus señas y la zona. Cualquiera puede verlo, compartirlo e imprimir su cartel. Cuando alguien avisa de un animal que se parece, te lo decimos y tú decides si es el tuyo."
+          ]
+        },
+        {
+          "title": "Si has visto o encontrado uno",
+          "text": [
+            "Avisas sin crear cuenta, en menos de un minuto. Si dejas un teléfono o un correo, lo verá la familia que diga que es su animal. La administración del sitio también puede leerlo si tiene que revisar algo, diciendo por qué, y queda apuntado."
+          ]
+        },
+        {
+          "title": "Si eres una protectora",
+          "text": [
+            "Pides la verificación y, una vez comprobada, publicas los animales que recoges y los que das en adopción."
+          ]
+        },
+        {
+          "title": "Lo que no hacemos",
+          "text": [
+            "No ponemos publicidad y no vendemos datos. Aquí no se vende ningún animal. {money}"
+          ]
+        },
+        {
+          "title": "El código es abierto",
+          "text": [
+            "El programa de {brand} se publica con licencia AGPL: cualquiera puede leerlo y comprobar lo que hace."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacidad",
+      "sections": [
+        {
+          "title": "Quién responde de tus datos",
+          "text": ["[Pendiente: nombre del responsable y correo de privacidad]"]
+        },
+        {
+          "title": "Qué guardamos y para qué",
+          "text": [],
+          "items": [
+            "Tu correo, si creas una cuenta: para entrar sin contraseña y para avisarte.",
+            "Lo que publicas: fotos, señas, fecha y lugar. En público solo sale una zona de unos 500 metros, nunca el punto exacto. El punto exacto lo ves tú y lo puede ver la administración.",
+            "El teléfono o el correo que dejas al avisar de un animal: cifrado. Lo ve la familia que marca tu aviso como su animal. La administración del sitio también puede leerlo, diciendo por qué. Queda apuntado quién lo ha visto.",
+            "El teléfono de quien ha perdido a su animal, solo si activa que se lo puedan pedir: está detrás de un botón.",
+            "El número de chip: en público solo salen las cuatro últimas cifras.",
+            "Las zonas de alerta que crees y lo necesario para mandarte avisos al móvil o al navegador.",
+            "Tu dirección IP y un identificador de tu dispositivo, para frenar abusos.",
+            "Si preguntas por un animal en adopción: tu nombre, correo, teléfono y mensaje, que enviamos a la protectora."
+          ]
+        },
+        {
+          "title": "Cuándo se enseña tu contacto",
+          "text": [
+            "La primera vez en 30 días que una cuenta pide un contacto, se enseña al momento. A partir de la segunda, preguntamos antes a quien lo dejó, salvo que coincida entero el número de chip.",
+            "Cada cuenta puede marcar como suyos cinco avisos al día."
+          ]
+        },
+        {
+          "title": "Quién más interviene",
+          "text": [],
+          "items": [
+            "El mapa se carga desde OpenFreeMap: tu navegador le pide los trozos de mapa y con ello ve tu dirección IP.",
+            "Las direcciones que escribes para buscar un sitio las consulta nuestro servidor en CartoCiudad, del Instituto Geográfico Nacional.",
+            "Los correos se envían a través de Brevo.",
+            "Los avisos al móvil o al navegador pasan por el servicio de tu navegador o por el de Google.",
+            "Si eliges entrar con Google, Google sabe que has entrado en esta web."
+          ]
+        },
+        {
+          "title": "Lo que no hay",
+          "text": [
+            "No hay publicidad, ni programas de medición de terceros, ni venta de datos. Las cookies son solo las necesarias para mantener tu sesión y reconocer tu dispositivo. En tu móvil se guardan además tus borradores, para que no se pierdan sin conexión."
+          ]
+        },
+        {
+          "title": "Cuánto tiempo",
+          "text": [],
+          "items": [
+            "La página de un anuncio cerrado deja de verse a los 90 días.",
+            "El enlace de un aviso archivado o cerrado deja de funcionar a los 12 meses.",
+            "El teléfono o correo de un aviso se borra 30 días después de que el aviso se cierre, se archive o se retire. Si se archivó junto con un anuncio, 30 días después de que ese anuncio ya no se pueda volver a publicar.",
+            "Las fotos de anuncios cerrados o archivados y de avisos terminados se borran a los 12 meses, o a los 6 si nos queda poco espacio. Las copias que haya en la ficha de un animal, tuya o de una protectora, se quedan mientras exista la ficha.",
+            "El teléfono de quien publicó un anuncio se borra al cerrarlo, o a los 12 meses de archivarlo.",
+            "El registro de quién ha visto un contacto se guarda 24 meses, también si se borra la cuenta, sin correo ni nombre.",
+            "Lo que se retira por una denuncia, las denuncias resueltas y lo que hace la administración: 24 meses.",
+            "Direcciones IP y dispositivos contados contra abusos: 30 días.",
+            "Quién preguntó por una adopción y las solicitudes de protectora rechazadas: 12 meses.",
+            "El texto de los mensajes que te mandamos y lo que te llegó por tus zonas: 90 días. De un anuncio que sigue abierto, o que aún se puede volver a publicar, lo que te llegó se guarda hasta entonces, para no avisarte dos veces.",
+            "Una cuenta borrada se borra al momento; las copias de seguridad no la guardan más de 35 días."
+          ]
+        },
+        {
+          "title": "Lo que se queda",
+          "text": [
+            "Al borrar tu cuenta se borran tu correo, tus zonas y tu contacto, tus anuncios abiertos se cierran y las fichas de tus animales se vacían de nombre, fotos y chip. Los avisos que publicaste se quedan sin tu nombre ni tu contacto.",
+            "De los animales que llevaste a una protectora también se borran tus fotos, tu comentario, las señas y el chip, incluso en la ficha que la protectora hizo con ellos."
+          ]
+        },
+        {
+          "title": "Tus derechos",
+          "text": [
+            "Puedes ver y corregir lo tuyo desde la web y borrar tu cuenta desde «Tu cuenta». Para pedir una copia, oponerte a algo o si publicaste sin cuenta, escríbenos al correo de privacidad de arriba. Si crees que no hacemos bien las cosas, puedes reclamar ante la Agencia Española de Protección de Datos."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Condiciones",
+      "sections": [
+        {
+          "title": "Qué es el servicio",
+          "text": [
+            "{brand} sirve para publicar y encontrar avisos de animales perdidos, y para que las protectoras verificadas publiquen los suyos. Es gratis."
+          ]
+        },
+        {
+          "title": "Quién puede usarlo",
+          "text": [
+            "Para tener cuenta tienes que haber cumplido 14 años. Si eres menor y encuentras un animal, pide a una persona adulta que deje su contacto."
+          ]
+        },
+        {
+          "title": "Lo que se pide",
+          "text": [],
+          "items": [
+            "Publica solo lo que sea verdad y fotos tuyas o que puedas compartir.",
+            "No vendas animales ni pidas dinero por devolverlos o darlos en adopción.",
+            "No escribas teléfonos, correos ni enlaces en los textos, ni datos de otras personas.",
+            "Si una foto puede ser desagradable, márcalo."
+          ]
+        },
+        {
+          "title": "Qué pasa si no se cumple",
+          "text": [
+            "Cualquiera puede denunciar un anuncio, un aviso, una protectora o una ficha de adopción. Lo revisa una persona. Si retiramos algo tuyo y sabemos cómo avisarte, te decimos el motivo."
+          ]
+        },
+        {
+          "title": "Las protectoras",
+          "text": [
+            "Se verifican a mano antes de publicar. El cambio de su nombre o de su contacto público se revisa antes de verse. Se les puede retirar la verificación."
+          ]
+        },
+        {
+          "title": "Lo que no podemos prometer",
+          "text": [
+            "No podemos asegurar que un animal aparezca ni que lo que publica otra persona sea cierto. Antes de entregar o recibir un animal, compruébalo en persona. {money}"
+          ]
+        },
+        {
+          "title": "Si esto cambia",
+          "text": ["[Pendiente: cómo se avisará de los cambios]"]
+        }
+      ]
+    },
+    "leads": {
+      "about": "Una web para que los perros y gatos perdidos vuelvan a casa con la ayuda de la gente de cerca.",
+      "privacy": "Qué sabemos de ti, para qué y cómo lo borras.",
+      "terms": "Lo que se puede hacer aquí y lo que no."
+    }
+  }
+}
