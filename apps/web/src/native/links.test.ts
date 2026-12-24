@@ -55,4 +55,10 @@ describe('the web address of a page of the app', () => {
   it('should leave other sites as they are', () => {
     expect(webAddressOf('https://wa.me/?text=x', app)).toBeNull();
   });
+
+  it('should not turn what only exists in memory into a page of the web', () => {
+    // A photo drawn from memory has the origin of the application too.
+    expect(webAddressOf(`blob:${app}/5f0c1f6e`, app)).toBeNull();
+    expect(webAddressOf('data:image/png;base64,AA==', app)).toBeNull();
+  });
 });

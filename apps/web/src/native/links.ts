@@ -26,7 +26,8 @@ function reportOf(value: string): string | null {
  */
 export function webAddressOf(href: string, here = window.location.origin): string | null {
   const url = new URL(href, here);
-  if (url.origin !== here) return null;
+  // A `blob:` address carries the origin of the page that made it.
+  if (url.origin !== here || url.protocol === 'blob:') return null;
   const { report, poster } = routesFor(DEFAULT_LOCALE, 'static');
   const code = url.searchParams.get('code');
   if (code && url.pathname === new URL(report(code), here).pathname) return `${WEB_URL}/${code}`;
