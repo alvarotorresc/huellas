@@ -32,3 +32,14 @@ test('the credits of the data run on instead of taking a line each', async ({ pa
   // Four links stacked at the height of a finger would take 176 pixels.
   expect((await credits.boundingBox())!.height).toBeLessThan(100);
 });
+
+test('no link wears the blue of the browser', async ({ page }) => {
+  await page.goto('/es/shelters/5eed0000-0000-4000-8000-000000000071');
+  const mail = page.getByRole('link', { name: 'hola@example.test' });
+  await expect(mail).toBeVisible();
+
+  const colors = await page
+    .getByRole('link')
+    .evaluateAll((links) => links.map((link) => getComputedStyle(link).color));
+  expect(colors).not.toContain('rgb(0, 0, 238)');
+});

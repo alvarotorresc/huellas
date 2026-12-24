@@ -36,6 +36,12 @@ legend {
   border: 0;
 }
 
+/* The blue of the browser belongs to no palette, and cannot be read in the dark. */
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 h1,
 h2,
 h3 {
