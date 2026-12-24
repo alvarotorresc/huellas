@@ -8,7 +8,7 @@ import type { Person, World } from '../journeys/world.js';
 import { administrator, ALL_DOG, found, lose, NEARBY } from '../shelters/kit.js';
 
 const { legal } = JSON.parse(
-  readFileSync(new URL('../../../web/messages/es.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../../web/messages/es.reading.json', import.meta.url), 'utf8'),
 ) as { legal: Record<'about' | 'privacy', object> };
 const about = JSON.stringify(legal.about);
 const privacy = JSON.stringify(legal.privacy);
