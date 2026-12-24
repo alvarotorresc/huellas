@@ -1,45 +1,236 @@
-.frame {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
-.header {
-  display: none;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-4) var(--space-6);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  color: inherit;
-  font-size: 2rem;
-  text-decoration: none;
-}
-
-.column {
+/* The screens inside bring their own room at the sides, as on a phone: the frame only
+   adds what the page needs to line up with the header. */
+.alone,
+.flow {
+  --inset: var(--space-5);
   display: flex;
   flex: 1;
   flex-direction: column;
   width: 100%;
+  padding-inline: calc(var(--page-inline) - var(--inset));
 }
 
-/* A phone on its side is wide too, and has no height for a card. */
-@media (min-width: 700px) and (min-height: 600px) {
-  .header {
-    display: flex;
+.alone > *,
+.step {
+  /* What lines up with a page by itself lines up here with its column. */
+  --page-inline: var(--inset);
+}
+
+.alone > * {
+  width: 100%;
+  max-width: calc(var(--reading-width) + 2 * var(--inset));
+}
+
+.flow {
+  padding-block: clamp(16px, 2.6vw, 44px) 0;
+}
+
+.head {
+  margin-bottom: clamp(12px, 2.4vw, 36px);
+  padding-inline: var(--inset);
+}
+
+.head p {
+  max-width: 44rem;
+  margin-top: 0.5rem;
+  color: var(--color-text-muted);
+}
+
+.columns {
+  display: grid;
+  flex: 1;
+  grid-template-columns: calc(15rem + var(--inset)) minmax(0, 1fr) 20.5rem;
+  align-items: start;
+  gap: calc(clamp(24px, 3vw, 56px) - var(--inset));
+  padding-right: var(--inset);
+}
+
+.side {
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
+  padding-left: var(--inset);
+}
+
+.count {
+  display: none;
+}
+
+.steps {
+  display: grid;
+  gap: 0.2rem;
+  padding-top: 0.7rem;
+  border-top: 2px solid var(--color-line);
+}
+
+.steps li > * {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: var(--type-data);
+  text-align: left;
+}
+
+.number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  font: 700 1.05rem/1 var(--font-display);
+}
+
+.number svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.steps li[data-state='now'] > * {
+  color: var(--color-text);
+  font-weight: 750;
+}
+
+.steps li[data-state='now'] .number {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.steps li[data-state='done'] .number {
+  border-color: var(--color-strong);
+  background: var(--color-strong);
+  color: var(--color-on-strong);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.question {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 var(--inset) var(--space-2);
+}
+
+.question h2 {
+  font-size: 1.75rem;
+}
+
+.question p {
+  color: var(--color-text-muted);
+}
+
+/* The way back sits against the edge, over the question. */
+.question > div {
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  padding: 0;
+}
+
+.aside {
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
+  display: grid;
+  gap: 1.4rem;
+}
+
+.help {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--radius-card);
+  background: light-dark(var(--color-tint), #3a2a29);
+  font-size: 1.0625rem;
+}
+
+.help h2 {
+  font: 800 1.2rem/1.2 var(--font-display);
+}
+
+/* A very wide page has room for both kinds of help side by side. */
+@media (min-width: 2400px) {
+  .columns {
+    grid-template-columns: calc(17rem + var(--inset)) minmax(0, 1.25fr) minmax(0, 1.3fr);
   }
 
-  .column {
-    max-width: 560px;
-    margin: 0 auto var(--space-7);
-    flex: 0 0 auto;
-    min-height: 760px;
-    overflow: clip;
-    border-radius: var(--radius-block);
-    box-shadow: 0 0 0 2px var(--color-line);
+  .aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 1139px) and (min-width: 900px) {
+  .columns {
+    grid-template-columns: calc(13rem + var(--inset)) minmax(0, 1fr) 17rem;
+  }
+}
+
+/* One thing after another. The steps shrink to the dog and a figure. */
+@media (max-width: 899px) {
+  .head h1 {
+    font-size: 1.45rem;
+  }
+
+  .head p,
+  .steps {
+    display: none;
+  }
+
+  .columns {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding-right: 0;
+  }
+
+  .side {
+    position: static;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-inline: var(--inset);
+    padding-left: 0;
+    border-bottom: 2px solid var(--color-line);
+  }
+
+  .count {
+    display: block;
+    padding-bottom: 0.35rem;
+    font: var(--type-data);
+  }
+
+  .question h2 {
+    font-size: 1.65rem;
+  }
+
+  .aside {
+    position: static;
+    margin-inline: var(--inset);
+  }
+
+  .aside:empty {
+    display: none;
+  }
+}
+
+/* With no steps to show, the question takes their place. */
+.side:empty {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .columns:has(> .side:empty) {
+    grid-template-columns: minmax(0, 46rem) minmax(17rem, 20.5rem);
+    justify-content: space-between;
   }
 }

@@ -1,10 +1,10 @@
 {
   "meta": {
-    "description": "Ayuda a encontrar mascotas perdidas.",
-    "homeTitle": "{brand}: mascotas perdidas y vistas cerca de ti",
+    "description": "Publica que has perdido, encontrado o visto un perro o un gato. La gente de cerca ayuda. Gratis.",
+    "homeTitle": "{brand}: perros y gatos perdidos y encontrados",
     "exploreTitle": "Mapa de animales perdidos y vistos · {brand}",
     "sightingTitle": "Avisar de un animal · {brand}",
-    "lostTitle": "He perdido a mi mascota · {brand}",
+    "lostTitle": "He perdido a mi animal · {brand}",
     "manageTitle": "Tu aviso · {brand}",
     "accountTitle": "Tu cuenta · {brand}",
     "animalsTitle": "Mis animales · {brand}",
@@ -16,17 +16,27 @@
     "adminTitle": "Administración · {brand}",
     "aboutTitle": "Qué es {brand}",
     "privacyTitle": "Privacidad · {brand}",
-    "termsTitle": "Condiciones · {brand}"
+    "termsTitle": "Condiciones · {brand}",
+    "howItWorksTitle": "Cómo funciona · {brand}",
+    "howItWorksDescription": "Alguien pierde a su animal y otra persona lo ve o lo recoge. Así se encuentran, y es gratis para los dos.",
+    "helpTitle": "Ayuda y guías · {brand}",
+    "helpDescription": "Qué hacer si pierdes a tu perro o a tu gato, si encuentras uno o si te piden dinero por devolvértelo.",
+    "transparencyTitle": "Transparencia · {brand}",
+    "transparencyDescription": "Quién hace {brand}, qué cuesta, qué sabemos de ti y cómo comprobarlo.",
+    "guideTitle": "{title} · {brand}"
   },
   "notFound": {
-    "title": "No hemos encontrado esta página.",
+    "title": "Esta página no está",
+    "body": "Puede que el anuncio se haya cerrado o que el código no sea correcto.",
+    "map": "Ver el mapa",
     "home": "Ir al inicio"
   },
   "common": {
     "back": "Volver",
     "close": "Cerrar",
-    "step": "{step} de {total}",
-    "changeAnswer": "Cambiar: {answer}"
+    "changeAnswer": "Cambiar: {answer}",
+    "example": "Ejemplo",
+    "breadcrumbs": "Dónde estás"
   },
   "pack": {
     "mongrel": {
@@ -51,7 +61,7 @@
   "status": {
     "lost": "{sex, select, female {Perdida} other {Perdido}}",
     "seen": "{sex, select, female {Vista} other {Visto}}",
-    "inCustody": "{sex, select, female {Recogida} other {Recogido}}",
+    "inCustody": "{sex, select, female {Encontrada} other {Encontrado}}",
     "home": "En casa",
     "adoption": "En adopción",
     "pending": "Por mirar",
@@ -136,7 +146,6 @@
     "call": "Llamar",
     "copy": "Copiar el correo",
     "copied": "Correo copiado",
-    "scam": "{appName} nunca pide dinero. No pagues antes de ver al animal.",
     "write": "Escribir un correo"
   },
   "states": {
@@ -157,7 +166,7 @@
     "zoomOut": "Alejar",
     "spain": "Toda España",
     "back": "Volver a mi zona",
-    "marker": "{kind, select, lost {Perdido} seen {Visto} other {Recogido}}: {name}. Zona aproximada",
+    "marker": "{kind, select, lost {Perdido} seen {Visto} other {Encontrado}}: {name}. Zona aproximada",
     "cluster": "{count, plural, one {# animal en esta zona. Acercar} other {# animales en esta zona. Acercar}}",
     "canaries": "Canarias",
     "canariesCount": "{count, plural, one {# animal. Ir a Canarias} other {# animales. Ir a Canarias}}"
@@ -169,18 +178,163 @@
     "toContent": "Saltar al contenido",
     "homeLink": "{brand}, ir al inicio",
     "mine": "Mi anuncio",
-    "myReport": "Mi anuncio",
-    "animals": "Mis animales",
     "account": "Mi cuenta",
     "zones": "Zonas",
     "shelters": "Protectoras",
-    "toLight": "Cambiar a claro",
-    "toDark": "Cambiar a oscuro"
+    "toLight": "Poner el modo claro",
+    "toDark": "Poner el modo oscuro",
+    "places": "Páginas",
+    "help": "Ayuda",
+    "menu": "Menú",
+    "whatHappened": "¿Qué ha pasado?",
+    "signIn": "Entrar o crear una cuenta",
+    "signInDetail": "Con tu correo y sin contraseña",
+    "transparencyDetail": "Quién lo hace, qué cuesta y qué guarda",
+    "happened": {
+      "lost": "He perdido a mi animal",
+      "found": "He encontrado un animal",
+      "seen": "He visto un animal"
+    },
+    "groups": {
+      "looking": "Mirar",
+      "own": "Mi cuenta",
+      "learning": "Saber más"
+    },
+    "place": {
+      "explore": "Mapa de animales",
+      "shelters": "Protectoras y adopciones",
+      "mine": "Mi anuncio",
+      "animals": "Mis animales",
+      "zones": "Mis zonas",
+      "saved": "Guardados",
+      "account": "Mi cuenta",
+      "howItWorks": "Cómo funciona",
+      "help": "Ayuda y guías",
+      "transparency": "Transparencia"
+    },
+    "own": {
+      "mine": {
+        "title": "Mi anuncio",
+        "detail": "Los avisos que te llegan"
+      },
+      "animals": {
+        "title": "Mis animales",
+        "detail": "Su ficha, por si un día se pierde"
+      },
+      "zones": {
+        "title": "Mis zonas",
+        "detail": "Que te avisemos si se pierde uno cerca"
+      },
+      "saved": {
+        "title": "Guardados",
+        "detail": "Los anuncios que quieres seguir"
+      },
+      "account": {
+        "title": "Mi cuenta",
+        "detail": "Tu correo y dónde has entrado"
+      }
+    },
+    "helpMenu": {
+      "firstHour": {
+        "title": "Acabo de perder a mi animal",
+        "detail": "Qué hacer en la primera hora"
+      },
+      "found": {
+        "title": "He encontrado un animal",
+        "detail": "Qué hacer con él"
+      },
+      "scams": {
+        "title": "Que no te estafen",
+        "detail": "Cómo reconocer un engaño"
+      },
+      "all": {
+        "title": "Todas las guías",
+        "detail": "Paso a paso"
+      }
+    }
+  },
+  "footer": {
+    "about": "Una web para que los perros y gatos perdidos vuelvan a casa con la ayuda de la gente de cerca. Gratis, sin publicidad y sin vender tus datos.",
+    "columns": {
+      "publish": "Publicar",
+      "help": "Ayuda",
+      "shelters": "Protectoras",
+      "project": "El proyecto"
+    },
+    "map": "Mapa de animales",
+    "zones": "Avisos de mi zona",
+    "questions": "Todas las guías",
+    "directory": "Ver protectoras",
+    "who": "Quién está detrás",
+    "takingPart": "Cómo ayudar",
+    "code": "Código abierto"
+  },
+  "flow": {
+    "steps": "Pasos",
+    "step": "Paso {step} de {total}",
+    "last": "Último paso",
+    "done": ", hecho",
+    "doneChange": ", hecho. Cambiar"
+  },
+  "howItWorks": {
+    "title": "Cómo funciona",
+    "lead": "Alguien pierde a su animal. Otra persona lo ve o lo recoge. {brand} hace que se encuentren, y es gratis para los dos."
+  },
+  "help": {
+    "title": "¿En qué te ayudamos?",
+    "lead": "Guías cortas, en orden, para cuando no sabes por dónde empezar.",
+    "all": "Todas las guías",
+    "guides": {
+      "first-hour": {
+        "title": "Acabo de perder a mi animal: la primera hora",
+        "short": "La primera hora",
+        "lead": "Qué hacer, en orden, desde que te das cuenta. Distinto para un perro y para un gato."
+      },
+      "found": {
+        "title": "He encontrado un animal: qué hago",
+        "short": "He encontrado un animal",
+        "lead": "Cómo cogerlo, a quién llamar y qué hacer mientras aparece su familia."
+      },
+      "scams": {
+        "title": "Que no te estafen",
+        "short": "Que no te estafen",
+        "lead": "Cómo son los engaños que buscan a quien ha perdido a su animal, y qué hacer."
+      },
+      "posters": {
+        "title": "Cómo poner carteles que se vean",
+        "short": "Cómo poner carteles",
+        "lead": "Qué poner, dónde y cuántos."
+      },
+      "shelters": {
+        "title": "Llevo una protectora: cómo se usa",
+        "short": "Llevo una protectora",
+        "lead": "Cómo apuntarse, qué se comprueba y qué puedes publicar."
+      }
+    }
+  },
+  "transparency": {
+    "title": "Transparencia",
+    "lead": "Quién hace {brand}, qué cuesta, qué sabemos de ti y cómo comprobarlo.",
+    "source": "Ver el código en GitHub",
+    "parts": {
+      "who": {
+        "title": "Quién lo hace y por qué",
+        "text": "{brand} lo hace una persona, en su tiempo libre. No hay empresa, ni inversores, ni oficina."
+      },
+      "code": {
+        "title": "Código abierto",
+        "text": "Todo el programa está publicado, con licencia AGPL. Cualquiera puede leerlo, comprobar que hace lo que decimos o montar uno igual en otro país."
+      },
+      "taking-part": {
+        "title": "Cómo ayudar",
+        "text": "Activa tu zona. Es lo que más ayuda: que haya gente cerca cuando se pierda uno."
+      }
+    }
   },
   "home": {
-    "title": "¿Se ha perdido?",
-    "lead": "{brand} junta a quien busca a su perro o a su gato con quien lo acaba de ver. Sin instalar nada.",
-    "lostTitle": "He perdido a mi mascota",
+    "title": "¿Has perdido o encontrado un perro o un gato?",
+    "lead": "Publícalo aquí gratis. La gente que vive cerca lo ve, avisa y ayuda a que vuelva a casa.",
+    "lostTitle": "He perdido a mi animal",
     "lostDetail": "Mira si alguien ya lo ha visto.",
     "foundTitle": "He visto o encontrado un animal",
     "foundDetail": "Sin cuenta. Medio minuto.",
@@ -195,10 +349,6 @@
     "emptyBody": "No hay animales perdidos ni vistos en 10 km. Si ves uno, avisa: tarda medio minuto.",
     "errorTitle": "No hemos podido mirar cerca",
     "codeTitle": "¿Tienes el código de un cartel?",
-    "free": "{brand} es gratis, no lleva publicidad y no vende tus datos.",
-    "appTitle": "¿Qué ha pasado?",
-    "titleSeen": "¿Lo has visto?",
-    "account": "Tu cuenta",
     "mineLead": "{pending, plural, =0 {{total, plural, =0 {Todavía no hay avisos.} one {Has mirado el aviso que hay.} other {Has mirado los # avisos.}}} one {Hay un aviso por mirar.} other {Hay # avisos por mirar.}}",
     "mineOpen": "Ver sus avisos",
     "mineOthers": "{count, plural, one {Tienes otro anuncio abierto.} other {Tienes otros # anuncios abiertos.}}",
@@ -214,7 +364,7 @@
     "openfreemap": "Teselas: OpenFreeMap",
     "ign": "Límites: © Instituto Geográfico Nacional, CC BY 4.0",
     "cartociudad": "Direcciones: CartoCiudad",
-    "about": "Qué es",
+    "about": "Qué es {brand}",
     "privacy": "Privacidad",
     "terms": "Condiciones",
     "pages": "Sobre esta web"
@@ -248,7 +398,7 @@
     "type": {
       "lost": "Perdidos",
       "seen": "Vistos",
-      "in_custody": "Recogidos"
+      "in_custody": "Encontrados"
     },
     "species": {
       "DOG": "Perros",
@@ -281,8 +431,8 @@
   },
   "sightingView": {
     "seen": "Visto el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
-    "held": "Recogido el {day} {oneOClock, select, one {a la} other {a las}} {time}. Alguien lo tiene consigo.",
-    "heldBy": "Recogido el {day} {oneOClock, select, one {a la} other {a las}} {time}. Lo tiene <link>{name}</link>.",
+    "held": "Encontrado el {day} {oneOClock, select, one {a la} other {a las}} {time}. Alguien lo tiene consigo.",
+    "heldBy": "Encontrado el {day} {oneOClock, select, one {a la} other {a las}} {time}. Lo tiene <link>{name}</link>.",
     "comment": "Lo que contó quien avisó",
     "note": "Señas escritas",
     "loading": "Abriendo el aviso…",
@@ -302,7 +452,7 @@
     "collarOf": "Con collar {color}.",
     "noCollar": "Sin collar.",
     "marks": "Señas: {list}.",
-    "unnamed": "{kind, select, LOST {{noun} {sex, select, female {perdida} other {perdido}}} SEEN {{noun} {sex, select, female {vista} other {visto}}} other {{noun} {sex, select, female {recogida} other {recogido}}}}",
+    "unnamed": "{kind, select, LOST {{noun} {sex, select, female {perdida} other {perdido}}} SEEN {{noun} {sex, select, female {vista} other {visto}}} other {{noun} {sex, select, female {encontrada} other {encontrado}}}}",
     "collarMany": "Con collar de varios colores."
   },
   "when": {
@@ -477,7 +627,18 @@
     "chipLink": "Qué es el registro (REIAC)",
     "change": "Cambiar",
     "needsScript": "Para avisar hace falta activar JavaScript en el navegador.",
-    "takenLink": "Si lo llevas a una protectora, dilo aquí"
+    "takenLink": "Si lo llevas a una protectora, dilo aquí",
+    "flowTitle": "Avisar de un animal",
+    "flowLead": "Gracias por avisar. Son cuatro pasos y no hace falta cuenta.",
+    "steps": {
+      "animal": "Qué animal es",
+      "place": "Dónde y cuándo",
+      "photo": "Foto y señas",
+      "contact": "Tu contacto"
+    },
+    "helpTitle": "Aunque no estés seguro",
+    "helpBody": "Avisa igual. Si no se ha perdido, no pasa nada. Si se ha perdido, puede ser la única pista.",
+    "helpMore": "Qué hacer si lo tienes contigo"
   },
   "manage": {
     "title": "Tu aviso",
@@ -493,7 +654,7 @@
     "failed": "No hemos podido abrir tu aviso",
     "retry": "Volver a intentarlo",
     "seen": "Visto el {day} {oneOClock, select, one {a la} other {a las}} {time}",
-    "held": "Recogido el {day} {oneOClock, select, one {a la} other {a las}} {time}",
+    "held": "Encontrado el {day} {oneOClock, select, one {a la} other {a las}} {time}",
     "links": "Has dicho que puede ser {names}.",
     "closedStatus": "Este aviso está cerrado.",
     "confirmed": "La familia ha confirmado tu aviso. Ya solo puedes cambiar el comentario, dónde está ahora, la foto y las señas escritas.",
@@ -527,7 +688,7 @@
     "enterCancel": "No entrar",
     "theirsTitle": "¿Es tu aviso?",
     "theirsSeen": "Aviso de {species, select, DOG {un perro} other {un gato}} visto el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
-    "theirsHeld": "Aviso de {species, select, DOG {un perro} other {un gato}} recogido el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
+    "theirsHeld": "Aviso de {species, select, DOG {un perro} other {un gato}} encontrado el {day} {oneOClock, select, one {a la} other {a las}} {time}.",
     "theirsWarning": "No se ha publicado desde este dispositivo. Si no lo publicaste tú, no escribas nada: quien te haya mandado el enlace podría leerlo.",
     "theirsOpen": "Sí, es mío",
     "theirsCancel": "No es mío",
@@ -746,7 +907,18 @@
     "posterDetail": "Ponlo en los cruces de alrededor.",
     "seeSightings": "Ir a los avisos de {name}",
     "earlier": "Antes",
-    "haveAccount": "Si ya tienes cuenta, entra como siempre."
+    "haveAccount": "Si ya tienes cuenta, entra como siempre.",
+    "flowTitle": "He perdido a mi animal",
+    "flowLead": "Son cuatro pasos y unos tres minutos. Lo que escribes queda guardado en este navegador: puedes parar y seguir luego.",
+    "steps": {
+      "species": "Qué animal es",
+      "photo": "Su foto",
+      "traits": "Cómo es",
+      "place": "Dónde y cuándo"
+    },
+    "helpTitle": "No necesitas nada a mano",
+    "helpBody": "Una foto suya, aunque sea vieja, y acordarte de por dónde se perdió. Lo demás se puede añadir después.",
+    "helpMore": "Qué hacer en la primera hora"
   },
   "mine": {
     "signInTitle": "Tu anuncio",
@@ -756,7 +928,7 @@
     "retry": "Volver a intentarlo",
     "noneTitle": "No tienes ningún anuncio abierto",
     "noneLead": "Si se ha perdido tu animal, publícalo desde aquí.",
-    "lost": "He perdido a mi mascota",
+    "lost": "He perdido a mi animal",
     "animals": "Mis animales",
     "yourAnimal": "tu animal",
     "counting": "Mirando si hay avisos…",
@@ -866,7 +1038,7 @@
       "REQUESTED": "Se lo hemos preguntado a la protectora",
       "REQUESTEDBody": "Hasta que lo confirme no es seguro que sea {name}. Puedes llamarla ya.",
       "ACCEPTED": "La protectora confirma que es {name}",
-      "ACCEPTEDBody": "Quedad para recogerle. Aquí no se paga nada por recuperar un animal.",
+      "ACCEPTEDBody": "Quedad para recogerle.",
       "REJECTED": "La protectora dice que no es {name}",
       "REJECTEDBody": "Si crees que se equivoca, habla con ella. No le volveremos a preguntar por este animal."
     },
@@ -898,7 +1070,7 @@
     "retry": "Volver a intentarlo",
     "add": "Añadir otra zona",
     "full": "Tienes las {max} zonas que se pueden tener.",
-    "summary": "{radius}. {what, select, both {Perdidos y vistos} lost {Solo perdidos} other {Solo vistos y recogidos}}.",
+    "summary": "{radius}. {what, select, both {Perdidos y vistos} lost {Solo perdidos} other {Solo vistos y encontrados}}.",
     "muted": "Silenciada",
     "open": "Cambiar la zona {name}",
     "newTitle": "Nueva zona",
@@ -916,8 +1088,8 @@
     "what": "Qué te avisamos",
     "reports": "Animales perdidos",
     "reportsDetail": "Cuando alguien pierde a su perro o su gato.",
-    "sightings": "Animales vistos o recogidos",
-    "sightingsDetail": "Cuando alguien ve o recoge uno suelto.",
+    "sightings": "Animales vistos o encontrados",
+    "sightingsDetail": "Cuando alguien ve o encuentra uno suelto.",
     "nothing": "Elige al menos una de las dos.",
     "active": "Avisarme de esta zona",
     "activeDetail": "Si la silencias, se queda guardada.",
@@ -941,7 +1113,7 @@
     "latestEmpty": "Todavía no ha pasado nada en tus zonas.",
     "latestFailed": "No hemos podido mirar lo último.",
     "lostAlert": "{name, select, none {Animal perdido} other {{name} se ha perdido}}",
-    "seenAlert": "{species, select, DOG {Perro} other {Gato}} {custody, select, yes {recogido} other {visto}}",
+    "seenAlert": "{species, select, DOG {Perro} other {Gato}} {custody, select, yes {encontrado} other {visto}}",
     "inZone": "{zone, select, none {{when}} other {Zona {zone}, {when}}}",
     "ended": "Ya está en casa",
     "closed": "Ya cerrado"
@@ -992,7 +1164,7 @@
   },
   "shelters": {
     "title": "Protectoras",
-    "why": "Para adoptar, o para llevar un animal que tienes recogido.",
+    "why": "Para adoptar, o para llevar un animal que has encontrado.",
     "near": "Cerca de {place}",
     "nearYou": "Cerca de ti",
     "change": "Cambiar de sitio",
@@ -1013,14 +1185,14 @@
       "ASSOCIATION": "Asociación"
     },
     "verified": "{kind} verificada",
-    "metaDescription": "{name}, en {brand}: sus animales en adopción y los que tiene recogidos.",
+    "metaDescription": "{name}, en {brand}: sus animales en adopción y los encontrados que esperan a su familia.",
     "adoption": "En adopción",
     "offeredBy": "En adopción en {name}",
     "noAdoption": "Ahora no tiene animales en adopción.",
-    "free": "Aquí no se vende ni se cobra por ningún animal. Si te piden dinero, denúncialo.",
-    "waiting": "Recogidos, esperando a su familia",
+    "free": "Aquí no se vende ningún animal.",
+    "waiting": "Encontrados, esperando a su familia",
     "noWaiting": "Ahora no tiene ninguno esperando.",
-    "foundAt": "{place, select, none {Recogido {when}} other {Recogido en {place}, {when}}}"
+    "foundAt": "{place, select, none {Encontrado {when}} other {Encontrado en {place}, {when}}}"
   },
   "adoption": {
     "interested": "Me interesa",
@@ -1050,7 +1222,7 @@
   },
   "panel": {
     "introTitle": "Protectoras",
-    "introLead": "El panel para recogidos, adopciones y traspasos. Antes, hay que verificar la asociación.",
+    "introLead": "El panel para animales encontrados, adopciones y traspasos. Antes, hay que verificar la asociación.",
     "loading": "Abriendo el panel…",
     "failed": "No hemos podido abrir el panel",
     "retry": "Volver a intentarlo",
@@ -1064,14 +1236,14 @@
     "revokedTitle": "La verificación está retirada",
     "revoked": "La ficha y los animales ya no se ven. La administración os escribirá al correo público.",
     "tabs": {
-      "intakes": "Recogidos",
+      "intakes": "Encontrados",
       "owners": "Posibles dueños",
       "adoptions": "Adopciones",
       "transfers": "Traspasos",
       "members": "Miembros",
       "profile": "Ficha"
     },
-    "add": "Añadir recogidos",
+    "add": "Añadir encontrados",
     "filter": "Qué se ve",
     "filters": {
       "all": "Todos",
@@ -1079,13 +1251,13 @@
       "chipless": "Sin chip",
       "closed": "Cerrados"
     },
-    "noIntakes": "Todavía no hay recogidos. Añádelos de golpe con sus fotos.",
+    "noIntakes": "Todavía no hay animales encontrados. Añádelos de golpe con sus fotos.",
     "noneInFilter": "Ninguno en este filtro.",
     "animal": "Animal",
-    "taken": "Recogido",
+    "taken": "Encontrado",
     "chipColumn": "Chip",
     "ownerColumn": "Posible dueño",
-    "detail": "El recogido elegido",
+    "detail": "El animal elegido",
     "confirmed": "Su dueño lo ha reconocido",
     "closed": "Cerrado",
     "toLook": "Posible, por mirar",
@@ -1100,20 +1272,20 @@
     "closeConfirm": "Sí, cerrarlo",
     "foundNote": "Su familia lo dio por encontrado y se archivó.",
     "reopen": "Sigue aquí: reabrirlo",
-    "reopenExplain": "El animal volverá a publicarse en el mapa como recogido vuestro. Si ya está en casa con su familia, no lo reabráis. Al reabrirlo retiráis vuestro sí y avisamos a quien dijo que era suyo; si publica otro anuncio, os lo volveremos a preguntar.",
+    "reopenExplain": "El animal volverá a publicarse en el mapa como encontrado por vosotros. Si ya está en casa con su familia, no lo reabráis. Al reabrirlo retiráis vuestro sí y avisamos a quien dijo que era suyo; si publica otro anuncio, os lo volveremos a preguntar.",
     "reopenConfirm": "Sí, volver a publicarlo",
     "cancel": "Cancelar",
-    "ownersLead": "Anuncios que se parecen a un recogido vuestro. Si una familia dice que es suyo, contestáis vosotros.",
-    "noOwners": "Ningún anuncio se parece a vuestros recogidos ahora mismo.",
-    "takenWhen": "Recogido {when}",
+    "ownersLead": "Anuncios que se parecen a un animal que habéis encontrado. Si una familia dice que es suyo, contestáis vosotros.",
+    "noOwners": "Ahora mismo ningún anuncio se parece a los animales que habéis encontrado.",
+    "takenWhen": "Encontrado {when}",
     "lostWhen": "Se perdió {when}",
     "isIt": "¿Es {name}?",
     "isTheirs": "Es {name}",
     "ownerDecides": "Si ha puesto teléfono, está en su anuncio.",
     "confirmedNote": "Su familia ha dicho que es suyo. Poneos de acuerdo y, al entregarlo, cerradlo.",
     "seeReport": "Ver el anuncio",
-    "backToIntakes": "Recogidos",
-    "where": "Dónde se recogieron",
+    "backToIntakes": "Encontrados",
+    "where": "Dónde se encontraron",
     "atShelter": "En la protectora",
     "otherPlace": "Otro sitio",
     "elsewhere": "Fue en otro sitio",
@@ -1148,11 +1320,11 @@
     "comment": "Algo que ayude a reconocerlo",
     "sensitive": "La foto puede ser desagradable",
     "published": "{animal}: publicado",
-    "publish": "{count, plural, one {Publicar # recogido} other {Publicar # recogidos}}",
+    "publish": "{count, plural, one {Publicar # encontrado} other {Publicar # encontrados}}",
     "publishing": "Publicando…",
     "progress": "{sent} de {total} publicados",
-    "allSent": "{count, plural, one {# recogido publicado.} other {# recogidos publicados.}}",
-    "seeIntakes": "Ver los recogidos",
+    "allSent": "{count, plural, one {# encontrado publicado.} other {# encontrados publicados.}}",
+    "seeIntakes": "Ver los encontrados",
     "speciesMissing": "{count, plural, one {Falta decir si uno es perro o gato.} other {Falta decir si # son perro o gato.}}",
     "speciesMissingOne": "Falta decir si es perro o gato.",
     "noTransfers": "No hay traspasos por contestar.",
@@ -1171,20 +1343,20 @@
     },
     "handover": "Os han traído uno que ya estaba avisado",
     "handoverLead": "Elígelo entre los avisos cercanos de alguien que lo tenía. Solo vale si quien avisó no puede pedirlo.",
-    "handoverNone": "No hay avisos de recogidos cerca.",
+    "handoverNone": "No hay avisos de animales encontrados cerca.",
     "which": "Cuál es",
     "whichMissing": "Elige cuál es.",
     "whoBrought": "Quién lo ha traído",
     "whoBroughtHint": "Solo lo ve la protectora y la administración.",
     "whoBroughtMissing": "Apunta quién lo ha traído.",
     "record": "Apuntarlo como nuestro",
-    "handedOver": "Apuntado. Ya sale en vuestros recogidos.",
+    "handedOver": "Apuntado. Ya sale en vuestros encontrados.",
     "addAnimal": "Uno que ya estaba",
-    "adoptionsLead": "Aquí no se vende ni se cobra por ningún animal.",
-    "noAnimals": "No tenéis animales en adopción. Pasa un recogido a adopción o añade uno que ya estaba.",
+    "adoptionsLead": "Aquí no se vende ningún animal.",
+    "noAnimals": "No tenéis animales en adopción. Pasa un animal encontrado a adopción o añade uno que ya estaba.",
     "saveAnimal": "Ponerlo en adopción",
     "reclaimed": "Su dueño ha aparecido.",
-    "notOffered": "En la protectora. Se pasa a adopción desde Recogidos.",
+    "notOffered": "En la protectora. Se pasa a adopción desde Encontrados.",
     "statusOf": "Estado de {name}",
     "adoptedExplain": "Marcar a {name} como adoptado no se puede deshacer.",
     "adoptedConfirm": "Sí, {name} está adoptado",
@@ -1239,7 +1411,7 @@
     "interestEmailsHint": "Hasta cinco, de miembros o el correo público. No se publican.",
     "emailsInvalid": "Revisa los correos: hasta cinco, separados por comas.",
     "matchEmails": "Avisarnos de posibles dueños",
-    "matchEmailsDetail": "Un correo cuando un anuncio se parece a un recogido.",
+    "matchEmailsDetail": "Un correo cuando un anuncio se parece a un animal encontrado.",
     "saved": "Cambios guardados.",
     "required": "Falta este dato.",
     "phoneInvalid": "Revisa el teléfono: nueve cifras, o con el prefijo del país.",
@@ -1258,7 +1430,7 @@
       "reject": "No es suyo",
       "changeToYes": "Corregir: sí es suyo",
       "changeToNo": "Corregir: no es suyo",
-      "acceptEffects": "Avisamos a la familia de que lo confirmáis. La ficha queda como reclamada y el recogido como reconocido. Quedad para la entrega.",
+      "acceptEffects": "Avisamos a la familia de que lo confirmáis. La ficha queda como reclamada y el animal encontrado como reconocido. Quedad para la entrega.",
       "rejectEffects": "Avisamos a la familia de que no es su animal. El vuestro sigue buscando a la suya. Podéis corregirlo después.",
       "acceptConfirm": "Sí, es suyo",
       "rejectConfirm": "Sí, no es suyo"
@@ -1337,7 +1509,6 @@
     "saving": "Guardando…",
     "compare": "El animal que buscan",
     "photoAlt": "Foto {index} del animal que buscan",
-    "money": "Aquí no se paga nada. Si alguien te pide dinero, desconfía.",
     "until": "Puedes contestar hasta el {day}.",
     "seeReport": "Ver el anuncio completo",
     "gaveTitle": "Les has dado tu contacto",
@@ -1603,11 +1774,11 @@
         "done": "Anuncio repuesto."
       },
       "SIGHTING_REOPEN": {
-        "label": "Recuperar el recogido",
-        "title": "Recuperar el recogido",
+        "label": "Recuperar el animal encontrado",
+        "title": "Recuperar el animal encontrado",
         "effects": "Vuelve a estar activo y la ficha queda como estaba antes de que la protectora aceptara la solicitud. La solicitud pasa a rechazada y esa cuenta no puede volver a pedir este animal. A la protectora le llega un aviso de que la confirmación ha quedado sin efecto. Si otra familia lo esperaba y aún no lo sabía, también se le avisa. A quien hizo la solicitud no se le escribe.",
         "confirm": "Sí, recuperarlo",
-        "done": "Recogido recuperado."
+        "done": "Animal recuperado."
       },
       "SIGHTING_DISMISS": {
         "label": "Desestimar la denuncia",
@@ -1640,7 +1811,7 @@
       "SHELTER_REMOVE": {
         "label": "Revocar la verificación",
         "title": "Revocar la verificación",
-        "effects": "Su página, sus adopciones y sus recogidos dejan de ser públicos y nadie de la protectora puede publicar. Se avisa a la protectora y a cada miembro con tu motivo. Desde aquí no se deshace.",
+        "effects": "Su página, sus adopciones y sus animales encontrados dejan de ser públicos y nadie de la protectora puede publicar. Se avisa a la protectora y a cada miembro con tu motivo. Desde aquí no se deshace.",
         "confirm": "Sí, revocarla",
         "done": "Verificación revocada."
       },
@@ -1745,7 +1916,7 @@
       "approve": "Aprobar",
       "reject": "Rechazar",
       "approveTitle": "Aprobar {name}",
-      "approveEffects": "Se crea su página pública y quien la pidió podrá publicar recogidos y adopciones. Le avisamos por correo.",
+      "approveEffects": "Se crea su página pública y quien la pidió podrá publicar animales encontrados y adopciones. Le avisamos por correo.",
       "approveConfirm": "Sí, verificarla",
       "approved": "{name} ya está verificada.",
       "rejectTitle": "Rechazar {name}",
@@ -1858,7 +2029,7 @@
         "CASE_RETURN": "Devolvió un animal",
         "CASE_REACTIVATE": "Volvió a buscar a la familia",
         "CASE_RESTORE": "Repuso",
-        "SIGHTING_REOPENED": "Recuperó un recogido",
+        "SIGHTING_REOPENED": "Recuperó un animal encontrado",
         "CONTACT_READ": "Leyó un contacto",
         "PHOTO_VIEWED": "Vio una foto",
         "REVEALS_VIEWED": "Miró quién había visto contactos",
@@ -1962,7 +2133,7 @@
         {
           "title": "Lo que no hacemos",
           "text": [
-            "No cobramos, no ponemos publicidad y no vendemos datos. Aquí no se vende ningún animal. Nunca pagues por recuperar o adoptar uno."
+            "No ponemos publicidad y no vendemos datos. Aquí no se vende ningún animal. {money}"
           ]
         },
         {
@@ -2090,7 +2261,7 @@
         {
           "title": "Lo que no podemos prometer",
           "text": [
-            "No podemos asegurar que un animal aparezca ni que lo que publica otra persona sea cierto. Antes de entregar o recibir un animal, compruébalo en persona. No pagues nada antes de verlo."
+            "No podemos asegurar que un animal aparezca ni que lo que publica otra persona sea cierto. Antes de entregar o recibir un animal, compruébalo en persona. {money}"
           ]
         },
         {

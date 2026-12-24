@@ -1,23 +1,19 @@
 .shell {
+  --tabs-height: calc(73px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
 }
 
-.fill {
-  height: 100dvh;
-  overflow: hidden;
-}
-
 .skip {
   position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  z-index: 20;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 40;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-control);
-  background: var(--color-action);
-  color: var(--color-on-action);
+  background: var(--color-strong);
+  color: var(--color-on-strong);
   font: var(--type-data);
   transform: translateY(-200%);
 }
@@ -26,62 +22,31 @@
   transform: none;
 }
 
-.header {
-  display: none;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-4) max(var(--space-6), calc((100% - 1280px) / 2));
-}
-
-.onBlock {
-  --color-focus: var(--color-on-block);
-  background: var(--color-salmon);
-  color: var(--color-on-block);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  color: inherit;
-  font-size: 2rem;
-  text-decoration: none;
-}
-
-.links {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-control);
-  color: inherit;
-  font: var(--type-data);
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.links a[aria-current] {
-  background: var(--color-action);
-  color: var(--color-on-action);
-}
-
-.onBlock .links a[aria-current] {
-  background: var(--color-door-lost);
-  color: var(--color-on-door-lost);
-}
-
 .main {
   display: flex;
-  flex: 1;
+  flex: 1 0 auto;
   flex-direction: column;
   min-width: 0;
-  min-height: 0;
   outline: 0;
+}
+
+/* What is left of the window; the foot of the page comes after it. */
+.fill {
+  flex: none;
+  height: calc(100dvh - var(--header-height) - env(safe-area-inset-top, 0px) - var(--tabs-height));
+  min-height: 300px;
+  overflow: hidden;
+}
+
+/* What fills the window goes from edge to edge, and the header with it. */
+.shell:has(.fill) > header {
+  --page-inline: var(--page-margin);
+}
+
+/* While somebody decides, when something fails and where an animal has not come back,
+   nobody stands on the foot either. What marks it is `data-grave`. */
+.shell:has(:global([data-grave])) > footer > div[aria-hidden] {
+  display: none;
 }
 
 /* What takes the focus scrolls clear of the bar, not under it. */
@@ -101,20 +66,26 @@
   .tabs {
     position: static;
   }
+
+  .fill {
+    height: 100dvh;
+  }
 }
 
 @media (min-width: 900px) {
-  .header {
-    display: flex;
-  }
-
   .tabs {
     display: none;
   }
+
+  .fill {
+    height: calc(100dvh - var(--header-height));
+    min-height: 480px;
+  }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .links a:not([aria-current]):hover {
-    background: color-mix(in srgb, currentColor 10%, transparent);
+@media print {
+  .skip,
+  .tabs {
+    display: none;
   }
 }
