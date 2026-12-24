@@ -1,5 +1,6 @@
 // The session token and the key of the device, held in memory and kept by the
 // phone. Nothing of it is written where a backup or a file browser reaches.
+import { SESSION_READ } from '../api/credentials';
 import type { SecretStore } from '../api/credentials';
 import { inTime } from './answer';
 import type { VaultPlugin } from './plugins';
@@ -16,9 +17,9 @@ export function vaultSecrets(vault: VaultPlugin): SecretStore {
   const readOne = (name: string) =>
     inTime(() =>
       vault.get({ name }).then(({ value }) => {
-        // Also when it arrives after it was given up.
-        missed.delete(name);
         if (value !== null && !changed.has(name)) held.set(name, value);
+        // It arrived after it was given up: the screens are told.
+        if (missed.delete(name)) window.dispatchEvent(new Event(SESSION_READ));
       }),
     ).catch(() => {
       // The person is signed out for this visit, and nothing kept is erased.

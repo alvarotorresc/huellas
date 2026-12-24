@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SESSION_READ } from '../api/credentials';
 import { vaultSecrets } from './secrets';
 
 function vault(kept: Record<string, string> = {}) {
@@ -121,10 +122,14 @@ describe('a phone that does not answer', () => {
     phone.get.mockImplementation(silence);
     const secrets = vaultSecrets(phone);
     await vi.advanceTimersByTimeAsync(60_000);
+    // The screens already show signed out: they have to hear of it.
+    const heard = vi.fn();
+    window.addEventListener(SESSION_READ, heard, { once: true });
 
     answer({ value: 'abc' });
     await vi.advanceTimersByTimeAsync(0);
 
+    expect(heard).toHaveBeenCalled();
     expect(secrets.read('session-token')).toBe('abc');
     expect(secrets.unread?.('session-token')).toBe(false);
   });
