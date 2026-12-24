@@ -68,6 +68,8 @@ export interface MatchingTexts {
   attributes: Record<Attribute, { name: string; withArticle: string; plural: boolean }>;
   distance: Record<DistanceBand, string>;
   time: Record<TimeBand, string>;
+  /** Seen before the loss by more than the hours of doubt about its moment. */
+  longBefore: string;
   sameChip: string;
   sameChipNamed: string;
   nearAndRecent: string;

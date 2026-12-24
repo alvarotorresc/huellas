@@ -24,13 +24,14 @@
     "GT_10": "a más de 10 km"
   },
   "time": {
-    "BEFORE": "antes de que lo echaras en falta",
+    "BEFORE": "visto poco antes de la hora de la pérdida: aún puede ser",
     "SAME_DAY": "el mismo día",
     "1_3_DAYS": "entre 1 y 3 días después",
     "3_7_DAYS": "entre 3 días y una semana después",
     "1_4_WEEKS": "entre una semana y un mes después",
     "OVER_MONTH": "más de un mes después"
   },
+  "longBefore": "antes de que lo echaras en falta",
   "sameChip": "El número de chip coincide.",
   "sameChipNamed": "El chip coincide con el de la ficha de {name}.",
   "nearAndRecent": "Visto cerca y hace poco; sin más datos.",

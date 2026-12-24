@@ -13,7 +13,7 @@ const explanation = {
 
 describe('why a sighting was put in front of the owner', () => {
   it('should put what agrees and what does not apart', () => {
-    expect(reasonsOf({ chip: null, explanation }, reading)).toEqual({
+    expect(reasonsOf({ chip: null, score: 82, explanation }, reading)).toEqual({
       agrees: ['Coinciden especie, tamaño y colores', 'A menos de 1 km', 'El mismo día'],
       doubts: ['El collar coincide en parte', 'No coincide el largo de pelo'],
     });
@@ -29,7 +29,10 @@ describe('why a sighting was put in front of the owner', () => {
       timeBand: 'BEFORE' as const,
     };
 
-    const { agrees, doubts } = reasonsOf({ chip: 'DIFFERENT', explanation: far }, reading);
+    const { agrees, doubts } = reasonsOf(
+      { chip: 'DIFFERENT', score: null, explanation: far },
+      reading,
+    );
 
     expect(agrees).toEqual([]);
     expect(doubts).toEqual([
@@ -39,8 +42,21 @@ describe('why a sighting was put in front of the owner', () => {
     ]);
   });
 
+  it('should count a sighting of just before the loss in favour, not against', () => {
+    // It has a score, so it is inside the hours of doubt about the moment of the loss.
+    const justBefore = { ...explanation, timeBand: 'BEFORE' as const };
+
+    const { agrees, doubts } = reasonsOf(
+      { chip: null, score: 45, explanation: justBefore },
+      reading,
+    );
+
+    expect(agrees).toContain('Visto poco antes de la hora de la pérdida: aún puede ser');
+    expect(doubts.join()).not.toMatch(/antes/i);
+  });
+
   it('should lead with the chip when it is the same', () => {
-    expect(reasonsOf({ chip: 'SAME', explanation: null }, reading).agrees).toEqual([
+    expect(reasonsOf({ chip: 'SAME', score: 100, explanation: null }, reading).agrees).toEqual([
       'El chip coincide con el de la ficha de Toby.',
     ]);
   });
