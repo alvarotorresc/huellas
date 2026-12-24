@@ -6,6 +6,8 @@
 
 .header {
   display: none;
+  align-items: center;
+  justify-content: space-between;
   padding: var(--space-4) var(--space-6);
 }
 

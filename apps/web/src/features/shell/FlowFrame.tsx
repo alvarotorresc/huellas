@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode, Ref } from 'react';
 import { Wordmark } from '../../ui/brand/Wordmark';
+import { ThemeButton } from '../../ui/ThemeButton';
 import { useRoutes } from './routes';
 import styles from './FlowFrame.module.css';
 
@@ -22,6 +23,7 @@ export function FlowFrame({ children, ref }: { children: ReactNode; ref?: Ref<HT
         >
           <Wordmark />
         </Link>
+        <ThemeButton />
       </header>
       <main className={styles.column} ref={ref}>
         {children}

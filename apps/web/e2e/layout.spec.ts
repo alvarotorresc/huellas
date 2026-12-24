@@ -198,3 +198,20 @@ test.describe('with a mouse', () => {
     expect(await dates.evaluateAll(outOfReach)).toBe(0);
   });
 });
+
+test.describe('on a system in dark', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('light is one tap away and stays on every page', async ({ page }) => {
+    const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.goto('/es');
+    const dark = await paper();
+
+    await page.getByRole('button', { name: 'Cambiar a claro' }).click();
+    await expect.poll(paper).not.toBe(dark);
+    const light = await paper();
+    await page.goto('/es/explore');
+
+    expect(await paper()).toBe(light);
+  });
+});

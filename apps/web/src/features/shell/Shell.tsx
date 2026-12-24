@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Wordmark } from '../../ui/brand/Wordmark';
+import { ThemeButton } from '../../ui/ThemeButton';
 import { KeepSubscription } from '../notifications/KeepSubscription';
 import { useRoutes } from './routes';
 import styles from './Shell.module.css';
@@ -57,6 +58,7 @@ export function Shell({ current, fill = false, onBlock = false, children }: Prop
               {item.label}
             </Link>
           ))}
+          <ThemeButton />
         </nav>
       </header>
       <main id="content" className={styles.main} tabIndex={-1}>
