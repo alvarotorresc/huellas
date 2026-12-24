@@ -19,6 +19,7 @@ import { useMoneyWarning } from '../../ui/Notice';
 import { PackCharacter } from '../../ui/pack/PackCharacter';
 import type { Tone } from '../../ui/tone';
 import styles from './Footer.module.css';
+import { HAPPENING_ICONS } from './place-icons';
 import { FOOT_ID, happenings } from './places';
 import { useRoutes } from './routes';
 
@@ -51,6 +52,7 @@ export function Footer({ packaged = process.env.BUILD_TARGET === 'static' }) {
       to: [
         ...happenings(routes).map(({ key, ...entry }) => ({
           label: shell(`happened.${key}`),
+          icon: HAPPENING_ICONS[key],
           ...entry,
         })),
         { label: t('map'), href: routes.explore, icon: MapTrifold, tone: 'coral' },

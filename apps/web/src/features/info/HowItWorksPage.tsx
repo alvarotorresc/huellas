@@ -1,6 +1,7 @@
 import { appConfig } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import { ButtonLink } from '../../ui/Button';
+import { HAPPENING_ICONS } from '../shell/place-icons';
 import { happenings } from '../shell/places';
 import { useRoutes } from '../shell/routes';
 import { Shell } from '../shell/Shell';
@@ -19,17 +20,20 @@ export function HowItWorksPage() {
           <p>{t('lead', { brand: appConfig.displayName })}</p>
         </header>
         <div className={styles.ways}>
-          {happenings(routes).map(({ key, href, icon: Icon }) => (
-            <ButtonLink
-              key={key}
-              inline
-              href={href}
-              variant={key === 'lost' ? 'primary' : 'secondary'}
-              icon={<Icon weight="bold" aria-hidden="true" />}
-            >
-              {shell(`happened.${key}`)}
-            </ButtonLink>
-          ))}
+          {happenings(routes).map(({ key, href }) => {
+            const Icon = HAPPENING_ICONS[key];
+            return (
+              <ButtonLink
+                key={key}
+                inline
+                href={href}
+                variant={key === 'lost' ? 'primary' : 'secondary'}
+                icon={<Icon weight="bold" aria-hidden="true" />}
+              >
+                {shell(`happened.${key}`)}
+              </ButtonLink>
+            );
+          })}
         </div>
       </div>
     </Shell>

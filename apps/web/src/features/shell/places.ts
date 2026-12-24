@@ -1,19 +1,4 @@
 // The places of the web, as the header, the menu of a phone and the foot name them.
-import {
-  Bell,
-  BookmarkSimple,
-  Eye,
-  HandHeart,
-  HouseLine,
-  MagnifyingGlass,
-  MapTrifold,
-  Megaphone,
-  Path,
-  PawPrint,
-  Question,
-  Receipt,
-  UserCircle,
-} from '@phosphor-icons/react/dist/ssr';
 import type { routesFor } from './routes';
 
 type Routes = ReturnType<typeof routesFor>;
@@ -38,32 +23,32 @@ export const FOOT_ID = 'places';
 /** What has happened, in the words of whoever arrives. The first is the urgent one. */
 export const happenings = (routes: Routes) =>
   [
-    { key: 'lost', href: routes.lost, icon: MagnifyingGlass, tone: 'ruby' },
-    { key: 'found', href: routes.sighting, icon: HandHeart, tone: 'blue' },
-    { key: 'seen', href: routes.sighting, icon: Eye, tone: 'amber' },
+    { key: 'lost', href: routes.lost, tone: 'ruby' },
+    { key: 'found', href: routes.sighting, tone: 'blue' },
+    { key: 'seen', href: routes.sighting, tone: 'amber' },
   ] as const;
 
 /** What belongs to one person. */
 export const ownPlaces = (routes: Routes) =>
   [
-    { key: 'mine', href: routes.mine, icon: Megaphone },
-    { key: 'animals', href: routes.animals, icon: PawPrint },
-    { key: 'zones', href: routes.zones, icon: Bell },
-    { key: 'saved', href: routes.saved, icon: BookmarkSimple },
-    { key: 'account', href: routes.account, icon: UserCircle },
+    { key: 'mine', href: routes.mine },
+    { key: 'animals', href: routes.animals },
+    { key: 'zones', href: routes.zones },
+    { key: 'saved', href: routes.saved },
+    { key: 'account', href: routes.account },
   ] as const;
 
 export const lookingPlaces = (routes: Routes) =>
   [
-    { key: 'explore', href: routes.explore, icon: MapTrifold },
-    { key: 'shelters', href: routes.shelters, icon: HouseLine },
+    { key: 'explore', href: routes.explore },
+    { key: 'shelters', href: routes.shelters },
   ] as const;
 
 export const learningPlaces = (routes: Routes) =>
   [
-    { key: 'howItWorks', href: routes.howItWorks, icon: Path },
-    { key: 'help', href: routes.help, icon: Question },
-    { key: 'transparency', href: routes.transparency, icon: Receipt },
+    { key: 'howItWorks', href: routes.howItWorks },
+    { key: 'help', href: routes.help },
+    { key: 'transparency', href: routes.transparency },
   ] as const;
 
 /** The guides that the menu of the header offers; the rest are one step away. */
