@@ -17,7 +17,7 @@ import { holdActiveAccount } from '../common/held-account.js';
 import { shelterInput } from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { IdempotencyService } from '../idempotency/index.js';
-import { LIMITS, RateLimitService } from '../rate-limit/index.js';
+import { LIMITS, QUOTAS, RateLimitService } from '../rate-limit/index.js';
 import type { Check } from '../rate-limit/index.js';
 import { targetOf, WAITING } from './targets.js';
 import type { ContentKind } from './targets.js';
@@ -76,6 +76,12 @@ export class ComplaintIntakeService {
             },
           });
           if (already > 0) return NOTHING_NEW;
+          const waiting = await tx.complaint.count({
+            where: { reporterUserId: userId, status: { in: [...WAITING] } },
+          });
+          if (waiting >= QUOTAS.complaintsWaitingPerAccount) {
+            throw new AppError('TOO_MANY_REQUESTS', 429);
+          }
         }
         const { id } = await tx.complaint.create({
           data: {

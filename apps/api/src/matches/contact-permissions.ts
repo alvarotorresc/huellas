@@ -11,6 +11,7 @@ import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { reportSubject, sightingSubject } from '../matching/subjects.js';
+import { QUOTAS } from '../rate-limit/index.js';
 import { ContactLinks } from './contact-links.js';
 import { flagAccount } from './flag-account.js';
 import type { MatchInContext } from './match-access.js';
@@ -161,6 +162,7 @@ export class ContactPermissions {
       return;
     }
     await this.assertRoomToday(tx, viewer, match.id);
+    if (standing === 'REVIEW') await this.assertRoomForReview(tx, viewer);
 
     const { id } = await tx.contactRequest.create({
       data: {
@@ -182,6 +184,23 @@ export class ContactPermissions {
       occurrence: id,
       params: { lostReportId: match.lostReportId, token: this.links.token(match.id) },
     });
+  }
+
+  /** One account cannot fill the queue of the administrator. */
+  private async assertRoomForReview(tx: Tx, viewer: Viewer): Promise<void> {
+    const waiting = await tx.contactRequest.count({
+      where: {
+        ...ofViewer(viewer).requests,
+        status: 'REVIEW',
+        match: {
+          lostReport: { status: 'OPEN' },
+          sighting: { status: { in: ['ACTIVE', 'CONFIRMED'] } },
+        },
+      },
+    });
+    if (waiting >= QUOTAS.reviewsWaitingPerAccount) {
+      throw new AppError('ACCEPT_LIMIT_REACHED', 429);
+    }
   }
 
   /**

@@ -76,6 +76,8 @@ export const LIMITS = {
   sightingPerAccount: rule('sighting-account', 10, DAY),
   sightingPerShelterAccount: rule('sighting-shelter', 50, DAY),
   reportPerAccount: rule('report-account', 3, DAY),
+  /** Sightings an owner links by hand to their reports. */
+  manualLinkPerAccount: rule('manual-link', 20, DAY),
   phonePerReport: rule('phone-report', 3, DAY),
   phoneDistinctReports: rule('phone-reports', 10, DAY, true),
   /**
@@ -136,6 +138,9 @@ export const DEFAULT_LIMIT = rule('default', 120, MINUTE);
  */
 export const MEDIA_LIMIT = rule('media', 1200, MINUTE);
 
+/** The wait that follows once a rule about wrong codes is used up. */
+export const lockRule = (of: Rule): Rule => ({ ...of, bucket: `${of.bucket}-lock`, limit: 1 });
+
 /** Quotas counted from the records themselves rather than from a window of hits. */
 export const QUOTAS = {
   /** Going back and forth writes to whoever reported each time, so it has a bound. */
@@ -145,4 +150,10 @@ export const QUOTAS = {
    * a sighting from the page of a report, so past these they are grouped by the hour.
    */
   urgentAtOncePerReport: 5,
+  /**
+   * What one account can have waiting for the administrator at once: complaints,
+   * and contacts that nobody can be asked about, which go first in the queue.
+   */
+  complaintsWaitingPerAccount: 20,
+  reviewsWaitingPerAccount: 3,
 } as const;

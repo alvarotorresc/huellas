@@ -10,7 +10,7 @@ import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { AuthChallenge, AuthChallengeKind, Prisma } from '../generated/prisma/client.js';
-import { LIMITS, RateLimitService } from '../rate-limit/index.js';
+import { LIMITS, lockRule, RateLimitService } from '../rate-limit/index.js';
 import type { Check, Rule } from '../rate-limit/index.js';
 import { DerivedSecrets } from './challenge-secrets.js';
 import { AUTH_CONFIG } from './config.js';
@@ -244,7 +244,7 @@ export class ChallengeService {
       subject: `${kind} ${inbox} ${from}`,
     }));
     const lockOf = ({ rule, subject }: Check): Check => ({
-      rule: within({ ...rule, bucket: `${rule.bucket}-lock` }, 1),
+      rule: lockRule(rule),
       subject,
     });
     if (await this.limiter.isExhausted([...own, ...origins].map(lockOf))) {

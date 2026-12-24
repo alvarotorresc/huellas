@@ -16,6 +16,7 @@ import { PrismaService } from '../database/prisma.service.js';
 import type { LostReport, Sighting } from '../generated/prisma/client.js';
 import { storedScore } from '../matching/match-alerts.js';
 import { reportSubject, sightingSubject } from '../matching/subjects.js';
+import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { isVisibleSighting } from './match-access.js';
 import { OwnerMatches } from './owner-matches.service.js';
 
@@ -29,6 +30,7 @@ export class OwnerProposals {
   constructor(
     private readonly prisma: PrismaService,
     private readonly matches: OwnerMatches,
+    private readonly limits: RateLimitService,
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
   ) {}
 
@@ -108,6 +110,11 @@ export class OwnerProposals {
         misfits.map((code) => ({ field: 'sightingId', code })),
       );
     }
+    // Only a new link counts: a refusal or a repetition costs nothing.
+    const allowed = await this.limits.consume([
+      { rule: LIMITS.manualLinkPerAccount, subject: report.ownerUserId! },
+    ]);
+    if (!allowed.ok) throw new AppError('TOO_MANY_REQUESTS', 429);
     // A pair that does not fit has no score: the reason is shown instead.
     const { explanation, ...numbers } = storedScore(scoreMatch(lost, seen));
     const taken = await tx.match.count({
