@@ -260,8 +260,11 @@ describe('handing an animal over', () => {
         .post(`/shelters/${shelterId}/transfers/handover`)
         .set('Idempotency-Key', randomUUID())
         .send({ sightingId, handedOverByNote: 'A neighbour' });
-    const unreachable = await seen(world.person('passerby'));
+    // Kept by somebody who left a phone and nothing else.
+    const kept = { inCustody: true, currentLocation: 'HOME', contact: { phone: '+34600111999' } };
+    const unreachable = await seen(world.person('passerby'), kept);
     const distant = await seen(world.person('walker'), {
+      ...kept,
       location: { ...FAR, source: 'DEVICE' },
     });
 

@@ -20,6 +20,7 @@ export class CustodyReview {
 
   async resolve(tx: Tx, kind: CustodyKind, sightingId: string, action: CaseAction) {
     const sighting = await this.lock(tx, sightingId);
+    const live = sighting.status === 'ACTIVE' || sighting.status === 'CONFIRMED';
     const shelterId = sighting.shelterId!;
     const revoked = await tx.verificationRequest.count({
       where: { shelterId, status: 'REVOKED' },
@@ -32,10 +33,17 @@ export class CustodyReview {
     };
     // It has to be the kind of case it says it is, and still waiting.
     if (kind === 'HELD_SIGHTING') {
-      if (!revoked) throw gone();
-    } else if (revoked || !(await tx.transfer.count({ where: unreviewed }))) {
+      if (!revoked || !live) throw gone();
+    } else if (
+      (revoked && live) ||
+      sighting.status === 'WITHDRAWN' ||
+      !(await tx.transfer.count({ where: unreviewed }))
+    ) {
       throw gone();
     }
+    // One that ended otherwise, such as with its adoption, can only be noted.
+    const closedByShelter = sighting.status === 'CLOSED' && sighting.closeCause === 'AUTHOR';
+    if (action === 'REACTIVATE' && !live && !closedByShelter) throw gone();
     await tx.transfer.updateMany({ where: unreviewed, data: { reviewedAt: new Date() } });
 
     if (action === 'CLOSE') return this.close(tx, sightingId);
@@ -86,7 +94,7 @@ export class CustodyReview {
   }
 
   /** As a sighting of nobody in particular: the animal is still being looked for. */
-  private async reactivate(tx: Tx, { id, shelterId }: Sighting): Promise<void> {
+  private async reactivate(tx: Tx, { id, shelterId, status }: Sighting): Promise<void> {
     // One the shelter published itself stops being any member's.
     const brought = await tx.transfer.count({
       where: { sightingId: id, toShelterId: shelterId, status: 'ACCEPTED' },
@@ -95,6 +103,7 @@ export class CustodyReview {
     await tx.sighting.update({
       where: { id },
       data: {
+        ...(status === 'CLOSED' && { status: 'ACTIVE', closedAt: null, closeCause: null }),
         shelterId: null,
         inCustody: false,
         currentLocation: null,
@@ -108,8 +117,9 @@ export class CustodyReview {
   private async detachProfile(tx: Tx, sightingId: string, shelterId: string): Promise<void> {
     // Nobody is left to answer what was being asked of the shelter.
     await tx.shelterClaim.deleteMany({ where: { match: { sightingId } } });
+    // Nor the one it sent home on closing, which belongs to nobody.
     await tx.sighting.updateMany({
-      where: { id: sightingId, animal: { shelterId } },
+      where: { id: sightingId, animal: { OR: [{ shelterId }, { owners: { none: {} } }] } },
       data: { animalId: null },
     });
   }
@@ -124,7 +134,6 @@ export class CustodyReview {
     await tx.$queryRaw`SELECT 1 FROM sightings WHERE id = ${id}::uuid FOR UPDATE`;
     const sighting = await tx.sighting.findUnique({ where: { id } });
     if (!sighting?.shelterId) throw gone();
-    if (sighting.status !== 'ACTIVE' && sighting.status !== 'CONFIRMED') throw gone();
     return sighting;
   }
 }

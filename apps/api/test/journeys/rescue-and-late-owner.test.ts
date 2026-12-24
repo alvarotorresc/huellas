@@ -264,7 +264,9 @@ describe('the other two ways it can go', () => {
     const seen = dataOf<CreatedSighting>(
       await passerby.report({
         species: 'DOG',
-        inCustody: false,
+        inCustody: true,
+        currentLocation: 'HOME',
+        contact: { phone: '+34600123123' },
         location: { ...NEARBY, source: 'DEVICE' },
         occurredAt: hoursAgo(2),
         colors: ['WHITE'],

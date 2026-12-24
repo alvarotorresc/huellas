@@ -476,6 +476,21 @@ UPDATE matches SET holds_sighting = true WHERE id = pg_temp.id(159)`,
   );
 });
 
+describe('a sighting a shelter closed', () => {
+  setup(sql`UPDATE sightings SET status = 'CLOSED', closed_at = now(), close_cause = 'AUTHOR'
+WHERE id = pg_temp.id(44)`);
+  rejects(
+    'reopened while the shelter keeps it',
+    'trg_sightings_transition',
+    sql`UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL WHERE id = pg_temp.id(44)`,
+  );
+  accepts(
+    'reopened by taking it back from the shelter',
+    sql`UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL, shelter_id = NULL,
+  in_custody = false, current_location = NULL WHERE id = pg_temp.id(44)`,
+  );
+});
+
 describe('changes of a verified shelter', () => {
   const change = (id: number, status: string, resolved: string, reason = 'NULL') => sql`
 INSERT INTO shelter_changes (id, shelter_id, status, name, kind, public_email, previous_name,

@@ -85,8 +85,11 @@ const CASES = Prisma.sql`
     FROM transfers t
     JOIN sightings s ON s.id = t.sighting_id AND s.shelter_id = t.to_shelter_id
     JOIN verification_requests v ON v.shelter_id = s.shelter_id
+    -- Closing it does not take it out of sight: somebody has to look. Those of a
+    -- revoked shelter that are still live wait as held sightings instead.
     WHERE t.handed_over_by_note IS NOT NULL AND t.reviewed_at IS NULL
-      AND v.status <> 'REVOKED' AND s.status IN ('ACTIVE', 'CONFIRMED')
+      AND s.status <> 'WITHDRAWN'
+      AND NOT (v.status = 'REVOKED' AND s.status IN ('ACTIVE', 'CONFIRMED'))
 
     UNION ALL
     SELECT 'FROZEN_SHELTER', id, updated_at, 0, '{}', false, true, 2, 0

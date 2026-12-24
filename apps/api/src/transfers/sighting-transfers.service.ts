@@ -100,11 +100,7 @@ export class SightingTransfersService {
       // Only somebody who has the animal can have taken it anywhere.
       if (!sighting.inCustody) throw new AppError('INVALID_TRANSITION', 409);
       assertWithinReach(sighting, shelter);
-      // A second pending one is also refused by the database.
-      const pending = await tx.transfer.count({
-        where: { sightingId, kind: 'SIGHTING', status: 'REQUESTED' },
-      });
-      if (pending > 0) throw new AppError('TRANSFER_PENDING', 409);
+      await this.assertNoneRequested(tx, sightingId);
 
       const created = await tx.transfer.create({
         data: {
@@ -177,6 +173,8 @@ export class SightingTransfersService {
           throw new AppError('SIGHTING_NOT_AVAILABLE', 409);
         }
         assertAvailable(sighting);
+        // Whoever said they brought it may have said since that they never did.
+        if (!sighting.inCustody) throw new AppError('INVALID_TRANSITION', 409);
         await this.takeIn.sighting(tx, sightingId, shelterId);
       }
       await tx.transfer.update({
@@ -191,8 +189,10 @@ export class SightingTransfersService {
 
   /**
    * Born accepted, and nobody is written to: whoever brought the animal left no
-   * way. So that it does not happen in silence, each one waits in the queue of the
-   * administrator, and a shelter may only record a few a day.
+   * email nor account. Only for an animal somebody said they have, and never
+   * against what they have asked for. So that it does not happen in silence, each
+   * one waits in the queue of the administrator until it is looked at, and a
+   * shelter may only record a few a day.
    */
   async handover(
     userId: string,
@@ -209,6 +209,10 @@ export class SightingTransfersService {
         const shelter = await this.access.lockOperating(tx, userId, shelterId);
         await lockSighting(tx, sightingId);
         const sighting = await this.findUnreachable(tx, sightingId);
+        // Only somebody who has the animal can have taken it anywhere.
+        if (!sighting.inCustody) throw new AppError('INVALID_TRANSITION', 409);
+        // They may name a shelter themselves, and their word goes first.
+        await this.assertNoneRequested(tx, sightingId);
         assertWithinReach(sighting, shelter);
         const allowed = await this.limits.consume([{ rule: HANDOVERS, subject: shelterId }]);
         if (!allowed.ok) throw new AppError('TOO_MANY_REQUESTS', 429);
@@ -229,6 +233,14 @@ export class SightingTransfersService {
       },
     );
     return this.one(resourceId);
+  }
+
+  /** A second pending one is also refused by the database. */
+  private async assertNoneRequested(tx: Tx, sightingId: string): Promise<void> {
+    const pending = await tx.transfer.count({
+      where: { sightingId, kind: 'SIGHTING', status: 'REQUESTED' },
+    });
+    if (pending > 0) throw new AppError('TRANSFER_PENDING', 409);
   }
 
   /** A sighting whose author cannot ask for the transfer themselves. */

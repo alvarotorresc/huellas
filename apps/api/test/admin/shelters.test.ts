@@ -101,6 +101,81 @@ describe('an animal a shelter records for somebody it cannot reach', () => {
   });
 });
 
+describe('what "they brought it in" cannot do', () => {
+  // A shelter of its own, so that the day of the other one does not count here.
+  let member: Person;
+  let base: string;
+  let other: string;
+
+  beforeAll(async () => {
+    member = await world.person('vera').signUp();
+    const { shelterId: id } = await foundShelter(world, admin, member);
+    base = `/shelters/${id}`;
+    const neighbour = await world.person('nuria').signUp();
+    other = (await foundShelter(world, admin, neighbour)).shelterId;
+    await world.deliver();
+  });
+
+  const record = (sightingId: string) =>
+    member
+      .post(`${base}/transfers/handover`)
+      .set('Idempotency-Key', randomUUID())
+      .send({ sightingId, handedOverByNote: 'Somebody left it at the door' });
+  const waiting = async () => (await cases(admin, '?kind=HANDOVER&limit=100')).map(({ id }) => id);
+
+  it('takes an animal that somebody only saw', async () => {
+    const finder = world.person('passerby');
+    const seen = await publishSeen(finder, { contact: undefined });
+
+    const refused = await record(seen.sighting.id);
+
+    expect([refused.status, errorOf(refused).code]).toEqual([409, 'INVALID_TRANSITION']);
+  });
+
+  it('goes over the shelter that whoever has the animal named', async () => {
+    const finder = world.person('phone-only');
+    const published = await publishSeen(finder, {
+      inCustody: true,
+      currentLocation: 'HOME',
+      contact: { phone: '+34600555444' },
+    });
+    const id = published.sighting.id;
+    await finder
+      .post(`/sightings/${id}/transfers`)
+      .set('x-sighting-token', published.sightingToken)
+      .send({ shelterId: other })
+      .expect(201);
+
+    const refused = await record(id);
+
+    expect([refused.status, errorOf(refused).code]).toEqual([409, 'TRANSFER_PENDING']);
+    await world.deliver();
+  });
+
+  it('leaves the queue by being closed, and can still be taken back', async () => {
+    const id = await unreachable();
+    await record(id).expect(201);
+    expect(await waiting()).toContain(id);
+
+    await member.post(`${base}/sightings/${id}/close`).expect(200);
+
+    expect(await waiting()).toContain(id);
+    await resolve(admin, 'HANDOVER', id, 'REACTIVATE').expect(204);
+    const after = await world.prisma.sighting.findUniqueOrThrow({
+      where: { id },
+      include: { animal: true },
+    });
+    expect(after).toMatchObject({
+      status: 'ACTIVE',
+      shelterId: null,
+      closeCause: null,
+      inCustody: false,
+      animal: null,
+    });
+    expect(await waiting()).not.toContain(id);
+  });
+});
+
 describe('an adoption listing that is reported', () => {
   let animal: ShelterAnimal;
   const publicCode = () => world.person('visitor').get(`/public/codes/${animal.code}`);
