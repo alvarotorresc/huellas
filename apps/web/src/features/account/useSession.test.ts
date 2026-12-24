@@ -91,10 +91,10 @@ describe('a session that the phone has not handed over', () => {
     signedIn({ email: 'marta@example.test' });
     const { result } = renderHook(() => useSession());
     // Whatever the first reading had to say has been said.
-    await act(async () => Promise.resolve());
+    await act(() => Promise.resolve());
     expect(result.current).toBeNull();
 
-    await act(async () => {
+    act(() => {
       unanswered = false;
       window.dispatchEvent(new Event(SESSION_READ));
     });
