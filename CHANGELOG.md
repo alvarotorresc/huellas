@@ -43,6 +43,9 @@ All notable changes to this project are documented here. The format follows
   screen and have buttons that only open a screen.
 - Shelters say what they need, and their cards show a photo and how many animals wait. The directory
   is searched by name or address, with all of them on its map, and lists every animal in adoption.
+- A name and a logo: Levy, a black cat. The icons of the web and of the Android app, a white poster
+  that a black and white printer does justice to, and a picture for every link that is shared, made
+  for what it is about. How to use them is in `BRAND.md`.
 - Invented data for development.
 - Production setup with Docker Compose: small images that run without root, secrets in files,
   encrypted backups kept 35 days, restores that erase again what was erased since, and one command

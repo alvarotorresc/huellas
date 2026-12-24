@@ -1,5 +1,10 @@
 # Levy
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./brand/logo-on-dark.svg" />
+  <img src="./brand/logo.svg" alt="" height="96" />
+</picture>
+
 > Helping people find lost pets.
 
 [![CI](https://github.com/alvarotorresc/huellas/actions/workflows/ci.yml/badge.svg)](https://github.com/alvarotorresc/huellas/actions/workflows/ci.yml)
@@ -229,6 +234,7 @@ apps/
   android/    The Android app: Capacitor and its native code
 packages/
   shared/     Configuration, types and catalogues used by the others
+brand/        The logo in its versions; how to use it is in BRAND.md
 deploy/       Production: images, Compose, backups and the guide
 adr/          Architecture decision records
 ```
@@ -256,9 +262,10 @@ reasons behind each choice are in [`adr/`](./adr):
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). To report a vulnerability, see
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and, for anything that people see, [BRAND.md](./BRAND.md). To report a vulnerability, see
 [SECURITY.md](./SECURITY.md).
 
 ## License
 
-[AGPL-3.0-or-later](./LICENSE).
+[AGPL-3.0-or-later](./LICENSE). The name and the logo identify this project: a modified copy that is
+published has to use its own, as [BRAND.md](./BRAND.md) explains.

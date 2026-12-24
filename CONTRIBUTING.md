@@ -21,6 +21,7 @@ not be merged. The project is not deployed yet, and what it should do can still 
 - Code, names and comments are in English. Text that people read is in Spanish and lives in
   translation files, addressed by key.
 - TypeScript in strict mode. An `eslint-disable` needs a comment explaining why.
+- What people see follows [BRAND.md](./BRAND.md): the logo, the colours, the pack and the voice.
 - The simplest thing that works. A new dependency has to earn its place.
 - Names, identifiers and domains come from
   [`app-config.ts`](./packages/shared/src/app-config.ts), never written elsewhere.
