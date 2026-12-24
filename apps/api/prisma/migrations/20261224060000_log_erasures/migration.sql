@@ -78,6 +78,7 @@ DECLARE
   keys text;
   columns text;
   condition text;
+  left_to_erase text;
 BEGIN
   SELECT string_agg(format('%I', name), ', ' ORDER BY name)
   INTO keys FROM jsonb_object_keys(row_key) AS name;
@@ -88,6 +89,12 @@ BEGIN
     EXECUTE format('DELETE FROM public.%I WHERE %s', target, condition) USING row_key;
     RETURN;
   END IF;
+
+  -- A row that already has each of these empty or filled has nothing left to erase,
+  -- and some refuse to be written again once erased.
+  SELECT string_agg(format('(%I IS NULL) <> %L::boolean', key, jsonb_typeof(value) = 'null'), ' OR ')
+  INTO left_to_erase FROM jsonb_each(changes);
+  condition := format('%s AND (%s)', condition, left_to_erase);
 
   SELECT string_agg(format('%I', name), ', ' ORDER BY name)
   INTO columns FROM jsonb_object_keys(changes) AS name;

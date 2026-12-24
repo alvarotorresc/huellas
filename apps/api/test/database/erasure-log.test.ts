@@ -165,6 +165,19 @@ describe('the notes of what was erased', () => {
     expect((await copyNotes()).length).toBe(2);
   });
 
+  it('should restore twice, with the notes that the first replay wrote too', async () => {
+    await client.query(DELETE_THE_ACCOUNT);
+    await restoreAndReplay(await copyNotes());
+    // They now hold each erasure twice: the original, and the replayed one.
+    const notes = await copyNotes();
+
+    expect(await restoreAndReplay(notes)).toEqual([]);
+    expect(await one('SELECT name, chip_number FROM animals')).toEqual({
+      name: null,
+      chip_number: null,
+    });
+  });
+
   it('should take a row the backup never had as already erased', async () => {
     await client.query(`
       INSERT INTO alert_zones (id, user_id, slot, name, lat, lng, radius_meters)
