@@ -252,7 +252,8 @@ describe('an account that says every animal of a shelter is its own', () => {
     const account = await world.prisma.user.findUniqueOrThrow({ where: { email: greedy.email } });
     const flagged = (await cases(admin, '?kind=ACCOUNT')).map((item: CaseSummary) => item.id);
     expect(flagged).toEqual([account.id]);
-    await resolve(admin, 'ACCOUNT', account.id, 'DISMISS').expect(204);
+    const { version } = await caseOf(admin, 'ACCOUNT', account.id);
+    await resolve(admin, 'ACCOUNT', account.id, 'DISMISS', 'Checked', version).expect(204);
     await world.deliver();
   });
 });

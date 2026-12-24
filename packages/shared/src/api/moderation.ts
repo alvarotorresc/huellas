@@ -133,6 +133,8 @@ export type RevealEntry = z.infer<typeof revealEntrySchema>;
 export const caseDetailSchema = z.strictObject({
   case: caseSummarySchema,
   content: caseContentSchema,
+  /** Names the reports waiting, which turning them down has to quote. */
+  version: z.string(),
   complaints: z.array(
     z.strictObject({
       reason: z.string(),
@@ -164,6 +166,8 @@ export const resolveCaseSchema = z.strictObject({
   note,
   /** What whoever published it is told. Defaults to what was reported first. */
   reason: z.enum(FINDER_COMPLAINT_REASONS).optional(),
+  /** The `version` of the case that was read: turning down reports needs it. */
+  version: z.string().max(100).optional(),
 });
 export type ResolveCase = z.infer<typeof resolveCaseSchema>;
 

@@ -35,6 +35,7 @@ const summary: CaseSummary = {
 
 const detail: CaseDetail = {
   case: summary,
+  version: 'as-read',
   content: {
     status: 'ACTIVE',
     withheld: false,
@@ -196,6 +197,37 @@ describe('the administration', () => {
 
     expect(screen.getByRole('button', { name: 'Desestimar la denuncia' })).toBeTruthy();
     expect(api.of(RESOLVE)).toHaveLength(0);
+  });
+
+  it('should turn down only what was read, and show what arrived since', async () => {
+    const more = {
+      ...detail,
+      version: 'one-more',
+      complaints: [...detail.complaints, { ...detail.complaints[0]!, details: 'Otra más.' }],
+    };
+    const api = fakeApi({
+      [ME]: me,
+      [DETAIL]: [{ data: detail }, { data: more }],
+      [RESOLVE]: [{ error: 'CONTENT_CHANGED', status: 409 }, { status: 204 }],
+    });
+    show(`view=case&kind=SIGHTING&id=${sightingId}`);
+    const dismiss = async () => {
+      await press('Desestimar la denuncia');
+      await userEvent.type(screen.getByLabelText('Motivo'), 'Sin fundamento');
+      await press('Sí, desestimar');
+    };
+
+    await dismiss();
+
+    expect(await screen.findByText('Otra más.')).toBeTruthy();
+    expect(screen.getByText(/Ha cambiado mientras lo mirabas/)).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
+    await dismiss();
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/es/admin'));
+    expect(api.of(RESOLVE).map((call) => (call.body as { version: string }).version)).toEqual([
+      'as-read',
+      'one-more',
+    ]);
   });
 
   it('should read a contact only after saying why', async () => {

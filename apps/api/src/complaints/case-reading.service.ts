@@ -24,7 +24,7 @@ import { contactAad } from '../crypto/encrypted-columns.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { CaseQueue } from './queue.service.js';
-import { isComplaintTarget, targetOf } from './targets.js';
+import { isComplaintTarget, targetOf, versionOfWaiting, WAITING } from './targets.js';
 
 const notFound = () => new AppError('NOT_FOUND', 404);
 const MAX_ROWS = 200;
@@ -87,6 +87,15 @@ export class CaseReading {
       const found = await this.queue.find(tx, kind, id);
       // Content with nothing waiting can still be looked at, to take it down.
       if (!found && !isComplaintTarget(kind)) throw notFound();
+      // Before the list: a report that arrives in between is not named as read.
+      const version = versionOfWaiting(
+        isComplaintTarget(kind)
+          ? await tx.complaint.findMany({
+              where: { ...targetOf(kind, id), status: { in: [...WAITING] } },
+              select: { id: true },
+            })
+          : [],
+      );
       const complaints = isComplaintTarget(kind)
         ? await tx.complaint.findMany({
             where: targetOf(kind, id),
@@ -113,6 +122,7 @@ export class CaseReading {
           actions: [...ACTIONS_OF_CASE[kind]],
         },
         content,
+        version,
         complaints: complaints.map((complaint) => ({
           reason: complaint.reason,
           details: complaint.details,

@@ -16,7 +16,7 @@ import type { ComplaintReason } from '../generated/prisma/client.js';
 import { CustodyReview } from './custody-review.js';
 import { Takedown } from './takedown.service.js';
 import type { Removal } from './takedown.service.js';
-import { isComplaintTarget, targetOf, WAITING } from './targets.js';
+import { isComplaintTarget, targetOf, versionOfWaiting, WAITING } from './targets.js';
 import type { ComplaintTarget, ContentKind } from './targets.js';
 
 const gone = () => new AppError('INVALID_TRANSITION', 409);
@@ -40,7 +40,7 @@ export class CaseResolution {
     await this.locked(kind, id, async (tx) => {
       if (isComplaintTarget(kind)) {
         if (action === 'REMOVE') await this.remove(tx, adminUserId, kind as ContentKind, id, input);
-        else await this.dismiss(tx, kind, id, note);
+        else await this.dismiss(tx, kind, id, input);
       } else if (kind === 'CONTACT_REQUEST') {
         await this.answerContact(tx, id, action === 'APPROVE', note);
       } else if (kind === 'HELD_SIGHTING' || kind === 'HANDOVER') {
@@ -122,9 +122,15 @@ export class CaseResolution {
     });
   }
 
-  private async dismiss(tx: Tx, kind: ComplaintTarget, id: string, note: string): Promise<void> {
+  private async dismiss(
+    tx: Tx,
+    kind: ComplaintTarget,
+    id: string,
+    { note, version }: ResolveCase,
+  ): Promise<void> {
     const waiting = await this.waiting(tx, kind, id);
     if (waiting.length === 0) throw gone();
+    if (versionOfWaiting(waiting) !== version) throw new AppError('CONTENT_CHANGED', 409);
     await this.close(
       tx,
       waiting.map((complaint) => complaint.id),

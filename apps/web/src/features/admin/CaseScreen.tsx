@@ -16,6 +16,7 @@ import {
   resolveCase,
   restoreCase,
 } from '../../api/admin';
+import { isContentChanged } from '../../api/client';
 import { emailOf } from '../../drafts/payload';
 import { Button } from '../../ui/Button';
 import { ChipGroup } from '../../ui/ChipGroup';
@@ -296,12 +297,14 @@ function Decisions({
   const { case: summary, content, complaints } = detail;
   const { kind, id } = summary;
   const [chosen, setChosen] = useState<Choice>();
+  /** What had been read when a decision was chosen: a later read does not count. */
+  const [seen, setSeen] = useState(detail.version);
   const waiting = complaints.filter((complaint) => PENDING.includes(complaint.status));
   const firstReason = FINDER_COMPLAINT_REASONS.find((each) => each === waiting[0]?.reason);
   const [told, setTold] = useState<(typeof FINDER_COMPLAINT_REASONS)[number] | undefined>(
     firstReason,
   );
-  const [claimProblem, setClaimProblem] = useState<string>();
+  const [problem, setProblem] = useState<string>();
 
   const removed = content.withheld || content.status === 'WITHDRAWN';
   const choices: Choice[] = [
@@ -330,22 +333,37 @@ function Decisions({
   const confirm = async (note: string) => {
     if (chosen === 'RESTORE') await restoreCase(kind, id, note);
     else {
-      await resolveCase(kind, id, {
-        action: chosen!,
-        note,
-        ...(chosen === 'REMOVE' && told && { reason: told }),
-      });
+      try {
+        await resolveCase(kind, id, {
+          action: chosen!,
+          note,
+          ...(chosen === 'REMOVE' && told && { reason: told }),
+          ...(chosen === 'DISMISS' && { version: seen }),
+        });
+      } catch (error) {
+        if (!isContentChanged(error)) throw error;
+        setChosen(undefined);
+        setProblem(errorText(error));
+        reload();
+        return;
+      }
     }
     onDone(t(`${words(chosen!)}.done`));
   };
 
+  const choose = (choice: Choice) => {
+    setSeen(detail.version);
+    setProblem(undefined);
+    setChosen(choice);
+  };
+
   const claim = async () => {
-    setClaimProblem(undefined);
+    setProblem(undefined);
     try {
       await claimCase(kind, id);
       reload();
     } catch (error) {
-      setClaimProblem(errorText(error));
+      setProblem(errorText(error));
     }
   };
 
@@ -382,7 +400,7 @@ function Decisions({
       ) : (
         <div className={styles.choices}>
           {choices.map((choice) => (
-            <Button key={choice} variant="secondary" onClick={() => setChosen(choice)}>
+            <Button key={choice} variant="secondary" onClick={() => choose(choice)}>
               {t(`${words(choice)}.label`)}
             </Button>
           ))}
@@ -392,7 +410,7 @@ function Decisions({
             </Button>
           )}
           <p role="alert" className={styles.problem}>
-            {claimProblem}
+            {problem}
           </p>
         </div>
       )}

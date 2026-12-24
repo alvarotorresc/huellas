@@ -284,7 +284,7 @@ describe('an owner who says yes to everything that afternoon', () => {
     // A worried owner, not an abuser.
     await admin
       .post(`/admin/cases/ACCOUNT/${account.id}/resolve`)
-      .send({ action: 'DISMISS', note: 'Looking for their dog' })
+      .send({ action: 'DISMISS', note: 'Looking for their dog', version: detail.version })
       .expect(204);
     expect(await world.deliver()).toEqual([]);
     expect(dataOf<CaseSummary[]>(await admin.get('/admin/cases?kind=ACCOUNT'))).toEqual([]);

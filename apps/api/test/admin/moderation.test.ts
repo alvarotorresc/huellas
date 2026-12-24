@@ -176,14 +176,31 @@ describe('a crowd reporting the report of a real owner', () => {
     expect(await recorded(world, report.id)).toContain('CASE_VIEWED');
   });
 
+  it('should not turn down what arrived while it was being read', async () => {
+    const { version } = await caseOf(admin, 'REPORT', report.id);
+    await complain(world.person('late'), { reportCode: report.code });
+    const waiting = () =>
+      world.prisma.complaint.count({ where: { lostReportId: report.id, status: 'PENDING' } });
+    const before = await waiting();
+
+    for (const read of [version, undefined]) {
+      const refused = await resolve(admin, 'REPORT', report.id, 'DISMISS', 'Looked at', read);
+      expect([refused.status, errorOf(refused).code]).toEqual([409, 'CONTENT_CHANGED']);
+    }
+
+    expect(await waiting()).toBe(before);
+  });
+
   it('should be turned down at once, leaving the report as it was', async () => {
     await admin.post(`/admin/cases/REPORT/${report.id}/claim`).expect(204);
-    await resolve(admin, 'REPORT', report.id, 'DISMISS').expect(204);
+    const { version } = await caseOf(admin, 'REPORT', report.id);
+    await resolve(admin, 'REPORT', report.id, 'DISMISS', 'Checked', version).expect(204);
 
     expect(await cases(admin, '?kind=REPORT')).toEqual([]);
     await finder.get(`/public/lost-reports/${report.code}`).expect(200);
     // And once resolved, there is nothing left to resolve.
-    await resolve(admin, 'REPORT', report.id, 'DISMISS').expect(409);
+    const again = await resolve(admin, 'REPORT', report.id, 'DISMISS', 'Checked', version);
+    expect([again.status, errorOf(again).code]).toEqual([409, 'INVALID_TRANSITION']);
     expect(await world.deliver()).toEqual([]);
   });
 
@@ -192,7 +209,7 @@ describe('a crowd reporting the report of a real owner', () => {
 
     const queue = await cases(admin, '?limit=100');
 
-    expect(queue.at(-1)).toMatchObject({ id: report.id, dismissedBefore: 27 });
+    expect(queue.at(-1)).toMatchObject({ id: report.id, dismissedBefore: 28 });
   });
 });
 
@@ -228,6 +245,7 @@ describe('taking something down', () => {
     const address = await signedPhoto();
     await fetchUrl(address).expect(200);
 
+    const { version } = await caseOf(admin, 'REPORT', report.id);
     const answers = await Promise.all([
       admin
         .post(`/admin/cases/REPORT/${report.id}/resolve`)
@@ -235,7 +253,7 @@ describe('taking something down', () => {
       admin
         .post(`/admin/cases/REPORT/${report.id}/resolve`)
         .send({ action: 'REMOVE', note: 'A dog for sale', reason: 'ANIMAL_FOR_SALE' }),
-      resolve(admin, 'REPORT', report.id, 'DISMISS'),
+      resolve(admin, 'REPORT', report.id, 'DISMISS', 'Checked', version),
     ]);
 
     const statuses = answers.map((answer) => answer.status).sort();

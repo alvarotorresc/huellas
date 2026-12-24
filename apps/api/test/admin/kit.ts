@@ -52,7 +52,9 @@ export const resolve = (
   id: string,
   action: string,
   note = 'Checked by hand',
-) => admin.post(`/admin/cases/${kind}/${id}/resolve`).send({ action, note });
+  /** What was read, which turning down reports has to name. */
+  version?: string,
+) => admin.post(`/admin/cases/${kind}/${id}/resolve`).send({ action, note, version });
 
 export const restore = (admin: Person, kind: string, id: string) =>
   admin.post(`/admin/cases/${kind}/${id}/restore`).send({ note: 'The claim was right' });
