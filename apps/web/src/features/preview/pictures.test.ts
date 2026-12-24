@@ -246,7 +246,7 @@ describe('the photo of a picture', () => {
   });
 
   it('should be left out when it is enormous for its weight', async () => {
-    const bomb = await plain(RED, 8000, 8000);
+    const bomb = await plain(RED, 4100, 4100);
     vi.stubGlobal('fetch', () => Promise.resolve(new Response(new Uint8Array(bomb))));
 
     await expect(ask({})).resolves.toBeNull();
