@@ -283,6 +283,27 @@ describe('the panel of a shelter', () => {
     expect(api.of(CODE)[0]!.body).toEqual({ adopterEmail: 'no@example.test' });
   });
 
+  it('should reserve an available animal on the way to adopted', async () => {
+    const api = fakeApi(
+      routes({
+        [PATCH_ANIMAL]: [
+          { data: { ...luna, status: 'ADOPTION_RESERVED' } },
+          { data: { ...luna, status: 'ADOPTED' } },
+        ],
+      }),
+    );
+    show('tab=adoptions');
+
+    await userEvent.click(await screen.findByRole('radio', { name: 'Adoptado' }));
+    await press('Sí, Luna está adoptado');
+
+    await screen.findByLabelText(/Correo de quien adopta/);
+    expect(api.of(PATCH_ANIMAL).map((call) => call.body)).toEqual([
+      { status: 'ADOPTION_RESERVED' },
+      { status: 'ADOPTED' },
+    ]);
+  });
+
   it('should edit a profile and record an animal that was already there', async () => {
     const CREATE = `POST ${base}/animals`;
     const PHOTO = `POST ${base}/animals/${luna.id}/photos`;

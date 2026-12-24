@@ -159,6 +159,14 @@ function Tile({
     }
   };
 
+  // Only a reserved animal can be adopted: an available one is reserved on the way.
+  const adopt = async () => {
+    if (step === 'ADOPTION_AVAILABLE') {
+      onChange(await updateShelterAnimal(shelterId, animal.id, { status: 'ADOPTION_RESERVED' }));
+    }
+    return updateShelterAnimal(shelterId, animal.id, { status: 'ADOPTED' });
+  };
+
   const move = (next: Step) => {
     // Adopted cannot be undone: it is asked first.
     if (next === 'ADOPTED') setAdopting(true);
@@ -200,12 +208,7 @@ function Tile({
       {adopting && step !== 'ADOPTED' && (
         <div className={styles.confirm}>
           <p>{t('adoptedExplain', { name })}</p>
-          <Button
-            loading={busy}
-            onClick={() =>
-              void run(() => updateShelterAnimal(shelterId, animal.id, { status: 'ADOPTED' }))
-            }
-          >
+          <Button loading={busy} onClick={() => void run(adopt)}>
             {t('adoptedConfirm', { name })}
           </Button>
           <Button variant="text" onClick={() => setAdopting(false)}>
