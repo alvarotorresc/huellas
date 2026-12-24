@@ -71,8 +71,12 @@ export function PhotoViewer({ photos, initial = 0, onClose }: ViewerProps) {
   const dragRef = useRef<{ x: number; time: number } | null>(null);
   const current = photos[index] ?? photos[0];
 
+  // The viewer leaves the page when it closes: the focus goes back to whatever
+  // opened it.
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
     if (dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
+    return () => opener?.focus();
   }, []);
 
   const start = (event: PointerEvent) => {

@@ -98,6 +98,9 @@ describe('photo comparison', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Ampliar: Toby en su ficha' }),
+    );
   });
 });
 
