@@ -17,7 +17,7 @@ import { lockAnimalRow } from './report-rules.js';
 
 /** Why a report that was put away cannot be brought back, or `null` when it can. */
 export function reopeningRefusal(
-  report: Pick<LostReport, 'archivedAt' | 'withdrawnAt'>,
+  report: Pick<LostReport, 'archivedAt' | 'withdrawnAt' | 'exactLat'>,
   animalStatus: string,
   now: Date,
 ): 'withdrawn' | 'too_old' | 'animal_back' | null {
@@ -25,8 +25,9 @@ export function reopeningRefusal(
   const until = new Date(report.archivedAt!);
   until.setUTCMonth(until.getUTCMonth() + REOPENING_MONTHS);
   if (now > until) return 'too_old';
-  // Marked as back home since: losing it again is a new report.
-  return animalStatus === 'UNRESOLVED' ? null : 'animal_back';
+  // Marked as back home since: losing it again is a new report. Its exact point
+  // went then, so there is nothing left to search from.
+  return animalStatus === 'UNRESOLVED' && report.exactLat !== null ? null : 'animal_back';
 }
 
 @Injectable()

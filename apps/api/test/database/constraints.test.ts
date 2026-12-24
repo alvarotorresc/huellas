@@ -331,6 +331,11 @@ WHERE id = pg_temp.id(21)`,
 owner_user_id = NULL, anonymized_at = now() WHERE id = pg_temp.id(21)`,
   );
   rejects(
+    'open without the exact point, which the search starts from',
+    'ck_reports_location_present',
+    sql`UPDATE lost_reports SET exact_lat = NULL, exact_lng = NULL WHERE id = pg_temp.id(21)`,
+  );
+  rejects(
     'reopening a closed report',
     'trg_reports_transition',
     sql`UPDATE lost_reports SET status = 'CLOSED', closed_at = now(), close_reason = 'FOUND' WHERE id = pg_temp.id(21);
@@ -342,6 +347,31 @@ UPDATE lost_reports SET status = 'OPEN', closed_at = NULL, close_reason = NULL W
     sql`UPDATE lost_reports SET status = 'CLOSED', closed_at = now(), close_reason = 'OTHER',
   published_at = now(), lost_at = now(), exact_lat = 37, exact_lng = -6, public_lat = 37, public_lng = -6
 WHERE id = pg_temp.id(24)`,
+  );
+});
+
+describe('a report that is over', () => {
+  accepts(
+    'without its exact point once closed',
+    sql`INSERT INTO lost_reports (id, animal_id, owner_user_id, status, species, lost_at, published_at,
+  public_lat, public_lng, closed_at, close_reason, updated_at)
+VALUES (pg_temp.id(26), pg_temp.id(11), pg_temp.id(1), 'CLOSED', 'DOG', now() - interval '1 day', now(),
+  37.386, -6.004, now(), 'OTHER', now())`,
+  );
+  accepts(
+    'without its exact point once it can no longer be reopened',
+    sql`INSERT INTO lost_reports (id, animal_id, owner_user_id, status, species, lost_at, published_at,
+  public_lat, public_lng, archived_at, updated_at)
+VALUES (pg_temp.id(27), pg_temp.id(11), pg_temp.id(1), 'ARCHIVED', 'DOG', now() - interval '1 day', now(),
+  37.386, -6.004, now(), now())`,
+  );
+  rejects(
+    'without even its published zone',
+    'ck_reports_location_present',
+    sql`INSERT INTO lost_reports (id, animal_id, owner_user_id, status, species, lost_at, published_at,
+  closed_at, close_reason, updated_at)
+VALUES (pg_temp.id(28), pg_temp.id(11), pg_temp.id(1), 'CLOSED', 'DOG', now() - interval '1 day', now(),
+  now(), 'OTHER', now())`,
   );
 });
 

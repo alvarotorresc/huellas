@@ -85,6 +85,11 @@ export class ReportRenewalService {
       if (animal.status !== 'UNRESOLVED') throw new AppError('ANIMAL_NOT_UNRESOLVED', 409);
       await this.animals.setStatus(tx, animalId, 'AT_HOME', 'OWNER');
       await this.silenceArchive(tx, userId, animalId);
+      // Those reports cannot be brought back now.
+      await tx.lostReport.updateMany({
+        where: { animalId, ownerUserId: userId, status: 'ARCHIVED' },
+        data: { exactLat: null, exactLng: null, locationSource: null },
+      });
     });
     const animal = await this.prisma.animal.findUniqueOrThrow({
       where: { id: animalId },
