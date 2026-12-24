@@ -29,7 +29,10 @@ type Screen =
   | 'saved'
   | 'shelters'
   | 'panel'
-  | 'admin';
+  | 'admin'
+  | 'about'
+  | 'privacy'
+  | 'terms';
 
 /** Screens that people use, and that search engines need not list. */
 export async function screenMetadata(locale: Locale, screen: Screen): Promise<Metadata> {
