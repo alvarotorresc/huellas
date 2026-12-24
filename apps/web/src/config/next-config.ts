@@ -63,10 +63,24 @@ export function nextConfig(
     redirects: () =>
       Promise.resolve([{ source: '/', destination: `/${DEFAULT_LOCALE}`, permanent: false }]),
     rewrites: () =>
-      Promise.resolve([
-        { source: SHORT_LINK, destination: `/${DEFAULT_LOCALE}/:code` },
-        { source: `${SHORT_LINK}/poster`, destination: `/${DEFAULT_LOCALE}/:code/poster` },
-      ]),
+      Promise.resolve({
+        // The map is one page for everybody. Opened on a sighting it is drawn apart, so
+        // that a message can say which one: only the first page somebody asks for, as
+        // moving inside the application (`rsc`) needs the map to stay where it is.
+        beforeFiles: [
+          {
+            source: '/:locale/explore',
+            has: [{ type: 'query', key: 'sighting', value: '(?<sighting>[0-9a-fA-F-]{36})' }],
+            missing: [{ type: 'header', key: 'rsc' }],
+            destination: '/:locale/explore/:sighting',
+          },
+        ],
+        afterFiles: [
+          { source: SHORT_LINK, destination: `/${DEFAULT_LOCALE}/:code` },
+          { source: `${SHORT_LINK}/poster`, destination: `/${DEFAULT_LOCALE}/:code/poster` },
+        ],
+        fallback: [],
+      }),
     headers: () =>
       Promise.resolve([
         {

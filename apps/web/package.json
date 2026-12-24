@@ -21,6 +21,7 @@
     "@capacitor/share": "^9.0.3",
     "@fontsource-variable/gabarito": "^5.3.1",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource/gabarito": "^5.3.1",
     "@huellas/shared": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
     "altcha-lib": "^2.10.0",

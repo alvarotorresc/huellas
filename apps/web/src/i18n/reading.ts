@@ -2,7 +2,8 @@ import type { Messages } from 'next-intl';
 
 /**
  * The texts of the pages to read, in a file of their own. Those pages are drawn on
- * the server, so their words do not travel again as data, nor to any other page.
+ * the server, so their words do not travel again as data, nor to any other page. The
+ * words of the pictures that a message shows of a link are drawn there too.
  * Every one of these is a namespace of `messages/es.reading.json`.
  */
 export const READING_NAMESPACES = [
@@ -11,6 +12,7 @@ export const READING_NAMESPACES = [
   'transparency',
   'credits',
   'legal',
+  'preview',
 ] as const;
 
 const isReading = (name: string) => (READING_NAMESPACES as readonly string[]).includes(name);

@@ -378,6 +378,9 @@ importers:
       '@fontsource-variable/hanken-grotesk':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/gabarito':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@huellas/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -727,6 +730,9 @@ packages:
 
   '@fontsource-variable/hanken-grotesk@5.3.1':
     resolution: {integrity: sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA==}
+
+  '@fontsource/gabarito@5.3.1':
+    resolution: {integrity: sha512-W5S9d3eus/4yEyMyR0LIbcgTlSSAC09UmLNQoMntZL48c88l+elu+hFqirD/CnGXSBKkqcGTTbLGTakdaOK4mQ==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -4473,6 +4479,8 @@ snapshots:
   '@fontsource-variable/gabarito@5.3.1': {}
 
   '@fontsource-variable/hanken-grotesk@5.3.1': {}
+
+  '@fontsource/gabarito@5.3.1': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 

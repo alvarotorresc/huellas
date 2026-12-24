@@ -31,6 +31,8 @@ for (const [path, text] of expected) {
 const present = [
   'dist-server/server/app/[locale]/[code]/page.js',
   'dist-server/server/app/[locale]/[code]/image/route.js',
+  'dist-server/server/app/[locale]/explore/[sighting]/image/route.js',
+  'dist-server/server/app/[locale]/shelters/[id]/image/route.js',
   'dist-static/es/report.html',
   'dist-static/es/report/poster.html',
   'dist-static/e.html',

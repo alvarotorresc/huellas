@@ -796,5 +796,19 @@
       "privacy": "Qué sabemos de ti, para qué y cómo lo borras.",
       "terms": "Lo que se puede hacer aquí y lo que no."
     }
+  },
+  "preview": {
+    "lost": "{sex, select, female {PERDIDA} other {PERDIDO}}",
+    "found": "{sex, select, female {ENCONTRADA} other {ENCONTRADO}}",
+    "seen": "{sex, select, female {VISTA} other {VISTO}}",
+    "animal": "{species, select, DOG {{sex, select, female {Una perra} other {Un perro}}} other {{sex, select, female {Una gata} other {Un gato}}}}",
+    "day": "{weekday} {date}",
+    "dayAndTime": "{weekday} {number}, {oneOClock, select, one {a la} other {a las}} {time}",
+    "shelter": "Animales en adopción y encontrados que esperan a su familia",
+    "general": "{brand}: para que los perros y gatos perdidos vuelvan a casa",
+    "home": "Ya está en casa. Este anuncio se ha cerrado.",
+    "sightingTitle": "{what} en {area}",
+    "sightingDescription": "El {day} {oneOClock, select, one {a la} other {a las}} {time}. ¿Te suena? Míralo y pásalo.",
+    "pictureAlt": "{word}. {name}. {details}"
   }
 }

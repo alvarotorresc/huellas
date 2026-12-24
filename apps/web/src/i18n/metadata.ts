@@ -3,6 +3,7 @@ import type { Locale } from '@huellas/shared';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { WEB_URL } from '../api/config';
+import { productPreview } from '../features/preview/standing';
 import type { Guide } from '../features/shell/routes';
 
 export async function homeMetadata(locale: Locale): Promise<Metadata> {
@@ -14,7 +15,7 @@ export async function homeMetadata(locale: Locale): Promise<Metadata> {
     title: t('homeTitle', { brand }),
     description: t('description'),
     alternates: { canonical: `/${locale}` },
-    openGraph: { siteName: brand, locale: 'es_ES', type: 'website', url: `/${locale}` },
+    ...(await productPreview(locale, { url: `/${locale}` })),
   };
 }
 
@@ -49,18 +50,18 @@ export async function screenMetadata(locale: Locale, screen: Screen): Promise<Me
       ? t(`${screen as 'privacy'}Description`)
       : t('description'),
     robots: screen === 'explore' ? undefined : { index: false },
+    ...(await productPreview(locale)),
   };
 }
 
 /** Its one address, and what a message shows of it when somebody passes it on. */
-const addressed = (locale: Locale, path: string, type: 'website' | 'article' = 'website') => ({
+const addressed = async (
+  locale: Locale,
+  path: string,
+  type: 'website' | 'article' = 'website',
+): Promise<Metadata> => ({
   alternates: { canonical: `/${locale}/${path}` },
-  openGraph: {
-    siteName: appConfig.displayName,
-    locale: 'es_ES',
-    type,
-    url: `/${locale}/${path}`,
-  },
+  ...(await productPreview(locale, { type, url: `/${locale}/${path}` })),
 });
 
 const READING = {
@@ -82,7 +83,7 @@ export async function readingMetadata(
     metadataBase: new URL(WEB_URL),
     title: t(`${page}Title`, { brand }),
     description: t(`${page}Description`, { brand }),
-    ...addressed(locale, READING[page]),
+    ...(await addressed(locale, READING[page])),
   };
 }
 
@@ -97,6 +98,6 @@ export async function guideMetadata(locale: Locale, guide: Guide): Promise<Metad
       brand: appConfig.displayName,
     }),
     description: help(`guides.${guide}.lead`),
-    ...addressed(locale, `help/${guide}`, 'article'),
+    ...(await addressed(locale, `help/${guide}`, 'article')),
   };
 }

@@ -6,9 +6,9 @@ import { createTranslator } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { WEB_URL } from '../../api/config';
 import { momentText } from '../animal/time';
+import { picture, reportWords } from '../preview/pictures';
+import { homePreview } from '../preview/standing';
 import { publicUrl, routesFor } from '../shell/routes';
-
-export const PREVIEW_SIZE = 1080;
 
 export async function reportMetadata(
   locale: Locale,
@@ -28,7 +28,16 @@ export async function reportMetadata(
   };
   if (report.state !== 'OPEN') {
     const title = report.name ? `${report.name} · ${brand}` : brand;
-    return { ...shared, title, description: t('metaClosed'), robots: hidden };
+    const description = t('metaClosed');
+    return {
+      ...shared,
+      title,
+      description,
+      robots: hidden,
+      // Closed for another reason it says nothing, and nobody of the pack is there.
+      ...(report.state === 'CLOSED_FOUND' &&
+        (await homePreview(locale, { title, description, url: publicUrl(report.code) }))),
+    };
   }
 
   const sex = report.sex === 'FEMALE' ? 'female' : 'other';
@@ -44,17 +53,7 @@ export async function reportMetadata(
   const colors = report.colors.map((color) => animal('color', { color, sex }));
   const summary = [noun, new Intl.ListFormat(locale).format(colors)].filter(Boolean).join(', ');
   const description = t('metaDescription', { summary, line });
-  const images = report.photos.length
-    ? [
-        {
-          url: `${WEB_URL}${routesFor(locale, 'server').report(report.code)}/image`,
-          width: PREVIEW_SIZE,
-          height: PREVIEW_SIZE,
-          type: 'image/jpeg',
-          alt: t('photoAlt', { name }),
-        },
-      ]
-    : undefined;
+  const address = `${WEB_URL}${routesFor(locale, 'server').report(report.code)}/image`;
 
   return {
     ...shared,
@@ -67,8 +66,8 @@ export async function reportMetadata(
       siteName: brand,
       locale: 'es_ES',
       type: 'website',
-      images,
+      images: [await picture(address, await reportWords(report, locale), locale)],
     },
-    twitter: { card: images ? 'summary_large_image' : 'summary' },
+    twitter: { card: 'summary_large_image' },
   };
 }
