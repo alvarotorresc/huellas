@@ -115,7 +115,7 @@ describe('a report closed with the dog still missing', () => {
     expect(summary(mails)).toEqual(['REPORT_CLOSED_THANKS → javi']);
     expect(mails[0]).toMatchObject({
       subject: 'El anuncio se ha cerrado',
-      text: expect.stringContaining('El anuncio ya no está activo.') as string,
+      text: expect.stringContaining('del que avisaste ya no está activo.') as string,
     });
     expect(mails[0]!.text).not.toContain('Toby');
     expect(await world.waiting()).toEqual([]);

@@ -148,7 +148,7 @@ describe('arriving with sign-ups stopped', () => {
 
     const mails = world.directMails.filter((mail) => mail.to === 'sara');
     expect(mails).toHaveLength(1);
-    expect(mails[0]!.text).toContain('Ya están abiertas');
+    expect(mails[0]!.text).toContain('Ya se puede.');
     expect(await world.prisma.signupWaitlistEntry.count()).toBe(0);
     expect((await tryToSignUp(sara)).status).toBe(200);
   });

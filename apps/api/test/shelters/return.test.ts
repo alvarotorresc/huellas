@@ -47,7 +47,7 @@ describe('giving an animal back to whoever brought it', () => {
     const mails = await world.deliver();
 
     expect(summary(mails)).toEqual(['TRANSFER_RESOLVED → nora']);
-    expect(mails[0]!.subject).toBe('El aviso vuelve a ser tuyo');
+    expect(mails[0]!.subject).toBe('El aviso vuelve a estar a tu nombre');
     expect(mails[0]!.text).toContain('Refugio Ribera');
     const exchanged = await finder
       .post('/auth/sighting-link/exchange')

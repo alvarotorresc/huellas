@@ -92,7 +92,7 @@ export class DevicePushSender implements PushSender {
 
   private async sendTo(
     session: DeviceSession,
-    { notificationId, title, body, url }: PushMessage,
+    { notificationId, title, body, url, actions }: PushMessage,
     labels: { tag: string; kind: Kind },
     options: Omit<Outgoing, 'payload'>,
   ): Promise<Delivery | 'unsupported'> {
@@ -105,6 +105,8 @@ export class DevicePushSender implements PushSender {
         title,
         body,
         ...(url && { url }),
+        // A data message of Firebase carries strings only.
+        ...(actions && { actions: JSON.stringify(actions) }),
         ...labels,
         token: ackToken(notificationId, session.id, credential.identity),
       },

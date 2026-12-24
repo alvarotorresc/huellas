@@ -186,6 +186,7 @@ describe('pushing to a browser', () => {
     });
     expect(message.kind).toBe('urgent');
     expect(Object.keys(message).sort()).toEqual([
+      'actions',
       'body',
       'kind',
       'notificationId',
@@ -210,7 +211,7 @@ describe('pushing to a browser', () => {
     await world.dispatch();
 
     const { body, kind } = browser.read(world.push.web[0]!.body);
-    expect(body).toContain('denúncialo aquí.');
+    expect(body).toContain('no pagues y denúncialo.');
     expect(body).not.toContain('{');
     expect(kind).toBe('updates');
     // A later one about the same thing takes the place of one still waiting.

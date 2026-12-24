@@ -11,10 +11,14 @@ import { holdActiveAccount } from '../common/held-account.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import type { Tx } from '../common/ports/tx.js';
+import { ENV } from '../config/env.js';
+import type { Env } from '../config/env.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { MAILER } from '../mail/mailer.js';
 import type { Mailer } from '../mail/mailer.js';
 import { renderEmail } from '../mail/template.js';
+import { REASONS } from '../mail/texts.es.js';
+import { parseWebUrl } from '../notifications/notifications.config.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { SECOND_FACTOR_LOCKED_TEXTS } from './texts.es.js';
 
@@ -31,6 +35,8 @@ type Step = 'ENROLLED' | 'CONFIRMED' | 'PASSED' | 'LOCKED';
 /** Time-based codes, required of the administrator before anything under `admin`. */
 @Injectable()
 export class SecondFactorService {
+  private readonly webUrl: string;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly limiter: RateLimitService,
@@ -38,7 +44,10 @@ export class SecondFactorService {
     private readonly logger: PinoLogger,
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
     @Inject(MAILER) private readonly mailer: Mailer,
-  ) {}
+    @Inject(ENV) env: Env,
+  ) {
+    this.webUrl = parseWebUrl(process.env, env.NODE_ENV);
+  }
 
   /** The only time the secret and the recovery codes leave the server. */
   async enroll({
@@ -153,8 +162,14 @@ export class SecondFactorService {
 
     const { email } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     if (!email) return;
-    const values = { brand: appConfig.displayName };
-    const content = renderEmail({ ...SECOND_FACTOR_LOCKED_TEXTS, values });
+    const content = renderEmail(
+      {
+        ...SECOND_FACTOR_LOCKED_TEXTS,
+        reason: REASONS.admin,
+        role: 'admin',
+      },
+      this.webUrl,
+    );
     // Not awaited: the answer does not wait for the mail provider, nor fail with it.
     void this.mailer.send({ id: randomUUID(), to: [email], ...content }).catch((error: unknown) => {
       this.logger.error({ err: error }, 'The administrator was not told of the guesses');

@@ -278,7 +278,7 @@ const CASES: Record<string, Case> = {
   SIGHTING_CONFIRMED: {
     request: about('sighter', 'SIGHTING_CONFIRMED', 'SIGHTING', pair),
     to: sighter,
-    says: (people) => ['Toby', `H-${people.code}`, 'deshazlo', screen],
+    says: (people) => ['Toby', `H-${people.code}`, 'deshacerlo y denunciarlo', screen],
   },
   CONTACT_PERMISSION_REQUESTED: {
     request: withPhoto(
@@ -288,12 +288,12 @@ const CASES: Record<string, Case> = {
       })),
     ),
     to: sighter,
-    says: (people) => ['Toby', `H-${people.code}`, `${WEB}/e#contact-token`, '/api/v1/media/'],
+    says: (people) => ['Toby', `H-${people.code}`, `${WEB}/e#contact-token`],
   },
   CONTACT_PERMISSION_GRANTED: {
     request: about('owner', 'CONTACT_PERMISSION_GRANTED', 'SIGHTING', pair),
     to: owner,
-    says: () => ['Ya se puede ver el contacto', 'Toby', screen],
+    says: () => ['Ya puedes hablar con quien vio a Toby', 'no pagues', screen],
   },
   SIGHTING_CONFIRMATION_REVERTED: {
     request: about('sighter', 'SIGHTING_CONFIRMATION_REVERTED', 'SIGHTING'),
@@ -303,7 +303,7 @@ const CASES: Record<string, Case> = {
   'REPORT_CLOSED_THANKS found': {
     request: about('sighter', 'REPORT_CLOSED_THANKS', 'LOST_REPORT', worded('found')),
     to: sighter,
-    says: () => ['Toby está en casa'],
+    says: () => ['Toby ya está en casa'],
   },
   'REPORT_CLOSED_THANKS other': {
     request: about('sighter', 'REPORT_CLOSED_THANKS', 'LOST_REPORT', worded('other')),
@@ -318,7 +318,7 @@ const CASES: Record<string, Case> = {
   'TRANSFER_RESOLVED accepted': {
     request: about('sighter', 'TRANSFER_RESOLVED', 'TRANSFER', worded('accepted')),
     to: sighter,
-    says: () => ['Refugio Uno ha aceptado'],
+    says: () => ['Refugio Uno se hace cargo'],
   },
   'TRANSFER_RESOLVED rejected': {
     request: about('sighter', 'TRANSFER_RESOLVED', 'TRANSFER', worded('rejected')),
@@ -328,12 +328,12 @@ const CASES: Record<string, Case> = {
   'TRANSFER_RESOLVED expired': {
     request: about('sighter', 'TRANSFER_RESOLVED', 'TRANSFER', worded('expired')),
     to: sighter,
-    says: () => ['caducado'],
+    says: () => ['no ha contestado'],
   },
   'TRANSFER_RESOLVED returned': {
     request: about('sighter', 'TRANSFER_RESOLVED', 'TRANSFER', worded('returned')),
     to: sighter,
-    says: () => ['vuelve a ser tuyo', 'Refugio Uno'],
+    says: () => ['vuelve a estar a tu nombre', 'Refugio Uno'],
   },
   ANIMAL_NOW_AT_SHELTER: {
     request: about('owner', 'ANIMAL_NOW_AT_SHELTER', 'SIGHTING', (people) => ({
@@ -353,7 +353,7 @@ const CASES: Record<string, Case> = {
   },
   'ZONE_NEW_SIGHTING inCustody': {
     request: about('owner', 'ZONE_NEW_SIGHTING', 'SIGHTING', worded('inCustody', zone)),
-    says: () => ['tiene un perro'],
+    says: () => ['ha encontrado un perro'],
   },
   ZONE_QUIET_DIGEST: {
     request: (people) => ({
@@ -379,7 +379,7 @@ const CASES: Record<string, Case> = {
       about('shelter', 'SHELTER_CLAIM_REQUESTED', 'SIGHTING', worded('plain', pair)),
     ),
     to: shelterEmail,
-    says: (people) => ['Toby', `H-${people.code}`, 'Aceptad o rechazad'],
+    says: (people) => ['Toby', `H-${people.code}`, 'Revisar la solicitud'],
   },
   'SHELTER_CLAIM_REQUESTED chip': {
     request: claimed(about('shelter', 'SHELTER_CLAIM_REQUESTED', 'SIGHTING', worded('chip', pair))),
@@ -394,12 +394,12 @@ const CASES: Record<string, Case> = {
   'SHELTER_CLAIM_ANSWERED accepted': {
     request: answered('accepted'),
     to: owner,
-    says: () => ['Refugio Uno ha aceptado', 'Toby'],
+    says: () => ['Refugio Uno confirma que es Toby'],
   },
   'SHELTER_CLAIM_ANSWERED rejected': {
     request: answered('rejected'),
     to: owner,
-    says: () => ['no ha aceptado'],
+    says: () => ['Refugio Uno cree que no es Toby'],
   },
   'SHELTER_CLAIM_ANSWERED withdrawn': {
     request: answered('withdrawn'),
@@ -409,12 +409,12 @@ const CASES: Record<string, Case> = {
   SHELTER_REPORT_MATCH: {
     request: about('shelter', 'SHELTER_REPORT_MATCH', 'SIGHTING'),
     to: shelterEmail,
-    says: () => ['animales encontrados: 1'],
+    says: () => ['Anuncios parecidos: 1'],
   },
   SHELTER_ANIMAL_RECLAIMED: {
     request: about('shelter', 'SHELTER_ANIMAL_RECLAIMED', 'ANIMAL'),
     to: shelterEmail,
-    says: () => ['reclamada'],
+    says: () => ['Ha aparecido la familia'],
   },
   'SHELTER_ADOPTION_INTEREST available': {
     request: about('shelter', 'SHELTER_ADOPTION_INTEREST', 'INTEREST', worded('available')),
@@ -424,7 +424,7 @@ const CASES: Record<string, Case> = {
   'SHELTER_ADOPTION_INTEREST reserved': {
     request: about('shelter', 'SHELTER_ADOPTION_INTEREST', 'INTEREST', worded('reserved')),
     to: shelterEmail,
-    says: () => ['Misi tiene una reserva'],
+    says: () => ['Misi ya tiene una reserva'],
   },
   'SHELTER_FROZEN admin': {
     request: about('owner', 'SHELTER_FROZEN', 'SHELTER', worded('admin')),
@@ -434,7 +434,7 @@ const CASES: Record<string, Case> = {
   'SHELTER_FROZEN shelter': {
     request: about('shelter', 'SHELTER_FROZEN', 'SHELTER', worded('shelter')),
     to: shelterEmail,
-    says: () => ['ha quedado congelada'],
+    says: () => ['ha dejado de verse', 'Refugio Uno'],
   },
   'VERIFICATION_RESOLVED approved': {
     request: about('shelter', 'VERIFICATION_RESOLVED', 'VERIFICATION', worded('approved')),
@@ -571,7 +571,7 @@ describe('messages', () => {
       await database.prisma.notification.deleteMany();
       notifications = createNotifications(database.prisma, { replyTo: 'help@example.test' });
       await send(await request());
-      expect(notifications.mailer.sent[0]!.text).toContain('responde a este mensaje');
+      expect(notifications.mailer.sent[0]!.text).toMatch(/responded? a este mensaje/);
       expect(notifications.mailer.sent[0]!.replyTo).toBe('help@example.test');
     },
   );
@@ -629,7 +629,7 @@ describe('messages', () => {
 
     const [toOwner, toSighter] = notifications.mailer.sent;
     expect(toOwner!.subject).toBe('Alguien ha visto a tu perro');
-    expect(toSighter!.subject).toBe('El animal está en casa');
+    expect(toSighter!.subject).toBe('El animal ya está en casa');
   });
 
   it('should send the code to the new address when the email changes', async () => {

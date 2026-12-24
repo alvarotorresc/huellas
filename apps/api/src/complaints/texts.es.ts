@@ -2,15 +2,27 @@
 // never anything about a person.
 export const ADMIN_MAIL_TEXTS = {
   digest: {
-    title: 'El resumen de hoy de {brand}',
-    body: 'Esperando en la cola: {cases}. Anuncios con muchas peticiones de teléfono: {phones}. Correo del día: {mail} %. Disco de fotos: {disk} %.',
+    subject: 'El resumen de hoy de {brand}',
+    preview: 'Lo que espera en la cola, el correo y el disco.',
+    heading: 'El resumen de hoy',
+    paragraphs: ['Esto es lo que espera en la cola.'],
+    facts: {
+      queue: 'En la cola',
+      phones: 'Anuncios con muchas peticiones de teléfono',
+      mail: 'Correo del día',
+      disk: 'Disco de fotos',
+    },
   },
   urgent: {
-    title: 'Algo grave espera en {brand}',
-    body: 'Hay {count} asuntos nuevos que no deberían esperar al resumen: contactos de personas en juego o el disco a punto de llenarse. Entra en la administración.',
+    subject: 'Algo grave espera en {brand}',
+    preview: 'Asuntos nuevos que no deberían esperar al resumen.',
+    tag: { tone: 'urgent', label: 'Urgente' },
+    heading: 'Hay algo que no puede esperar',
+    paragraphs: ['Puede haber contactos de personas en juego, o el disco a punto de llenarse.'],
+    fact: 'Asuntos nuevos',
   },
+  button: 'Abrir la administración',
   none: 'nada',
-  footer: 'Este correo te lo envía {brand}.',
   kinds: {
     REPORT: 'anuncios denunciados',
     SIGHTING: 'avisos denunciados',

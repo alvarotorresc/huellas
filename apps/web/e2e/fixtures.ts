@@ -147,7 +147,7 @@ export async function codeSentTo(email: string, used?: string): Promise<string> 
         for (const file of files.sort().reverse()) {
           const text = (await readFile(join(MAIL_DIR, file), 'utf8')).replace(/=\r?\n/g, '');
           if (!text.includes(email)) continue;
-          code = text.match(/entrar: (\d{6})/)?.[1];
+          code = text.match(/^(\d{6})\r?$/m)?.[1];
           if (code) return code !== used;
         }
         return false;
@@ -163,7 +163,7 @@ async function codeAlreadySentTo(email: string): Promise<string | undefined> {
   const files = await readdir(MAIL_DIR).catch(() => []);
   for (const file of files.sort().reverse()) {
     const text = (await readFile(join(MAIL_DIR, file), 'utf8')).replace(/=\r?\n/g, '');
-    const code = text.includes(email) && text.match(/entrar: (\d{6})/)?.[1];
+    const code = text.includes(email) && text.match(/^(\d{6})\r?$/m)?.[1];
     if (code) return code;
   }
   return undefined;

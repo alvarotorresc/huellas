@@ -1,8 +1,11 @@
 // For whoever left their address while new accounts were stopped. One message, and
 // the address is deleted.
 export const WAITLIST_TEXTS = {
-  title: 'Ya puedes crear tu cuenta en {brand}',
-  body: 'Nos dejaste tu correo cuando las altas estaban cerradas. Ya están abiertas: entra con este correo y publica lo que necesites. Hemos borrado tu correo de esa lista.',
-  openLink: 'Entrar',
-  footer: 'Este correo te lo envía {brand} porque lo pediste.',
-} as const;
+  subject: 'Ya puedes crear tu cuenta en {brand}',
+  preview: 'Nos pediste que te avisáramos.',
+  heading: 'Ya puedes crear tu cuenta',
+  paragraphs: ['Nos dejaste tu correo cuando no se podían crear cuentas nuevas. Ya se puede.'],
+  notes: ['Hemos borrado tu correo de esa lista. No te escribiremos más por esto.'],
+  button: 'Entrar con mi correo',
+  reason: 'Te llega porque nos lo pediste.',
+};

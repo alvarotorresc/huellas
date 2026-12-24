@@ -1,5 +1,7 @@
 import { NOTIFICATION_TEXTS } from '@huellas/shared';
+import type { PushKey } from '@huellas/shared';
 import type { EntityType, NotificationKey } from '../generated/prisma/client.js';
+import { EMAIL_TEXTS } from './email-texts.es.js';
 
 /**
  * What each key has to come with. `entity` is what the message is about, and
@@ -43,8 +45,12 @@ export const REQUIREMENTS: Record<NotificationKey, { entity?: EntityType; params
 
 /** The ways a key can be worded, or nothing when it has a single text. */
 export function variantsOf(key: NotificationKey): string[] | undefined {
-  const texts = NOTIFICATION_TEXTS.es[key];
-  return 'title' in texts ? undefined : Object.keys(texts);
+  // The email and the push of a key are worded apart: a variant of either counts.
+  const wordings = [EMAIL_TEXTS[key], NOTIFICATION_TEXTS.es[key as PushKey]].filter(
+    (texts) => texts && !('subject' in texts) && !('title' in texts),
+  );
+  if (wordings.length === 0) return undefined;
+  return [...new Set(wordings.flatMap((texts) => Object.keys(texts!)))];
 }
 
 /** Never stored as written: they are encrypted until the message is sent. */

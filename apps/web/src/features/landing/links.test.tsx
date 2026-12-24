@@ -114,11 +114,9 @@ describe('where the links of emails and pushes lead', () => {
     }
   });
 
-  it('should send no link in a message without a screen', () => {
-    for (const key of NOTIFICATION_KEYS) {
-      if (NOTIFICATIONS[key].destination !== 'NONE') continue;
-      // The code to sign in is the exception: the API adds a sign-in link to it.
-      expect(JSON.stringify(NOTIFICATION_TEXTS.es[key]), key).not.toContain('{link}');
+  it('should write no link into the words of a push, whose tap opens it', () => {
+    for (const [key, texts] of Object.entries(NOTIFICATION_TEXTS.es)) {
+      expect(JSON.stringify(texts), key).not.toContain('{link}');
     }
   });
 });

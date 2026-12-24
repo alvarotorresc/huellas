@@ -100,8 +100,8 @@ describe('a week of a neighbour who helps', () => {
 
     const [alert] = news();
     expect(alert).toMatchObject({
-      title: 'Perdido cerca de ti',
-      body: 'Se busca a Toby, cerca de tu zona «Casa».',
+      title: 'Toby se ha perdido cerca de ti',
+      body: 'En tu zona «Casa». Mira su foto por si te suena.',
     });
     expect(await tap(pedro, alert!)).toMatchObject({
       destination: 'PUBLIC_REPORT',
@@ -154,7 +154,7 @@ describe('a week of a neighbour who helps', () => {
     expect(summary).toMatchObject([
       {
         title: 'Novedades cerca de ti',
-        body: 'Mientras tenías las alertas en silencio. Perdidos: 1. Vistos: 2. En Casa.',
+        body: 'Llegaron mientras tenías las alertas en silencio. Perdidos: 1. Vistos: 2. En «Casa».',
       },
     ]);
     expect(await tap(pedro, summary[0]!)).toMatchObject({ destination: 'ZONE_DIGEST' });
@@ -199,7 +199,7 @@ describe('a week of a neighbour who helps', () => {
     await alerts.run(on(FRIDAY, 11));
 
     expect(news().map(({ body }) => body)).toEqual([
-      'Se busca a Luna, cerca de tu zona «Trabajo».',
+      'En tu zona «Trabajo». Mira su foto por si te suena.',
     ]);
   });
 
@@ -210,7 +210,7 @@ describe('a week of a neighbour who helps', () => {
       .expect(200);
     await alerts.run(on(SATURDAY, 12));
 
-    expect(titles(news())).toEqual(['Toby está en casa']);
+    expect(titles(news())).toEqual(['Toby ya está en casa']);
     expect(await savedBy(pedro)).toMatchObject([
       { report: { code: toby.code, name: 'Toby' }, outcome: 'FOUND' },
     ]);

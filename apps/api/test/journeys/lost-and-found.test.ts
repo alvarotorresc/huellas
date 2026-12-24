@@ -353,7 +353,7 @@ describe('a dog that is lost and comes home', () => {
     expect(reveals[0]).toMatchObject({ countsTowardQuota: true, quotaSlot: 1 });
     const mails = await world.deliver();
     expect(summary(mails)).toEqual(['SIGHTING_CONFIRMED → lucia']);
-    expect(mails[0]!.text).toContain(`Toby (${report.code})`);
+    expect(mails[0]!.text).toContain(`el anuncio ${report.code}.`);
   });
 
   it('should write what the finder knew only when the owner asks', async () => {
@@ -393,7 +393,10 @@ describe('a dog that is lost and comes home', () => {
 
     const mails = await world.deliver();
     expect(summary(mails)).toEqual(['REPORT_CLOSED_THANKS → javi', 'REPORT_CLOSED_THANKS → lucia']);
-    expect(mails.map(({ subject }) => subject)).toEqual(['Toby está en casa', 'Toby está en casa']);
+    expect(mails.map(({ subject }) => subject)).toEqual([
+      'Toby ya está en casa',
+      'Toby ya está en casa',
+    ]);
     expect(await world.waiting()).toEqual([]);
   });
 
