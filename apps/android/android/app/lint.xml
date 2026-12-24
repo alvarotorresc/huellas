@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Written by Capacitor on every sync; the app has no Cordova plugin to read it. -->
+    <issue id="UnusedResources">
+        <ignore path="src/main/res/xml/config.xml" />
+    </issue>
+    <!-- Plain HTTP is only for the debug build, to reach the API of the computer. -->
+    <issue id="InsecureBaseConfiguration">
+        <ignore path="src/debug/res/xml/network_security_config.xml" />
+    </issue>
+    <!-- Android only finds the adaptive icon in the folder with the version. -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+    </issue>
+</lint>

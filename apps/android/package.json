@@ -1,22 +1,28 @@
 {
   "name": "@huellas/android",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "native:add": "cap add android",
-    "sync": "pnpm --filter @huellas/shared build && pnpm --filter @huellas/web build:static && cap sync android",
-    "apk:debug": "cd android && ./gradlew assembleDebug",
+    "sync": "pnpm --filter @huellas/shared build && node scripts/sync.ts debug",
+    "sync:release": "pnpm --filter @huellas/shared build && node scripts/sync.ts release",
+    "apk:debug": "pnpm sync && cd android && ./gradlew assembleDebug",
+    "apk:release": "pnpm sync:release && cd android && ./gradlew assembleRelease",
+    "bundle:release": "pnpm sync:release && cd android && ./gradlew bundleRelease",
+    "check:android": "cd android && ./gradlew testDebugUnitTest lintDebug",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@capacitor/android": "^9.2.0",
-    "@capacitor/core": "^9.2.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/share": "^9.0.3",
     "@huellas/shared": "workspace:*"
   },
   "devDependencies": {
-    "@capacitor/cli": "^9.2.0",
+    "@capacitor/cli": "^9.2.1",
     "@types/node": "^24.19.5"
   }
 }

@@ -1,0 +1,81 @@
+package app.lostpets
+
+import app.lostpets.push.Channel
+import app.lostpets.push.PushMessage
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PushMessageTest {
+    private val origins = listOf("https://example.org", "http://localhost:3100")
+    private val id = "0b5c0f4e-8f5e-4c1a-9a2e-6d6b0a3f2c11"
+    private val data = mapOf(
+        "notificationId" to id,
+        "title" to "Toby: hay un aviso",
+        "body" to "Lo han visto en Triana.",
+        "url" to "https://example.org/n/$id",
+        "tag" to id,
+        "token" to "session.proof",
+    )
+
+    private fun read(vararg changes: Pair<String, String>) = PushMessage.from(data + changes, origins)
+
+    @Test
+    fun `reads the data message the API sends`() {
+        val message = read()!!
+
+        assertEquals(id, message.notificationId)
+        assertEquals("https://example.org/n/$id", message.url)
+    }
+
+    @Test
+    fun `acknowledges with the id and the token, and nothing else`() {
+        val sent = JSONObject(read()!!.acknowledgement())
+
+        assertEquals(setOf("notificationId", "token"), sent.keys().asSequence().toSet())
+        assertEquals("session.proof", sent.getString("token"))
+    }
+
+    @Test
+    fun `puts a critical message, tagged with its own id, on the urgent channel`() {
+        assertEquals(Channel.URGENT, read()!!.channel)
+    }
+
+    @Test
+    fun `tells the news of a zone from the news of what somebody published`() {
+        assertEquals(Channel.NEARBY, read("tag" to "ZONE_NEW_REPORT:abc")!!.channel)
+        assertEquals(Channel.NEARBY, read("tag" to "ZONE_QUIET_DIGEST:abc")!!.channel)
+        assertEquals(Channel.UPDATES, read("tag" to "REPORT_REMINDER:abc")!!.channel)
+    }
+
+    @Test
+    fun `ignores what is not a whole message`() {
+        for (missing in listOf("notificationId", "title", "body", "tag", "token")) {
+            assertNull(missing, PushMessage.from(data - missing, origins))
+        }
+        assertNull(read("notificationId" to "1"))
+        assertNull(read("token" to "x".repeat(201)))
+        assertNull(read("title" to " "))
+    }
+
+    @Test
+    fun `drops an address that is not of the product`() {
+        for (address in listOf(
+            "https://elsewhere.test/n/1",
+            "http://example.org/n/1",
+            "https://example.org.elsewhere.test/n/1",
+            "https://user@example.org/n/1",
+            "intent://example.org/n/1",
+            "javascript:alert(1)",
+            "not an address",
+        )) {
+            assertNull(address, read("url" to address)!!.url)
+        }
+        assertNull(PushMessage.from(data - "url", origins)!!.url)
+        assertTrue(PushMessage.isOurs("http://localhost:3100/e#c.1", origins))
+        assertFalse(PushMessage.isOurs("http://localhost:3101/e", origins))
+    }
+}

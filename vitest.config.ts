@@ -7,16 +7,23 @@ function minimum(percent: number) {
 
 export default defineConfig({
   test: {
-    projects: ['packages/*', 'apps/api', 'apps/web'],
+    projects: ['packages/*', 'apps/android', 'apps/api', 'apps/web'],
     coverage: {
       provider: 'v8',
-      include: ['packages/*/src/**/*.ts', 'apps/api/src/**/*.ts', 'apps/web/src/**/*.{ts,tsx}'],
+      include: [
+        'packages/*/src/**/*.ts',
+        'apps/api/src/**/*.ts',
+        'apps/web/src/**/*.{ts,tsx}',
+        'apps/android/scripts/**/*.ts',
+      ],
       exclude: [
         '**/*.test.{ts,tsx}',
         // Doubles and fixtures of the tests.
         '**/testing/**',
         'apps/api/src/generated/**',
         'apps/api/src/main.ts',
+        // Runs the build of the web and copies it: nothing in it can be called apart.
+        'apps/android/scripts/sync.ts',
         // Declarations of what the modules offer each other.
         'apps/api/src/common/ports/**',
       ],

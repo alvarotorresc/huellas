@@ -1,0 +1,106 @@
+package app.lostpets
+
+import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.os.Bundle
+import android.view.View
+import android.webkit.WebSettings
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import app.lostpets.plugins.GoogleSignInPlugin
+import app.lostpets.plugins.PushPlugin
+import app.lostpets.plugins.ShellPlugin
+import app.lostpets.plugins.VaultPlugin
+import app.lostpets.push.Channels
+import app.lostpets.web.PhotoChooser
+import app.lostpets.web.PhotoChromeClient
+import app.lostpets.web.StaticExportClient
+import com.getcapacitor.BridgeActivity
+
+class MainActivity : BridgeActivity() {
+    // Registered before the activity starts, as the result of the camera needs.
+    private val photos = PhotoChooser(this)
+    private var network: ConnectivityManager.NetworkCallback? = null
+    private var offlineNotice: OfflineNotice? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
+        forgetOldLink(savedInstanceState)
+        listOf(
+            ShellPlugin::class.java,
+            VaultPlugin::class.java,
+            PushPlugin::class.java,
+            GoogleSignInPlugin::class.java,
+        ).forEach(::registerPlugin)
+        super.onCreate(savedInstanceState)
+        WindowCompat.enableEdgeToEdge(window)
+        Channels.create(this)
+
+        // Without a WebView there is no bridge, and Capacitor already says so.
+        val bridge = bridge ?: return
+        val webView = bridge.webView
+        bridge.webViewClient = StaticExportClient(bridge, assets)
+        webView.webChromeClient = PhotoChromeClient(bridge, photos)
+        // Development reaches an API without a certificate from a page that has one.
+        if (BuildConfig.DEBUG) {
+            webView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        }
+        val root = webView.parent as CoordinatorLayout
+        keepClearOfTheSystem(root)
+        offlineNotice = OfflineNotice(root, webView)
+        watchConnection()
+    }
+
+    override fun onDestroy() {
+        network?.let { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) }
+        network = null
+        super.onDestroy()
+    }
+
+    /** Coming back from the recent apps must not open the last tapped link again. */
+    private fun forgetOldLink(savedInstanceState: Bundle?) {
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState != null || fromRecents) intent.data = null
+    }
+
+    /**
+     * The page never goes under the system bars or the keyboard: the room is taken
+     * here, the same on every version of the WebView, and painted by the page.
+     */
+    private fun keepClearOfTheSystem(root: View) {
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+            )
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, keyboard.bottom))
+            WindowInsetsCompat.CONSUMED
+        }
+    }
+
+    /** Lets the page know when there is no connection, which a WebView does not do. */
+    private fun watchConnection() {
+        val connectivity = getSystemService(ConnectivityManager::class.java)
+        fun tell(online: Boolean) = runOnUiThread {
+            bridge?.webView?.setNetworkAvailable(online)
+            offlineNotice?.show(!online)
+        }
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                tell(capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
+            }
+
+            override fun onLost(network: Network) {
+                tell(false)
+            }
+        }
+        network = callback
+        connectivity.registerDefaultNetworkCallback(callback)
+        if (connectivity.activeNetwork == null) tell(false)
+    }
+}

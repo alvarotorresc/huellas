@@ -1,0 +1,103 @@
+apply plugin: 'com.android.application'
+
+// Written by `scripts/sync.ts`: the name and identifiers of the shared
+// configuration of the product, and the addresses of the web build in the assets.
+def nativeProperties = new Properties()
+def nativePropertiesFile = rootProject.file('native.properties')
+if (!nativePropertiesFile.exists()) {
+    throw new GradleException('native.properties is missing. Run `pnpm --filter @huellas/android sync` first.')
+}
+nativePropertiesFile.withReader('UTF-8') { nativeProperties.load(it) }
+def setting = { String name ->
+    def value = nativeProperties.getProperty(name)
+    if (value == null) {
+        throw new GradleException("native.properties has no ${name}. Run the sync again.")
+    }
+    return value
+}
+
+// Signing is only set up when a keystore is named; it never lives in the repository.
+def keystoreFile = System.getenv('ANDROID_KEYSTORE_FILE')
+
+android {
+    namespace = "app.lostpets"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId setting('applicationId')
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode setting('versionCode') as Integer
+        versionName setting('versionName')
+        buildConfigField 'String', 'API_URL', "\"${setting('apiUrl')}\""
+        buildConfigField 'String', 'WEB_URL', "\"${setting('webUrl')}\""
+        buildConfigField 'String', 'DOMAIN', "\"${setting('domain')}\""
+        resValue 'string', 'app_name', setting('appName')
+        manifestPlaceholders = [appLinkHost: setting('domain'), codePrefix: setting('codePrefix')]
+    }
+    buildFeatures {
+        buildConfig = true
+        resValues = true
+    }
+    androidResources {
+        // Keeps the folders that start with an underscore, where the web build lives.
+        ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+    signingConfigs {
+        if (keystoreFile) {
+            release {
+                storeFile file(keystoreFile)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystoreFile) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    lint {
+        abortOnError = true
+        // New versions of libraries appear every week; they are not defects.
+        disable 'GradleDependency', 'NewerVersionAvailable', 'AndroidGradlePluginVersion'
+    }
+}
+
+// A published build never carries the addresses of development, nor plain HTTP.
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    doFirst {
+        if (setting('variant') != 'release' || !setting('apiUrl').startsWith('https://') ||
+            !setting('webUrl').startsWith('https://')) {
+            throw new GradleException('The assets are a development build. Run `pnpm --filter @huellas/android sync:release` first.')
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.core:core:$androidxCoreVersion"
+    implementation "androidx.activity:activity:$androidxActivityVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "androidx.credentials:credentials:$androidxCredentialsVersion"
+    implementation "androidx.credentials:credentials-play-services-auth:$androidxCredentialsVersion"
+    implementation "com.google.android.libraries.identity.googleid:googleid:$googleIdVersion"
+    implementation "com.google.firebase:firebase-messaging:$firebaseMessagingVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    // The Android jar of unit tests only has empty methods for JSON.
+    testImplementation "org.json:json:$orgJsonVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+// Without the file of a Firebase project the app builds and runs, with push off.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the two folders of the cache that hold what is handed to another app. -->
+<paths>
+    <cache-path name="photos" path="photos/" />
+    <cache-path name="shared" path="shared/" />
+</paths>
