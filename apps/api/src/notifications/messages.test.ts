@@ -409,7 +409,7 @@ const CASES: Record<string, Case> = {
   SHELTER_REPORT_MATCH: {
     request: about('shelter', 'SHELTER_REPORT_MATCH', 'SIGHTING'),
     to: shelterEmail,
-    says: () => ['recogidos: 1'],
+    says: () => ['animales encontrados: 1'],
   },
   SHELTER_ANIMAL_RECLAIMED: {
     request: about('shelter', 'SHELTER_ANIMAL_RECLAIMED', 'ANIMAL'),

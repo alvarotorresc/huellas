@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { appConfig } from '../app-config.js';
 import { NOTIFICATION_KEYS } from '../domain/enums.js';
 import type { NotificationKey } from '../domain/enums.js';
-import { NOTIFICATION_TEXTS, formatText } from '../i18n/index.js';
+import { NOTIFICATION_TEXTS, WARNING_TEXTS, formatText } from '../i18n/index.js';
 import type { Message } from '../i18n/index.js';
 import { criticalDedupeKey, dedupeKey } from './dedupe.js';
 import { NOTIFICATIONS, NOTIFICATION_TIMING } from './notifications.js';
@@ -120,6 +120,15 @@ describe('notification texts', () => {
       expect(formatText(body, PARAMS)).toBeTruthy();
       expect(`${title} ${body}`).not.toContain(appConfig.displayName);
     }
+  });
+
+  it('should always speak of money with the same sentence', () => {
+    const spoken = NOTIFICATION_KEYS.flatMap((key) => messages(NOTIFICATION_TEXTS.es[key]))
+      .map(({ body }) => body)
+      .filter((body) => /dinero|pag(ar|ues)/.test(body));
+
+    expect(spoken).toHaveLength(2);
+    for (const body of spoken) expect(body).toContain(WARNING_TEXTS.es.SCAM_WARNING);
   });
 });
 
