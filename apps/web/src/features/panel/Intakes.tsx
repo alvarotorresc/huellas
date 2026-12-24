@@ -61,7 +61,7 @@ export function Intakes({ shelter, ...props }: PartProps & { shelter: Shelter })
     <div className={styles.section}>
       <header className={styles.head}>
         <h1>{t('tabs.intakes')}</h1>
-        <ButtonLink icon={<Plus weight="bold" aria-hidden="true" />} href={at('&add=1')}>
+        <ButtonLink inline icon={<Plus weight="bold" aria-hidden="true" />} href={at('&add=1')}>
           {t('add')}
         </ButtonLink>
       </header>

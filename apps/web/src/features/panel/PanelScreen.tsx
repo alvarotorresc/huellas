@@ -6,7 +6,9 @@ import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback } from 'react';
 import { invitations, memberships } from '../../api/panel';
-import { Block, Question } from '../../ui/Block';
+import { Card } from '../../ui/Card';
+import { NumberedSteps } from '../../ui/NumberedSteps';
+import { PageHead } from '../../ui/PageHead';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
@@ -20,6 +22,7 @@ import { Verification } from './Verification';
 
 export function PanelScreen() {
   const t = useTranslations('panel');
+  const steps = useTranslations('shelters.ownSteps');
   const routes = useRoutes();
   const session = useSession();
   const errorText = useErrorText();
@@ -51,7 +54,14 @@ export function PanelScreen() {
 
   let body;
   if (session === null) {
-    body = <SignIn returnTo={routes.panel} />;
+    body = (
+      <Card className={styles.start}>
+        <NumberedSteps
+          steps={[{ title: steps('enter') }, { title: steps('fill') }, { title: steps('review') }]}
+        />
+        <SignIn returnTo={routes.panel} />
+      </Card>
+    );
   } else if (error !== undefined && !data) {
     body = (
       <ErrorState
@@ -69,9 +79,7 @@ export function PanelScreen() {
 
   return (
     <Shell>
-      <Block className={styles.introHeader}>
-        <Question title={t('introTitle')}>{t('introLead')}</Question>
-      </Block>
+      <PageHead title={t('introTitle')}>{t('introLead')}</PageHead>
       <div className={styles.intro}>{body}</div>
     </Shell>
   );
