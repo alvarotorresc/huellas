@@ -11,10 +11,12 @@ import { ToggleChip } from './ToggleChip';
 interface Props {
   value: Color[];
   onChange: (value: Color[]) => void;
+  /** Without the answer "I could not say", where it is not one or goes without saying. */
+  plain?: boolean;
 }
 
 /** The colours of the shared catalogue, chosen by looking at them. */
-export function ColorPicker({ value, onChange }: Props) {
+export function ColorPicker({ value, onChange, plain = false }: Props) {
   const t = useTranslations('choice');
   const texts = CATALOG_TEXTS[useLocale() as Locale].colors;
   const noteId = useId();
@@ -27,6 +29,9 @@ export function ColorPicker({ value, onChange }: Props) {
   return (
     <fieldset className={styles.picker} aria-describedby={noteId}>
       <legend className={styles.legend}>{t('colors')}</legend>
+      <p id={noteId} className={styles.note}>
+        {t('maxColors', { max })}
+      </p>
       <div className={styles.grid}>
         {COLORS.map((color) => {
           const pressed = value.includes(color);
@@ -46,13 +51,12 @@ export function ColorPicker({ value, onChange }: Props) {
             </button>
           );
         })}
+        {!plain && (
+          <ToggleChip pressed={value.length === 0} onChange={() => onChange([])}>
+            {texts.absent}
+          </ToggleChip>
+        )}
       </div>
-      <p id={noteId} className={styles.note}>
-        {t('maxColors', { max })}
-      </p>
-      <ToggleChip pressed={value.length === 0} onChange={() => onChange([])}>
-        {texts.absent}
-      </ToggleChip>
     </fieldset>
   );
 }
