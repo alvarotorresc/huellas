@@ -1,5 +1,6 @@
 // How a shelter and a verification request are answered. Every field is listed.
 import type { PublicShelter, Shelter, Verification } from '@huellas/shared';
+import { versionOf } from '../common/version-of.js';
 import type { ShelterChange, VerificationRequest } from '../generated/prisma/client.js';
 import { toPendingChange } from './identity-changes.service.js';
 import type { ShelterRow } from './shelter-access.js';
@@ -34,21 +35,45 @@ export const toShelter = (shelter: ShelterRow, pending?: ShelterChange | null): 
   ...(pending && { pendingChange: toPendingChange(pending) }),
 });
 
-export const toVerification = (request: VerificationRequest): Verification => ({
-  id: request.id,
-  status: request.status,
-  organisationName: request.organisationName,
-  organisationKind: request.organisationKind,
-  taxId: request.taxId,
-  address: request.address,
-  location: { lat: request.lat, lng: request.lng },
-  contactEmail: request.contactEmail,
-  contactPhone: request.contactPhone,
-  website: request.website,
-  socialLinks: request.socialLinks,
-  rejectionReason: request.rejectionReason,
-  revocationReason: request.revocationReason,
-  shelterId: request.shelterId,
-  createdAt: request.createdAt.toISOString(),
-  resolvedAt: request.resolvedAt?.toISOString() ?? null,
-});
+/**
+ * Adds what tells one reading from another: everything a decision is taken from,
+ * and nothing about the decision itself.
+ */
+export function versioned(view: Omit<Verification, 'version'>): Verification {
+  const { organisationName, organisationKind, taxId, address, location } = view;
+  const { contactEmail, contactPhone, website, socialLinks } = view;
+  return {
+    ...view,
+    version: versionOf([
+      organisationName,
+      organisationKind,
+      taxId,
+      address,
+      [location.lat, location.lng],
+      contactEmail,
+      contactPhone,
+      website,
+      socialLinks,
+    ]),
+  };
+}
+
+export const toVerification = (request: VerificationRequest): Verification =>
+  versioned({
+    id: request.id,
+    status: request.status,
+    organisationName: request.organisationName,
+    organisationKind: request.organisationKind,
+    taxId: request.taxId,
+    address: request.address,
+    location: { lat: request.lat, lng: request.lng },
+    contactEmail: request.contactEmail,
+    contactPhone: request.contactPhone,
+    website: request.website,
+    socialLinks: request.socialLinks,
+    rejectionReason: request.rejectionReason,
+    revocationReason: request.revocationReason,
+    shelterId: request.shelterId,
+    createdAt: request.createdAt.toISOString(),
+    resolvedAt: request.resolvedAt?.toISOString() ?? null,
+  });

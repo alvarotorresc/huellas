@@ -12,6 +12,7 @@ import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma, ShelterChange } from '../generated/prisma/client.js';
 import { dropStrangers } from './mailboxes.js';
 import { isOperating, lockShelter, SHELTER_WITH_VERIFICATION } from './shelter-access.js';
+import { versioned } from './views.js';
 
 export interface Identity {
   name: string;
@@ -118,10 +119,15 @@ export class IdentityChanges {
     return (await this.prisma.shelterChange.count({ where: { id } })) > 0;
   }
 
-  async approve(adminUserId: string, id: string): Promise<Verification> {
+  async approve(adminUserId: string, id: string, version: string): Promise<Verification> {
     await this.prisma.$transaction(async (tx) => {
       const { change, shelter } = await this.lock(tx, id);
       if (!isOperating(shelter)) throw new AppError('SHELTER_NOT_AVAILABLE', 409);
+      const current = await tx.shelterChange.findUniqueOrThrow({
+        where: { id },
+        include: CHANGE_WITH_SHELTER,
+      });
+      if (this.view(current).version !== version) throw new AppError('CONTENT_CHANGED', 409);
       await tx.shelter.update({ where: { id: shelter.id }, data: identityOf(change) });
       await dropStrangers(tx, shelter.id);
       await this.resolve(tx, change, {
@@ -212,7 +218,7 @@ export class IdentityChanges {
   private view(change: ChangeRow): Verification {
     const { shelter } = change;
     const { taxId, website, socialLinks } = shelter.verification!;
-    return {
+    return versioned({
       id: change.id,
       status: change.status,
       organisationName: change.name,
@@ -239,6 +245,6 @@ export class IdentityChanges {
             }
           : shelter,
       ),
-    };
+    });
   }
 }

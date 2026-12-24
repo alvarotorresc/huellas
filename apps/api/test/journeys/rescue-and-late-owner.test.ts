@@ -14,7 +14,15 @@ import type {
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { expectNoPersonalData } from '../../src/common/testing/public-response.js';
-import { administrator, ALL_DOG, foundShelter, lose, NEARBY, takenIn } from '../shelters/kit.js';
+import {
+  administrator,
+  ALL_DOG,
+  foundShelter,
+  lose,
+  NEARBY,
+  takenIn,
+  transferVersion,
+} from '../shelters/kit.js';
 import { createWorld, dataOf, errorOf, hoursAgo, picture, summary } from './world.js';
 import type { Person, World } from './world.js';
 
@@ -115,7 +123,11 @@ describe('from a doorway to a shelter, and then home', () => {
   });
 
   it('should pass it to the shelter when a member accepts', async () => {
-    const accepted = await pedro.post(`/transfers/${transfer.id}/accept`).expect(200);
+    const version = await transferVersion(pedro, shelterId, transfer.id);
+    const accepted = await pedro
+      .post(`/transfers/${transfer.id}/accept`)
+      .send({ version })
+      .expect(200);
 
     expect(dataOf<ShelterTransfer>(accepted)).toMatchObject({
       status: 'ACCEPTED',

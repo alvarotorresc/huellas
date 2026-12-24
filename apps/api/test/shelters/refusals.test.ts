@@ -95,7 +95,8 @@ describe('the verification of a shelter', () => {
       400,
       'REASON_REQUIRED',
     ]);
-    expect(await codeOfRefusal(admin.post(`${base}/approve`))).toEqual([409, 'INVALID_TRANSITION']);
+    const late = admin.post(`${base}/approve`).send({ version: 'read' });
+    expect(await codeOfRefusal(late)).toEqual([409, 'INVALID_TRANSITION']);
     expect(await codeOfRefusal(admin.post(`${base}/reject`).send({ reason: 'Late' }))).toEqual([
       409,
       'INVALID_TRANSITION',
@@ -240,18 +241,16 @@ describe('handing an animal over', () => {
     await lucia.post(`/transfers/${asked.id}/reject`).expect(200);
     await lucia.post(`/transfers/${asked.id}/reject`).expect(200);
 
-    expect(await codeOfRefusal(lucia.post(`/transfers/${asked.id}/accept`))).toEqual([
-      409,
-      'TRANSFER_RESOLVED',
-    ]);
+    expect(
+      await codeOfRefusal(lucia.post(`/transfers/${asked.id}/accept`).send({ version: 'read' })),
+    ).toEqual([409, 'TRANSFER_RESOLVED']);
     const mine = await nora.get(`/sightings/${sighting.sighting.id}`).expect(200);
     expect(mine.body).toMatchObject({ data: { shelter: null, currentLocation: 'HOME' } });
     // Another try is allowed, as often as needed.
     await ask(sighting).expect(201);
-    expect(await codeOfRefusal(stranger.post(`/transfers/${asked.id}/accept`))).toEqual([
-      404,
-      'NOT_FOUND',
-    ]);
+    expect(
+      await codeOfRefusal(stranger.post(`/transfers/${asked.id}/accept`).send({ version: 'read' })),
+    ).toEqual([404, 'NOT_FOUND']);
   });
 
   it('should not let a shelter take what its author can ask about', async () => {

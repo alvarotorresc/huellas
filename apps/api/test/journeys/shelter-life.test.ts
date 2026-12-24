@@ -113,7 +113,7 @@ describe('a shelter from beginning to end', () => {
 
     const { status, createdAt, resolvedAt, shelterId: none, ...application } = asked;
     void [status, createdAt, resolvedAt, none];
-    await lucia
+    const sentAgain = await lucia
       .put(`/verification-requests/${requestId}`)
       .send({
         organisationName: application.organisationName,
@@ -126,7 +126,10 @@ describe('a shelter from beginning to end', () => {
       })
       .expect(200);
     const approved = dataOf<Verification>(
-      await admin.post(`/admin/verification-requests/${requestId}/approve`).expect(200),
+      await admin
+        .post(`/admin/verification-requests/${requestId}/approve`)
+        .send({ version: dataOf<Verification>(sentAgain).version })
+        .expect(200),
     );
     shelterId = approved.shelterId!;
 

@@ -257,6 +257,7 @@ describe('the administration', () => {
       shelterId: null,
       createdAt: at,
       resolvedAt: null,
+      version: 'as-read',
     };
     const REJECT = `POST /api/v1/admin/verification-requests/${reportId}/reject`;
     const api = fakeApi({
@@ -394,6 +395,7 @@ describe('the administration', () => {
       shelterId: sightingId,
       createdAt: at,
       resolvedAt: null,
+      version: 'as-read',
       current: {
         name: 'Refugio pequeño',
         kind: 'RESCUE',
@@ -417,6 +419,51 @@ describe('the administration', () => {
     await press('Sí, publicar el cambio');
 
     expect(await screen.findByText('Cambio de Refugio pequeño publicado.')).toBeTruthy();
-    expect(api.of(APPROVE)).toHaveLength(1);
+    expect(api.of(APPROVE).map((call) => call.body)).toEqual([{ version: 'as-read' }]);
+  });
+
+  it('should show what a request says now when it changed while it was read', async () => {
+    const asked: Verification = {
+      id: reportId,
+      status: 'REQUESTED',
+      organisationName: 'Refugio Triana',
+      organisationKind: 'RESCUE',
+      taxId: null,
+      address: 'Calle Betis, Sevilla',
+      location: { lat: 37.38, lng: -6 },
+      contactEmail: 'hola@example.test',
+      contactPhone: null,
+      website: null,
+      socialLinks: [],
+      rejectionReason: null,
+      revocationReason: null,
+      shelterId: null,
+      createdAt: at,
+      resolvedAt: null,
+      version: 'as-read',
+    };
+    const now = { ...asked, organisationName: 'Protectora Municipal', version: 'rewritten' };
+    const APPROVE = `POST /api/v1/admin/verification-requests/${reportId}/approve`;
+    const api = fakeApi({
+      [ME]: me,
+      'GET /api/v1/admin/verification-requests': [{ data: [asked] }, { data: [now] }],
+      [APPROVE]: [
+        { error: 'CONTENT_CHANGED', status: 409 },
+        { data: { ...now, status: 'APPROVED' } },
+      ],
+    });
+    show('view=verifications');
+
+    await screen.findByRole('article', { name: 'Refugio Triana' });
+    await press('Aprobar');
+    await press('Sí, verificarla');
+
+    const card = await screen.findByRole('article', { name: 'Protectora Municipal' });
+    expect(within(card).getByRole('alert').textContent).toContain('Ha cambiado mientras');
+    await press('Aprobar');
+    await press('Sí, verificarla');
+
+    await waitFor(() => expect(api.of(APPROVE)).toHaveLength(2));
+    expect(api.of(APPROVE)[1]!.body).toEqual({ version: 'rewritten' });
   });
 });

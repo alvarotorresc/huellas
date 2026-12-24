@@ -6,9 +6,11 @@ import type { Verification } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import { approveVerification, rejectVerification, verificationQueue } from '../../api/admin';
+import { isContentChanged } from '../../api/client';
 import { Button } from '../../ui/Button';
 import { LoadingList } from '../../ui/States';
 import { mapsUrl } from '../shelters/ShelterView';
+import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
 import styles from './Admin.module.css';
 import { Confirm } from './Confirm';
@@ -39,6 +41,7 @@ export function Verifications() {
             <li key={request.id}>
               <Request
                 request={request}
+                onStale={reload}
                 onDone={(message) => {
                   setDone(message);
                   set(data.filter((each) => each.id !== request.id));
@@ -57,12 +60,19 @@ const external = { target: '_blank', rel: 'noreferrer noopener' } as const;
 function Request({
   request,
   onDone,
+  onStale,
 }: {
   request: Verification;
   onDone: (message: string) => void;
+  /** What is on screen is no longer what there is. */
+  onStale: () => void;
 }) {
   const t = useTranslations('admin');
+  const errorText = useErrorText();
   const [chosen, setChosen] = useState<'approve' | 'reject'>();
+  /** What had been read when "approve" was pressed: a later read does not count. */
+  const [seen, setSeen] = useState(request.version);
+  const [stale, setStale] = useState<unknown>();
   /** A change asked by a shelter already verified carries how it is today. */
   const { current } = request;
   const name = current?.name ?? request.organisationName;
@@ -145,13 +155,25 @@ function Request({
         </div>
       </dl>
 
+      <p role="alert" className={styles.problem}>
+        {stale === undefined ? '' : errorText(stale)}
+      </p>
+
       {chosen === 'approve' ? (
         <Confirm
           title={t('verifications.approveTitle', { name })}
           effects={t(current ? 'verifications.changeEffects' : 'verifications.approveEffects')}
           confirmLabel={t(current ? 'verifications.changeConfirm' : 'verifications.approveConfirm')}
           onConfirm={async () => {
-            await approveVerification(request.id);
+            try {
+              await approveVerification(request.id, seen);
+            } catch (error) {
+              if (!isContentChanged(error)) throw error;
+              setChosen(undefined);
+              setStale(error);
+              onStale();
+              return;
+            }
             onDone(t(current ? 'verifications.changed' : 'verifications.approved', { name }));
           }}
           onCancel={() => setChosen(undefined)}
@@ -170,7 +192,14 @@ function Request({
         />
       ) : (
         <div className={styles.choices}>
-          <Button variant="secondary" onClick={() => setChosen('approve')}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setSeen(request.version);
+              setStale(undefined);
+              setChosen('approve');
+            }}
+          >
             {t('verifications.approve')}
           </Button>
           <Button variant="secondary" onClick={() => setChosen('reject')}>

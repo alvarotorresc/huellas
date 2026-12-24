@@ -74,6 +74,7 @@ export const transfer: ShelterTransfer = {
   handedOverByNote: null,
   sighting: { ...publicSighting, inCustody: true },
   confirmedBy: [{ reportCode: 'H-7K2QX', reportName: 'Toby' }],
+  version: 'as-read',
 };
 
 export const luna: ShelterAnimal = {
@@ -133,4 +134,5 @@ export const verification: Verification = {
   shelterId: null,
   createdAt: '2026-12-22T09:00:00.000Z',
   resolvedAt: null,
+  version: 'as-read',
 };

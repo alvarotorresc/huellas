@@ -9,9 +9,19 @@ import type { NotificationPort } from '../common/ports/notification.port.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
-import { PUBLIC_SIGHTING, toPublicSighting } from '../common/views/public-sighting.js';
+import { versionOf } from '../common/version-of.js';
+import {
+  PUBLIC_SIGHTING,
+  sightingFacts,
+  toPublicSighting,
+} from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
-import type { Prisma, Sighting, Transfer as TransferRow } from '../generated/prisma/client.js';
+import type {
+  Photo,
+  Prisma,
+  Sighting,
+  Transfer as TransferRow,
+} from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import {
@@ -59,6 +69,16 @@ const asRequested = (
   createdAt: createdAt.toISOString(),
   resolvedAt: resolvedAt?.toISOString() ?? null,
 });
+
+/**
+ * What a shelter reads about the animal before taking it in, which whoever has it
+ * can still rewrite until then. Its status is not theirs to write.
+ */
+const versionOfSighting = (sighting: Sighting & { photos: Photo[] }): string =>
+  versionOf([
+    { ...sightingFacts(sighting), status: undefined },
+    sighting.photos.map(({ id, sensitive }) => [id, sensitive]),
+  ]);
 
 /** A sighting that is still there to be handed over. */
 function assertAvailable(sighting: Sighting): void {
@@ -157,11 +177,14 @@ export class SightingTransfersService {
       .map((transfer) => this.view(transfer));
   }
 
-  /** Answering the same way twice changes nothing. */
+  /**
+   * Answering the same way twice changes nothing. A yes names the version of the
+   * sighting that was read.
+   */
   async resolve(
     userId: string,
     transferId: string,
-    answer: 'ACCEPTED' | 'REJECTED',
+    answer: { status: 'REJECTED' } | { status: 'ACCEPTED'; version: string },
   ): Promise<ShelterTransfer> {
     await this.prisma.$transaction(async (tx) => {
       const found = await tx.transfer.findFirst({
@@ -176,24 +199,30 @@ export class SightingTransfersService {
       await lockTransfer(tx, transferId);
 
       const transfer = await tx.transfer.findUniqueOrThrow({ where: { id: transferId } });
-      if (transfer.status === answer) return;
+      if (transfer.status === answer.status) return;
       if (transfer.status !== 'REQUESTED') throw new AppError('TRANSFER_RESOLVED', 409);
 
-      if (answer === 'ACCEPTED') {
-        const sighting = await tx.sighting.findUniqueOrThrow({ where: { id: sightingId } });
+      if (answer.status === 'ACCEPTED') {
+        const sighting = await tx.sighting.findUniqueOrThrow({
+          where: { id: sightingId },
+          include: { photos: { orderBy: { position: 'asc' } } },
+        });
         if (sighting.shelterId || sighting.anonymizedAt) {
           throw new AppError('SIGHTING_NOT_AVAILABLE', 409);
         }
         assertAvailable(sighting);
         // Whoever said they brought it may have said since that they never did.
         if (!sighting.inCustody) throw new AppError('INVALID_TRANSITION', 409);
+        if (versionOfSighting(sighting) !== answer.version) {
+          throw new AppError('CONTENT_CHANGED', 409);
+        }
         await this.takeIn.sighting(tx, sightingId, shelterId);
       }
       await tx.transfer.update({
         where: { id: transferId },
-        data: { status: answer, resolvedAt: new Date() },
+        data: { status: answer.status, resolvedAt: new Date() },
       });
-      const variant = answer === 'ACCEPTED' ? 'accepted' : 'rejected';
+      const variant = answer.status === 'ACCEPTED' ? 'accepted' : 'rejected';
       await tellHowItEnded(tx, this.notifications, transfer, variant);
     });
     return this.one(transferId);
@@ -290,6 +319,7 @@ export class SightingTransfersService {
       resolvedAt: transfer.resolvedAt?.toISOString() ?? null,
       handedOverByNote: transfer.handedOverByNote,
       sighting: toPublicSighting(sighting, this.storage),
+      version: versionOfSighting(sighting),
       confirmedBy: sighting.matches.flatMap(({ lostReport }) =>
         lostReport.shortCode && !lostReport.anonymizedAt
           ? [

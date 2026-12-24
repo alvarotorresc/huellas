@@ -89,8 +89,8 @@ export async function casePhoto(path: string, signal?: AbortSignal): Promise<Blo
 
 export const verificationQueue = (signal?: AbortSignal) =>
   read(`${ADMIN}/verification-requests`, z.array(verificationSchema), signal);
-export const approveVerification = (id: string) =>
-  send('POST', `${ADMIN}/verification-requests/${id}/approve`, verificationSchema);
+export const approveVerification = (id: string, version: string) =>
+  send('POST', `${ADMIN}/verification-requests/${id}/approve`, verificationSchema, { version });
 export const rejectVerification = (id: string, reason: string) =>
   send('POST', `${ADMIN}/verification-requests/${id}/reject`, verificationSchema, { reason });
 export const reactivateShelter = (id: string, inviteEmail: string) =>

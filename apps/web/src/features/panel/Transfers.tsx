@@ -6,7 +6,8 @@ import { Check, HandHeart, X } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import type { FormEvent } from 'react';
-import { answerTransfer, handOver } from '../../api/panel';
+import { isContentChanged } from '../../api/client';
+import { acceptTransfer, handOver, rejectTransfer } from '../../api/panel';
 import { explore } from '../../api/public';
 import { Button } from '../../ui/Button';
 import { Photo } from '../../ui/Photo';
@@ -80,7 +81,9 @@ function Pending({
     setBusy(kind);
     setProblem(undefined);
     try {
-      const resolved = await answerTransfer(transfer.id, kind);
+      const resolved = await (kind === 'accept'
+        ? acceptTransfer(transfer.id, transfer.version)
+        : rejectTransfer(transfer.id));
       set({
         ...data,
         transfers: data.transfers.map((each) => (each.id === resolved.id ? resolved : each)),
@@ -89,6 +92,8 @@ function Pending({
     } catch (error) {
       setProblem(errorText(error));
       setBusy(undefined);
+      // What they were looking at is not what there is: they read it again.
+      if (isContentChanged(error)) reload();
     }
   };
 

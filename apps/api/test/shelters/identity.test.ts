@@ -51,10 +51,10 @@ async function waiting({ shelterId }: Founded) {
   return queue.find((request) => request.shelterId === shelterId);
 }
 
-const resolve = (id: string, verb: 'approve' | 'reject') =>
+const resolve = (request: Pick<Verification, 'id' | 'version'>, verb: 'approve' | 'reject') =>
   admin
-    .post(`/admin/verification-requests/${id}/${verb}`)
-    .send(verb === 'reject' ? { reason: 'That is somebody else' } : {});
+    .post(`/admin/verification-requests/${request.id}/${verb}`)
+    .send(verb === 'reject' ? { reason: 'That is somebody else' } : { version: request.version });
 
 describe('a verified shelter that says it is somebody else', () => {
   it('keeps being seen as it was until the administrator looks', async () => {
@@ -95,7 +95,7 @@ describe('a verified shelter that says it is somebody else', () => {
     await ask(shelter).expect(200);
     await world.deliver();
 
-    await resolve((await waiting(shelter))!.id, 'approve').expect(200);
+    await resolve((await waiting(shelter))!, 'approve').expect(200);
 
     expect(await seen(shelter)).toMatchObject(OTHER);
     expect((await own(shelter)).pendingChange).toBeUndefined();
@@ -110,17 +110,19 @@ describe('a verified shelter that says it is somebody else', () => {
   it('stays as it was when it is turned down, and says why', async () => {
     const shelter = await founded();
     await ask(shelter).expect(200);
-    const { id } = (await waiting(shelter))!;
+    const request = (await waiting(shelter))!;
     await world.deliver();
 
-    await resolve(id, 'reject').expect(200);
+    await resolve(request, 'reject').expect(200);
 
     expect((await seen(shelter)).name).toBe('Refugio Pequeño');
     expect(await waiting(shelter)).toBeUndefined();
     const [mail] = await world.deliver();
     expect(mail!.text).toContain('That is somebody else');
-    await resolve(id, 'approve').expect(409);
-    const record = await world.prisma.shelterChange.findUniqueOrThrow({ where: { id } });
+    await resolve(request, 'approve').expect(409);
+    const record = await world.prisma.shelterChange.findUniqueOrThrow({
+      where: { id: request.id },
+    });
     expect(record).toMatchObject({ status: 'REJECTED', previousName: 'Refugio Pequeño' });
     const audit = await world.prisma.adminAuditLog.findMany({
       where: { targetId: shelter.shelterId },
@@ -148,19 +150,19 @@ describe('a verified shelter that says it is somebody else', () => {
     await ask(shelter, { publicPhone: null }).expect(200);
 
     expect(await seen(shelter)).toMatchObject({ name: 'Refugio Pequeño', publicPhone: null });
-    await resolve((await waiting(shelter))!.id, 'approve').expect(200);
+    await resolve((await waiting(shelter))!, 'approve').expect(200);
     expect(await seen(shelter)).toMatchObject({ name: OTHER.name, publicPhone: null });
   });
 
   it('can be taken back by its members', async () => {
     const shelter = await founded();
     await ask(shelter).expect(200);
-    const { id } = (await waiting(shelter))!;
+    const request = (await waiting(shelter))!;
 
     const kept = await shelter.founder.delete(`${shelter.base}/pending-change`).expect(200);
 
     expect(dataOf<Shelter>(kept).pendingChange).toBeUndefined();
-    await resolve(id, 'approve').expect(404);
+    await resolve(request, 'approve').expect(404);
   });
 
   it('cannot be approved after whoever asked is removed', async () => {
@@ -168,12 +170,12 @@ describe('a verified shelter that says it is somebody else', () => {
     const colleague = await signed('colleague');
     const membership = await join(world, shelter.founder, shelter.shelterId, colleague);
     await colleague.patch(shelter.base).send(OTHER).expect(200);
-    const { id } = (await waiting(shelter))!;
+    const request = (await waiting(shelter))!;
 
     await reauthenticate(world, shelter.founder);
     await shelter.founder.delete(`${shelter.base}/members/${membership}`).send({}).expect(204);
 
-    await resolve(id, 'approve').expect(409);
+    await resolve(request, 'approve').expect(409);
     expect((await seen(shelter)).name).toBe('Refugio Pequeño');
   });
 

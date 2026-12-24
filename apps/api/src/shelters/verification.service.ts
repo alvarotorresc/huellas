@@ -144,12 +144,16 @@ export class VerificationService implements ShelterModeration {
   }
 
   /** The shelter is born with whoever asked as its first member. */
-  async approve(adminUserId: string, id: string): Promise<Verification> {
-    if (await this.changes.isChange(id)) return this.changes.approve(adminUserId, id);
+  async approve(adminUserId: string, id: string, version: string): Promise<Verification> {
+    if (await this.changes.isChange(id)) return this.changes.approve(adminUserId, id, version);
     await this.prisma.$transaction(async (tx) => {
       const { requesterUserId } = await lockRequesterFirst(tx, id);
       const request = await lockRequest(tx, id);
       assertMayBecome(request, 'APPROVED');
+      // Turned down and sent again since it was read, it says something else.
+      if (toVerification(request).version !== version) {
+        throw new AppError('CONTENT_CHANGED', 409);
+      }
 
       const shelter = await tx.shelter.create({
         data: {

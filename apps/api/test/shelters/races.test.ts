@@ -21,6 +21,7 @@ import {
   publishIn,
   reauthenticate,
   takenIn,
+  transferVersion,
 } from './kit.js';
 
 let world: World;
@@ -129,10 +130,11 @@ describe('two members answering at once', () => {
   it('should take an animal in once when both accept', async () => {
     const { transferId } = await requestTransfer('nora');
     const profiles = await world.prisma.animal.count();
+    const version = await transferVersion(lucia, shelterId, transferId);
 
     const answers = await Promise.all([
-      lucia.post(`/transfers/${transferId}/accept`),
-      pedro.post(`/transfers/${transferId}/accept`),
+      lucia.post(`/transfers/${transferId}/accept`).send({ version }),
+      pedro.post(`/transfers/${transferId}/accept`).send({ version }),
     ]);
 
     expect(answers.map((answer) => answer.status)).toEqual([200, 200]);
@@ -143,8 +145,10 @@ describe('two members answering at once', () => {
   it('should keep one answer when they disagree', async () => {
     const { transferId } = await requestTransfer('sara');
 
+    const version = await transferVersion(lucia, shelterId, transferId);
+
     const answers = await Promise.all([
-      lucia.post(`/transfers/${transferId}/accept`),
+      lucia.post(`/transfers/${transferId}/accept`).send({ version }),
       pedro.post(`/transfers/${transferId}/reject`),
     ]);
 

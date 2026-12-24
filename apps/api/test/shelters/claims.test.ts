@@ -6,7 +6,16 @@ import type { MatchDecisionResult, OwnerMatch, ShelterSighting } from '@huellas/
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, errorOf, picture } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
-import { administrator, ALL_DOG, foundShelter, lose, publishIn, found, takenIn } from './kit.js';
+import {
+  administrator,
+  ALL_DOG,
+  foundShelter,
+  lose,
+  publishIn,
+  found,
+  takenIn,
+  transferVersion,
+} from './kit.js';
 
 const CHIP = '941000024680135';
 
@@ -460,7 +469,9 @@ describe('an animal confirmed before the shelter had it', () => {
     const member = await signed('refuge');
     const { shelterId } = await foundShelter(world, admin, member);
     const asked = await finder.post(`/sightings/${sighting}/transfers`).send({ shelterId });
-    await member.post(`/transfers/${dataOf<{ id: string }>(asked).id}/accept`).expect(200);
+    const transferId = dataOf<{ id: string }>(asked).id;
+    const version = await transferVersion(member, shelterId, transferId);
+    await member.post(`/transfers/${transferId}/accept`).send({ version }).expect(200);
 
     const after = await world.prisma.sighting.findUniqueOrThrow({ where: { id: sighting } });
     expect(after.status).toBe('ACTIVE');

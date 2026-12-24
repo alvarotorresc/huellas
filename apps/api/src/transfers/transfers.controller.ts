@@ -1,10 +1,17 @@
 import {
+  acceptTransferSchema,
   handoverSchema,
   requestTransferSchema,
   shelterTransferSchema,
   transferSchema,
 } from '@huellas/shared';
-import type { Handover, RequestTransfer, ShelterTransfer, Transfer } from '@huellas/shared';
+import type {
+  AcceptTransfer,
+  Handover,
+  RequestTransfer,
+  ShelterTransfer,
+  Transfer,
+} from '@huellas/shared';
 import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';
@@ -80,8 +87,9 @@ export class ShelterTransfersController {
   accept(
     @CurrentUser() user: SessionUser,
     @Param('id', id) transferId: string,
+    @Body(new ZodPipe(acceptTransferSchema)) { version }: AcceptTransfer,
   ): Promise<ShelterTransfer> {
-    return this.transfers.resolve(user.userId, transferId, 'ACCEPTED');
+    return this.transfers.resolve(user.userId, transferId, { status: 'ACCEPTED', version });
   }
 
   @Post('transfers/:id/reject')
@@ -91,6 +99,6 @@ export class ShelterTransfersController {
     @CurrentUser() user: SessionUser,
     @Param('id', id) transferId: string,
   ): Promise<ShelterTransfer> {
-    return this.transfers.resolve(user.userId, transferId, 'REJECTED');
+    return this.transfers.resolve(user.userId, transferId, { status: 'REJECTED' });
   }
 }

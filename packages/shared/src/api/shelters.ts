@@ -65,6 +65,8 @@ export const verificationSchema = z.strictObject({
   shelterId: z.uuid().nullable(),
   createdAt: instant,
   resolvedAt: instant.nullable(),
+  /** Names what was read: it changes with anything a decision is taken from. */
+  version: z.string(),
   /**
    * Present when what is asked is to change a verified shelter, named by
    * `shelterId`: how it is published today.
@@ -79,6 +81,10 @@ export const verificationSchema = z.strictObject({
     .optional(),
 });
 export type Verification = z.infer<typeof verificationSchema>;
+
+/** A yes says what it is a yes to: the `version` the administrator was shown. */
+export const approveVerificationSchema = z.strictObject({ version: z.string().max(100) });
+export type ApproveVerification = z.infer<typeof approveVerificationSchema>;
 
 /** Why something was turned down, which whoever is concerned gets to read. */
 export const adminReasonSchema = z.strictObject({

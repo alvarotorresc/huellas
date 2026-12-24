@@ -1,5 +1,6 @@
 import {
   adminReasonSchema,
+  approveVerificationSchema,
   reactivateShelterSchema,
   shelterSchema,
   verificationRequestSchema,
@@ -7,6 +8,7 @@ import {
 } from '@huellas/shared';
 import type {
   AdminReason,
+  ApproveVerification,
   ReactivateShelter,
   Shelter,
   Verification,
@@ -76,8 +78,9 @@ export class AdminVerificationController {
   approve(
     @CurrentUser() user: SessionUser,
     @Param('id', id) requestId: string,
+    @Body(new ZodPipe(approveVerificationSchema)) { version }: ApproveVerification,
   ): Promise<Verification> {
-    return this.verifications.approve(user.userId, requestId);
+    return this.verifications.approve(user.userId, requestId, version);
   }
 
   @Post('verification-requests/:id/reject')

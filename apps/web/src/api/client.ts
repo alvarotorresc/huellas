@@ -42,6 +42,10 @@ export class ApiError extends Error {
   }
 }
 
+/** A decision was refused because what it was taken on has been rewritten since. */
+export const isContentChanged = (error: unknown): boolean =>
+  error instanceof ApiError && error.code === 'CONTENT_CHANGED';
+
 export interface RequestOptions<Schema extends z.ZodType> {
   /** Shape of `data`. */
   schema: Schema;

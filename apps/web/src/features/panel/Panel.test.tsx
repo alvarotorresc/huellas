@@ -207,6 +207,29 @@ describe('the panel of a shelter', () => {
     await press('Aceptar');
 
     await waitFor(() => expect(api.of(ACCEPT)).toHaveLength(1));
+    expect(api.of(ACCEPT)[0]!.body).toEqual({ version: transfer.version });
+  });
+
+  it('should show the animal as it is now when it changed before the yes', async () => {
+    const ACCEPT = `POST /api/v1/transfers/${transfer.id}/accept`;
+    const now = {
+      ...transfer,
+      version: 'rewritten',
+      sighting: { ...transfer.sighting, comment: 'Escríbeme antes de venir' },
+    };
+    fakeApi(
+      routes({
+        [TRANSFERS]: [{ data: [transfer] }, { data: [now] }],
+        [ACCEPT]: { error: 'CONTENT_CHANGED', status: 409 },
+      }),
+    );
+    show('tab=transfers');
+
+    await screen.findByText('Toby: su familia dice que es suyo.');
+    await press('Aceptar');
+
+    expect(await screen.findByText('Escríbeme antes de venir')).toBeTruthy();
+    expect(screen.getByText(/Ha cambiado mientras/)).toBeTruthy();
   });
 
   it('should record an animal left by somebody who cannot ask', async () => {

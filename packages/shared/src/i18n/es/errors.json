@@ -5,6 +5,7 @@
   "FORBIDDEN": "No tienes permiso para hacer esto.",
   "NOT_FOUND": "No hemos encontrado lo que buscas.",
   "CONFLICT": "La operación choca con el estado actual.",
+  "CONTENT_CHANGED": "Ha cambiado mientras lo mirabas. Revisa lo que hay ahora antes de decidir.",
   "PAYLOAD_TOO_LARGE": "Lo que has enviado es demasiado grande.",
   "TOO_MANY_REQUESTS": "Demasiados intentos. Espera un momento.",
   "SERVICE_UNAVAILABLE": "El servicio no está disponible ahora mismo.",

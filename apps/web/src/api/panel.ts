@@ -143,12 +143,14 @@ export const answerClaim = (
 export const shelterTransfers = (shelterId: string, signal?: AbortSignal) =>
   read(`${shelterPath(shelterId)}/transfers`, z.array(shelterTransferSchema), signal);
 
-export const answerTransfer = (transferId: string, answer: 'accept' | 'reject') =>
-  send(
-    'POST',
-    `/api/v1/transfers/${encodeURIComponent(transferId)}/${answer}`,
-    shelterTransferSchema,
-  );
+const transferPath = (transferId: string) => `/api/v1/transfers/${encodeURIComponent(transferId)}`;
+
+/** A yes names what was read about the animal. */
+export const acceptTransfer = (transferId: string, version: string) =>
+  send('POST', `${transferPath(transferId)}/accept`, shelterTransferSchema, { version });
+
+export const rejectTransfer = (transferId: string) =>
+  send('POST', `${transferPath(transferId)}/reject`, shelterTransferSchema);
 
 export const handOver = (shelterId: string, body: Handover, key: string) =>
   send('POST', `${shelterPath(shelterId)}/transfers/handover`, shelterTransferSchema, body, key);

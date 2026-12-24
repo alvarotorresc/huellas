@@ -26,6 +26,10 @@ export const transferSchema = z.strictObject({
 });
 export type Transfer = z.infer<typeof transferSchema>;
 
+/** A yes says which sighting it is a yes to: the one the shelter was shown. */
+export const acceptTransferSchema = z.strictObject({ version: z.string().max(100) });
+export type AcceptTransfer = z.infer<typeof acceptTransferSchema>;
+
 /** A transfer as the receiving shelter reads it. */
 export const shelterTransferSchema = z.strictObject({
   id: z.uuid(),
@@ -34,6 +38,8 @@ export const shelterTransferSchema = z.strictObject({
   resolvedAt: instant.nullable(),
   handedOverByNote: z.string().nullable(),
   sighting: publicSightingSchema,
+  /** Names what was read about the sighting: accepting it sends it back. */
+  version: z.string(),
   /** The reports whose owner said the animal is theirs. */
   confirmedBy: z.array(
     z.strictObject({ reportCode: z.string(), reportName: z.string().nullable() }),

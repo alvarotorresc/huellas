@@ -7,7 +7,7 @@ import type { PublicSighting } from '@huellas/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, hoursAgo, picture } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
-import { administrator, foundShelter, NEARBY, reauthenticate } from './kit.js';
+import { administrator, foundShelter, NEARBY, reauthenticate, transferVersion } from './kit.js';
 
 const COMMENT = 'Soy Marta, lo tengo en el tercero izquierda';
 const MARKS_NOTE = 'una mancha que solo se ve desde mi sofa';
@@ -71,7 +71,9 @@ describe('whoever brought an animal to a shelter and deletes their account', () 
     );
     const id = dataOf<{ sighting: { id: string } }>(published).sighting.id;
     const asked = await finder.post(`/sightings/${id}/transfers`).send({ shelterId });
-    await member.post(`/transfers/${dataOf<{ id: string }>(asked).id}/accept`).expect(200);
+    const transferId = dataOf<{ id: string }>(asked).id;
+    const version = await transferVersion(member, shelterId, transferId);
+    await member.post(`/transfers/${transferId}/accept`).send({ version }).expect(200);
     await world.deliver();
     expect(await photoFiles()).toBeGreaterThan(0);
 

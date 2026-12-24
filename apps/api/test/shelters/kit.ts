@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import type {
   OwnerLostReport,
   ShelterSighting,
+  ShelterTransfer,
   Verification,
   VerificationRequestInput,
 } from '@huellas/shared';
@@ -67,10 +68,23 @@ export async function foundShelter(
 ): Promise<{ shelterId: string; requestId: string }> {
   const asked = dataOf<Verification>(await askToBeShelter(founder, changes).expect(201));
   const approved = dataOf<Verification>(
-    await admin.post(`/admin/verification-requests/${asked.id}/approve`).expect(200),
+    await admin
+      .post(`/admin/verification-requests/${asked.id}/approve`)
+      .send({ version: asked.version })
+      .expect(200),
   );
   await world.deliver();
   return { shelterId: approved.shelterId!, requestId: asked.id };
+}
+
+/** What a member is shown about a transfer, which a yes sends back. */
+export async function transferVersion(
+  member: Person,
+  shelterId: string,
+  transferId: string,
+): Promise<string> {
+  const listed = await member.get(`/shelters/${shelterId}/transfers`).expect(200);
+  return dataOf<ShelterTransfer[]>(listed).find(({ id }) => id === transferId)!.version;
 }
 
 /** `invitee` joins, invited by a member who has just proven who they are. */

@@ -5,7 +5,7 @@ import { publishSeen } from '../admin/kit.js';
 import { asSighter, tokenIn } from '../clocks/kit.js';
 import { createWorld, dataOf, summary } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
-import { administrator, foundShelter } from './kit.js';
+import { administrator, foundShelter, transferVersion } from './kit.js';
 
 let world: World;
 let admin: Person;
@@ -32,7 +32,8 @@ describe('giving an animal back to whoever brought it', () => {
       .send({ shelterId })
       .expect(201);
     const [transfer] = await world.prisma.transfer.findMany({ where: { sightingId: id } });
-    await lucia.post(`/transfers/${transfer!.id}/accept`).expect(200);
+    const version = await transferVersion(lucia, shelterId, transfer!.id);
+    await lucia.post(`/transfers/${transfer!.id}/accept`).send({ version }).expect(200);
     await admin
       .post(`/admin/verification-requests/${requestId}/revoke`)
       .send({ reason: 'No longer a shelter' })

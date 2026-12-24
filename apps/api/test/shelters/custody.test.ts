@@ -21,6 +21,7 @@ import {
   NEARBY,
   reauthenticate,
   takenIn,
+  transferVersion,
 } from './kit.js';
 
 const PHONE = '+34699000111';
@@ -74,8 +75,14 @@ async function handIn(finder: Person, { sighting, sightingToken }: CreatedSighti
   return dataOf<Transfer>(asked).id;
 }
 
-const accept = async (transferId: string) =>
-  dataOf<ShelterTransfer>(await lucia.post(`/transfers/${transferId}/accept`).expect(200));
+const accept = async (transferId: string) => {
+  const version = await transferVersion(lucia, shelterId, transferId);
+  const accepted = await lucia
+    .post(`/transfers/${transferId}/accept`)
+    .send({ version })
+    .expect(200);
+  return dataOf<ShelterTransfer>(accepted);
+};
 
 const matchOf = async (owner: Person, reportId: string, sightingId: string) => {
   const matches = dataOf<OwnerMatch[]>(await owner.get(`/lost-reports/${reportId}/matches`));
