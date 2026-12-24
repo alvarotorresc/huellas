@@ -2,7 +2,7 @@
 
 // The public profile of the shelter. All of it is public on purpose, unlike
 // anything about a family: it is the seat of an organisation.
-import type { Shelter } from '@huellas/shared';
+import type { Shelter, UpdateShelter } from '@huellas/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -30,7 +30,7 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
   const routes = useRoutes();
   const errorText = useErrorText();
   const waiting = shelter.pendingChange;
-  // What was asked for, so that saving again does not undo the request.
+  // What was asked for, so that what waits is what gets edited.
   const [values, setValues] = useState({
     name: waiting?.name ?? shelter.name,
     address: shelter.address,
@@ -41,6 +41,11 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
     interestEmails: shelter.interestEmails.join(', '),
   });
   const [matchEmails, setMatchEmails] = useState(shelter.matchEmailsEnabled);
+  /**
+   * The form as it was last read or saved. Only what differs from it is sent:
+   * anything else may be what a colleague asked for, and is not ours to ask.
+   */
+  const [untouched, setUntouched] = useState({ ...values, matchEmails });
   const [asked, setAsked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -75,19 +80,19 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
       return;
     }
     setBusy(true);
+    const changes: UpdateShelter = {};
+    const touched = (key: keyof typeof values) => values[key] !== untouched[key];
+    if (touched('name')) changes.name = values.name;
+    if (touched('address')) changes.address = values.address;
+    if (touched('openingHours')) changes.openingHours = values.openingHours.trim() || null;
+    if (touched('publicPhone')) changes.publicPhone = phone;
+    if (touched('publicEmail')) changes.publicEmail = publicEmail;
+    if (touched('description')) changes.description = values.description.trim() || null;
+    if (touched('interestEmails')) changes.interestEmails = recipients;
+    if (matchEmails !== untouched.matchEmails) changes.matchEmailsEnabled = matchEmails;
     try {
-      onSaved(
-        await updateShelter(shelter.id, {
-          name: values.name,
-          address: values.address,
-          openingHours: values.openingHours.trim() || null,
-          publicPhone: phone,
-          publicEmail,
-          description: values.description.trim() || null,
-          interestEmails: recipients,
-          matchEmailsEnabled: matchEmails,
-        }),
-      );
+      onSaved(await updateShelter(shelter.id, changes));
+      setUntouched({ ...values, matchEmails });
       setSaved(true);
     } catch (error) {
       if (error instanceof ApiError && error.details.some((each) => each.code === 'not_a_member')) {
@@ -103,12 +108,13 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
     setProblem(undefined);
     try {
       const next = await withdrawShelterChange(shelter.id);
-      setValues((old) => ({
-        ...old,
+      const published = {
         name: next.name,
         publicPhone: next.publicPhone ?? '',
         publicEmail: next.publicEmail,
-      }));
+      };
+      setValues((old) => ({ ...old, ...published }));
+      setUntouched((old) => ({ ...old, ...published }));
       setSaved(false);
       onSaved(next);
     } catch (error) {

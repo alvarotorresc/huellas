@@ -1,7 +1,7 @@
 // The name, the kind and the public contact of a verified shelter say who it is.
 // A member asks to change them and the administrator decides; until then the
 // shelter is seen as it was.
-import type { ShelterKind, Shelter, Verification } from '@huellas/shared';
+import type { Shelter, Verification } from '@huellas/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '../audit/index.js';
 import { AppError } from '../common/app-error.js';
@@ -10,25 +10,11 @@ import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma, ShelterChange } from '../generated/prisma/client.js';
+import { FIELDS, identityOf } from './asked-identity.js';
+import type { AskedBy, Identity } from './asked-identity.js';
 import { dropStrangers } from './mailboxes.js';
 import { isOperating, lockShelter, SHELTER_WITH_VERIFICATION } from './shelter-access.js';
 import { versioned } from './views.js';
-
-export interface Identity {
-  name: string;
-  kind: ShelterKind;
-  publicEmail: string;
-  publicPhone: string | null;
-}
-
-const FIELDS = ['name', 'kind', 'publicEmail', 'publicPhone'] as const;
-
-const identityOf = ({ name, kind, publicEmail, publicPhone }: Identity): Identity => ({
-  name,
-  kind,
-  publicEmail,
-  publicPhone,
-});
 
 /** What is waiting, as the members of the shelter read it. */
 export const toPendingChange = (change: ShelterChange): Shelter['pendingChange'] => ({
@@ -71,11 +57,19 @@ export class IdentityChanges {
     if (differs.length === 0) return;
 
     const waiting = await this.pending(tx, shelter.id);
+    const before: Identity = waiting ?? shelter;
+    // Saying again what is already waiting does not make it theirs.
+    const theirs = differs.filter((field) => changes[field] !== before[field]);
+    if (theirs.length === 0) return;
     const wanted = identityOf({
-      ...(waiting ?? shelter),
-      ...Object.fromEntries(differs.map((field) => [field, changes[field]])),
+      ...before,
+      ...Object.fromEntries(theirs.map((field) => [field, changes[field]])),
     });
-    const data = { ...wanted, requestedByUserId: userId, createdAt: new Date() };
+    const askedBy: AskedBy = {
+      ...(waiting?.askedBy as AskedBy | undefined),
+      ...Object.fromEntries(theirs.map((field) => [field, userId])),
+    };
+    const data = { ...wanted, askedBy, requestedByUserId: userId, createdAt: new Date() };
     if (waiting) {
       await tx.shelterChange.update({ where: { id: waiting.id }, data });
       return;
@@ -169,9 +163,13 @@ export class IdentityChanges {
   private async resolve(
     tx: Tx,
     { id }: ShelterChange,
-    data: Partial<Omit<ShelterChange, 'id'>>,
+    data: Partial<Omit<ShelterChange, 'id' | 'askedBy'>>,
   ): Promise<void> {
-    await tx.shelterChange.update({ where: { id }, data: { ...data, resolvedAt: new Date() } });
+    await tx.shelterChange.update({
+      where: { id },
+      // Once answered, nothing is left to take back.
+      data: { ...data, askedBy: {}, resolvedAt: new Date() },
+    });
   }
 
   /** Every member hears it, so that none of them can move the contact quietly. */

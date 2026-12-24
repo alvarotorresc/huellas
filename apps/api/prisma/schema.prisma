@@ -892,6 +892,8 @@ model ShelterChange {
   previousPublicEmail String             @map("previous_public_email")
   previousPublicPhone String?            @map("previous_public_phone")
   rejectionReason     String?            @map("rejection_reason")
+  /// The account that asked for each field still waiting, by the name of the field.
+  askedBy             Json               @default("{}") @map("asked_by")
   createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   resolvedAt          DateTime?          @map("resolved_at") @db.Timestamptz(3)
 

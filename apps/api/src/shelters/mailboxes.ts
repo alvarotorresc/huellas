@@ -2,6 +2,7 @@
 // verified, and the addresses its members sign in with. Any other address would
 // keep receiving what people send long after whoever wrote it in had left.
 import type { Tx } from '../common/ports/tx.js';
+import { dropAskedBy } from './asked-identity.js';
 
 interface Mailboxes {
   publicEmail: string;
@@ -44,11 +45,7 @@ export async function cutOff(tx: Tx, shelterId: string, userId: string): Promise
   await tx.shelterMember.deleteMany({
     where: { shelterId, invitedByUserId: userId, status: 'INVITED' },
   });
-  // Kept as a record of what they asked, and never to be approved.
-  await tx.shelterChange.updateMany({
-    where: { shelterId, requestedByUserId: userId, status: 'REQUESTED' },
-    data: { status: 'REJECTED', rejectionReason: 'MEMBER_REMOVED', resolvedAt: new Date() },
-  });
+  await dropAskedBy(tx, shelterId, userId);
   await tx.transfer.deleteMany({
     where: { kind: 'ANIMAL', status: 'REQUESTED', fromShelterId: shelterId, fromUserId: userId },
   });

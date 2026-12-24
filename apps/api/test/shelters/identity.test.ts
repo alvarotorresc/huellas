@@ -179,6 +179,66 @@ describe('a verified shelter that says it is somebody else', () => {
     expect((await seen(shelter)).name).toBe('Refugio Pequeño');
   });
 
+  async function withColleague() {
+    const shelter = await founded();
+    const colleague = await signed('colleague');
+    const membership = await join(world, shelter.founder, shelter.shelterId, colleague);
+    const remove = async () => {
+      await reauthenticate(world, shelter.founder);
+      await shelter.founder.delete(`${shelter.base}/members/${membership}`).send({}).expect(204);
+    };
+    return { ...shelter, colleague, remove };
+  }
+
+  it('drops what a removed member asked, also after somebody else saves the profile', async () => {
+    const shelter = await withColleague();
+    const { base, founder, colleague } = shelter;
+    await colleague.patch(base).send({ publicEmail: colleague.email }).expect(200);
+    // A form that sends every field with what is waiting.
+    await founder
+      .patch(base)
+      .send({ publicEmail: colleague.email, description: 'Open on Saturdays' })
+      .expect(200);
+
+    await shelter.remove();
+
+    expect((await own(shelter)).pendingChange).toBeUndefined();
+    expect(await waiting(shelter)).toBeUndefined();
+  });
+
+  it('keeps waiting for what the others asked', async () => {
+    const shelter = await withColleague();
+    const { base, founder, colleague } = shelter;
+    await founder.patch(base).send({ name: OTHER.name }).expect(200);
+    await colleague
+      .patch(base)
+      .send({ publicEmail: colleague.email, publicPhone: OTHER.publicPhone })
+      .expect(200);
+
+    await shelter.remove();
+
+    expect((await own(shelter)).pendingChange).toMatchObject({
+      name: OTHER.name,
+      publicEmail: 'hola@ribera.example',
+      publicPhone: '+34976000111',
+    });
+    await resolve((await waiting(shelter))!, 'approve').expect(200);
+    expect(await seen(shelter)).toMatchObject({
+      name: OTHER.name,
+      publicEmail: 'hola@ribera.example',
+    });
+  });
+
+  it('drops what a member asked once their account is erased', async () => {
+    const shelter = await withColleague();
+    await shelter.colleague.patch(shelter.base).send(OTHER).expect(200);
+
+    await reauthenticate(world, shelter.colleague);
+    await shelter.colleague.delete('/me').send({}).expect(204);
+
+    expect((await own(shelter)).pendingChange).toBeUndefined();
+  });
+
   it('takes no name that carries a link or a contact', async () => {
     const shelter = await founded();
     const refused = await ask(shelter, { name: 'Ayuda en premios-gratis.com' }).expect(400);

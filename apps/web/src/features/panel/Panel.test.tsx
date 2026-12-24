@@ -416,11 +416,38 @@ describe('the panel of a shelter', () => {
     await press('Guardar los cambios');
 
     expect(await screen.findByText('Cambios guardados.')).toBeTruthy();
-    expect(api.of(PATCH)[0]!.body).toMatchObject({
+    expect(api.of(PATCH)[0]!.body).toEqual({
       interestEmails: ['adopciones@example.test'],
       matchEmailsEnabled: false,
-      publicPhone: '+34600000000',
     });
+  });
+
+  it('should send only what was changed, never what is waiting for review', async () => {
+    const PATCH = `PATCH ${base}`;
+    const pending = {
+      ...shelter,
+      pendingChange: {
+        name: 'Protectora nueva',
+        kind: 'SANCTUARY' as const,
+        publicEmail: 'otro@example.test',
+        publicPhone: null,
+        requestedAt: '2026-12-22T10:00:00.000Z',
+      },
+    };
+    const api = fakeApi(routes({ [`GET ${base}`]: { data: pending }, [PATCH]: { data: pending } }));
+    show('tab=profile');
+
+    await userEvent.type(await screen.findByLabelText('Horario'), 'Sábados');
+    await press('Guardar los cambios');
+    await screen.findByText(/^Guardado\./);
+    await userEvent.type(screen.getByLabelText('Nombre'), ' del sur');
+    await press('Guardar los cambios');
+
+    await waitFor(() => expect(api.of(PATCH)).toHaveLength(2));
+    expect(api.of(PATCH).map((call) => call.body)).toEqual([
+      { openingHours: 'Sábados' },
+      { name: 'Protectora nueva del sur' },
+    ]);
   });
 
   it('should show the possible owners, the confirmed ones last', async () => {

@@ -235,7 +235,7 @@ export class VerificationService implements ShelterModeration {
     await withdrawIncomingTransfers(tx, this.notifications, shelterId);
     await tx.shelterChange.updateMany({
       where: { shelterId, status: 'REQUESTED' },
-      data: { status: 'REJECTED', rejectionReason: reason, resolvedAt: new Date() },
+      data: { status: 'REJECTED', rejectionReason: reason, resolvedAt: new Date(), askedBy: {} },
     });
     await tx.shelterMember.deleteMany({ where: { shelterId, status: 'INVITED' } });
 
