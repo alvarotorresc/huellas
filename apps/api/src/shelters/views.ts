@@ -1,6 +1,7 @@
 // How a shelter and a verification request are answered. Every field is listed.
 import type { PublicShelter, Shelter, Verification } from '@huellas/shared';
-import type { VerificationRequest } from '../generated/prisma/client.js';
+import type { ShelterChange, VerificationRequest } from '../generated/prisma/client.js';
+import { toPendingChange } from './identity-changes.service.js';
 import type { ShelterRow } from './shelter-access.js';
 
 /** The part of a profile anybody may read. Its place is published as it is. */
@@ -23,13 +24,14 @@ export const toPublicShelter = (shelter: ShelterRow): PublicShelter => ({
   verified: true,
 });
 
-export const toShelter = (shelter: ShelterRow): Shelter => ({
+export const toShelter = (shelter: ShelterRow, pending?: ShelterChange | null): Shelter => ({
   ...profileOf(shelter),
   status: shelter.status,
   // Every shelter is born from the approval of its request.
   verification: shelter.verification!.status,
   interestEmails: shelter.interestEmails,
   matchEmailsEnabled: shelter.matchEmailsEnabled,
+  ...(pending && { pendingChange: toPendingChange(pending) }),
 });
 
 export const toVerification = (request: VerificationRequest): Verification => ({

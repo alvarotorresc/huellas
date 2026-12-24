@@ -106,7 +106,7 @@ interface MessageVariants {
   ZONE_NEW_SIGHTING: 'seen' | 'inCustody';
   SHELTER_ADOPTION_INTEREST: 'available' | 'reserved';
   SHELTER_FROZEN: 'admin' | 'shelter';
-  VERIFICATION_RESOLVED: 'approved' | 'rejected' | 'revoked';
+  VERIFICATION_RESOLVED: 'approved' | 'rejected' | 'revoked' | 'changeApproved' | 'changeRejected';
   ADOPTION_TRANSFER_CODE: 'shelter' | 'adopter';
   CONTENT_REMOVED: 'report' | 'sighting';
 }

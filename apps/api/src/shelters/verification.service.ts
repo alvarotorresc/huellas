@@ -20,6 +20,7 @@ import { PrismaService } from '../database/prisma.service.js';
 import type { VerificationRequest } from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
 import { withdrawIncomingTransfers } from '../transfers/transfer-notices.js';
+import { IdentityChanges } from './identity-changes.service.js';
 import { lockShelter, SHELTER_WITH_VERIFICATION } from './shelter-access.js';
 import { toShelter, toVerification } from './views.js';
 
@@ -56,6 +57,7 @@ export class VerificationService implements ShelterModeration {
     private readonly prisma: PrismaService,
     private readonly idempotency: IdempotencyService,
     private readonly audit: AuditService,
+    private readonly changes: IdentityChanges,
     @Inject(GEO_QUERIES) private readonly geo: GeoQueries,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
   ) {}
@@ -119,28 +121,31 @@ export class VerificationService implements ShelterModeration {
   }
 
   /**
-   * What is waiting for an answer, the longest first. It shows who asks and how
-   * to reach them, so reading it is written down.
+   * What is waiting for an answer, the longest first: new shelters and changes of
+   * verified ones. It shows who asks and how to reach them, so reading it is
+   * written down.
    */
   async queue(adminUserId: string): Promise<Verification[]> {
-    const requests = await this.prisma.$transaction(async (tx) => {
-      const waiting = await tx.verificationRequest.findMany({
+    return this.prisma.$transaction(async (tx) => {
+      const requests = await tx.verificationRequest.findMany({
         where: { status: 'REQUESTED' },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       });
+      const changes = await this.changes.queue(tx);
+      const waiting = [...requests.map(toVerification), ...changes];
       await this.audit.record(tx, {
         adminUserId,
         action: 'VERIFICATION_QUEUE_VIEWED',
         targetType: 'VERIFICATION',
         details: { requests: waiting.length },
       });
-      return waiting;
+      return waiting.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     });
-    return requests.map(toVerification);
   }
 
   /** The shelter is born with whoever asked as its first member. */
   async approve(adminUserId: string, id: string): Promise<Verification> {
+    if (await this.changes.isChange(id)) return this.changes.approve(adminUserId, id);
     await this.prisma.$transaction(async (tx) => {
       const { requesterUserId } = await lockRequesterFirst(tx, id);
       const request = await lockRequest(tx, id);
@@ -169,6 +174,7 @@ export class VerificationService implements ShelterModeration {
   }
 
   async reject(adminUserId: string, id: string, reason: string): Promise<Verification> {
+    if (await this.changes.isChange(id)) return this.changes.reject(adminUserId, id, reason);
     await this.prisma.$transaction(async (tx) => {
       const { requesterUserId } = await lockRequesterFirst(tx, id);
       const request = await lockRequest(tx, id);
@@ -223,6 +229,10 @@ export class VerificationService implements ShelterModeration {
     const shelterId = request.shelterId!;
     await this.resolve(tx, request, { status: 'REVOKED', revocationReason: reason });
     await withdrawIncomingTransfers(tx, this.notifications, shelterId);
+    await tx.shelterChange.updateMany({
+      where: { shelterId, status: 'REQUESTED' },
+      data: { status: 'REJECTED', rejectionReason: reason, resolvedAt: new Date() },
+    });
     await tx.shelterMember.deleteMany({ where: { shelterId, status: 'INVITED' } });
 
     const members = await tx.shelterMember.findMany({

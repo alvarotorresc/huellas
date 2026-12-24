@@ -179,6 +179,14 @@
     "revoked": {
       "title": "Hemos revocado la verificación de {shelter}",
       "body": "Motivo: {reason}. Vuestra página, vuestros animales en adopción y vuestros recogidos han dejado de ser públicos. Os contactaremos por vuestro correo público para ver los recogidos uno a uno."
+    },
+    "changeApproved": {
+      "title": "Cambio aprobado en {shelter}",
+      "body": "Hemos aprobado el cambio de nombre, tipo o contacto público. Ya se publica así."
+    },
+    "changeRejected": {
+      "title": "No hemos aprobado el cambio de {shelter}",
+      "body": "Motivo: {reason}. Todo sigue publicado como antes."
     }
   },
   "ADOPTION_TRANSFER_CODE": {

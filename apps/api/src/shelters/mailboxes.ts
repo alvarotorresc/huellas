@@ -35,13 +35,19 @@ export async function inboxesOf(tx: Tx, shelterId: string): Promise<string[]> {
 }
 
 /**
- * Cuts off whoever stops being a member: the invitations they sent, the adoption
- * codes they asked for, which they may have kept, and their address. The caller
+ * Cuts off whoever stops being a member: the invitations they sent, the changes
+ * of the shelter they asked for, the adoption codes, which they may have kept,
+ * and their address. The caller
  * holds the shelter and has already removed them.
  */
 export async function cutOff(tx: Tx, shelterId: string, userId: string): Promise<void> {
   await tx.shelterMember.deleteMany({
     where: { shelterId, invitedByUserId: userId, status: 'INVITED' },
+  });
+  // Kept as a record of what they asked, and never to be approved.
+  await tx.shelterChange.updateMany({
+    where: { shelterId, requestedByUserId: userId, status: 'REQUESTED' },
+    data: { status: 'REJECTED', rejectionReason: 'MEMBER_REMOVED', resolvedAt: new Date() },
   });
   await tx.transfer.deleteMany({
     where: { kind: 'ANIMAL', status: 'REQUESTED', fromShelterId: shelterId, fromUserId: userId },

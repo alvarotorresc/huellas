@@ -8,7 +8,7 @@ import {
   VERIFICATION_STATUSES,
 } from '../domain/enums.js';
 import { listedShelterAnimalSchema } from './adoption.js';
-import { instant, latLng, phoneNumber } from './fields.js';
+import { instant, latLng, phoneNumber, publicText } from './fields.js';
 import { publicSightingSchema } from './public.js';
 
 const emailAddress = z
@@ -27,7 +27,8 @@ const freeText = (maxLength: number) =>
     .transform((text) => text || null)
     .nullable();
 
-const shelterName = z.string().trim().min(2).max(100);
+/** It goes in public and in the invitations, so it says no contact nor link. */
+const shelterName = publicText(100).min(2);
 /** The seat of an organisation, published as it is: it is nobody's home. */
 const address = z.string().trim().min(5).max(200);
 
@@ -64,6 +65,18 @@ export const verificationSchema = z.strictObject({
   shelterId: z.uuid().nullable(),
   createdAt: instant,
   resolvedAt: instant.nullable(),
+  /**
+   * Present when what is asked is to change a verified shelter, named by
+   * `shelterId`: how it is published today.
+   */
+  current: z
+    .strictObject({
+      name: z.string(),
+      kind: z.enum(SHELTER_KINDS),
+      publicEmail: z.string(),
+      publicPhone: z.string().nullable(),
+    })
+    .optional(),
 });
 export type Verification = z.infer<typeof verificationSchema>;
 
@@ -121,6 +134,19 @@ export const shelterSchema = z.strictObject({
   verification: z.enum(VERIFICATION_STATUSES),
   interestEmails: z.array(z.string()),
   matchEmailsEnabled: z.boolean(),
+  /**
+   * A new name, kind or public contact that the administration has not looked at
+   * yet. Meanwhile the shelter is seen with the ones above.
+   */
+  pendingChange: z
+    .strictObject({
+      name: z.string(),
+      kind: z.enum(SHELTER_KINDS),
+      publicEmail: z.string(),
+      publicPhone: z.string().nullable(),
+      requestedAt: instant,
+    })
+    .optional(),
 });
 export type Shelter = z.infer<typeof shelterSchema>;
 

@@ -53,6 +53,15 @@ export class SheltersController {
     return this.profiles.update(user.userId, shelterId, body);
   }
 
+  @Delete('shelters/:id/pending-change')
+  @Respond(shelterSchema)
+  withdrawChange(
+    @CurrentUser() user: SessionUser,
+    @Param('id', id) shelterId: string,
+  ): Promise<Shelter> {
+    return this.profiles.withdrawChange(user.userId, shelterId);
+  }
+
   @Get('shelters/:id/members')
   @Respond(z.array(shelterMemberSchema))
   list(

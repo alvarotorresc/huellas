@@ -397,9 +397,33 @@ export class CaseReading {
     };
   }
 
+  /** A verified shelter asking to change who it is. */
+  private async shelterChange(tx: Tx, id: string): Promise<CaseContent> {
+    const change = await tx.shelterChange.findUnique({
+      where: { id },
+      include: { shelter: { select: { address: true } } },
+    });
+    if (!change) throw notFound();
+    return {
+      ...EMPTY,
+      status: change.status,
+      name: change.name,
+      texts: texts({
+        address: change.shelter.address,
+        contactEmail: change.publicEmail,
+        contactPhone: change.publicPhone,
+      }),
+      shelterId: change.shelterId,
+      accountId: change.requestedByUserId,
+      createdAt: change.createdAt.toISOString(),
+      hasPhone: change.publicPhone !== null,
+      hasEmail: true,
+    };
+  }
+
   private async verification(tx: Tx, id: string): Promise<CaseContent> {
     const request = await tx.verificationRequest.findUnique({ where: { id } });
-    if (!request) throw notFound();
+    if (!request) return this.shelterChange(tx, id);
     return {
       ...EMPTY,
       status: request.status,

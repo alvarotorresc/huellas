@@ -202,7 +202,7 @@ export class Composer {
       case 'shelter':
         return this.shelterName(tx, row, params);
       case 'reason':
-        return this.reason(tx, row);
+        return this.reason(tx, row, params);
       case 'count':
         return params.count ?? 1;
       default:
@@ -266,6 +266,13 @@ export class Composer {
       });
       return present(member).shelter.name;
     }
+    if (params.changeId) {
+      const change = await tx.shelterChange.findUnique({
+        where: { id: params.changeId },
+        include: { shelter: true },
+      });
+      return present(change).shelter.name;
+    }
     if (row.entityType === 'VERIFICATION') {
       return present(await tx.verificationRequest.findUnique({ where: { id } })).organisationName;
     }
@@ -273,8 +280,12 @@ export class Composer {
     return present(await tx.shelter.findUnique({ where: { id: shelterId } })).name;
   }
 
-  private async reason(tx: Tx, row: Notification): Promise<string> {
+  private async reason(tx: Tx, row: Notification, params: Record<string, string>): Promise<string> {
     const id = present(row.entityId);
+    if (params.changeId) {
+      const change = await tx.shelterChange.findUnique({ where: { id: params.changeId } });
+      return present(change?.rejectionReason);
+    }
     if (row.entityType === 'VERIFICATION') {
       const request = present(await tx.verificationRequest.findUnique({ where: { id } }));
       return present(

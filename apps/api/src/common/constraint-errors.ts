@@ -135,6 +135,10 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   ck_verifications_approved_has_shelter: null,
   ck_verifications_rejection_reason: { status: 400, code: 'REASON_REQUIRED' },
   transfers_code_hash_key: null,
+  ck_shelter_changes_answered: null,
+  ck_shelter_changes_reason: { status: 400, code: 'REASON_REQUIRED' },
+  // Two members changing it at once: the second finds one already waiting.
+  uq_shelter_changes_one_pending: conflict,
   trg_interests_adoptable: { status: 409, code: 'ADOPTION_CLOSED' },
   trg_shelter_not_verified: { status: 403, code: 'FORBIDDEN' },
   trg_transfers_resolved_is_final: { status: 409, code: 'TRANSFER_RESOLVED' },

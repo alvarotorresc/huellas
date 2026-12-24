@@ -167,6 +167,28 @@ async function revokedShelter(people: Cast): Promise<QueuedRequest> {
   return about('shelter', 'VERIFICATION_RESOLVED', 'VERIFICATION', worded('revoked'))(people);
 }
 
+const changedShelter =
+  (variant: 'changeApproved' | 'changeRejected') =>
+  async (people: Cast): Promise<QueuedRequest> => {
+    const { id: shelterId, name, kind, publicEmail } = people.shelter;
+    const change = await database.prisma.shelterChange.create({
+      data: {
+        shelterId,
+        name,
+        kind,
+        publicEmail,
+        previousName: name,
+        previousKind: kind,
+        previousPublicEmail: publicEmail,
+        status: variant === 'changeApproved' ? 'APPROVED' : 'REJECTED',
+        rejectionReason: variant === 'changeApproved' ? null : 'Es otra protectora',
+        resolvedAt: new Date(),
+      },
+    });
+    const params = worded(variant, () => ({ changeId: change.id }));
+    return about('shelter', 'VERIFICATION_RESOLVED', 'VERIFICATION', params)(people);
+  };
+
 /** The question about a contact shows the photos of the report that asks. */
 const withPhoto =
   (request: (people: Cast) => QueuedRequest) =>
@@ -428,6 +450,16 @@ const CASES: Record<string, Case> = {
     request: revokedShelter,
     to: shelterEmail,
     says: () => ['Motivo: Vende animales'],
+  },
+  'VERIFICATION_RESOLVED changeApproved': {
+    request: changedShelter('changeApproved'),
+    to: shelterEmail,
+    says: () => ['Cambio aprobado en Refugio Uno'],
+  },
+  'VERIFICATION_RESOLVED changeRejected': {
+    request: changedShelter('changeRejected'),
+    to: shelterEmail,
+    says: () => ['No hemos aprobado el cambio', 'Motivo: Es otra protectora'],
   },
   'ADOPTION_TRANSFER_CODE shelter': {
     request: (people) => ({

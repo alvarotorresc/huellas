@@ -476,6 +476,27 @@ UPDATE matches SET holds_sighting = true WHERE id = pg_temp.id(159)`,
   );
 });
 
+describe('changes of a verified shelter', () => {
+  const change = (id: number, status: string, resolved: string, reason = 'NULL') => sql`
+INSERT INTO shelter_changes (id, shelter_id, status, name, kind, public_email, previous_name,
+  previous_kind, previous_public_email, resolved_at, rejection_reason)
+VALUES (pg_temp.id(${String(id)}), pg_temp.id(31), '${status}', 'Otro', 'RESCUE', 'a@example.test',
+  'Refugio Prueba', 'RESCUE', 'hola@refugio.example.test', ${resolved}, ${reason})`;
+
+  accepts('one waiting', change(196, 'REQUESTED', 'NULL'));
+  rejects('two waiting', 'uq_shelter_changes_one_pending', change(197, 'REQUESTED', 'NULL'));
+  rejects(
+    'answered without a date',
+    'ck_shelter_changes_answered',
+    change(198, 'APPROVED', 'NULL'),
+  );
+  rejects(
+    'turned down without a reason',
+    'ck_shelter_changes_reason',
+    change(199, 'REJECTED', 'now()'),
+  );
+});
+
 describe('with pending matches', () => {
   setup(sql`INSERT INTO matches (id, sighting_id, lost_report_id, origin, score, points_in_play, updated_at) VALUES
 (pg_temp.id(51), pg_temp.id(41), pg_temp.id(21), 'SUGGESTED', 90, 90, now()),

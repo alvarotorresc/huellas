@@ -95,6 +95,10 @@ const CASES = Prisma.sql`
     UNION ALL
     SELECT 'VERIFICATION', id, created_at, 0, '{}', false, true, 2, 0
     FROM verification_requests WHERE status = 'REQUESTED'
+
+    UNION ALL
+    SELECT 'VERIFICATION', id, created_at, 0, '{}', false, true, 2, 0
+    FROM shelter_changes WHERE status = 'REQUESTED'
   ),
   ordered AS (
     SELECT kind, id, rank, since, complaints, reasons, claimed,

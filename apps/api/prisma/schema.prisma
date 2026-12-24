@@ -376,6 +376,7 @@ model User {
   contactRequests   ContactRequest[]
   matchDecisions    MatchDecision[]
   answeredClaims    ShelterClaim[]
+  shelterChanges    ShelterChange[]
   secondFactor      AdminSecondFactor?
   zoneAlerts        ZoneAlert[]
 
@@ -856,10 +857,37 @@ model Shelter {
   interests         AdoptionInterest[]
   notifications     Notification[]
   complaints        Complaint[]
+  changes           ShelterChange[]
 
   @@index([status])
   @@index([geo], type: Gist)
   @@map("shelters")
+}
+
+// A new name, kind or public contact of a verified shelter, waiting for an
+// administrator. Until then the shelter is seen as it was.
+model ShelterChange {
+  id                  String             @id @default(uuid(7)) @db.Uuid
+  shelterId           String             @map("shelter_id") @db.Uuid
+  shelter             Shelter            @relation(fields: [shelterId], references: [id], onDelete: Cascade)
+  requestedByUserId   String?            @map("requested_by_user_id") @db.Uuid
+  requestedBy         User?              @relation(fields: [requestedByUserId], references: [id], onDelete: SetNull)
+  status              VerificationStatus @default(REQUESTED)
+  name                String
+  kind                ShelterKind
+  publicEmail         String             @map("public_email")
+  publicPhone         String?            @map("public_phone")
+  previousName        String             @map("previous_name")
+  previousKind        ShelterKind        @map("previous_kind")
+  previousPublicEmail String             @map("previous_public_email")
+  previousPublicPhone String?            @map("previous_public_phone")
+  rejectionReason     String?            @map("rejection_reason")
+  createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt          DateTime?          @map("resolved_at") @db.Timestamptz(3)
+
+  @@index([shelterId])
+  @@index([status, createdAt])
+  @@map("shelter_changes")
 }
 
 // ---------------------------------------------------------------- Shelter member

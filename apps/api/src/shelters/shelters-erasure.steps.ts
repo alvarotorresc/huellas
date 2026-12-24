@@ -39,6 +39,15 @@ export class MembershipsErasureStep implements ErasureStep {
     }
 
     await tx.shelterMember.updateMany({ where: { userId }, data: { userId: null } });
+    // What they asked or answered for a shelter stays, without saying it was them.
+    await tx.shelterChange.updateMany({
+      where: { requestedByUserId: userId },
+      data: { requestedByUserId: null },
+    });
+    await tx.shelterClaim.updateMany({
+      where: { resolvedByUserId: userId },
+      data: { resolvedByUserId: null },
+    });
     // Those of a shelter they had already left.
     await tx.shelterMember.deleteMany({ where: { invitedByUserId: userId, status: 'INVITED' } });
     await tx.shelterMember.updateMany({

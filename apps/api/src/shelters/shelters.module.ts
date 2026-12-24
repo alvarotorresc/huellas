@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { SHELTER_MODERATION } from '../common/ports/shelter-moderation.port.js';
 import { DirectoryController } from './directory.controller.js';
 import { DirectoryService } from './directory.service.js';
+import { IdentityChanges } from './identity-changes.service.js';
 import { MembersService } from './members.service.js';
 import { ProfileService } from './profile.service.js';
 import { ShelterAccess } from './shelter-access.js';
@@ -28,6 +29,7 @@ import { VerificationService } from './verification.service.js';
     DirectoryService,
     MembersService,
     ProfileService,
+    IdentityChanges,
     VerificationService,
     { provide: SHELTER_MODERATION, useExisting: VerificationService },
     MembershipsErasureStep,
