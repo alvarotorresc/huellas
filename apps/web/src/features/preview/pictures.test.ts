@@ -105,6 +105,28 @@ describe('the picture of a link', () => {
     expect(photos).toHaveLength(2);
   });
 
+  it('should be refused, before asking for its photo, while too many are drawn', async () => {
+    let send!: () => void;
+    const sent = new Promise<void>((resolve) => (send = resolve));
+    const bytes = new Uint8Array(await plain(RED, 60, 60));
+    const photos = api({ [REPORT]: { data: openReport } }, async () => {
+      await sent;
+      return new Response(bytes);
+    });
+
+    const asked = Array.from({ length: 30 }, () => reportPicture(CODE));
+    const refused = await Promise.race(asked);
+    expect(refused.status).toBe(503);
+    expect(refused.headers.get('retry-after')).toBe('10');
+    expect(photos.length).toBeLessThanOrEqual(2);
+
+    send();
+    const statuses = (await Promise.all(asked)).map(({ status }) => status);
+    expect(statuses.filter((status) => status === 200)).toHaveLength(12);
+    expect(statuses.filter((status) => status === 503)).toHaveLength(18);
+    expect((await reportPicture(CODE)).status).toBe(200);
+  }, 60_000);
+
   it('should be of a seen or a found animal, and of a shelter', async () => {
     api({
       [SIGHTING]: { data: publicSighting },
