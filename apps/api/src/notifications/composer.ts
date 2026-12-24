@@ -20,6 +20,7 @@ import { composeZoneMessage, isZoneKey } from './zone-messages.js';
 
 export const WEB_URL = Symbol('WebUrl');
 export const API_URL = Symbol('ApiUrl');
+export const REPLY_TO = Symbol('ReplyTo');
 
 export interface Composed {
   /** Texts with `{placeholders}`, and the values that fill them. */
@@ -50,6 +51,7 @@ export class Composer {
     @Inject(WEB_URL) private readonly webUrl: string,
     @Inject(API_URL) private readonly apiUrl: string,
     @Optional() @Inject(CHALLENGE_SECRETS) private readonly challenges?: ChallengeSecrets,
+    @Optional() @Inject(REPLY_TO) private readonly replyTo?: string,
   ) {}
 
   /** `null` when there is nothing left to say. */
@@ -92,7 +94,12 @@ export class Composer {
         values[name] = await this.valueFor(tx, name, row, params);
       }
       const images = await this.imagesFor(tx, row, params);
-      return { title: message.title, body: message.body, values, link, images, replyTo };
+      const composed = { title: message.title, body: message.body, values, link, images, replyTo };
+      // Somebody whose content was taken down is asked to answer, if answers are read.
+      if (row.key !== 'CONTENT_REMOVED' || row.channel !== 'EMAIL' || !this.replyTo) {
+        return composed;
+      }
+      return { ...composed, body: `${message.body} ${EMAIL_TEXTS.appeal}`, replyTo: this.replyTo };
     } catch (error) {
       if (error instanceof Gone) return null;
       throw error;

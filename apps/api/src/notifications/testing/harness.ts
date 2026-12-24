@@ -41,7 +41,10 @@ export class FakePush implements PushSender {
 
 export const crypto = new AesContactCrypto(generateContactKeys());
 
-export function createNotifications(client: PrismaClient, { push }: { push?: FakePush } = {}) {
+export function createNotifications(
+  client: PrismaClient,
+  { push, replyTo }: { push?: FakePush; replyTo?: string } = {},
+) {
   const prisma = client as PrismaService;
   const logs: string[] = [];
   const write = (...entry: unknown[]) => logs.push(JSON.stringify(entry, errorText));
@@ -49,9 +52,10 @@ export function createNotifications(client: PrismaClient, { push }: { push?: Fak
   const mailer = new FakeMailer();
   const recipients = new Recipients(crypto, push);
   const outbox = new NotificationOutbox(recipients, crypto);
-  const composer = new Composer(WEB, 'http://localhost:3101', {
+  const challenges: ConstructorParameters<typeof Composer>[2] = {
     secretFor: ({ id, kind }) => (kind === 'LOGIN_LINK' ? `${id}.signature` : '123456'),
-  });
+  };
+  const composer = new Composer(WEB, 'http://localhost:3101', challenges, replyTo);
   const dispatcherFor = (env: Env['NODE_ENV']) =>
     new NotificationDispatcher(
       prisma,

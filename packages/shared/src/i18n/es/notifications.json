@@ -206,15 +206,15 @@
   "CONTENT_REMOVED": {
     "report": {
       "title": "Hemos retirado tu anuncio",
-      "body": "Lo hemos retirado tras revisar una denuncia. Motivo: {reason}. Si crees que es un error, responde a este mensaje y lo revisamos otra vez."
+      "body": "Lo hemos retirado tras revisar una denuncia. Motivo: {reason}."
     },
     "sighting": {
       "title": "Hemos retirado tu aviso",
-      "body": "Lo hemos retirado tras revisar una denuncia. Motivo: {reason}. Si crees que es un error, responde a este mensaje y lo revisamos otra vez."
+      "body": "Lo hemos retirado tras revisar una denuncia. Motivo: {reason}."
     },
     "listing": {
       "title": "Hemos retirado una ficha de adopción",
-      "body": "La hemos retirado tras revisar una denuncia. Motivo: {reason}. El animal sigue en vuestro panel, sin publicar. Si crees que es un error, responde a este mensaje y lo revisamos otra vez."
+      "body": "La hemos retirado tras revisar una denuncia. Motivo: {reason}. El animal sigue en vuestro panel, sin publicar."
     }
   },
   "CONTACT_PERMISSION_REQUESTED": {

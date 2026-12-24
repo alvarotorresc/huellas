@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { appConfig } from '@huellas/shared';
 import { PinoLogger } from 'nestjs-pino';
 import type { EmailChangeNotice } from '../auth/index.js';
@@ -7,6 +7,7 @@ import type { Tx } from '../common/ports/tx.js';
 import { MAILER } from '../mail/mailer.js';
 import type { Mailer } from '../mail/mailer.js';
 import { renderEmail } from '../mail/template.js';
+import { REPLY_TO } from './composer.js';
 import { EMAIL_CHANGED_TEXTS, EMAIL_TEXTS } from './texts.es.js';
 
 /**
@@ -18,16 +19,19 @@ export class EmailChangeMail implements EmailChangeNotice {
   constructor(
     @Inject(MAILER) private readonly mailer: Mailer,
     private readonly logger: PinoLogger,
+    @Optional() @Inject(REPLY_TO) private readonly replyTo?: string,
   ) {}
 
   notifyPrevious(_tx: Tx, previousEmail: string): Promise<void> {
+    const { title, body, appeal } = EMAIL_CHANGED_TEXTS;
     const content = renderEmail({
-      ...EMAIL_CHANGED_TEXTS,
+      title,
+      body: this.replyTo ? `${body} ${appeal}` : body,
       values: { brand: appConfig.displayName },
       footer: EMAIL_TEXTS.footer,
     });
     void this.mailer
-      .send({ id: randomUUID(), to: [previousEmail], ...content })
+      .send({ id: randomUUID(), to: [previousEmail], replyTo: this.replyTo, ...content })
       .catch((error: unknown) => {
         this.logger.error({ err: error }, 'The previous address was not told of the change');
       });

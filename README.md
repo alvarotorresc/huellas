@@ -93,6 +93,7 @@ The rest have a local default. Production needs the ones marked, or the API does
 | `MAIL_TRANSPORT`             | Required      | `brevo`, or `sink` to write messages to files                |
 | `BREVO_API_KEY`              | With `brevo`  | Sends the email                                              |
 | `MAIL_FROM`                  | With `brevo`  | Address the email comes from                                 |
+| `MAIL_REPLY_TO`              | Optional      | A mailbox somebody reads; without it no email asks for one   |
 | `MAIL_SINK_DIR`              | Optional      | Where `sink` writes; required to use it in production        |
 | `GEOCODING_URL`              | Optional      | Address search service, CartoCiudad by default               |
 | `VAPID_PUBLIC_KEY`           | Optional      | With the next one, push to browsers, see [`push`][push]      |

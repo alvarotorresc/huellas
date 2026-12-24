@@ -559,6 +559,23 @@ describe('messages', () => {
     expect(written).not.toMatch(/\{\w+\}|undefined|null/);
   });
 
+  it.each(['report', 'sighting', 'listing'])(
+    'should ask for an answer about a removed %s only when somebody reads them',
+    async (kind) => {
+      const request = async () => CASES[`CONTENT_REMOVED ${kind}`]!.request(await cast());
+
+      await send(await request());
+      expect(notifications.mailer.sent[0]!.text).not.toMatch(/respond/i);
+      expect(notifications.mailer.sent[0]!.replyTo).toBeUndefined();
+
+      await database.prisma.notification.deleteMany();
+      notifications = createNotifications(database.prisma, { replyTo: 'help@example.test' });
+      await send(await request());
+      expect(notifications.mailer.sent[0]!.text).toContain('responde a este mensaje');
+      expect(notifications.mailer.sent[0]!.replyTo).toBe('help@example.test');
+    },
+  );
+
   it('should answer the interested person, not the service', async () => {
     const people = await cast();
 

@@ -1,6 +1,14 @@
 import { appConfig } from '@huellas/shared';
 import { describe, expect, it } from 'vitest';
-import { parseWebUrl } from './notifications.config.js';
+import { parseWebUrl, parseReplyTo } from './notifications.config.js';
+
+describe('parseReplyTo', () => {
+  it('should take a mailbox somebody reads, and none by default', () => {
+    expect(parseReplyTo({ MAIL_REPLY_TO: 'help@example.test' })).toBe('help@example.test');
+    expect(parseReplyTo({ MAIL_REPLY_TO: '' })).toBeUndefined();
+    expect(() => parseReplyTo({ MAIL_REPLY_TO: 'nobody' })).toThrow('MAIL_REPLY_TO');
+  });
+});
 
 describe('parseWebUrl', () => {
   it('should take the address of the web application without its last slash', () => {
