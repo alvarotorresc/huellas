@@ -36,10 +36,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const TIMEOUT_MS = 15_000;
 
 /**
- * Whoever saw the animal hears once a day that a match took their sighting, and
- * once that it was undone, however often its owner changes their mind.
+ * Each change is a message of its own, so that what was last read is true. How
+ * often an owner can change their mind in a day is what bounds them.
  */
-const oncePerDay = (matchId: string) => `${matchId}:${madridDay(new Date())}`;
+const eachChange = (matchId: string) => `${matchId}:${Date.now()}`;
 
 /** Why a match cannot take that decision now. The database refuses the same. */
 function assertDecidable({ status, lostReport, sighting }: MatchInContext, decision: Decision) {
@@ -94,6 +94,7 @@ export class DecisionsService {
           // whoever could not be told about it can be now.
           if (decision !== match.status || (holds && !match.holdsSighting)) {
             if (decision === 'ACCEPTED') {
+              await this.assertAcceptsToday(tx, userId, match);
               if (holds || claimed) await this.assertRoomToday(tx, userId, matchId);
               if (claimed) await this.claim(tx, userId, match);
               else await this.accept(tx, userId, match, holds);
@@ -153,18 +154,35 @@ export class DecisionsService {
   /** Says it is theirs and takes nothing: the shelter that has the animal answers. */
   private async claim(tx: Tx, userId: string, match: MatchInContext): Promise<void> {
     const { id, sightingId, lostReportId } = match;
-    await this.assertAcceptsToday(tx, id);
     await tx.match.update({ where: { id }, data: { status: 'ACCEPTED', holdsSighting: false } });
     await logDecision(tx, match, 'ACCEPTED', userId);
     await silenceAlert(tx, this.notifications, { ownerUserId: userId, lostReportId, sightingId });
     await this.claims.open(tx, userId, match);
   }
 
-  private async assertAcceptsToday(tx: Tx, matchId: string): Promise<void> {
-    const earlier = await tx.matchDecision.count({
-      where: { matchId, toStatus: 'ACCEPTED', decidedAt: { gt: new Date(Date.now() - DAY_MS) } },
+  /**
+   * «It is mine», taken back and said again fits in an honest mistake. Past that,
+   * the same sighting waits for the next day, whichever report asks.
+   */
+  private async assertAcceptsToday(
+    tx: Tx,
+    userId: string,
+    { sightingId }: MatchInContext,
+  ): Promise<void> {
+    const now = new Date();
+    const recent = await tx.matchDecision.findMany({
+      where: {
+        actorUserId: userId,
+        toStatus: 'ACCEPTED',
+        match: { sightingId },
+        decidedAt: { gt: new Date(now.getTime() - 2 * DAY_MS) },
+      },
+      select: { decidedAt: true },
     });
-    if (earlier >= QUOTAS.acceptsPerMatchPerDay) throw new AppError('TOO_MANY_REQUESTS', 429);
+    const today = recent.filter(({ decidedAt }) => madridDay(decidedAt) === madridDay(now));
+    if (today.length >= QUOTAS.acceptsPerSightingPerDay) {
+      throw new AppError('ACCEPT_AGAIN_TOMORROW', 429);
+    }
   }
 
   /** The match first, then everything else: the order the database expects. */
@@ -175,7 +193,6 @@ export class DecisionsService {
     holds: boolean,
   ): Promise<void> {
     const { id, sightingId, lostReportId, lostReport, sighting } = match;
-    await this.assertAcceptsToday(tx, id);
 
     await tx.match.update({ where: { id }, data: { status: 'ACCEPTED', holdsSighting: holds } });
     // A question still waiting for its answer has been overtaken.
@@ -200,7 +217,7 @@ export class DecisionsService {
       key: 'SIGHTING_CONFIRMED',
       recipient: await this.authorOf(tx, match),
       entity: { type: 'SIGHTING', id: sightingId },
-      occurrence: oncePerDay(id),
+      occurrence: eachChange(id),
       // Whoever saw the animal can take it back from the message.
       params: { lostReportId, token: this.links.token(id) },
     });
@@ -223,7 +240,7 @@ export class DecisionsService {
         key: 'SIGHTING_CONFIRMATION_REVERTED',
         recipient: await this.authorOf(tx, match),
         entity: { type: 'SIGHTING', id: sightingId },
-        occurrence: oncePerDay(id),
+        occurrence: eachChange(id),
         params: { lostReportId },
       });
     }

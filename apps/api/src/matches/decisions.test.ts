@@ -386,13 +386,13 @@ describe('undoing', () => {
 
   it('should bound how often one match can be accepted again', async () => {
     const { mine, myMatch } = await twoOwners();
-    for (let round = 0; round < 3; round += 1) {
+    for (let round = 0; round < 2; round += 1) {
       await accept(mine.ownerUserId, myMatch);
       await decide(mine.ownerUserId, myMatch, 'PENDING').expect(200);
     }
 
     expect(codeOf(await decide(mine.ownerUserId, myMatch, 'ACCEPTED').expect(429))).toBe(
-      'TOO_MANY_REQUESTS',
+      'ACCEPT_AGAIN_TOMORROW',
     );
     expect(await statusOf(myMatch)).toBe('PENDING');
   });

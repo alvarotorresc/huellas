@@ -25,6 +25,12 @@ const PAIR_STATES: Record<MatchStatus, NotificationState> = {
   CLOSED: 'CLOSED',
 };
 
+/** What can only be answered or taken back with the token of the pair. */
+const TAKES_A_TOKEN: readonly Notification['key'][] = [
+  'CONTACT_PERMISSION_REQUESTED',
+  'SIGHTING_CONFIRMED',
+];
+
 type Found = Omit<NotificationDestination, 'key' | 'destination'> & {
   destination?: NotificationDestination['destination'];
 };
@@ -41,8 +47,8 @@ export class Destinations {
     const { message, signedIn } = await this.read(id, user);
     const { destination } = NOTIFICATIONS[message.key];
     const found = { key: message.key, destination, ...(await this.find(message)) };
-    const asks = signedIn && message.key === 'CONTACT_PERMISSION_REQUESTED';
-    const contactToken = asks ? await this.contactTokenOf(message) : undefined;
+    const answers = signedIn && TAKES_A_TOKEN.includes(message.key);
+    const contactToken = answers ? await this.contactTokenOf(message) : undefined;
     return { ...found, ...(contactToken && { contactToken }) };
   }
 
@@ -95,7 +101,7 @@ export class Destinations {
     return { message, reader, signedIn: true };
   }
 
-  /** What the email about the same question carries in its link. */
+  /** What the email about the same thing carries in its link. */
   private async contactTokenOf({ entityId, params }: Notification): Promise<string | undefined> {
     const { lostReportId } = params as { lostReportId: string };
     const match = await this.prisma.match.findUnique({
@@ -118,9 +124,9 @@ export class Destinations {
       case 'PUBLIC_REPORT':
         return this.report(id);
       case 'OWN_SIGHTING':
-        return message.entityType === 'SIGHTING'
-          ? this.ownSighting(message, id)
-          : { state: 'CURRENT', entity };
+        return message.entityType === 'TRANSFER'
+          ? this.handedOver(message, id)
+          : this.ownSighting(message, id);
       default:
         return { state: 'CURRENT', entity };
     }
@@ -148,6 +154,18 @@ export class Destinations {
     });
     const state = sighting ? sightingState(sighting) : 'UNAVAILABLE';
     return state === 'UNAVAILABLE' ? { state } : { state, sightingId: id };
+  }
+
+  /** The sighting of a handover, which its author can act on while no shelter has it. */
+  private async handedOver(message: Notification, transferId: string): Promise<Found> {
+    const transfer = await this.prisma.transfer.findUnique({
+      where: { id: transferId },
+      select: { sighting: { select: { id: true, shelterId: true } } },
+    });
+    const sighting = transfer?.sighting;
+    if (!sighting) return { state: 'UNAVAILABLE' };
+    if (!sighting.shelterId) return this.ownSighting(message, sighting.id);
+    return { destination: 'PUBLIC_SIGHTING', ...(await this.publicSighting(sighting.id)) };
   }
 
   private async ownSighting({ key }: Notification, id: string): Promise<Found> {

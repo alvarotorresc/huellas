@@ -156,8 +156,11 @@ export const lockRule = (of: Rule): Rule => ({ ...of, bucket: `${of.bucket}-lock
 
 /** Quotas counted from the records themselves rather than from a window of hits. */
 export const QUOTAS = {
-  /** Going back and forth writes to whoever reported each time, so it has a bound. */
-  acceptsPerMatchPerDay: 3,
+  /**
+   * Going back and forth writes to whoever reported each time: it can be said,
+   * taken back and said again, and then waits for the next day.
+   */
+  acceptsPerSightingPerDay: 2,
   /**
    * Urgent messages about one report that leave at once in a day. Anybody can report
    * a sighting from the page of a report, so past these they are grouped by the hour.
@@ -191,6 +194,11 @@ export const QUOTAS = {
    * their own.
    */
   mailsPerAddressPerDay: 8,
+  /**
+   * Sightings one account confirms to one address in a day whose email leaves at
+   * once. Each may be followed by up to three corrections, which never wait.
+   */
+  confirmedSightingsPerAccountAndAddress: 2,
   /**
    * How full the disk of the photos gets before new accounts stop, the last step of
    * the ladder. Configurable, and off while developing.

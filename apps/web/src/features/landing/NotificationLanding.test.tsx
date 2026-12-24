@@ -4,7 +4,7 @@ import { fakeApi } from '../../testing/fake-api';
 import { matchId, reportId } from '../../testing/fixtures';
 import { router } from '../../testing/navigation';
 import { renderWithTexts } from '../../testing/render';
-import { readFragment } from '../manage/held-link';
+import { holdFragment, readFragment } from '../manage/held-link';
 import { NotificationLanding } from './NotificationLanding';
 
 vi.mock('next/navigation', async () => ({
@@ -91,6 +91,25 @@ describe('the link of an email', () => {
 
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/e'));
     expect(readFragment()).toBe('c.match.mac');
+  });
+
+  it('should not let an earlier link take the place of the screen it opens', async () => {
+    holdFragment('c.earlier.mac');
+    fakeApi({
+      [GET]: {
+        data: {
+          key: 'CUSTODY_CHECK',
+          destination: 'OWN_SIGHTING',
+          state: 'CURRENT',
+          sightingId: reportId,
+        },
+      },
+      [OPENED]: { status: 204 },
+    });
+    renderWithTexts(<NotificationLanding />);
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(`/e?sighting=${reportId}`));
+    expect(readFragment()).toBe('');
   });
 
   it.each(['LOST_REPORT', 'SIGHTING'])('should explain a removed %s right here', async (type) => {

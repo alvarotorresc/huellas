@@ -137,6 +137,17 @@ describe('the figures of the service', () => {
     expect([after.count, after.total]).toEqual([before.count + 1, before.total + 1]);
   });
 
+  it('should still answer over figures where more sign-ups ended than began', async () => {
+    // What was counted before started and finished were written at the same time.
+    const ended = Array.from({ length: 3 }, () => ({ name: 'signup_completed' as const }));
+    await world.prisma.productEvent.createMany({ data: ended });
+
+    const { signups } = await read();
+
+    expect(signups.count).toBeGreaterThan(signups.total);
+    expect(signups.ratio).toBe(1);
+  });
+
   it('should count only what happened between the two dates', async () => {
     const before = await read('?from=2000-01-01T00:00:00Z&to=2000-02-01T00:00:00Z');
 

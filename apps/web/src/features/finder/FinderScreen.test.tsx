@@ -19,6 +19,7 @@ const asked: FinderContact = {
   canAnswer: true,
   answer: null,
   expiresAt: '2026-12-30T10:00:00.000Z',
+  confirmed: false,
   canUndo: false,
 };
 const given: FinderContact = {
@@ -30,7 +31,9 @@ const given: FinderContact = {
 };
 const refused: FinderContact = { ...given, answer: false, canUndo: false };
 /** Shown to the family at once: nobody was asked. */
-const confirmed: FinderContact = { ...given, answer: null };
+const confirmed: FinderContact = { ...given, answer: null, confirmed: true };
+/** The family no longer says it is their animal. */
+const withdrawn: FinderContact = { ...confirmed, confirmed: false };
 
 const press = (name: RegExp | string) => userEvent.click(screen.getByRole('button', { name }));
 const heading = (name: RegExp | string) => screen.findByRole('heading', { level: 1, name });
@@ -100,6 +103,14 @@ describe('the question of a family', () => {
 
     await heading('Deshecho');
     expect(api.of(UNDO)[0]!.body).toEqual({ token: 'c.match.signature' });
+  });
+
+  it('should not say a confirmation stands once the family has taken it back', async () => {
+    fakeApi({ [VIEW]: { data: withdrawn } });
+    open();
+
+    await heading('La confirmación ya no vale');
+    expect(screen.getByRole('button', { name: /no es su animal/ })).toBeTruthy();
   });
 
   it('should read the link again when the question is over meanwhile', async () => {

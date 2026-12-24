@@ -13,7 +13,7 @@ import { ApiError, request } from '../../api/client';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { SignIn } from '../account/SignIn';
 import { useSession } from '../account/useSession';
-import { holdFragment } from '../manage/held-link';
+import { holdFragment, releaseFragment } from '../manage/held-link';
 import { FlowFrame } from '../shell/FlowFrame';
 import { LinkScreen } from '../shell/LinkScreen';
 import type { CastMember } from '../shell/LinkScreen';
@@ -114,6 +114,8 @@ export function NotificationLanding({ id: given }: { id?: string }) {
     // The router changes the address after the screen is drawn: the token goes by
     // the place where the screen of the links keeps it.
     const [address, token] = screen.split('#');
+    // One held from an earlier link would take the place of this screen.
+    releaseFragment();
     router.replace(token && holdFragment(token) ? address! : screen);
   }, [screen, id, router]);
 

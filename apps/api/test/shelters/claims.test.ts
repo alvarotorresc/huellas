@@ -445,6 +445,28 @@ describe('the administration', () => {
     expect((await page(shelter)).animals.map(({ code }) => code)).toContain(animal.code);
   });
 
+  it('asks the shelter again when the family it reopened after reports it once more', async () => {
+    const shelter = await held();
+    const family = await claimant(shelter);
+    await decide(family, 'ACCEPTED').expect(200);
+    await answer(shelter, family, 'accept').expect(200);
+    await close(family, { reason: 'FOUND', resolvingMatchId: family.matchId }).expect(200);
+    await answer(shelter, family, 'reject').expect(200);
+    await world.deliver();
+
+    // The same dog is lost again, or the shelter reopened it by mistake.
+    const report = await lose(family.owner, { ...ALL_DOG, name: 'Toby' });
+    const proposed = await family.owner
+      .post(`/lost-reports/${report.id}/matches`)
+      .send({ sightingId: shelter.sighting, acknowledgeMismatch: true });
+    const again = { ...family, report, matchId: dataOf<{ id: string }>(proposed).id };
+    await decide(again, 'ACCEPTED').expect(200);
+
+    expect((await seenBy(again)).shelterClaim).toEqual({ state: 'REQUESTED' });
+    const mails = await world.deliver();
+    expect(mails.map((mail) => mail.key)).toContain('SHELTER_CLAIM_REQUESTED');
+  });
+
   it('reopens one that had no profile of the shelter', async () => {
     const shelter = await held();
     const family = await claimant(shelter);

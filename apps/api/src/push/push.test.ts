@@ -313,6 +313,19 @@ describe('pushing to the Android app', () => {
     expect(sent('updates').android.collapse_key).toMatch(/^[\w-]{32}$/);
   });
 
+  it('should keep for a device that is off only the last word on a sighting', async () => {
+    const owner = await registered('s'.repeat(40));
+    const { confirmed } = await lossOf(owner);
+    await queue(confirmed);
+    await world.dispatch();
+    await queue({ ...confirmed, key: 'SIGHTING_CONFIRMATION_REVERTED', params: {} });
+    await world.dispatch(new Date(Date.now() + 60_000));
+
+    const [first, second] = world.push.fcm;
+    expect(second!.android.collapse_key).toBe(first!.android.collapse_key);
+    expect(second!.data.tag).not.toBe(first!.data.tag);
+  });
+
   it('should forget a registration that Firebase no longer knows', async () => {
     const owner = await registered('h'.repeat(40));
     const { linked } = await lossOf(owner);

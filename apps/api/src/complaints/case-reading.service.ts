@@ -325,7 +325,9 @@ export class CaseReading {
       shelterId: sighting.shelterId,
       sightingId: sighting.id,
       createdAt: sighting.publishedAt.toISOString(),
-      reopenable: Boolean(await this.custody.claimToTakeBack(tx, id)),
+      reopenable:
+        Boolean(await this.custody.claimToTakeBack(tx, id)) &&
+        (await this.custody.canTakeBack(tx, id)),
       photos: sighting.photos.map((photo) => adminPhotoUrl(photo.id)),
       hasPhone: Boolean(sighting.contact?.phoneCiphertext),
       hasEmail: Boolean(sighting.contact?.emailDigest),

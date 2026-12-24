@@ -7,6 +7,7 @@ import { PinoLogger } from 'nestjs-pino';
 import type { PushMessage, PushSender } from '../common/ports/push-sender.port.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { isSightingState } from '../notifications/current-state.js';
 import type { DeviceSession, NotificationKey } from '../generated/prisma/client.js';
 import { ackToken } from './ack-token.js';
 import { FcmClient } from './fcm.js';
@@ -64,13 +65,16 @@ export class DevicePushSender implements PushSender {
 
     // Critical messages are never folded into one another.
     const tag = row.critical ? message.notificationId : `${row.key}:${row.entityId}`;
+    // A device that was off gets only the newest word on how a sighting stands:
+    // two that replace each other may not arrive in order.
+    const replaces = isSightingState(row.key) ? `sighting:${row.entityId}` : tag;
     const outgoing = {
       ttlSeconds: ttlOf(row.key, row.critical),
       urgent: row.critical,
       // Firebase keeps only four keys for a device that is off, and every critical
       // message has a tag of its own: with a key, a fifth one could be lost.
       ...(!row.critical && {
-        collapseKey: createHash('sha256').update(tag).digest('base64url').slice(0, 32),
+        collapseKey: createHash('sha256').update(replaces).digest('base64url').slice(0, 32),
       }),
     };
     const labels = { tag, kind: kindOf(row.key, row.critical) };

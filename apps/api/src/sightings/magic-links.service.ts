@@ -10,6 +10,7 @@ import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { linkWouldWait } from '../notifications/address-ration.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { LIVE_STATUSES } from './sighting-rules.js';
 import { SightingTokens } from './sighting-tokens.js';
@@ -98,7 +99,11 @@ export class MagicLinksService {
       select: { id: true },
       orderBy: { publishedAt: 'desc' },
     });
+    const to = this.crypto.digest(email);
     for (const { id } of sightings) {
+      // A new link revokes the one they have, which must not happen while its
+      // email would wait: anybody who knows the address can fill it and ask.
+      if (await linkWouldWait(this.prisma, to, id)) continue;
       const allowed = await this.limits.consume([
         { rule: LIMITS.magicLinkPerSighting, subject: id },
       ]);

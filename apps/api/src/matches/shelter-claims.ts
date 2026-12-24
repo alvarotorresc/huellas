@@ -58,9 +58,7 @@ export class ShelterClaims {
    */
   async open(tx: Tx, userId: string, match: MatchInContext): Promise<void> {
     const { id: matchId, sightingId, sighting } = match;
-    const refused = await tx.shelterClaim.findFirst({
-      where: { status: 'REJECTED', match: { sightingId, lostReport: { ownerUserId: userId } } },
-    });
+    const refused = await this.standingNo(tx, userId, sightingId);
     const claim = await tx.shelterClaim.upsert({
       where: { matchId },
       update: {},
@@ -76,6 +74,26 @@ export class ShelterClaims {
     if (claim.status !== 'REQUESTED') return;
     const variant = sameChip(match.lostReport, sighting) ? 'chip' : 'plain';
     await tellShelter(tx, this.notifications, subjectOf(match), variant);
+  }
+
+  /**
+   * The no this account already got about this animal. Taking a yes back from a
+   * report that was closed as found through it is not one: it says the animal is
+   * still with the shelter, which has to hear if that family loses it again.
+   */
+  private async standingNo(tx: Tx, userId: string, sightingId: string) {
+    const refusals = await tx.shelterClaim.findMany({
+      where: { status: 'REJECTED', match: { sightingId, lostReport: { ownerUserId: userId } } },
+      include: {
+        resolvedBy: { select: { isAdmin: true } },
+        match: { select: { lostReport: { select: { resolvingMatchId: true } } } },
+      },
+    });
+    return refusals.find(
+      // What the administration refused stands whatever was done with the report.
+      ({ matchId, resolvedBy, match }) =>
+        resolvedBy?.isAdmin || match.lostReport.resolvingMatchId !== matchId,
+    );
   }
 
   /**

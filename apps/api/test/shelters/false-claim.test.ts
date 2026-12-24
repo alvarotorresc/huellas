@@ -120,6 +120,24 @@ describe('a sighting closed after a false claim', () => {
     expect((await row(shelter)).status).toBe('CONFIRMED');
   });
 
+  it('never hears the liar from a new report either, after closing as found', async () => {
+    const { shelter, liar } = await fooled();
+    await liar.owner
+      .post(`/lost-reports/${liar.report.id}/close`)
+      .send({ reason: 'FOUND', resolvingMatchId: liar.matchId })
+      .expect(200);
+    await reopen(shelter.sighting).expect(204);
+
+    const report = await lose(liar.owner, { ...ALL_DOG, name: 'Toby' });
+    const proposed = await liar.owner
+      .post(`/lost-reports/${report.id}/matches`)
+      .send({ sightingId: shelter.sighting, acknowledgeMismatch: true });
+    const again = { ...liar, report, matchId: dataOf<{ id: string }>(proposed).id };
+    await decide(again, 'ACCEPTED').expect(200);
+
+    expect((await seenBy(again)).shelterClaim).toEqual({ state: 'REJECTED' });
+  });
+
   it('writes down who did it and why', async () => {
     const { shelter } = await fooled();
 
@@ -171,6 +189,33 @@ describe('a sighting closed after a false claim', () => {
     await reopen(shelter.sighting).expect(204);
     expect(await offered(shelter.sighting)).toBe(false);
   });
+
+  it.each(['revoked', 'frozen'])(
+    'is not put back in the name of a shelter that has been %s',
+    async (state) => {
+      const { shelter } = await fooled();
+      if (state === 'frozen') {
+        await world.prisma.shelter.update({
+          where: { id: shelter.shelterId },
+          data: { status: 'FROZEN' },
+        });
+      } else {
+        await world.prisma.verificationRequest.updateMany({
+          where: { shelterId: shelter.shelterId },
+          data: { status: 'REVOKED', revocationReason: 'Not a shelter' },
+        });
+      }
+
+      const offered = dataOf<CaseDetail>(
+        await admin.get(`/admin/cases/SIGHTING/${shelter.sighting}`).expect(200),
+      );
+      const refused = await reopen(shelter.sighting);
+
+      expect(offered.content.reopenable).toBe(false);
+      expect([refused.status, errorOf(refused).code]).toEqual([409, 'SHELTER_NOT_AVAILABLE']);
+      expect((await row(shelter)).status).toBe('CLOSED');
+    },
+  );
 
   it('is recovered once, however many ask at the same time', async () => {
     const { shelter } = await fooled();
