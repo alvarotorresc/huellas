@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { screen } from '@testing-library/react';
 import {
+  appConfig,
   NOTIFICATION_KEYS,
   NOTIFICATION_TEXTS,
   NOTIFICATIONS,
@@ -33,6 +34,8 @@ function pages(folder = APP): RegExp[] {
     const route = relative(APP, folder)
       .split('/')
       .filter((part) => !part.startsWith('('))
+      // The short address of a report only takes codes, not any word.
+      .map((part) => (part === '[code]' ? `${appConfig.codePrefix}-\\w+` : part))
       .map((part) => (part.startsWith('[') ? '[^/]+' : part))
       .join('/');
     return [new RegExp(`^/${route}$`)];

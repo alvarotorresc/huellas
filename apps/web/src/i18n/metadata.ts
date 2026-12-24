@@ -28,7 +28,8 @@ type Screen =
   | 'zones'
   | 'saved'
   | 'shelters'
-  | 'panel';
+  | 'panel'
+  | 'admin';
 
 /** Screens that people use, and that search engines need not list. */
 export async function screenMetadata(locale: Locale, screen: Screen): Promise<Metadata> {

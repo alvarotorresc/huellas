@@ -5,6 +5,8 @@ import { request } from './client';
 const meSchema = z.object({
   id: z.string(),
   email: z.string().nullable(),
+  /** Only to offer the way to the administration, which the API guards itself. */
+  isAdmin: z.boolean().optional(),
 });
 export type Me = z.infer<typeof meSchema>;
 

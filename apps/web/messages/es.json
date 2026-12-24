@@ -12,7 +12,8 @@
     "zonesTitle": "Mis zonas · {brand}",
     "savedTitle": "Guardados · {brand}",
     "panelTitle": "Panel de protectora · {brand}",
-    "sheltersTitle": "Protectoras cerca de ti · {brand}"
+    "sheltersTitle": "Protectoras cerca de ti · {brand}",
+    "adminTitle": "Administración · {brand}"
   },
   "notFound": {
     "title": "No hemos encontrado esta página.",
@@ -566,7 +567,8 @@
       "zones": "Mis zonas",
       "saved": "Guardados",
       "shelters": "Protectoras",
-      "panel": "Panel de protectora"
+      "panel": "Panel de protectora",
+      "admin": "Administración"
     }
   },
   "animals": {
@@ -1322,5 +1324,445 @@
     "spentTitle": "Este enlace ya no sirve",
     "spentBody": "Pide a la protectora uno nuevo. Si ya usaste este, la ficha está en Mis animales.",
     "myAnimals": "Ir a mis animales"
+  },
+  "admin": {
+    "title": "Administración",
+    "noneTitle": "Esto no está disponible",
+    "none": "Esta página no está disponible para tu cuenta.",
+    "home": "Ir al inicio",
+    "failed": "No ha podido ser",
+    "retry": "Volver a intentarlo",
+    "loading": "Un momento…",
+    "toContent": "Saltar al contenido",
+    "homeLink": "{brand}, ir al inicio",
+    "menu": "Administración",
+    "more": "Ver más",
+    "cancel": "Cancelar",
+    "noteMissing": "Escribe el motivo.",
+    "views": {
+      "queue": "Cola",
+      "verifications": "Verificaciones",
+      "switches": "Interruptores",
+      "metrics": "Métricas",
+      "log": "Registro"
+    },
+    "factor": {
+      "title": "Segundo factor",
+      "lead": "Escribe el código de tu aplicación de autenticación o uno de recuperación.",
+      "code": "Código",
+      "missing": "Escribe el código.",
+      "enter": "Entrar",
+      "first": "Todavía no lo he configurado",
+      "setupTitle": "Configurar el segundo factor",
+      "scan": "Escanea este código con tu aplicación de autenticación. Aparecerá como {brand}.",
+      "qr": "Código QR con la clave del segundo factor",
+      "byHand": "Si estás en el mismo móvil, copia la clave o ábrela en la aplicación.",
+      "openApp": "Abrir en la aplicación",
+      "recoveryTitle": "Códigos de recuperación",
+      "recovery": "Guárdalos fuera de este móvil. Cada uno vale una vez y no se vuelven a enseñar.",
+      "copy": "Copiar los códigos",
+      "copied": "Códigos copiados",
+      "firstCode": "Código de 6 cifras que sale en la aplicación",
+      "confirm": "Activar"
+    },
+    "urgency": {
+      "CONTACT": "Hay un contacto en juego",
+      "LIVE": "Está a la vista ahora",
+      "OTHER": "Puede esperar"
+    },
+    "kind": {
+      "REPORT": "Anuncio",
+      "SIGHTING": "Aviso",
+      "SHELTER": "Protectora",
+      "LISTING": "Ficha de adopción",
+      "ACCOUNT": "Cuenta que ha llegado a un límite",
+      "CONTACT_REQUEST": "Contacto pendiente de permiso",
+      "HELD_SIGHTING": "Animal de una protectora revocada",
+      "HANDOVER": "Animal que una protectora se apuntó",
+      "FROZEN_SHELTER": "Protectora sin nadie al frente",
+      "VERIFICATION": "Verificación de una protectora"
+    },
+    "queue": {
+      "title": "Por decidir",
+      "empty": "No hay nada esperando.",
+      "complaints": "{count, plural, one {# denuncia} other {# denuncias}}",
+      "since": "Desde el {date}",
+      "claimed": "En revisión",
+      "before": "{count, plural, one {Ya se desestimó # denuncia} other {Ya se desestimaron # denuncias}}"
+    },
+    "status": {
+      "DRAFT": "Borrador",
+      "OPEN": "Abierto",
+      "CLOSED": "Cerrado",
+      "ARCHIVED": "Archivado",
+      "WITHDRAWN": "Retirado",
+      "ACTIVE": "Activo",
+      "CONFIRMED": "Confirmado",
+      "ADOPTION_AVAILABLE": "En adopción",
+      "ADOPTION_RESERVED": "Reservado",
+      "ADOPTED": "Adoptado",
+      "AT_SHELTER": "En la protectora",
+      "RECLAIMED": "Reclamado",
+      "FROZEN": "Congelada",
+      "REQUESTED": "Pendiente",
+      "APPROVED": "Aprobada",
+      "REJECTED": "Rechazada",
+      "REVOKED": "Revocada",
+      "REVIEW": "Por revisar",
+      "GRANTED": "Permitido",
+      "DECLINED": "Denegado",
+      "DELETED": "Borrada",
+      "PENDING": "Sin mirar",
+      "IN_REVIEW": "En revisión",
+      "RESOLVED_REMOVED": "Se retiró",
+      "RESOLVED_DISMISSED": "Se desestimó"
+    },
+    "species": {
+      "DOG": "Perro",
+      "CAT": "Gato"
+    },
+    "field": {
+      "name": "Nombre",
+      "species": "Animal",
+      "status": "Estado",
+      "withheld": "Retirada",
+      "area": "Zona",
+      "created": "Creado",
+      "account": "Cuenta",
+      "comment": "Comentario",
+      "marksNote": "Señas",
+      "handedOverByNote": "Quién lo trajo, según la protectora",
+      "description": "Descripción",
+      "temperament": "Carácter",
+      "adoptionRequirements": "Requisitos de adopción",
+      "address": "Dirección",
+      "openingHours": "Horario",
+      "taxId": "CIF",
+      "website": "Web",
+      "publicEmail": "Correo público",
+      "publicPhone": "Teléfono público",
+      "contactEmail": "Correo de contacto",
+      "contactPhone": "Teléfono de contacto"
+    },
+    "case": {
+      "back": "Volver a la cola",
+      "what": "Qué es",
+      "photo": "Foto {index}",
+      "photoFailed": "No se ha podido cargar la {label}.",
+      "withheld": "Retirado de la vista",
+      "seePublic": "Ver cómo se ve",
+      "complaints": "{count, plural, one {Una denuncia} other {# denuncias}}",
+      "withAccount": "Con cuenta",
+      "withoutAccount": "Sin cuenta",
+      "reveals": "Quién ha visto contactos",
+      "noReveals": "Nadie ha visto ningún contacto.",
+      "undone": "{count, plural, one {Una vez alguien dijo que no era el animal de ese anuncio.} other {# veces alguien dijo que no era el animal de ese anuncio.}}",
+      "viewer": {
+        "OWNER": "La familia",
+        "ADMIN": "La administración"
+      },
+      "deletedAccount": "cuenta borrada",
+      "phoneOnly": "Solo había teléfono",
+      "readContact": "Leer el contacto de quien avisó",
+      "contactEffects": "Verás {left, select, both {su teléfono y su correo} phone {su teléfono} other {su correo}}. Queda apuntado que lo has leído, cuándo y por qué.",
+      "contactReason": "Para qué lo necesitas",
+      "contactConfirm": "Leer y apuntarlo",
+      "decide": "Decidir",
+      "nothing": "No hay nada que decidir aquí.",
+      "claim": "Marcar como en revisión",
+      "toVerifications": "Ir a las verificaciones",
+      "note": "Motivo",
+      "noteKept": "Queda en el registro. No se envía a nadie.",
+      "noteSent": "La protectora lee este texto como motivo.",
+      "told": "Motivo que se le dice a quien lo publicó"
+    },
+    "decision": {
+      "REPORT_DISMISS": {
+        "label": "Desestimar la denuncia",
+        "title": "Desestimar",
+        "effects": "El anuncio sigue como está. No se avisa a nadie.",
+        "confirm": "Sí, desestimar",
+        "done": "Denuncia desestimada."
+      },
+      "REPORT_REMOVE": {
+        "label": "Retirar el anuncio",
+        "title": "Retirar el anuncio",
+        "effects": "El anuncio sale de la web y del mapa, y lo que había confirmado vuelve a buscarse. A quien lo publicó se le dice que se ha retirado y por qué. A quien denunció, nada. Se puede reponer.",
+        "confirm": "Sí, retirar el anuncio",
+        "done": "Anuncio retirado."
+      },
+      "REPORT_RESTORE": {
+        "label": "Reponer el anuncio",
+        "title": "Reponer",
+        "effects": "El anuncio vuelve a estar como antes de retirarlo.",
+        "confirm": "Sí, reponerlo",
+        "done": "Anuncio repuesto."
+      },
+      "SIGHTING_DISMISS": {
+        "label": "Desestimar la denuncia",
+        "title": "Desestimar",
+        "effects": "El aviso sigue como está. No se avisa a nadie.",
+        "confirm": "Sí, desestimar",
+        "done": "Denuncia desestimada."
+      },
+      "SIGHTING_REMOVE": {
+        "label": "Retirar el aviso",
+        "title": "Retirar el aviso",
+        "effects": "El aviso deja de verse y nadie puede pedir su contacto. A quien lo publicó se le dice por qué, si dejó cómo. A quien denunció, nada. Se puede reponer.",
+        "confirm": "Sí, retirar el aviso",
+        "done": "Aviso retirado."
+      },
+      "SIGHTING_RESTORE": {
+        "label": "Reponer el aviso",
+        "title": "Reponer",
+        "effects": "El aviso vuelve a estar como antes de retirarlo.",
+        "confirm": "Sí, reponerlo",
+        "done": "Aviso repuesto."
+      },
+      "SHELTER_DISMISS": {
+        "label": "Desestimar la denuncia",
+        "title": "Desestimar",
+        "effects": "La protectora sigue como está. No se avisa a nadie.",
+        "confirm": "Sí, desestimar",
+        "done": "Denuncia desestimada."
+      },
+      "SHELTER_REMOVE": {
+        "label": "Revocar la verificación",
+        "title": "Revocar la verificación",
+        "effects": "Su página, sus adopciones y sus recogidos dejan de ser públicos y nadie de la protectora puede publicar. Se avisa a la protectora y a cada miembro con tu motivo. Desde aquí no se deshace.",
+        "confirm": "Sí, revocarla",
+        "done": "Verificación revocada."
+      },
+      "LISTING_DISMISS": {
+        "label": "Desestimar la denuncia",
+        "title": "Desestimar",
+        "effects": "La ficha sigue en adopción. No se avisa a nadie.",
+        "confirm": "Sí, desestimar",
+        "done": "Denuncia desestimada."
+      },
+      "LISTING_REMOVE": {
+        "label": "Sacar de adopción",
+        "title": "Sacar de adopción",
+        "effects": "La ficha deja de verse y se queda en su panel, sin publicar. Se avisa a la protectora con el motivo. Se puede reponer.",
+        "confirm": "Sí, sacarla",
+        "done": "Ficha retirada."
+      },
+      "LISTING_RESTORE": {
+        "label": "Reponer la ficha",
+        "title": "Reponer",
+        "effects": "La ficha vuelve a adopción.",
+        "confirm": "Sí, reponerla",
+        "done": "Ficha repuesta."
+      },
+      "ACCOUNT_DISMISS": {
+        "label": "Cerrar el caso",
+        "title": "Cerrar el caso",
+        "effects": "La cuenta no cambia: el límite del día se levanta solo. No se avisa a nadie.",
+        "confirm": "Sí, cerrarlo",
+        "done": "Caso cerrado."
+      },
+      "CONTACT_REQUEST_APPROVE": {
+        "label": "Permitir el contacto",
+        "title": "Permitir el contacto",
+        "effects": "Quien busca podrá leer el teléfono al aceptar el aviso, y le avisamos ahora.",
+        "confirm": "Sí, permitirlo",
+        "done": "Contacto permitido."
+      },
+      "CONTACT_REQUEST_REJECT": {
+        "label": "No permitirlo",
+        "title": "No permitir el contacto",
+        "effects": "No podrá leer ese contacto. Es la última palabra para este aviso y este anuncio. No se avisa a nadie.",
+        "confirm": "Sí, no permitirlo",
+        "done": "Contacto denegado."
+      },
+      "HELD_SIGHTING_CLOSE": {
+        "label": "Cerrar el aviso",
+        "title": "Cerrar el aviso",
+        "effects": "El animal sale del mapa. Úsalo si ya no está o no hay nada que buscar. No se avisa a nadie.",
+        "confirm": "Sí, cerrarlo",
+        "done": "Aviso cerrado."
+      },
+      "HELD_SIGHTING_RETURN": {
+        "label": "Devolverlo a quien lo entregó",
+        "title": "Devolverlo",
+        "effects": "El aviso vuelve a ser de quien llevó el animal a la protectora, y se le avisa. Solo vale si lo entregó él mismo y dejó contacto.",
+        "confirm": "Sí, devolverlo",
+        "done": "Devuelto a quien lo entregó."
+      },
+      "HELD_SIGHTING_REACTIVATE": {
+        "label": "Volver a buscar a su familia",
+        "title": "Volver a buscarla",
+        "effects": "Sale de la protectora y queda como un aviso visto en la calle. La ficha que hizo la protectora se queda con ella.",
+        "confirm": "Sí, reactivarlo",
+        "done": "Vuelve a buscarse."
+      },
+      "HANDOVER_DISMISS": {
+        "label": "Está bien apuntado",
+        "title": "Darlo por bueno",
+        "effects": "El animal sigue en la protectora. No se avisa a nadie.",
+        "confirm": "Sí, está bien",
+        "done": "Revisado."
+      },
+      "HANDOVER_REACTIVATE": {
+        "label": "Quitárselo a la protectora",
+        "title": "Quitárselo",
+        "effects": "Deja de estar a nombre de la protectora y queda como un aviso visto. La ficha que hizo se queda con ella.",
+        "confirm": "Sí, quitárselo",
+        "done": "Ya no está a su nombre."
+      }
+    },
+    "reactivate": {
+      "email": "Correo de quien se hará cargo",
+      "hint": "Le llega una invitación. La página vuelve a verse.",
+      "invalid": "Revisa el correo.",
+      "label": "Reactivar la protectora",
+      "title": "Reactivar",
+      "effects": "Su página y sus animales vuelven a verse, y se invita a {email}.",
+      "confirm": "Sí, reactivar e invitar",
+      "done": "Protectora reactivada."
+    },
+    "verifications": {
+      "title": "Verificaciones",
+      "empty": "No hay solicitudes esperando.",
+      "none": "No lo ha puesto",
+      "links": "Web y redes",
+      "kind": {
+        "RESCUE": "Protectora",
+        "SANCTUARY": "Refugio",
+        "ASSOCIATION": "Asociación"
+      },
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "approveTitle": "Aprobar {name}",
+      "approveEffects": "Se crea su página pública y quien la pidió podrá publicar recogidos y adopciones. Le avisamos por correo.",
+      "approveConfirm": "Sí, verificarla",
+      "approved": "{name} ya está verificada.",
+      "rejectTitle": "Rechazar {name}",
+      "rejectEffects": "Le avisamos con tu motivo. Puede corregir la solicitud y volver a enviarla.",
+      "reason": "Motivo del rechazo",
+      "reasonHint": "Lo lee quien la pidió.",
+      "rejectConfirm": "Sí, rechazarla",
+      "rejected": "Solicitud de {name} rechazada."
+    },
+    "switches": {
+      "title": "Interruptores",
+      "signups": "Cuentas nuevas",
+      "open": "Las altas están abiertas.",
+      "paused": "Las altas están paradas.",
+      "pausedDisk": "Las altas se han parado solas: el disco de las fotos se está llenando.",
+      "waiting": "{count, plural, one {# correo espera a que vuelvan a abrir.} other {# correos esperan a que vuelvan a abrir.}}",
+      "pause": "Parar las altas",
+      "resume": "Abrir las altas",
+      "pauseTitle": "Parar las altas",
+      "resumeTitle": "Abrir las altas",
+      "pauseEffects": "Nadie podrá crear una cuenta nueva. Quien ya tiene cuenta sigue igual, y sin cuenta se puede seguir avisando. Quien llegue puede dejar su correo.",
+      "resumeEffects": "Se podrán crear cuentas. {count, plural, =0 {No hay nadie esperando.} one {Avisaremos a la persona que dejó su correo.} other {Avisaremos a las # personas que dejaron su correo, unas pocas cada día.}}",
+      "pauseConfirm": "Sí, parar las altas",
+      "resumeConfirm": "Sí, abrirlas",
+      "stopped": "Altas paradas.",
+      "resumed": "Altas abiertas.",
+      "anonymous": "Avisos sin cuenta",
+      "anonymousOpen": "Se puede avisar sin cuenta en toda España.",
+      "anonymousStopped": "Están parados aquí:",
+      "everywhere": "En toda España",
+      "around": "A {radius} de {place}",
+      "unnamed": "un punto",
+      "from": "Desde el {date}",
+      "until": "Hasta el {date}",
+      "untilLifted": "Hasta que lo levantes",
+      "lift": "Levantar",
+      "liftTitle": "Volver a permitirlos",
+      "liftEffects": "{zone} se podrá volver a avisar sin cuenta.",
+      "liftConfirm": "Sí, levantarlo",
+      "lifted": "Levantado.",
+      "suspend": "Parar los avisos sin cuenta",
+      "past": "{count, plural, one {Uno anterior} other {# anteriores}}",
+      "between": "Del {from} al {to}",
+      "where": "Dónde",
+      "inArea": "En una zona",
+      "chosen": "Elegido: {place}",
+      "radius": "Radio",
+      "length": "Cuánto tiempo",
+      "lengths": {
+        "open": "Hasta que lo levante",
+        "day": "24 horas",
+        "week": "7 días"
+      },
+      "why": "Motivo",
+      "whyHint": "Solo queda en el registro.",
+      "suspendTitle": "Parar los avisos sin cuenta",
+      "suspendEffects": "{zone}, quien no tenga cuenta no podrá publicar avisos ({length}). Con cuenta se sigue avisando y lo publicado sigue igual. No se avisa a nadie.",
+      "suspendConfirm": "Sí, pararlos",
+      "suspended": "Avisos sin cuenta parados.",
+      "room": "Capacidad",
+      "mail": "Correos de hoy",
+      "disk": "Disco de las fotos",
+      "used": "{used} de {of}"
+    },
+    "metrics": {
+      "title": "Métricas",
+      "period": "Periodo",
+      "periods": {
+        "month": "30 días",
+        "quarter": "90 días",
+        "all": "Todo"
+      },
+      "noData": "Sin datos",
+      "of": "{count} de {total}",
+      "hours": "{hours} h",
+      "reports": "{count, plural, one {en # anuncio} other {en # anuncios}}",
+      "delivery": "{delivered} entregados, {opened} abiertos",
+      "active": "{count, plural, one {# activa} other {# activas}}",
+      "names": {
+        "reunions": "Animales que han vuelto a casa gracias a un aviso",
+        "matchPrecision": "Avisos que sí eran el animal",
+        "hoursToFirstNotice": "Tiempo hasta el primer aviso (mediana)",
+        "criticalNotifications": "Avisos urgentes enviados a las familias",
+        "anonymousSightings": "Avisos de gente sin cuenta",
+        "signups": "Altas empezadas que terminan",
+        "shelters": "Protectoras verificadas",
+        "adoptions": "Adopciones",
+        "answeredSightings": "Avisos que la familia contesta en 24 horas",
+        "outcomeNotified": "Gente que ayudó y supo cómo acabó"
+      }
+    },
+    "log": {
+      "title": "Registro",
+      "open": "Abrir el caso",
+      "actions": {
+        "CASES_VIEWED": "Miró la cola",
+        "CASE_VIEWED": "Abrió un caso",
+        "CASE_CLAIM": "Lo puso en revisión",
+        "CASE_REMOVE": "Retiró",
+        "CASE_DISMISS": "Desestimó",
+        "CASE_APPROVE": "Permitió un contacto",
+        "CASE_REJECT": "Denegó un contacto",
+        "CASE_CLOSE": "Cerró un aviso",
+        "CASE_RETURN": "Devolvió un animal",
+        "CASE_REACTIVATE": "Volvió a buscar a la familia",
+        "CASE_RESTORE": "Repuso",
+        "CONTACT_READ": "Leyó un contacto",
+        "PHOTO_VIEWED": "Vio una foto",
+        "REVEALS_VIEWED": "Miró quién había visto contactos",
+        "METRICS_VIEWED": "Miró las métricas",
+        "SWITCHES_VIEWED": "Miró los interruptores",
+        "SUSPENSIONS_VIEWED": "Miró las suspensiones",
+        "SUSPENSION_STARTED": "Paró los avisos sin cuenta",
+        "SUSPENSION_LIFTED": "Levantó una suspensión",
+        "SIGNUPS_PAUSED": "Paró las altas",
+        "SIGNUPS_RESUMED": "Abrió las altas",
+        "VERIFICATION_QUEUE_VIEWED": "Miró las verificaciones",
+        "VERIFICATION_APPROVED": "Verificó una protectora",
+        "VERIFICATION_REJECTED": "Rechazó una verificación",
+        "VERIFICATION_REVOKED": "Revocó una verificación",
+        "SHELTER_REACTIVATED": "Reactivó una protectora",
+        "SECOND_FACTOR_ENROLLED": "Configuró el segundo factor",
+        "SECOND_FACTOR_CONFIRMED": "Activó el segundo factor",
+        "SECOND_FACTOR_PASSED": "Pasó el segundo factor",
+        "SECOND_FACTOR_LOCKED": "Se bloqueó el segundo factor",
+        "CONTACT_KEYS_ROTATED": "Cambió las claves de cifrado",
+        "CONTACT_KEY_RETIRED": "Retiró una clave"
+      }
+    }
   }
 }

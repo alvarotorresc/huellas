@@ -7,16 +7,19 @@ import {
   CaretRight,
   HouseLine,
   IdentificationCard,
+  ShieldCheck,
   SignOut,
 } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
+import { fetchMe } from '../../api/account';
 import { Block, Question } from '../../ui/Block';
 import { Button } from '../../ui/Button';
 import { PushPrompt } from '../notifications/PushPrompt';
 import { Shell } from '../shell/Shell';
 import { useRoutes } from '../shell/routes';
+import { useLoad } from '../shell/useLoad';
 import { DeleteAccount } from './DeleteAccount';
 import { ChangeEmail } from './ChangeEmail';
 import { Sessions } from './Sessions';
@@ -77,11 +80,13 @@ export function AccountScreen() {
 function Places() {
   const t = useTranslations('account');
   const routes = useRoutes();
+  const me = useLoad(fetchMe);
   const places = [
     { key: 'zones', href: routes.zones, icon: Bell },
     { key: 'saved', href: routes.saved, icon: BookmarkSimple },
     { key: 'shelters', href: routes.shelters, icon: HouseLine },
     { key: 'panel', href: routes.panel, icon: IdentificationCard },
+    ...(me.data?.isAdmin ? [{ key: 'admin', href: routes.admin, icon: ShieldCheck } as const] : []),
   ] as const;
 
   return (
