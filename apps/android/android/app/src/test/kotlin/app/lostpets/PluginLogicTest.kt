@@ -5,13 +5,16 @@ import app.lostpets.plugins.Capture
 import app.lostpets.plugins.PushState
 import app.lostpets.plugins.Sealer
 import app.lostpets.plugins.Vibration
+import app.lostpets.plugins.insisting
 import app.lostpets.web.PhotoSize
+import java.security.KeyStoreException
 import java.util.Base64
 import javax.crypto.KeyGenerator
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -42,6 +45,39 @@ class PluginLogicTest {
         assertNull(Sealer { key }.open(Base64.getEncoder().encodeToString(changed)))
         assertNull(Sealer { key }.open("not sealed at all"))
         assertNull(Sealer { key }.open(""))
+    }
+
+    @Test
+    fun `does not take a keystore that fails for a value that is gone`() {
+        val key = newKey()
+        val sealed = Sealer { key }.seal("a-session-token")
+
+        assertThrows(KeyStoreException::class.java) {
+            Sealer { throw KeyStoreException("busy") }.open(sealed)
+        }
+    }
+
+    @Test
+    fun `asks the keystore again before giving up on it`() {
+        var asked = 0
+        var pauses = 0
+
+        val answer = insisting(pause = { pauses++ }) {
+            if (++asked < 3) throw KeyStoreException("busy")
+            "a-session-token"
+        }
+
+        assertEquals("a-session-token", answer)
+        assertEquals(2, pauses)
+
+        asked = 0
+        assertThrows(KeyStoreException::class.java) {
+            insisting(pause = {}) {
+                asked++
+                throw KeyStoreException("broken")
+            }
+        }
+        assertEquals(3, asked)
     }
 
     @Test

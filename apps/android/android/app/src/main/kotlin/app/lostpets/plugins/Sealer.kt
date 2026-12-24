@@ -1,7 +1,7 @@
 package app.lostpets.plugins
 
-import java.security.GeneralSecurityException
 import java.util.Base64
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
@@ -13,14 +13,17 @@ class Sealer(private val key: () -> SecretKey) {
         return Base64.getEncoder().encodeToString(cipher.iv + cipher.doFinal(text.toByteArray()))
     }
 
-    /** `null` when it cannot be opened: the key is gone or the value was changed. */
+    /**
+     * `null` when it will never be opened: the key is another one or the value was
+     * changed. A keystore that fails is thrown, to be asked again.
+     */
     fun open(sealed: String): String? = try {
         val bytes = Base64.getDecoder().decode(sealed)
         val cipher = Cipher.getInstance(TRANSFORMATION).apply {
             init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, bytes, 0, IV_BYTES))
         }
         String(cipher.doFinal(bytes, IV_BYTES, bytes.size - IV_BYTES))
-    } catch (_: GeneralSecurityException) {
+    } catch (_: AEADBadTagException) {
         null
     } catch (_: IllegalArgumentException) {
         null

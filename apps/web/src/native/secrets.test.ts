@@ -58,6 +58,18 @@ describe('the secrets of the session', () => {
 
     expect(secrets.read('session-token')).toBe('abc');
   });
+
+  // A session taken for gone is asked to end, which erases it for good.
+  it('should count what could not be read as still kept', async () => {
+    const phone = vault({ 'session-token': 'abc' });
+    phone.get.mockRejectedValue(new Error('KEYSTORE'));
+    const secrets = vaultSecrets(phone);
+
+    await secrets.ready;
+
+    expect(secrets.unread?.('session-token')).toBe(true);
+    expect(phone.kept).toEqual({ 'session-token': 'abc' });
+  });
 });
 
 describe('a phone that does not answer', () => {
