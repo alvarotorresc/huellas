@@ -12,6 +12,7 @@ import { FacePointPicker } from '../../ui/FacePointPicker';
 import { Spinner } from '../../ui/Spinner';
 import { PhotoInput } from '../sighting/PhotoInput';
 import { useErrorText } from '../shell/useErrorText';
+import { FACE_GUESS } from '../../ui/focal';
 import styles from './Animals.module.css';
 
 export const MAX_PHOTOS = 3;
@@ -55,7 +56,7 @@ export function PhotoManager({ photos, actions, onChange, name }: Props) {
     setUploading(true);
     setUnsent(dataUrl);
     await attempt(async () => {
-      const added = await actions.add(fromDataUrl(dataUrl), { x: 0.5, y: 0.5 }, key);
+      const added = await actions.add(fromDataUrl(dataUrl), FACE_GUESS, key);
       setUnsent(undefined);
       onChange([...photos, added]);
     });

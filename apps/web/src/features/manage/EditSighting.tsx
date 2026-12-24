@@ -30,6 +30,7 @@ import { Traits } from '../sighting/Traits';
 import { changesOf, editOf } from './changes';
 import { TakenToShelter } from './TakenToShelter';
 import { Whereabouts } from './Whereabouts';
+import { FACE_GUESS } from '../../ui/focal';
 import styles from './Manage.module.css';
 
 interface Props {
@@ -108,7 +109,7 @@ export function EditSighting({ sighting, token, onChange, onExpired }: Props) {
   const addPhoto = (_dataUrl: string, blob: Blob) =>
     void run(
       'photo',
-      () => setSightingPhoto(sighting.id, blob, { x: 0.5, y: 0.5 }, token),
+      () => setSightingPhoto(sighting.id, blob, FACE_GUESS, token),
       t('photoSaved'),
     );
 

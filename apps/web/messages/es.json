@@ -71,6 +71,8 @@
     "pointKeyboard": "Con teclado, las flechas mueven el círculo.",
     "pointMoved": "Círculo a {x} % de ancho y {y} % de alto.",
     "preview": "Así se verá",
+    "previewGuess": "Aún sin tocar: así se recortaría",
+    "ask": "Toca su cara",
     "compare": "Comparar las fotos",
     "which": "Foto que se ve",
     "sensitiveTitle": "El animal puede estar herido",

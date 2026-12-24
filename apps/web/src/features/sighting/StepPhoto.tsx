@@ -12,6 +12,7 @@ import { StepDachshund } from '../../ui/pack/StepDachshund';
 import { Switch } from '../../ui/Switch';
 import { TextField } from '../../ui/TextField';
 import { PhotoInput } from './PhotoInput';
+import { FACE_GUESS } from '../../ui/focal';
 import styles from './Sighting.module.css';
 import { Traits } from './Traits';
 
@@ -64,7 +65,7 @@ export function StepPhoto({ draft, update, onBack, onNext }: Props) {
           <PhotoInput
             onPreparing={setPreparing}
             onPhoto={(dataUrl) =>
-              update({ photo: { dataUrl, focal: { x: 0.5, y: 0.5 }, sensitive: false } })
+              update({ photo: { dataUrl, focal: FACE_GUESS, sensitive: false } })
             }
           />
         )}

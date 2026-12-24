@@ -6,6 +6,7 @@ import { Button } from '../../ui/Button';
 import { FacePointPicker } from '../../ui/FacePointPicker';
 import { StepDachshund } from '../../ui/pack/StepDachshund';
 import { PhotoInput } from '../sighting/PhotoInput';
+import { FACE_GUESS } from '../../ui/focal';
 import styles from './Lost.module.css';
 import type { StepProps } from './step';
 
@@ -40,7 +41,7 @@ export function StepPhoto({ draft, update, onBack, onNext }: StepProps) {
           <PhotoInput
             title={t('takePhoto')}
             onPhoto={(dataUrl) =>
-              update({ photo: { dataUrl, focal: { x: 0.5, y: 0.5 } }, photoSent: false })
+              update({ photo: { dataUrl, focal: FACE_GUESS }, photoSent: false })
             }
           />
         )}

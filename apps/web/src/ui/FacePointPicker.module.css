@@ -35,6 +35,33 @@
   pointer-events: none;
 }
 
+/* Along the foot of the photo, far from where the face is. */
+.ask {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  left: var(--space-3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 56px;
+  padding: var(--space-3);
+  border: 3px solid #ffffff;
+  border-radius: var(--radius-control);
+  background: #430a1d;
+  color: #ffffff;
+  font: var(--type-body);
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.ask svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
 .previews {
   display: flex;
   align-items: center;
