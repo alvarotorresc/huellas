@@ -42,6 +42,8 @@ reads on it: set `data-tone` and paint with `--tone-soft` and `--tone-ink`.
 - **Something to know:** `Notice` with its tone; `Highlight` for the one that matters
   most. About money there is one sentence, and only `MoneyNotice` or `useMoneyWarning`
   write it.
+- **The start of a page somebody uses:** `PageHead`, on the plain ground of the page.
+- **What to do, in order:** `NumberedSteps`.
 - **An animal:** `ReportCard`, as a `row` in a column or as a `tile` in a grid.
   `CardList` does both.
 - **Several questions:** `Questions`. They open without scripts too.
@@ -60,6 +62,7 @@ reads on it: set `data-tone` and paint with `--tone-soft` and `--tone-ink`.
 - `StepForm`, in `../features/sighting/`, is a step inside it: what is asked, the way back
   beside the way on, and the reader taken to the first thing to put right. `Problem` says
   what that is next to its question, and `Preview` draws the announcement as it is written.
+- `WholeFrame` is a screen on its own, without the bar, that takes the whole page.
 - What reaches the edges of the window lines up with the header by
   `padding-inline: var(--page-inline)`. Words stop at `--reading-width`.
 - What has its own room at the sides sets `--content-inline: 0px`, so that a list or a
