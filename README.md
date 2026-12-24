@@ -110,6 +110,9 @@ The rest have a local default. Production needs the ones marked, or the API does
 | `PHONE_DAILY_REQUESTS`    | Optional      | Owner phone numbers given a day in all, 500 by default       |
 | `MAIL_DAILY_CAP`          | Optional      | Emails a day the provider takes, 300 by default              |
 
+The web offers push to browsers only when `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, the same
+value as `VAPID_PUBLIC_KEY`, is set in the environment that builds it.
+
 [crypto]: ./apps/api/src/crypto/README.md
 [push]: ./apps/api/src/push/README.md
 
