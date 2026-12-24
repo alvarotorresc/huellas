@@ -1,7 +1,23 @@
 // The other side of the handovers: whoever takes an animal to a shelter, and
 // whoever adopts one.
 import { animalSchema, transferSchema } from '@huellas/shared';
+import { z } from 'zod';
 import { request } from './client';
+
+/** What was asked about handing a sighting over, the latest first. */
+export async function sightingTransfers(
+  sightingId: string,
+  sightingToken: string,
+  signal?: AbortSignal,
+) {
+  const { data } = await request(`/api/v1/sightings/${encodeURIComponent(sightingId)}/transfers`, {
+    sightingToken,
+    signal,
+    schema: z.array(transferSchema),
+    cache: 'no-store',
+  });
+  return data;
+}
 
 /** "I took it to this shelter." */
 export async function requestTransfer(

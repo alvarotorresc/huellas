@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { shelterDirectory } from '../../api/directory';
-import { requestTransfer } from '../../api/transfers';
+import { requestTransfer, sightingTransfers } from '../../api/transfers';
 import { Button } from '../../ui/Button';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
@@ -20,6 +20,16 @@ export function TakenToShelter({ sighting, token }: { sighting: AuthorSighting; 
   const routes = useRoutes();
   const [choosing, setChoosing] = useState(false);
   const [told, setTold] = useState<string>();
+  // Only somebody who has it can have taken it anywhere.
+  const holds = sighting.inCustody && !sighting.shelter && Boolean(sighting.location);
+  // What was asked before survives a reload, and is not asked twice.
+  const load = useCallback(
+    (signal: AbortSignal) => sightingTransfers(sighting.id, token, signal),
+    [sighting.id, token],
+  );
+  const asked = useLoad(holds ? load : null);
+  const [latest] = asked.data ?? [];
+  const waiting = told ?? (latest?.status === 'REQUESTED' ? latest.shelter.name : undefined);
 
   if (sighting.shelter) {
     return (
@@ -28,12 +38,12 @@ export function TakenToShelter({ sighting, token }: { sighting: AuthorSighting; 
       </p>
     );
   }
-  // Only somebody who has it can have taken it anywhere.
-  if (!sighting.inCustody || !sighting.location) return null;
-  if (told) {
+  // Nothing is offered until it is known whether something is already asked.
+  if (!holds || (!asked.data && asked.error === undefined)) return null;
+  if (waiting) {
     return (
       <p role="status" className={styles.told}>
-        {t('told', { name: told })}
+        {t('told', { name: waiting })}
       </p>
     );
   }
@@ -41,6 +51,11 @@ export function TakenToShelter({ sighting, token }: { sighting: AuthorSighting; 
   return (
     <section className={styles.box} aria-labelledby="taken-title">
       <h2 id="taken-title">{t('title')}</h2>
+      {latest && latest.status !== 'ACCEPTED' && (
+        <p>
+          {t(latest.status === 'REJECTED' ? 'rejected' : 'expired', { name: latest.shelter.name })}
+        </p>
+      )}
       {choosing ? (
         <Chooser sighting={sighting} token={token} onTold={setTold} />
       ) : (

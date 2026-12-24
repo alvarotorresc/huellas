@@ -599,7 +599,8 @@
       "shelters": "Protectoras",
       "panel": "Panel de protectora",
       "admin": "Administración"
-    }
+    },
+    "deleteBrought": "De los animales que llevaste a una protectora se borran tus fotos, tu comentario, las señas y el chip."
   },
   "animals": {
     "title": "Mis animales",
@@ -1360,7 +1361,9 @@
     "sendNone": "Avisar a la protectora",
     "send": "Avisar a {name}",
     "told": "Se lo hemos dicho a {name}. Cuando confirmen que lo tienen, el aviso pasa a ser suyo y no tienes que hacer nada más.",
-    "held": "Ahora lo tiene"
+    "held": "Ahora lo tiene",
+    "rejected": "{name} no lo aceptó. Puedes probar con otra.",
+    "expired": "{name} no contestó. Puedes volver a intentarlo."
   },
   "reportLink": {
     "opening": "Abriendo tu anuncio…",
@@ -1993,7 +1996,8 @@
             "La página de un anuncio cerrado deja de verse a los 90 días.",
             "El enlace de un aviso archivado o cerrado deja de funcionar a los 12 meses.",
             "El teléfono o correo de un aviso se borra 30 días después de que el aviso se cierre, se archive o se retire. Si se archivó junto con un anuncio, 30 días después de que ese anuncio ya no se pueda volver a publicar.",
-            "Las fotos de anuncios archivados y de avisos terminados se borran a los 12 meses, o a los 6 si nos queda poco espacio.",
+            "Las fotos de anuncios cerrados o archivados y de avisos terminados se borran a los 12 meses, o a los 6 si nos queda poco espacio.",
+            "El teléfono de quien publicó un anuncio se borra al cerrarlo, o a los 12 meses de archivarlo.",
             "El registro de quién ha visto un contacto se guarda 24 meses, también si se borra la cuenta, sin correo ni nombre.",
             "Lo que se retira por una denuncia, las denuncias resueltas y lo que hace la administración: 24 meses.",
             "Direcciones IP y dispositivos contados contra abusos: 30 días.",
@@ -2005,7 +2009,8 @@
         {
           "title": "Lo que se queda",
           "text": [
-            "Al borrar tu cuenta se borran tu correo, tus zonas y tu contacto, tus anuncios abiertos se cierran y las fichas de tus animales se vacían de nombre, fotos y chip. Los avisos que publicaste se quedan sin tu nombre ni tu contacto."
+            "Al borrar tu cuenta se borran tu correo, tus zonas y tu contacto, tus anuncios abiertos se cierran y las fichas de tus animales se vacían de nombre, fotos y chip. Los avisos que publicaste se quedan sin tu nombre ni tu contacto.",
+            "De los animales que llevaste a una protectora también se borran tus fotos, tu comentario, las señas y el chip, incluso en la ficha que la protectora hizo con ellos."
           ]
         },
         {

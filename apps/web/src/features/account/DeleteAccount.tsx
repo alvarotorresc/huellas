@@ -56,6 +56,7 @@ export function DeleteAccount({ onCancel, onDeleted }: Props) {
           <ul className={styles.consequences}>
             {preview.reports > 0 && <li>{t('deleteReports', { count: preview.reports })}</li>}
             {preview.sightings > 0 && <li>{t('deleteSightings', { count: preview.sightings })}</li>}
+            {preview.sightings > 0 && <li>{t('deleteBrought')}</li>}
             {preview.animals > 0 && <li>{t('deleteAnimals', { count: preview.animals })}</li>}
             {preview.zones > 0 && <li>{t('deleteZones', { count: preview.zones })}</li>}
             {preview.sheltersLosingLastMember.map((shelter) => (
