@@ -114,7 +114,9 @@ after its last copy of the notes are not in it), and run `./deploy/stack restore
 `./deploy/stack restore` over it, with the current copy of the repository in place.
 
 Try a restore before you need it, and then from time to time: on another machine, with the same
-secrets and a copy of the repository.
+secrets and a copy of the repository. It holds real people, and the restored application would write
+to them: set `MAIL_TRANSPORT=sink`, leave FCM unconfigured and replace the two `vapid_*` secrets with
+new ones (delete them and run `./deploy/stack secrets`) before you do.
 
 ## Looking at it
 
