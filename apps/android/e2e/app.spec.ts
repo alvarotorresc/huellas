@@ -119,6 +119,20 @@ test.describe('opened by a notification', () => {
   });
 });
 
+// The oldest WebView the app takes does not stretch what is inside a button, as
+// the Chrome of this check does.
+test('gives the picture of a card its height in an older WebView', async ({ page }) => {
+  await page.goto(`${APP_URL}/es/explore`);
+  // The first child is the photo of a card, or the drawing that holds its place.
+  const card = page.getByRole('button', { name: /Puente de San Telmo/ });
+  const picture = card.locator(':scope > span').first();
+  await expect(picture).toBeAttached();
+
+  await page.addStyleTag({ content: ':where(button) { align-items: flex-start }' });
+
+  await expect.poll(async () => (await picture.boundingBox())?.height).toBeGreaterThan(100);
+});
+
 test('refuses a script that was not packaged', async ({ page }) => {
   await page.goto(APP_URL);
   await page.evaluate(() => {
