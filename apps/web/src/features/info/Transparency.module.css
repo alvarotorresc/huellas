@@ -1,0 +1,240 @@
+.page {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 88px);
+  padding: clamp(30px, 3.4vw, 56px) var(--page-inline) var(--space-section);
+}
+
+.contents {
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
+}
+
+.contents h2 {
+  font: 700 1.15rem/1.3 var(--font-display);
+}
+
+.contents ol {
+  margin-top: 0.6rem;
+  border-left: 2px solid light-dark(var(--color-line), var(--color-coral-soft));
+}
+
+.contents a {
+  display: block;
+  padding: 0.5rem 0 0.5rem 1rem;
+  line-height: 1.35;
+  text-decoration-line: none;
+}
+
+.article header p {
+  max-width: var(--reading-width);
+  margin-top: 0.7rem;
+  color: var(--color-text-muted);
+  font: var(--type-lead);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+  gap: 1.2rem 2.4rem;
+  margin-top: 1.8rem;
+}
+
+.summary li {
+  display: grid;
+  align-content: start;
+  max-width: 17rem;
+  padding-top: 0.7rem;
+  border-top: 3px solid var(--color-action);
+  line-height: 1.4;
+}
+
+.summary b {
+  color: light-dark(var(--color-heading), var(--color-coral-ink));
+  font: 700 1.25rem/1.25 var(--font-display);
+}
+
+/* The contents again, for a phone, where there is no room at the side. */
+.jumps {
+  display: none;
+}
+
+.article section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.9rem;
+  max-width: 56rem;
+  margin-top: 2.3rem;
+}
+
+.article section h2 {
+  font-size: 1.65rem;
+}
+
+.minor {
+  color: var(--color-text-muted);
+}
+
+.table {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table :is(th, td) {
+  padding: 0.85rem 1.1rem;
+  font-weight: 500;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  background: light-dark(var(--color-tint), var(--color-coral-soft));
+  color: var(--color-heading);
+  font-weight: 700;
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--color-line);
+}
+
+.table tbody th {
+  color: var(--color-heading);
+  font-weight: 700;
+}
+
+.ways {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.ways li {
+  display: flex;
+  gap: 1rem;
+}
+
+.ways svg {
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-top: 0.1rem;
+  color: light-dark(var(--color-text), var(--tone-ink));
+}
+
+/* With this much room, the title of each part goes at its side. */
+@media (min-width: 2400px) {
+  .page {
+    grid-template-columns: 20rem minmax(0, 1fr);
+  }
+
+  .article {
+    font-size: 1.1875rem;
+  }
+
+  .article section {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: 0 3.4rem;
+    max-width: none;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .article section > * {
+    grid-column: 2;
+    max-width: 60rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .article section > h2 {
+    grid-row: 1 / span 9;
+    grid-column: 1;
+  }
+
+  .article section > .table {
+    max-width: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contents {
+    display: none;
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jumps {
+    display: block;
+    margin-top: 1.2rem;
+  }
+
+  .jumps ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.2rem;
+  }
+
+  .jumps a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Three columns do not fit: each row becomes a box. */
+@media (max-width: 620px) {
+  .table[data-columns='3'] {
+    overflow: visible;
+    border: 0;
+  }
+
+  .table[data-columns='3'] :is(table, tbody, th, td) {
+    display: block;
+  }
+
+  .table[data-columns='3'] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table[data-columns='3'] tr {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 0.8rem;
+    padding: 0.9rem 1.05rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .table[data-columns='3'] :is(th, td) {
+    padding: 0;
+  }
+
+  .table[data-columns='3'] td::before {
+    content: attr(data-title);
+    color: var(--color-text-muted);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contents a:hover {
+    text-decoration-line: underline;
+  }
+}
