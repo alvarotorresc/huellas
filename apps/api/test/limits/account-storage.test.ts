@@ -247,6 +247,19 @@ describe('the photos of what an account saw', () => {
     expect([added.status, errorOf(added).code]).toEqual([409, 'PHOTO_LIMIT_REACHED']);
   });
 
+  it('never keep a loss from having its first photo', async () => {
+    aDay();
+    const { person } = await full('owner');
+    const draft = dataOf<OwnerLostReport>(
+      await newAnimal(person, '/lost-reports', { animal: { species: 'DOG' } }).expect(201),
+    );
+    const path = `/lost-reports/${draft.id}/photos`;
+
+    await newPhoto(person, path, await picture()).expect(201);
+    const second = await newPhoto(person, path, await picture());
+    expect([second.status, errorOf(second).code]).toEqual([409, 'PHOTO_LIMIT_REACHED']);
+  });
+
   it('can be replaced when full, and not added to one that had none', async () => {
     aDay();
     const { person, sightingId } = await full('keeper');

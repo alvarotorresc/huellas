@@ -67,7 +67,8 @@ export class StorageAllowance {
     if (held >= max) throw new AppError('ANIMAL_LIMIT_REACHED', 409);
   }
 
-  async assertRoomForPhoto(tx: Tx, holder: Holder): Promise<void> {
+  /** `sightings` is off for the one picture that a loss cannot be published without. */
+  async assertRoomForPhoto(tx: Tx, holder: Holder, { sightings = true } = {}): Promise<void> {
     const personal = 'userId' in holder;
     const where: Prisma.PhotoWhereInput = personal
       ? {
@@ -75,7 +76,7 @@ export class StorageAllowance {
             { animal: { owners: { some: { userId: holder.userId } } } },
             { lostReport: { ownerUserId: holder.userId } },
             // What a shelter publishes is not the member's own.
-            { sighting: { authorUserId: holder.userId, shelterId: null } },
+            ...(sightings ? [{ sighting: { authorUserId: holder.userId, shelterId: null } }] : []),
           ],
         }
       : { animal: { shelterId: holder.shelterId } };

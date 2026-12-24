@@ -71,7 +71,9 @@ export class PhotoAlbum {
     const body = { sha256: createHash('sha256').update(file).digest('hex'), focalX, focalY };
     return this.idempotency.once({ scope: album.scope, key, body }, async (tx) => {
       await album.lock(tx);
-      await this.allowance.assertRoomForPhoto(tx, album.holder);
+      const firstOfLoss =
+        'lostReportId' in album.owner && (await tx.photo.count({ where: album.owner })) === 0;
+      await this.allowance.assertRoomForPhoto(tx, album.holder, { sightings: !firstOfLoss });
       const { id } = await tx.photo.create({
         data: {
           ...album.owner,
