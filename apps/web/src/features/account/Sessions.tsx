@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { closeOtherSessions, closeSession, sessions } from '../../api/account';
-import type { AccountSession } from '@huellas/shared';
+import type { AccountSession } from '@levy/shared';
 import { Button } from '../../ui/Button';
 import { useWhen } from '../animal/describe';
 import { useErrorText } from '../shell/useErrorText';

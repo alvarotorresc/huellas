@@ -9,7 +9,7 @@ import {
   transferCodeRequestSchema,
   transferCodeSchema,
   updateShelterAnimalSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   CreateShelterAnimal,
   Interest,
@@ -19,7 +19,7 @@ import type {
   TransferCode,
   TransferCodeRequest,
   UpdateShelterAnimal,
-} from '@huellas/shared';
+} from '@levy/shared';
 import {
   Body,
   Controller,

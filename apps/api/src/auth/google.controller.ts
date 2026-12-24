@@ -3,8 +3,8 @@ import {
   googleStartSchema,
   googleTokenSchema,
   signInSchema,
-} from '@huellas/shared';
-import type { GoogleNonce, GoogleStart, GoogleToken, SignIn } from '@huellas/shared';
+} from '@levy/shared';
+import type { GoogleNonce, GoogleStart, GoogleToken, SignIn } from '@levy/shared';
 import {
   Body,
   Controller,

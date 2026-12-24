@@ -7,7 +7,7 @@
 // of one account take no more than one of them. Even then others could fill them,
 // so past the few a day a lost animal still leaves: together with any other, in
 // one message an hour at most.
-import { dedupeKey, NOTIFICATION_TIMING } from '@huellas/shared';
+import { dedupeKey, NOTIFICATION_TIMING } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';

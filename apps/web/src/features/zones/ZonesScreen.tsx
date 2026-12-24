@@ -3,8 +3,8 @@
 // "My zones": up to three places somebody wants to hear about, the hours of
 // silence and what has come in. Each screen is told apart by the address, so the
 // back button works and the packaged app needs no more pages.
-import { limits } from '@huellas/shared';
-import type { AlertZone } from '@huellas/shared';
+import { limits } from '@levy/shared';
+import type { AlertZone } from '@levy/shared';
 import {
   Bell,
   BellSlash,

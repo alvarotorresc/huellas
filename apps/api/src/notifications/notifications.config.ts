@@ -1,4 +1,4 @@
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { z } from 'zod';
 
 type NodeEnv = 'development' | 'test' | 'production';

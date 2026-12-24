@@ -5,8 +5,8 @@ import {
   publicShelterPageSchema,
   shelterCardSchema,
   shelterPinSchema,
-} from '@huellas/shared';
-import type { AdoptionInterestInput, LatLng, Species } from '@huellas/shared';
+} from '@levy/shared';
+import type { AdoptionInterestInput, LatLng, Species } from '@levy/shared';
 import { z } from 'zod';
 import { request } from './client';
 import type { RequestOptions } from './client';

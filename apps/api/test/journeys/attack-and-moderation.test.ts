@@ -10,7 +10,7 @@ import type {
   PublicSighting,
   RevealEntry,
   Suspension,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { administrator, ALL_DOG, lose, NEARBY, reauthenticate } from '../shelters/kit.js';
 import { complain, resolve, restore } from '../admin/kit.js';

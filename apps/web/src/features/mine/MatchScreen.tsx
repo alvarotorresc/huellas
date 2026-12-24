@@ -7,7 +7,7 @@ import type {
   OwnerLostReport,
   OwnerMatch,
   SuggestableField,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';

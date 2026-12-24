@@ -1,6 +1,6 @@
 // The words that carry something in the texts of the pages to read: bold ones, and
 // links by the name of what they lead to.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useRoutes } from '../shell/routes';

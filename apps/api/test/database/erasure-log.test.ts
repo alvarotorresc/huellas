@@ -224,7 +224,7 @@ describe('the notes of what was erased', () => {
   it.each(['SELECT * FROM erasure_log', 'DELETE FROM erasure_log', `SELECT replay_erasures('[]')`])(
     'should keep the role of the API away from them: %s',
     async (statement) => {
-      await client.query('SET LOCAL ROLE huellas_app');
+      await client.query('SET LOCAL ROLE levy_app');
 
       // insufficient_privilege
       await expect(client.query(statement)).rejects.toMatchObject({ code: '42501' });
@@ -232,7 +232,7 @@ describe('the notes of what was erased', () => {
   );
 
   it('should note what the role of the API erases', async () => {
-    await client.query('SET LOCAL ROLE huellas_app');
+    await client.query('SET LOCAL ROLE levy_app');
     await client.query(`DELETE FROM alert_zones WHERE id = '${id(41)}'`);
     await client.query('RESET ROLE');
 

@@ -7,7 +7,7 @@ import type {
   ShelterAnimal,
   ShelterMember,
   Transfer,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createWorld, dataOf, errorOf, hoursAgo, summary } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

@@ -1,6 +1,6 @@
 // The front door, for whoever arrives without knowing what this is: what it does, what
 // is on it, how it works, what happens with what one writes and who is behind.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { Code, Eye, HandCoins, LockSimple } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

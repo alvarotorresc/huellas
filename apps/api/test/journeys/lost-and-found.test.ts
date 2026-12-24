@@ -12,8 +12,8 @@ import type {
   OwnerMatch,
   PublicLostReport,
   PublicSighting,
-} from '@huellas/shared';
-import { distanceMeters } from '@huellas/shared';
+} from '@levy/shared';
+import { distanceMeters } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { days, round } from '../clocks/kit.js';
 import {

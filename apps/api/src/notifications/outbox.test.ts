@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { criticalDedupeKey } from '@huellas/shared';
+import { criticalDedupeKey } from '@levy/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createIsolatedDatabase } from '../crypto/testing/isolated-database.js';
 import type { IsolatedDatabase } from '../crypto/testing/isolated-database.js';

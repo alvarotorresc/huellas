@@ -1,4 +1,4 @@
-import type { Locale } from '@huellas/shared';
+import type { Locale } from '@levy/shared';
 import { NextIntlClientProvider, useMessages } from 'next-intl';
 import type { ReactNode } from 'react';
 import { API_URL } from '../api/config';

@@ -3,7 +3,7 @@
 // are never closer than three hours, and each one covers everything new since the
 // last, so a flood neither fills the inbox nor hides a real case.
 import { randomUUID } from 'node:crypto';
-import { DEFAULT_LOCALE } from '@huellas/shared';
+import { DEFAULT_LOCALE } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { madridDay } from '../common/days.js';

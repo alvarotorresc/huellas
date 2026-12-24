@@ -1,7 +1,7 @@
 // The profiles a shelter holds: passing an animal it took in to adoption, or
 // recording one it already had, and then available, reserved and adopted. An owner
 // who appears before the adoption comes first.
-import { animalDescription, criticalDedupeKey, UNKNOWN_ANIMAL } from '@huellas/shared';
+import { animalDescription, criticalDedupeKey, UNKNOWN_ANIMAL } from '@levy/shared';
 import type {
   CreateShelterAnimal,
   Interest,
@@ -9,7 +9,7 @@ import type {
   PhotoUpdate,
   ShelterAnimal,
   UpdateShelterAnimal,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { descriptionOf, editDescription } from '../common/description.js';

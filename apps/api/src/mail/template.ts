@@ -1,7 +1,7 @@
 // Every email of the product is one layout put together from parts. The words are
 // our own, with `{placeholders}`; whatever fills them is data, and it is cleaned
 // and escaped on its way in. No markup is ever built from what somebody typed.
-import { appConfig, formatText } from '@huellas/shared';
+import { appConfig, formatText } from '@levy/shared';
 import { FRAME_TEXTS } from './texts.es.js';
 
 export interface EmailContent {

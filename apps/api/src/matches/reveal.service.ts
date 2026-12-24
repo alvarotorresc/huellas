@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { limits } from '@huellas/shared';
-import type { WarningKey } from '@huellas/shared';
+import { limits } from '@levy/shared';
+import type { WarningKey } from '@levy/shared';
 import { AppError } from '../common/app-error.js';
 import { holdActiveAccount } from '../common/held-account.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';

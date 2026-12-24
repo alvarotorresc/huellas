@@ -2,7 +2,7 @@
 
 // Answering the reminder: one tap keeps the report open. Put away for lack of an
 // answer, one tap brings it back.
-import type { OwnerLostReport } from '@huellas/shared';
+import type { OwnerLostReport } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { renewReport, reopenReport } from '../../api/owner';

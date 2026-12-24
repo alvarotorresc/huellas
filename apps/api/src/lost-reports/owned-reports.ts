@@ -1,5 +1,5 @@
 // Whose report it is. Somebody else's answers the same as one that does not exist.
-import type { OwnerLostReport } from '@huellas/shared';
+import type { OwnerLostReport } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { holdActiveAccount } from '../common/held-account.js';

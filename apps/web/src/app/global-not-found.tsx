@@ -1,4 +1,4 @@
-import { appConfig, DEFAULT_LOCALE } from '@huellas/shared';
+import { appConfig, DEFAULT_LOCALE } from '@levy/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { NotFoundView } from '../features/not-found/NotFoundView';

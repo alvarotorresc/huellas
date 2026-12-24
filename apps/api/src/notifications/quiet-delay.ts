@@ -1,6 +1,6 @@
 // What is not critical waits for the quiet hours of the person to end. The emails
 // that a shelter or somebody without an account get have none to wait for.
-import { NOTIFICATIONS } from '@huellas/shared';
+import { NOTIFICATIONS } from '@levy/shared';
 import type { Tx } from '../common/ports/tx.js';
 import type { Notification } from '../generated/prisma/client.js';
 import { quietUntil, quietWindowOf, timeZoneOf } from './quiet-hours.js';

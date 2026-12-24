@@ -3,7 +3,7 @@
  * with its service worker; the Android app replaces it with native ones through
  * `NotificationsProvider`.
  */
-import type { PushSubscriptionInput } from '@huellas/shared';
+import type { PushSubscriptionInput } from '@levy/shared';
 import { API_URL } from '../api/config';
 
 export type NotificationState =

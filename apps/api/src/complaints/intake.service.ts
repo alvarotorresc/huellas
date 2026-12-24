@@ -6,8 +6,8 @@ import {
   isShelterPublic,
   isSightingPublic,
   parseCode,
-} from '@huellas/shared';
-import type { ComplaintInput } from '@huellas/shared';
+} from '@levy/shared';
+import type { ComplaintInput } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';

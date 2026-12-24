@@ -1,10 +1,6 @@
 // Publishing a sighting and acting on one's own.
-import {
-  authorSightingSchema,
-  createdSightingSchema,
-  sightingSessionSchema,
-} from '@huellas/shared';
-import type { CreateSighting, UpdateSighting } from '@huellas/shared';
+import { authorSightingSchema, createdSightingSchema, sightingSessionSchema } from '@levy/shared';
+import type { CreateSighting, UpdateSighting } from '@levy/shared';
 import { z } from 'zod';
 import { request } from './client';
 

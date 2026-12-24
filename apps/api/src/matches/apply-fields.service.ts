@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { OwnerLostReport, SuggestableField } from '@huellas/shared';
+import type { OwnerLostReport, SuggestableField } from '@levy/shared';
 import { AppError } from '../common/app-error.js';
 import { MATCHING_PORT } from '../common/ports/matching.port.js';
 import type { MatchingPort } from '../common/ports/matching.port.js';

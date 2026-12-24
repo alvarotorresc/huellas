@@ -2,7 +2,7 @@
 
 // The page of a shelter or of an animal in adoption, read in the browser: inside
 // the packaged app, and for a code typed by hand.
-import type { CodeLookup, PublicShelterPage } from '@huellas/shared';
+import type { CodeLookup, PublicShelterPage } from '@levy/shared';
 import { HouseLine } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

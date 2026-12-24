@@ -1,6 +1,6 @@
 # Production. Run it through `./deploy/stack`, which fills in what is worked out:
 # the user, the release and the public Web Push key. See deploy/README.md.
-name: ${COMPOSE_PROJECT_NAME:-huellas}
+name: ${COMPOSE_PROJECT_NAME:-levy}
 
 x-logging: &logging
   driver: json-file
@@ -34,8 +34,8 @@ services:
       - -c
       - log_min_error_statement=panic
     environment:
-      POSTGRES_USER: huellas
-      POSTGRES_DB: huellas
+      POSTGRES_USER: levy
+      POSTGRES_DB: levy
       POSTGRES_PASSWORD_FILE: /run/secrets/db_owner_password
     secrets: [db_owner_password]
     volumes:
@@ -46,7 +46,7 @@ services:
     mem_limit: 512m
     healthcheck:
       # Over the network: the server that initialises an empty volume has none.
-      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'huellas', '-d', 'huellas']
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'levy', '-d', 'levy']
       interval: 10s
       start_period: 60s
       start_interval: 2s
@@ -55,7 +55,7 @@ services:
 
   migrate:
     <<: *service
-    image: ${COMPOSE_PROJECT_NAME:-huellas}-migrate:${IMAGE_TAG:-local}
+    image: ${COMPOSE_PROJECT_NAME:-levy}-migrate:${IMAGE_TAG:-local}
     build:
       context: ..
       dockerfile: deploy/api.Dockerfile
@@ -74,7 +74,7 @@ services:
 
   api:
     <<: *service
-    image: ${COMPOSE_PROJECT_NAME:-huellas}-api:${IMAGE_TAG:-local}
+    image: ${COMPOSE_PROJECT_NAME:-levy}-api:${IMAGE_TAG:-local}
     build:
       context: ..
       dockerfile: deploy/api.Dockerfile
@@ -86,7 +86,7 @@ services:
     environment:
       API_PORT: 3101
       # The role that owns nothing. Its password is the secret PGPASSWORD.
-      DATABASE_URL: postgresql://huellas_app@db:5432/huellas
+      DATABASE_URL: postgresql://levy_app@db:5432/levy
       WEB_URL: ${WEB_URL:?set it in deploy/.env}
       API_URL: ${API_URL:?set it in deploy/.env}
       # The second one is the origin of the Android app.
@@ -128,7 +128,7 @@ services:
 
   web:
     <<: *service
-    image: ${COMPOSE_PROJECT_NAME:-huellas}-web:${IMAGE_TAG:-local}
+    image: ${COMPOSE_PROJECT_NAME:-levy}-web:${IMAGE_TAG:-local}
     build:
       context: ..
       dockerfile: deploy/web.Dockerfile
@@ -154,7 +154,7 @@ services:
 
   backup:
     <<: *service
-    image: ${COMPOSE_PROJECT_NAME:-huellas}-backup:${IMAGE_TAG:-local}
+    image: ${COMPOSE_PROJECT_NAME:-levy}-backup:${IMAGE_TAG:-local}
     build:
       context: ..
       dockerfile: deploy/backup.Dockerfile

@@ -11,7 +11,7 @@ import type {
   OwnerLostReport,
   OwnerMatch,
   PublicLostReport,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { days, round } from '../clocks/kit.js';
 import { ZoneAlertLoop } from '../../src/digest/zone-alerts.loop.js';

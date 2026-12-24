@@ -1,6 +1,6 @@
 // The exact point of where an animal was lost is what searching starts from. Once a
 // report cannot be opened again, nothing needs it.
-import type { OwnerLostReport } from '@huellas/shared';
+import type { OwnerLostReport } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { days, round, setClock } from '../clocks/kit.js';
 import { createWorld, dataOf, errorOf } from '../journeys/world.js';

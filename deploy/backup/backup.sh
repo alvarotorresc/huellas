@@ -25,7 +25,7 @@ journal() {
     -c 'SELECT system_identifier FROM pg_control_system()')
   sum="$database $(sha256sum <"$JOURNAL")"
   if [ "$sum" != "$(cat /data/backups/.journal-sum 2>/dev/null)" ]; then
-    restic backup --host huellas --tag "$database" "$JOURNAL"
+    restic backup --host levy --tag "$database" "$JOURNAL"
     echo "$sum" >/data/backups/.journal-sum
   fi
   rm "$JOURNAL"
@@ -38,17 +38,17 @@ case ${1:-all} in
   all)
     # One tag ties the three parts of a run together, to restore them as a set.
     run=run-$(date -u +%Y%m%dT%H%M%SZ)
-    restic backup --host huellas --tag "$run" --stdin-filename huellas.dump \
+    restic backup --host levy --tag "$run" --stdin-filename levy.dump \
       --stdin-from-command -- pg_dump --format=custom --compress=0
     # After the database, so that every photo the dump names is already there.
-    restic backup --host huellas --tag "$run" "$PHOTO_DIR"
+    restic backup --host levy --tag "$run" "$PHOTO_DIR"
     rm -f /data/backups/.journal-sum
     journal
     # Long after the oldest backup is gone, nobody needs a note.
     psql -X -q -v ON_ERROR_STOP=1 \
       -c "DELETE FROM erasure_log WHERE erased_at < now() - interval '40 days'"
     # Grouped by what was saved, not by run, and leaving nothing unused behind.
-    restic forget --host huellas --group-by host,paths --keep-within "$KEEP" --prune --max-unused 0
+    restic forget --host levy --group-by host,paths --keep-within "$KEEP" --prune --max-unused 0
     restic check
     touch /data/backups/.last-success
     echo "Backup $run done."

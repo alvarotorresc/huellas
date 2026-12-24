@@ -1,5 +1,5 @@
 import { createECDH } from 'node:crypto';
-import type { PushSubscriptionInput } from '@huellas/shared';
+import type { PushSubscriptionInput } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import type { SessionUser } from '../common/ports/session.port.js';

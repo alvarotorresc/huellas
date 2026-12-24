@@ -9,8 +9,8 @@ import {
   keepsSightingAlive,
   parseCode,
   publicPoint,
-} from '@huellas/shared';
-import type { AuthorSighting, CreateSighting, UpdateSighting } from '@huellas/shared';
+} from '@levy/shared';
+import type { AuthorSighting, CreateSighting, UpdateSighting } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { holdActiveAccount } from '../common/held-account.js';

@@ -1,7 +1,7 @@
 // What the tests of the administration do again and again. Everything goes through
 // the routes, as in the journeys.
 import { randomUUID } from 'node:crypto';
-import type { CaseDetail, CaseSummary, CreatedSighting } from '@huellas/shared';
+import type { CaseDetail, CaseSummary, CreatedSighting } from '@levy/shared';
 import { dataOf, hoursAgo, picture } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
 import { NEARBY } from '../shelters/kit.js';

@@ -1,7 +1,7 @@
 'use client';
 
 import { Cat, Dog, Plus } from '@phosphor-icons/react/dist/ssr';
-import type { AnimalDto } from '@huellas/shared';
+import type { AnimalDto } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Button } from '../../ui/Button';

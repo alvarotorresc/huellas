@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE } from '@huellas/shared';
+import { DEFAULT_LOCALE } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { ButtonLink } from '../../ui/Button';
 import { PackCharacter } from '../../ui/pack/PackCharacter';

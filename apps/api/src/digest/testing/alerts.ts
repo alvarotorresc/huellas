@@ -1,7 +1,7 @@
 // What the tests of zone alerts do over and over: draw zones, publish at a given
 // place, and run the alerts and the dispatcher as if it were a given moment.
 import { randomUUID } from 'node:crypto';
-import type { AlertZone, CreatedSighting, OwnerLostReport } from '@huellas/shared';
+import type { AlertZone, CreatedSighting, OwnerLostReport } from '@levy/shared';
 import { publishedReport } from '../../common/testing/reports-fixtures.js';
 import type { Person as Reporter } from '../../common/testing/reports-app.js';
 import type { Person, PushApp } from '../../push/testing/app.js';

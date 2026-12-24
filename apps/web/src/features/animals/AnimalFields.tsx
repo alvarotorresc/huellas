@@ -1,8 +1,8 @@
 'use client';
 
 // The questions that describe an animal of one's own.
-import { CATALOG_TEXTS, SPECIES } from '@huellas/shared';
-import type { Locale } from '@huellas/shared';
+import { CATALOG_TEXTS, SPECIES } from '@levy/shared';
+import type { Locale } from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { ChipGroup } from '../../ui/ChipGroup';

@@ -1,12 +1,7 @@
 // How this module shows things. Every field is listed one by one, so that nothing
 // stored reaches a response by being added to a table.
-import {
-  appConfig,
-  EDITABLE_WHEN_CONFIRMED,
-  formatCode,
-  keepsSightingAlive,
-} from '@huellas/shared';
-import type { AuthorSighting } from '@huellas/shared';
+import { appConfig, EDITABLE_WHEN_CONFIRMED, formatCode, keepsSightingAlive } from '@levy/shared';
+import type { AuthorSighting } from '@levy/shared';
 import { dayAfter } from '../clocks/deadlines.js';
 import { sightingFacts } from '../common/views/public-sighting.js';
 import type { Prisma } from '../generated/prisma/client.js';

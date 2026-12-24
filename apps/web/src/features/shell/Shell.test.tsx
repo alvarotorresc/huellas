@@ -1,4 +1,4 @@
-import { appConfig, WARNING_TEXTS } from '@huellas/shared';
+import { appConfig, WARNING_TEXTS } from '@levy/shared';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { existsSync, readdirSync } from 'node:fs';

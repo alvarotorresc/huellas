@@ -3,7 +3,7 @@
 // Sightings already there that could be the animal, before the report goes out.
 // Nothing can be confirmed yet: that happens once it is published.
 import { ArrowLeft, Megaphone } from '@phosphor-icons/react/dist/ssr';
-import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
+import type { OwnerLostReport, OwnerMatch } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { decideMatch } from '../../api/owner';

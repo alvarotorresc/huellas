@@ -1,5 +1,5 @@
-import type { Locale } from '@huellas/shared';
-import { WARNING_TEXTS } from '@huellas/shared';
+import type { Locale } from '@levy/shared';
+import { WARNING_TEXTS } from '@levy/shared';
 import type { Icon } from '@phosphor-icons/react';
 import { ShieldWarning } from '@phosphor-icons/react/dist/ssr';
 import { useLocale } from 'next-intl';

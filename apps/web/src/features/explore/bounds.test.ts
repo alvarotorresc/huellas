@@ -1,4 +1,4 @@
-import { distanceMeters } from '@huellas/shared';
+import { distanceMeters } from '@levy/shared';
 import { describe, expect, it } from 'vitest';
 import { SPAIN_BOUNDS } from '../../ui/map/geometry';
 import { radiusOf, SPAIN_VIEW, viewportAround, viewportOn } from './bounds';

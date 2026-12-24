@@ -1,7 +1,7 @@
 'use client';
 
 import { CheckCircle, Clock, PencilSimple, Printer } from '@phosphor-icons/react/dist/ssr';
-import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
+import type { OwnerLostReport, OwnerMatch } from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button, ButtonLink } from '../../ui/Button';

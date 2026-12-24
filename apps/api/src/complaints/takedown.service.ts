@@ -1,7 +1,7 @@
 // Taking content out of public and putting it back. What was live keeps the state
 // it had; what had already ended is only marked. Either way its photos stop being
 // served at once, also from an address that was signed before.
-import { canTransition, criticalDedupeKey, machines } from '@huellas/shared';
+import { canTransition, criticalDedupeKey, machines } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { ANIMAL_PORT } from '../common/ports/animal.port.js';

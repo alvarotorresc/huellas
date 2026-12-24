@@ -4,8 +4,8 @@
 // every real place at one end of its cell the first time and at the other end the
 // second, and then moved within it: nobody else may notice.
 import { randomUUID } from 'node:crypto';
-import { distanceMeters, publicPoint } from '@huellas/shared';
-import type { CreatedSighting, LatLng, OwnerLostReport, OwnerMatch } from '@huellas/shared';
+import { distanceMeters, publicPoint } from '@levy/shared';
+import type { CreatedSighting, LatLng, OwnerLostReport, OwnerMatch } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUser, createWorld, north, Visitor } from '../../src/sightings/testing/world.js';
 import type { World } from '../../src/sightings/testing/world.js';

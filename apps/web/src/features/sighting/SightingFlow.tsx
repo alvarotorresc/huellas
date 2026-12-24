@@ -1,8 +1,8 @@
 'use client';
 
 // Telling that an animal was seen or found, without an account, in four short steps.
-import { appConfig, parseCode, formatCode } from '@huellas/shared';
-import type { CreatedSighting } from '@huellas/shared';
+import { appConfig, parseCode, formatCode } from '@levy/shared';
+import type { CreatedSighting } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';

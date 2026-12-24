@@ -1,6 +1,6 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
-import { NOTIFICATIONS, NOTIFICATION_TIMING } from '@huellas/shared';
+import { NOTIFICATIONS, NOTIFICATION_TIMING } from '@levy/shared';
 import { PinoLogger } from 'nestjs-pino';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';

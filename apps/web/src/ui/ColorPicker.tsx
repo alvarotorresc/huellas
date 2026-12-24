@@ -1,8 +1,8 @@
 'use client';
 
 import { Check } from '@phosphor-icons/react/dist/ssr';
-import { CATALOG_TEXTS, COLORS, catalog } from '@huellas/shared';
-import type { Color, Locale } from '@huellas/shared';
+import { CATALOG_TEXTS, COLORS, catalog } from '@levy/shared';
+import type { Color, Locale } from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId } from 'react';
 import styles from './ColorPicker.module.css';

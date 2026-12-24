@@ -1,4 +1,4 @@
-import type { Actor } from '@huellas/shared';
+import type { Actor } from '@levy/shared';
 import type {
   AnimalStatus,
   CoatLength,

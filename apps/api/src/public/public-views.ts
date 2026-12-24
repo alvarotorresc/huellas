@@ -1,6 +1,6 @@
 // What people without an account see of closed reports and of adoptions. Every field
 // is listed one by one: nothing stored reaches a response by being added to a table.
-import type { PublicLostReport, PublicShelterAnimal } from '@huellas/shared';
+import type { PublicLostReport, PublicShelterAnimal } from '@levy/shared';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import { chipLast4, codeOf, publicPhoto } from '../common/views/public-fields.js';
 import { openPublicReport } from '../common/views/public-report.js';

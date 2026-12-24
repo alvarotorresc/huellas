@@ -3,7 +3,7 @@
 // It is out. What to do now: send it to the neighbours, put it up in the street and
 // go out to look.
 import { Copy, Printer, WhatsappLogo } from '@phosphor-icons/react/dist/ssr';
-import type { OwnerLostReport } from '@huellas/shared';
+import type { OwnerLostReport } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCallback, useState } from 'react';

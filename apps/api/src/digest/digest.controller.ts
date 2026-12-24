@@ -1,5 +1,5 @@
-import { zoneAlertSchema, zoneDigestQuerySchema } from '@huellas/shared';
-import type { ZoneAlert, ZoneDigestQuery } from '@huellas/shared';
+import { zoneAlertSchema, zoneDigestQuerySchema } from '@levy/shared';
+import type { ZoneAlert, ZoneDigestQuery } from '@levy/shared';
 import { Controller, Get, Query } from '@nestjs/common';
 import type { Page } from '../common/page.js';
 import type { SessionUser } from '../common/ports/session.port.js';

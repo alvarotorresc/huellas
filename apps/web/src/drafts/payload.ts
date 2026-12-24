@@ -1,5 +1,5 @@
 // From what was answered to what the API takes.
-import { containsContact, parseChipNumber } from '@huellas/shared';
+import { containsContact, parseChipNumber } from '@levy/shared';
 import type { SightingInput } from '../api/sightings';
 import type { SightingDraft, TimeChoice } from './sighting-draft';
 

@@ -1,6 +1,6 @@
 // What the owner of a report does about an animal a shelter holds: ask for it, or
 // stop asking. The shelter has the animal in front of it, so it is who answers.
-import { compareChips } from '@huellas/shared';
+import { compareChips } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';

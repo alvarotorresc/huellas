@@ -2,7 +2,7 @@
 // then the shelter and then what the shelter holds, the order an account deletion
 // takes them in. A member removed meanwhile is therefore removed either before the
 // membership is read or after the action is done, never in between.
-import { isShelterPublic } from '@huellas/shared';
+import { isShelterPublic } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { holdActiveAccount } from '../common/held-account.js';

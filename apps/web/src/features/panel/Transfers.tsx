@@ -1,7 +1,7 @@
 'use client';
 
 // Animals somebody says they have brought: the shelter says whether they arrived.
-import type { ExploreCard, Shelter, ShelterTransfer } from '@huellas/shared';
+import type { ExploreCard, Shelter, ShelterTransfer } from '@levy/shared';
 import { Check, HandHeart, X } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';

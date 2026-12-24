@@ -2,7 +2,7 @@
 
 // Reports that may be about an animal of the shelter. Once an owner says it is
 // theirs, the shelter has the animal in front of it and answers yes or no.
-import type { ShelterMatch, ShelterSighting } from '@huellas/shared';
+import type { ShelterMatch, ShelterSighting } from '@levy/shared';
 import { ArrowRight, Warning } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

@@ -1,8 +1,8 @@
 // Editing a draft or an open report. An open one stays publishable after every
 // change.
 import { isDeepStrictEqual } from 'node:util';
-import { publicPoint } from '@huellas/shared';
-import type { UpdatedLostReport, UpdateLostReport } from '@huellas/shared';
+import { publicPoint } from '@levy/shared';
+import type { UpdatedLostReport, UpdateLostReport } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { descriptionOf, editDescription } from '../common/description.js';

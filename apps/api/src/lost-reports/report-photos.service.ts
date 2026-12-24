@@ -1,5 +1,5 @@
-import { limits } from '@huellas/shared';
-import type { PhotoDto, PhotoUpdate } from '@huellas/shared';
+import { limits } from '@levy/shared';
+import type { PhotoDto, PhotoUpdate } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { PhotoAlbum } from '../common/photos/photo-album.js';

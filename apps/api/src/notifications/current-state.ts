@@ -1,7 +1,7 @@
 // How the report or the sighting a notification is about stands now.
 import type { Tx } from '../common/ports/tx.js';
-import { isSightingPublic } from '@huellas/shared';
-import type { NotificationState } from '@huellas/shared';
+import { isSightingPublic } from '@levy/shared';
+import type { NotificationState } from '@levy/shared';
 import { shelterInput } from '../common/views/public-sighting.js';
 import type { SightingRow } from '../common/views/public-sighting.js';
 import type { LostReport, Notification } from '../generated/prisma/client.js';

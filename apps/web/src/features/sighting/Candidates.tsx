@@ -2,7 +2,7 @@
 
 // "Is it any of these?": the sighting is already published, this only tells a
 // family sooner.
-import type { CreatedSighting } from '@huellas/shared';
+import type { CreatedSighting } from '@levy/shared';
 import { Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

@@ -11,7 +11,7 @@ import {
   photoUploadSchema,
   updatedLostReportSchema,
   updateLostReportSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   AnimalDto,
   CloseLostReport,
@@ -22,7 +22,7 @@ import type {
   PhotoUpdate,
   UpdatedLostReport,
   UpdateLostReport,
-} from '@huellas/shared';
+} from '@levy/shared';
 import {
   Body,
   Controller,

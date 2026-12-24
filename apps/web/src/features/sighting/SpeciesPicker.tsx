@@ -1,8 +1,8 @@
 'use client';
 
 // A dog or a cat: the first answer of every form, large enough not to miss.
-import { CATALOG_TEXTS, SPECIES } from '@huellas/shared';
-import type { Locale, Species } from '@huellas/shared';
+import { CATALOG_TEXTS, SPECIES } from '@levy/shared';
+import type { Locale, Species } from '@levy/shared';
 import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId } from 'react';

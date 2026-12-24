@@ -1,7 +1,7 @@
 // A week of Pedro, who helps: three zones, quiet nights, a few alerts a day, a
 // report he keeps an eye on and, on Thursday, the dog of that report. Only the push
 // services and the mail are stand-ins. The clock is told what day it is.
-import type { NotificationDestination, SavedReportDto } from '@huellas/shared';
+import type { NotificationDestination, SavedReportDto } from '@levy/shared';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Person as Reporter } from '../../src/common/testing/reports-app.js';

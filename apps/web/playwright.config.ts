@@ -2,7 +2,7 @@
 // web built from this checkout. They need the local database, migrated and seeded:
 //
 //   pnpm db:up && pnpm db:migrate && pnpm db:seed
-//   pnpm --filter @huellas/web e2e
+//   pnpm --filter @levy/web e2e
 //
 // They publish sightings into that database, so it must hold invented data only.
 import { defineConfig } from '@playwright/test';

@@ -1,7 +1,7 @@
 // The open report of whoever is signed in, for the home screen and the tab that
 // leads to it. What was last known stays on the device, so that it is there at once
 // and without signal.
-import type { OwnerLostReport, OwnerMatch, PhotoDto } from '@huellas/shared';
+import type { OwnerLostReport, OwnerMatch, PhotoDto } from '@levy/shared';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { reportMatches, reports } from '../../api/owner';
 import { readStored, writeStored } from '../../api/storage';

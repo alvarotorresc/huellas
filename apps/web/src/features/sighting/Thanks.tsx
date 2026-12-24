@@ -1,6 +1,6 @@
 'use client';
 
-import type { CreatedSighting } from '@huellas/shared';
+import type { CreatedSighting } from '@levy/shared';
 import { Stethoscope } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

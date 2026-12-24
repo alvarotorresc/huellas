@@ -1,5 +1,5 @@
 import type { CapacitorConfig } from '@capacitor/cli';
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 
 const config: CapacitorConfig = {
   appId: appConfig.applicationId,

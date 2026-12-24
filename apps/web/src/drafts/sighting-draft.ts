@@ -11,7 +11,7 @@ import {
   SEXES,
   SIZES,
   SPECIES,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { z } from 'zod';
 import { readStored, removeStored, writeStored } from '../api/storage';
 

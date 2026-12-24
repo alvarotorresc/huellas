@@ -1,6 +1,6 @@
 // Notifications of the application, which arrive through Firebase. A build without
 // a Firebase project offers none, and the email keeps doing its job.
-import type { PushSubscriptionInput } from '@huellas/shared';
+import type { PushSubscriptionInput } from '@levy/shared';
 import type { DeviceNotifications } from '../platform/notifications';
 import { inTime, PERSON } from './answer';
 import type { PushPlugin } from './plugins';

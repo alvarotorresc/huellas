@@ -2,8 +2,8 @@
 
 // One sighting beside the animal that was lost: the two photos, why it was put
 // here, what was said, and the three answers. Nothing here celebrates.
-import { CONTACT_REQUEST_TEXTS, FILTERS, MATCHING_TEXTS } from '@huellas/shared';
-import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
+import { CONTACT_REQUEST_TEXTS, FILTERS, MATCHING_TEXTS } from '@levy/shared';
+import type { OwnerLostReport, OwnerMatch } from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { DecisionButtons } from '../../ui/DecisionButtons';
 import type { Decision } from '../../ui/DecisionButtons';

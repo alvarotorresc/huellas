@@ -1,7 +1,7 @@
 // Where a tap on a notification leads. It can come long after the message left, so
 // the answer says how what it was about stands now.
-import { appConfig, formatCode, NOTIFICATIONS } from '@huellas/shared';
-import type { NotificationDestination, NotificationState } from '@huellas/shared';
+import { appConfig, formatCode, NOTIFICATIONS } from '@levy/shared';
+import type { NotificationDestination, NotificationState } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import type { SessionUser } from '../common/ports/session.port.js';

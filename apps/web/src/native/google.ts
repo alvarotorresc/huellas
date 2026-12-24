@@ -1,7 +1,7 @@
 // "Sign in with Google" with the accounts of the phone: the API gives a number to
 // use once, the phone asks Google for a token that carries it, and the API checks it.
-import { googleNonceSchema, signInSchema } from '@huellas/shared';
-import type { SignIn } from '@huellas/shared';
+import { googleNonceSchema, signInSchema } from '@levy/shared';
+import type { SignIn } from '@levy/shared';
 import { deviceInfo } from '../api/account';
 import { request } from '../api/client';
 import { inTime, PERSON } from './answer';

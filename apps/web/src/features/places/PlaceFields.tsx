@@ -3,8 +3,8 @@
 // Where and when: the three ways of saying the place, the map under its circle and a
 // few words for the moment.
 import { MapPin, MapTrifold } from '@phosphor-icons/react/dist/ssr';
-import { distanceMeters } from '@huellas/shared';
-import type { LatLng } from '@huellas/shared';
+import { distanceMeters } from '@levy/shared';
+import type { LatLng } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';

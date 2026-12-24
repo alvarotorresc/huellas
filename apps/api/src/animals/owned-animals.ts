@@ -1,6 +1,6 @@
 // What the two services of the owner share: whose animal it is, how it is shown
 // and what to do with the files of the photos it loses.
-import type { AnimalDto } from '@huellas/shared';
+import type { AnimalDto } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { holdActiveAccount } from '../common/held-account.js';

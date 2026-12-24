@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE } from '@huellas/shared';
+import { DEFAULT_LOCALE } from '@levy/shared';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { HomeView } from '../../features/home/HomeView';

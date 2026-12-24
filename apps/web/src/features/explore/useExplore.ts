@@ -1,7 +1,7 @@
 // The list of what is around a point, page by page. While a new search travels,
 // what was there stays on screen. The first one does not wait for anybody to stop
 // moving: nobody is.
-import type { ExploreCard } from '@huellas/shared';
+import type { ExploreCard } from '@levy/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { explore } from '../../api/public';
 import type { ExploreParams } from '../../api/public';

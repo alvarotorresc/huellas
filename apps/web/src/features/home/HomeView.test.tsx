@@ -1,5 +1,5 @@
-import { WARNING_TEXTS } from '@huellas/shared';
-import type { ExploreCard } from '@huellas/shared';
+import { WARNING_TEXTS } from '@levy/shared';
+import type { ExploreCard } from '@levy/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';

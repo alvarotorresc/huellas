@@ -1,6 +1,6 @@
 // What the server reads of a sighting to say what its link is about. Always fresh, as
 // the page of a report.
-import type { PublicSighting } from '@huellas/shared';
+import type { PublicSighting } from '@levy/shared';
 import { cache } from 'react';
 import { ApiError } from '../../api/client';
 import { publicSighting } from '../../api/public';

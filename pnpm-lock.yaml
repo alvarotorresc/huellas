@@ -250,7 +250,7 @@ importers:
       '@capacitor/share':
         specifier: ^9.0.3
         version: 9.0.3(@capacitor/core@9.2.1)
-      '@huellas/shared':
+      '@levy/shared':
         specifier: workspace:*
         version: link:../../packages/shared
     devDependencies:
@@ -266,7 +266,7 @@ importers:
 
   apps/api:
     dependencies:
-      '@huellas/shared':
+      '@levy/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@nestjs/common':
@@ -381,7 +381,7 @@ importers:
       '@fontsource/gabarito':
         specifier: ^5.3.1
         version: 5.3.1
-      '@huellas/shared':
+      '@levy/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@phosphor-icons/react':

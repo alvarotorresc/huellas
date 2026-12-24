@@ -5,14 +5,8 @@
 // does, so that a query never leaves out a pair that the matching rules accept. And
 // they are measured between published points only: nothing a query keeps, leaves
 // out or orders depends on a real place, which only `countryAt` ever reads.
-import {
-  distanceMeters,
-  FILTERS,
-  limits,
-  SHELTER_PIN_LIMIT,
-  SIMILAR_SIGHTING,
-} from '@huellas/shared';
-import type { LatLng, ShelterPin } from '@huellas/shared';
+import { distanceMeters, FILTERS, limits, SHELTER_PIN_LIMIT, SIMILAR_SIGHTING } from '@levy/shared';
+import type { LatLng, ShelterPin } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import type {

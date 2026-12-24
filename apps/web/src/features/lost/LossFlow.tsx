@@ -2,7 +2,7 @@
 
 // Telling that an animal of one's own is lost: from its profile in two taps, or
 // from scratch. The account is asked for only when it is time to publish.
-import type { AnimalDto, OwnerLostReport, OwnerMatch } from '@huellas/shared';
+import type { AnimalDto, OwnerLostReport, OwnerMatch } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';

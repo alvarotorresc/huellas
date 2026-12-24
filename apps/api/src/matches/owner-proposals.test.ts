@@ -1,6 +1,6 @@
 // What an owner may and may not link by themselves, and what linking it changes.
 import { randomUUID } from 'node:crypto';
-import type { OwnerMatch } from '@huellas/shared';
+import type { OwnerMatch } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { days, round, setClock } from '../../test/clocks/kit.js';
 import { createWorld, dataOf, errorOf } from '../../test/journeys/world.js';

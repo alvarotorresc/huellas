@@ -1,5 +1,5 @@
-import { NOTIFICATION_TEXTS } from '@huellas/shared';
-import type { PushKey } from '@huellas/shared';
+import { NOTIFICATION_TEXTS } from '@levy/shared';
+import type { PushKey } from '@levy/shared';
 import type { EntityType, NotificationKey } from '../generated/prisma/client.js';
 import { EMAIL_TEXTS } from './email-texts.es.js';
 

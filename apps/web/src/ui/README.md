@@ -89,6 +89,6 @@ Every component in every state, at `/es/showcase`. `next dev` serves it; a build
 only carries it with `SHOWCASE=1`, so a production build never does.
 
 ```bash
-pnpm --filter @huellas/web dev
-SHOWCASE=1 pnpm --filter @huellas/web build
+pnpm --filter @levy/web dev
+SHOWCASE=1 pnpm --filter @levy/web build
 ```

@@ -2,7 +2,7 @@
 // phone, with a stand-in for Android. It needs the local database, seeded:
 //
 //   pnpm db:up && pnpm db:migrate && pnpm db:seed
-//   pnpm --filter @huellas/android check:screens
+//   pnpm --filter @levy/android check:screens
 import { defineConfig } from '@playwright/test';
 import { API_URL, apiEnv } from './e2e/settings.ts';
 

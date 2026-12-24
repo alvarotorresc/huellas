@@ -9,7 +9,7 @@ import type {
   MatchDecisionResult,
   OwnerLostReport,
   OwnerMatch,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AccountService } from '../../src/account/account.service.js';
 import { ContactLinks } from '../../src/matches/contact-links.js';

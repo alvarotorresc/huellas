@@ -1,6 +1,6 @@
 // The public page of a shelter: who they are, the animals it has in adoption, those
 // waiting for their family and how to reach it. Its place is public on purpose.
-import type { PublicShelterPage, PublicSighting } from '@huellas/shared';
+import type { PublicShelterPage, PublicSighting } from '@levy/shared';
 import { Clock, EnvelopeSimple, MapPin, Phone, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { Breadcrumbs } from '../../ui/Breadcrumbs';

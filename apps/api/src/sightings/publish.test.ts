@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { distanceMeters } from '@huellas/shared';
+import { distanceMeters } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { storedFiles } from '../animals/testing/fake-photos.js';
 import { expectNoPersonalData } from '../common/testing/public-response.js';

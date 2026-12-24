@@ -3,7 +3,7 @@
 // What the links of the emails open: one's own sighting (also right after sending
 // it), signing in, the question of a family about the contact, the reminder of a
 // report and the profile of an adopted animal.
-import type { AuthorSighting } from '@huellas/shared';
+import type { AuthorSighting } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

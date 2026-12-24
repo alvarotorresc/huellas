@@ -2,8 +2,8 @@
 
 // The administration, which is one person and very often a phone: the queue with
 // the gravest first, and every decision in two steps that say what will happen.
-import { CASE_KINDS } from '@huellas/shared';
-import type { CaseKind } from '@huellas/shared';
+import { CASE_KINDS } from '@levy/shared';
+import type { CaseKind } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';

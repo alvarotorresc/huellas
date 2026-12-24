@@ -1,7 +1,7 @@
 // "I took it to this shelter", and what the shelter answers. A shelter may also
 // record an animal left by somebody who has no way of asking.
-import { appConfig, distanceMeters, formatCode } from '@huellas/shared';
-import type { ShelterTransfer, Transfer } from '@huellas/shared';
+import { appConfig, distanceMeters, formatCode } from '@levy/shared';
+import type { ShelterTransfer, Transfer } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';

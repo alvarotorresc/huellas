@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { NOTIFICATIONS, NOTIFICATION_TIMING, criticalDedupeKey, dedupeKey } from '@huellas/shared';
+import { NOTIFICATIONS, NOTIFICATION_TIMING, criticalDedupeKey, dedupeKey } from '@levy/shared';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import type { NotificationPort, NotificationRequest } from '../common/ports/notification.port.js';

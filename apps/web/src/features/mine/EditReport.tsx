@@ -1,7 +1,7 @@
 'use client';
 
 // Correcting an open report. Its profile is only updated if asked.
-import type { OwnerLostReport, PhotoDto } from '@huellas/shared';
+import type { OwnerLostReport, PhotoDto } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {

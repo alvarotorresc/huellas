@@ -2,7 +2,7 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Cat, Dog, ArrowsOutSimple, HouseLine, Minus, Plus } from '@phosphor-icons/react/dist/ssr';
-import type { LatLng } from '@huellas/shared';
+import type { LatLng } from '@levy/shared';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

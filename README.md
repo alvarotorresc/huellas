@@ -18,8 +18,8 @@ or found one. It is meant to be free, non-profit and open source, starting in Sp
 ## Status
 
 **In development and not deployed.** There is no public instance and nobody has used it with real
-data. The domain and the application identifier are placeholders. The repository, the packages and the
-database still carry `huellas`, the first name of the project. To run an installation of your own, see
+data. The domain and the application identifier are placeholders. The repository still carries
+`huellas`, the first name of the project. To run an installation of your own, see
 [deploy/](./deploy/README.md).
 
 Running it on your own machine, you can:
@@ -165,21 +165,21 @@ when `GOOGLE_SIGN_IN=1` is.
 | `pnpm db:migrate`     | Applies pending migrations                          |
 
 The browser journeys need Chrome and a migrated and seeded database:
-`pnpm --filter @huellas/web e2e`. They write to that database, and `E2E_WEB_PORT`, `E2E_API_PORT`
+`pnpm --filter @levy/web e2e`. They write to that database, and `E2E_WEB_PORT`, `E2E_API_PORT`
 and `E2E_GEOCODER_PORT` move them to other ports.
 
-After `pnpm build`, run the built applications with `pnpm --filter @huellas/api start` and
-`pnpm --filter @huellas/web start`. `pnpm --filter @huellas/web check:builds` verifies what both web
+After `pnpm build`, run the built applications with `pnpm --filter @levy/api start` and
+`pnpm --filter @levy/web start`. `pnpm --filter @levy/web check:builds` verifies what both web
 builds produced, and that the map screen has not grown past its ceiling.
 
 ## Database
 
-There are two roles. The owner of the tables runs the migrations. The API connects as `huellas_app`,
+There are two roles. The owner of the tables runs the migrations. The API connects as `levy_app`,
 which the migrations create and which owns nothing. The local database accepts both without a
-password; anywhere else, set one with `ALTER ROLE huellas_app PASSWORD '...'`.
+password; anywhere else, set one with `ALTER ROLE levy_app PASSWORD '...'`.
 
 To change the schema, edit [`schema.prisma`](./apps/api/prisma/schema.prisma), run
-`pnpm --filter @huellas/api db:migrate:new --name <name>`, review the SQL and apply it with
+`pnpm --filter @levy/api db:migrate:new --name <name>`, review the SQL and apply it with
 `pnpm db:migrate`. Check constraints, triggers and partial indexes are written by hand in the
 migration, with a test that tries to break them and a line in
 [`constraint-errors.ts`](./apps/api/src/common/constraint-errors.ts).
@@ -212,7 +212,7 @@ The static export of the web inside Capacitor, with push, camera, links and the 
 natively. You need JDK 21 and the Android SDK, with `ANDROID_HOME` pointing to it.
 
 ```bash
-pnpm --filter @huellas/android apk:debug    # apps/android/android/app/build/outputs/apk/debug/
+pnpm --filter @levy/android apk:debug    # apps/android/android/app/build/outputs/apk/debug/
 ```
 
 How to build, sign and configure it: [apps/android](./apps/android/README.md). The application

@@ -1,6 +1,6 @@
 // The title, the text and the picture that a message shows of a link.
-import { appConfig } from '@huellas/shared';
-import type { Locale, PublicLostReport } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
+import type { Locale, PublicLostReport } from '@levy/shared';
 import type { Metadata } from 'next';
 import { createTranslator } from 'next-intl';
 import { getMessages } from 'next-intl/server';

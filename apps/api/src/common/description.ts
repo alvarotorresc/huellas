@@ -1,7 +1,7 @@
 // The closed fields that describe an animal, as a profile and as the copy that a
 // report keeps of it.
-import { animalDescription } from '@huellas/shared';
-import type { AnimalDescription, UpdateAnimal } from '@huellas/shared';
+import { animalDescription } from '@levy/shared';
+import type { AnimalDescription, UpdateAnimal } from '@levy/shared';
 import { parseInput } from './validation.js';
 
 /** Just the description, out of a row that holds more. */

@@ -1,5 +1,5 @@
-import { pushAckSchema, pushSubscriptionSchema } from '@huellas/shared';
-import type { PushAck, PushSubscriptionInput } from '@huellas/shared';
+import { pushAckSchema, pushSubscriptionSchema } from '@levy/shared';
+import type { PushAck, PushSubscriptionInput } from '@levy/shared';
 import { Body, Controller, Delete, HttpCode, Post, Put } from '@nestjs/common';
 import type { SessionUser } from '../common/ports/session.port.js';
 import { CurrentUser, SignedIn } from '../common/session.js';

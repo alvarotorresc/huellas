@@ -1,8 +1,8 @@
 // Zone alerts from publication to the browser: real accounts, database, outbox and
 // push encryption; only the push services are stand-ins. Each test is somewhere
 // else, so that the zones of one do not hear about what another publishes.
-import { publicPoint } from '@huellas/shared';
-import type { ZoneAlert } from '@huellas/shared';
+import { publicPoint } from '@levy/shared';
+import type { ZoneAlert } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';

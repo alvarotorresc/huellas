@@ -9,7 +9,7 @@ if (existsSync(envFile)) {
 
 /** The same server as `url`, on a database that only the tests use. */
 function testDatabase(url: string | undefined, role: string, suffix: string): string {
-  const result = new URL(url ?? `postgresql://${role}@localhost:5439/huellas`);
+  const result = new URL(url ?? `postgresql://${role}@localhost:5439/levy`);
   result.pathname += suffix;
   return result.href;
 }
@@ -28,14 +28,10 @@ export default defineProject({
     testTimeout: 20_000,
     hookTimeout: 60_000,
     env: {
-      DATABASE_URL: testDatabase(DATABASE_URL, 'huellas_app', '_test'),
-      MIGRATION_DATABASE_URL: testDatabase(MIGRATION_DATABASE_URL, 'huellas', '_test'),
-      CONSTRAINTS_DATABASE_URL: testDatabase(
-        MIGRATION_DATABASE_URL,
-        'huellas',
-        '_constraints_test',
-      ),
-      ERASURES_DATABASE_URL: testDatabase(MIGRATION_DATABASE_URL, 'huellas', '_erasures_test'),
+      DATABASE_URL: testDatabase(DATABASE_URL, 'levy_app', '_test'),
+      MIGRATION_DATABASE_URL: testDatabase(MIGRATION_DATABASE_URL, 'levy', '_test'),
+      CONSTRAINTS_DATABASE_URL: testDatabase(MIGRATION_DATABASE_URL, 'levy', '_constraints_test'),
+      ERASURES_DATABASE_URL: testDatabase(MIGRATION_DATABASE_URL, 'levy', '_erasures_test'),
       // No test calls the public geocoder: nothing listens on this port.
       GEOCODING_URL: 'http://127.0.0.1:9',
     },

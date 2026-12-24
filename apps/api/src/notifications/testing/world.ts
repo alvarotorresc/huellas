@@ -1,6 +1,6 @@
 // Invented people, animals and shelters for the messages to be about.
 import { randomUUID, randomInt } from 'node:crypto';
-import { ALPHABET } from '@huellas/shared';
+import { ALPHABET } from '@levy/shared';
 import { contactAad } from '../../crypto/encrypted-columns.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { crypto } from './harness.js';

@@ -1,7 +1,7 @@
 'use client';
 
 // The animal is home. The one moment of the product that sounds and celebrates.
-import type { OwnerLostReport } from '@huellas/shared';
+import type { OwnerLostReport } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { mediaUrl } from '../../api/config';

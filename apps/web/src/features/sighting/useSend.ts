@@ -1,6 +1,6 @@
 // Sending: once however many times it is tried, and on its own as soon as the
 // connection comes back.
-import type { CreatedSighting } from '@huellas/shared';
+import type { CreatedSighting } from '@levy/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type { CaptchaSource } from '../../api/captcha';

@@ -3,7 +3,7 @@
 // The report of the animal that is missing: its sightings, one of them, its
 // details and the way to close it. Each is told apart by the address, so that the
 // back button works and the packaged app needs no more pages.
-import type { OwnerLostReport } from '@huellas/shared';
+import type { OwnerLostReport } from '@levy/shared';
 import { Bell, CheckCircle, PencilSimple, Phone, Printer } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';

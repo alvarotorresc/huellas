@@ -1,6 +1,6 @@
 // What a shelter sees of its own animals, and closing one of them.
-import { criticalDedupeKey } from '@huellas/shared';
-import type { ShelterMatch, ShelterSighting } from '@huellas/shared';
+import { criticalDedupeKey } from '@levy/shared';
+import type { ShelterMatch, ShelterSighting } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { ANIMAL_PORT } from '../common/ports/animal.port.js';

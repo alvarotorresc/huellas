@@ -1,6 +1,6 @@
 // The figures the service is judged by: animals brought back and people answered.
 // Everything is counted in the database and leaves it as a number.
-import type { Metrics, MetricsQuery } from '@huellas/shared';
+import type { Metrics, MetricsQuery } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '../audit/index.js';
 import { PrismaService } from '../database/prisma.service.js';

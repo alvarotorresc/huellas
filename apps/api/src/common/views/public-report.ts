@@ -1,6 +1,6 @@
 // An open report as anybody sees it: on its page, and in the list somebody who saw
 // an animal chooses from. Every field is listed one by one.
-import type { OpenPublicLostReport } from '@huellas/shared';
+import type { OpenPublicLostReport } from '@levy/shared';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { madridDay } from '../days.js';
 import type { PhotoStorage } from '../ports/photo-storage.port.js';

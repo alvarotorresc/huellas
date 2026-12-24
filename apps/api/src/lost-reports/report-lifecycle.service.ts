@@ -1,7 +1,7 @@
 // Publishing and closing. Both can be asked twice, by a double tap or by a retry,
 // and happen once.
-import { publicPoint } from '@huellas/shared';
-import type { CloseLostReport, OwnerLostReport } from '@huellas/shared';
+import { publicPoint } from '@levy/shared';
+import type { CloseLostReport, OwnerLostReport } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';

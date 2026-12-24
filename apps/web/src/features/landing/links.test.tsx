@@ -9,8 +9,8 @@ import {
   NOTIFICATION_TEXTS,
   NOTIFICATIONS,
   notificationDestinationSchema,
-} from '@huellas/shared';
-import type { NotificationKey } from '@huellas/shared';
+} from '@levy/shared';
+import type { NotificationKey } from '@levy/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi } from '../../testing/fake-api';
 import { matchId, reportId, sightingId } from '../../testing/fixtures';

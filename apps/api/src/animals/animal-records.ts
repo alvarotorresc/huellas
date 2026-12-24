@@ -1,7 +1,7 @@
 // What happens to the row of an animal: it is born with a code, changes state and,
 // when it goes, leaves no personal data behind.
-import { canTransition, machines } from '@huellas/shared';
-import type { Actor } from '@huellas/shared';
+import { canTransition, machines } from '@levy/shared';
+import type { Actor } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import type { AnimalFields, AnimalPort } from '../common/ports/animal.port.js';

@@ -6,13 +6,8 @@ import {
   PHOTO_MAX_BYTES,
   photoUploadSchema,
   updateSightingSchema,
-} from '@huellas/shared';
-import type {
-  AuthorSighting,
-  CreatedSighting,
-  LinkSighting,
-  UpdateSighting,
-} from '@huellas/shared';
+} from '@levy/shared';
+import type { AuthorSighting, CreatedSighting, LinkSighting, UpdateSighting } from '@levy/shared';
 import {
   Body,
   Controller,

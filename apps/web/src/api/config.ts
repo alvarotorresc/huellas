@@ -1,6 +1,6 @@
 // Where each build finds the API and where the web lives. Both are fixed when the
 // build is made: `API_URL` and `WEB_URL`, or the production domain of the product.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 
 const production = process.env.NODE_ENV === 'production';
 

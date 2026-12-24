@@ -1,6 +1,6 @@
 // From what the map shows to what the API is asked.
-import { EXPLORE_RADIUS_KM, MAP_MAX_SPAN, distanceMeters } from '@huellas/shared';
-import type { LatLng } from '@huellas/shared';
+import { EXPLORE_RADIUS_KM, MAP_MAX_SPAN, distanceMeters } from '@levy/shared';
+import type { LatLng } from '@levy/shared';
 import { metersPerPixel } from '../../ui/map/geometry';
 import type { MapViewport } from '../../ui/map/MapView';
 

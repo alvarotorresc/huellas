@@ -16,7 +16,7 @@ describe('the database role of the API', () => {
 
     expect(rows).toEqual([
       {
-        role: 'huellas_app',
+        role: 'levy_app',
         rolsuper: false,
         rolcreaterole: false,
         rolcreatedb: false,

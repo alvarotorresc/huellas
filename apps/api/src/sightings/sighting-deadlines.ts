@@ -3,7 +3,7 @@
 // do, has seven days to answer and is asked again sixty days after saying yes, for
 // as long as they answer. Neither runs while a person's link to an open report
 // holds the sighting, nor ever for what a shelter keeps.
-import { criticalDedupeKey, keepsSightingAlive } from '@huellas/shared';
+import { criticalDedupeKey, keepsSightingAlive } from '@levy/shared';
 import { daysSince } from '../clocks/deadlines.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';

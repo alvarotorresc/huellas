@@ -1,7 +1,7 @@
 'use client';
 
 // The public page inside the packaged app, which cannot have a page per code.
-import type { PublicLostReport } from '@huellas/shared';
+import type { PublicLostReport } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';

@@ -9,7 +9,7 @@ import type {
   ShelterTransfer,
   Verification,
   VerificationRequestInput,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { Secret, TOTP } from 'otpauth';
 import { codeIn, dataOf, hoursAgo, picture } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

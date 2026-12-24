@@ -1,6 +1,6 @@
 // The thanks of a closed report through the real outbox, which refuses a message
 // that is not complete.
-import { criticalDedupeKey } from '@huellas/shared';
+import { criticalDedupeKey } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';

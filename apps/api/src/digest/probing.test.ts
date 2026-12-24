@@ -1,7 +1,7 @@
 // What somebody can learn by drawing and moving zones: nothing that the public page
 // of a report does not already say.
-import { distanceMeters, publicPoint } from '@huellas/shared';
-import type { ZoneAlert } from '@huellas/shared';
+import { distanceMeters, publicPoint } from '@levy/shared';
+import type { ZoneAlert } from '@levy/shared';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPushApp } from '../push/testing/app.js';

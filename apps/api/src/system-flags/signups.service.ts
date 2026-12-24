@@ -1,7 +1,7 @@
 // Stopping new accounts, by the administrator or because the disk is about to fill.
 // Accounts that exist keep working, and whoever has none can still report an animal
 // without one, search, and leave an address to be told when sign-ups open again.
-import type { Switches } from '@huellas/shared';
+import type { Switches } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';

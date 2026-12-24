@@ -1,7 +1,7 @@
 // What a message shows of a link: the same kind of picture for everything, made for
 // what the link is about or, on the rest of the pages, the one of the product.
-import { appConfig } from '@huellas/shared';
-import type { Locale } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
+import type { Locale } from '@levy/shared';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { WEB_URL } from '../../api/config';

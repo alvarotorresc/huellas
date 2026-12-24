@@ -2,8 +2,8 @@
 
 // A way to reach whoever saw it, and who will see what they leave.
 import { Check, X } from '@phosphor-icons/react/dist/ssr';
-import { CATALOG_TEXTS, CURRENT_LOCATIONS, WARNING_TEXTS } from '@huellas/shared';
-import type { CurrentLocation } from '@huellas/shared';
+import { CATALOG_TEXTS, CURRENT_LOCATIONS, WARNING_TEXTS } from '@levy/shared';
+import type { CurrentLocation } from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ContactProblem } from '../../drafts/payload';
 import { ChipGroup } from '../../ui/ChipGroup';

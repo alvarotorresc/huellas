@@ -1,7 +1,7 @@
 // Whoever stops being a member keeps nothing: not the invitations they sent, not
 // the mail about people, not the codes of the profiles.
 import { randomUUID } from 'node:crypto';
-import type { Shelter, TransferCode } from '@huellas/shared';
+import type { Shelter, TransferCode } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, errorOf } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

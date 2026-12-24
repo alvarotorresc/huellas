@@ -9,7 +9,7 @@ import type {
   OwnerMatch,
   PublicLostReport,
   PublicSighting,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, errorOf, hoursAgo, picture, summary } from './world.js';
 import type { Person, World } from './world.js';

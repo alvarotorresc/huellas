@@ -1,4 +1,4 @@
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { WEB_URL } from '../../api/config';

@@ -4,14 +4,14 @@ import {
   adoptionInterestSchema,
   adoptionListQuerySchema,
   animalSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   AcceptAnimalTransfer,
   AdoptionCard,
   AdoptionInterestInput,
   AdoptionListQuery,
   AnimalDto,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';

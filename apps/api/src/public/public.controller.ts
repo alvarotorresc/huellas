@@ -9,7 +9,7 @@ import {
   mapQuerySchema,
   publicLostReportSchema,
   publicSightingSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   CodeLookup,
   ExploreCard,
@@ -20,7 +20,7 @@ import type {
   MapQuery,
   PublicLostReport,
   PublicSighting,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { Body, Controller, Get, Header, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';

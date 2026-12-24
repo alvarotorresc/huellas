@@ -7,8 +7,8 @@ import {
   COLLAR_STATUSES,
   SEXES,
   SIZES,
-} from '@huellas/shared';
-import type { Locale } from '@huellas/shared';
+} from '@levy/shared';
+import type { Locale } from '@levy/shared';
 import { CaretDown } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';

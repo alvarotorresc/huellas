@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { keepsSightingAlive } from '@huellas/shared';
-import type { MatchDecisionResult, OwnerMatch } from '@huellas/shared';
+import { keepsSightingAlive } from '@levy/shared';
+import type { MatchDecisionResult, OwnerMatch } from '@levy/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../test/app.js';

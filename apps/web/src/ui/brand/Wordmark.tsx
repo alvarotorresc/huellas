@@ -1,7 +1,7 @@
 // The brand on a page. Both versions are in the document and the stylesheet shows the
 // one of the theme, which is known before anything is painted: it never flashes in the
 // other one, and its box is the same from the first moment.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { ON_DARK_SMALL, ON_LIGHT_SMALL } from './drawings';
 import { Logo } from './Logo';
 import styles from './Wordmark.module.css';

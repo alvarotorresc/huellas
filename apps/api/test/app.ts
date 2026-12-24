@@ -28,7 +28,7 @@ export interface TestAppOptions {
 export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {
   const env = parseEnv({
     NODE_ENV: 'test',
-    DATABASE_URL: process.env.DATABASE_URL ?? 'postgresql://huellas_app@localhost:5439/huellas',
+    DATABASE_URL: process.env.DATABASE_URL ?? 'postgresql://levy_app@localhost:5439/levy',
     CORS_ORIGINS: 'http://localhost:3100',
     ...options.env,
   });

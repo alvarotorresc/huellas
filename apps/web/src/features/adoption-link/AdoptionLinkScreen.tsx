@@ -4,7 +4,7 @@
 // animal becomes theirs. It works once, so nothing happens without the tap, and
 // the shelter, which gets the link too, is told not to use it. It is good news,
 // so two of the pack wait with it.
-import type { AnimalDto } from '@huellas/shared';
+import type { AnimalDto } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ApiError } from '../../api/client';

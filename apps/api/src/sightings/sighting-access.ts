@@ -1,6 +1,6 @@
 // Who may act on a sighting: the account that published it, or whoever holds a
 // session for it. Anybody else is told that it does not exist.
-import { SIGHTING_TOKEN_HEADER } from '@huellas/shared';
+import { SIGHTING_TOKEN_HEADER } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { AppError } from '../common/app-error.js';

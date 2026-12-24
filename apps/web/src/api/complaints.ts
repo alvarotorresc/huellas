@@ -1,6 +1,6 @@
 // Reporting something that should not be there. No account is needed, and whoever
 // reports hears nothing more.
-import type { ComplaintInput } from '@huellas/shared';
+import type { ComplaintInput } from '@levy/shared';
 import { z } from 'zod';
 import { solveCaptcha } from './captcha';
 import { ApiError, request } from './client';

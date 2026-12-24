@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { GeocodingSuggestion } from '@huellas/shared';
+import type { GeocodingSuggestion } from '@levy/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createReportsApp, newPerson } from '../common/testing/reports-app.js';
 import type { ReportsApp } from '../common/testing/reports-app.js';

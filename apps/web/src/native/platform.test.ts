@@ -1,4 +1,4 @@
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HAPTIC_PATTERNS } from '../platform/feedback';
 import { assetLinks } from './assetlinks';

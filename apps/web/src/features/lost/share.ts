@@ -1,5 +1,5 @@
 // The message for the neighbours, written so that nobody has to write it in a hurry.
-import type { OwnerLostReport } from '@huellas/shared';
+import type { OwnerLostReport } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { publicUrl } from '../shell/routes';

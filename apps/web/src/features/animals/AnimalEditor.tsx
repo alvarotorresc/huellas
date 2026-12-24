@@ -1,7 +1,7 @@
 'use client';
 
 // One profile: its data, its photos, its history and the way out.
-import type { AnimalDto } from '@huellas/shared';
+import type { AnimalDto } from '@levy/shared';
 import { Megaphone } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

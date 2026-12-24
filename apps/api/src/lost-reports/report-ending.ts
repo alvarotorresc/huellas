@@ -1,7 +1,7 @@
 // What happens when an open report ends: its matches close, each sighting that a
 // person linked to it follows, the animal changes state and whoever helped hears
 // about it, all in the transaction of the caller.
-import { canTransition, criticalDedupeKey, keepsSightingAlive, machines } from '@huellas/shared';
+import { canTransition, criticalDedupeKey, keepsSightingAlive, machines } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { ANIMAL_PORT } from '../common/ports/animal.port.js';
 import type { AnimalPort } from '../common/ports/animal.port.js';

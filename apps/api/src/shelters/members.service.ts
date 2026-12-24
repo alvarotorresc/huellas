@@ -1,6 +1,6 @@
 // Who runs a shelter. Its members are all equal: any of them invites, and any of
 // them leaves or removes another. Their addresses are never public.
-import type { MemberInvitation, ShelterMember } from '@huellas/shared';
+import type { MemberInvitation, ShelterMember } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';

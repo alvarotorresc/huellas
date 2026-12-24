@@ -1,4 +1,4 @@
-import { appConfig, WARNING_TEXTS } from '@huellas/shared';
+import { appConfig, WARNING_TEXTS } from '@levy/shared';
 import { Bell, Eye, House, MagnifyingGlass } from '@phosphor-icons/react/dist/ssr';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

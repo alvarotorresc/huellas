@@ -1,7 +1,7 @@
 // The reports somebody saved. One that closes or is archived leaves the list of
 // open ones by itself and stays with the way it ended, until they remove it.
-import { appConfig, isReportPublic, parseCode } from '@huellas/shared';
-import type { SavedReportDto, SavedReportsQuery } from '@huellas/shared';
+import { appConfig, isReportPublic, parseCode } from '@levy/shared';
+import type { SavedReportDto, SavedReportsQuery } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { holdActiveAccount } from '../common/held-account.js';

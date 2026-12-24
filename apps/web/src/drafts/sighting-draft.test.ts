@@ -1,4 +1,4 @@
-import { createSightingSchema } from '@huellas/shared';
+import { createSightingSchema } from '@levy/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { writeStored } from '../api/storage';
 import { chipOf, contactProblem, emailOf, momentOf, payloadOf, phoneOf } from './payload';

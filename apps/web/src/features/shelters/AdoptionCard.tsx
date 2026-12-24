@@ -1,6 +1,6 @@
 // An animal waiting for a home, with everything a person needs to decide whether
 // to ask about it.
-import type { ListedShelterAnimal, PublicShelterAnimal } from '@huellas/shared';
+import type { ListedShelterAnimal, PublicShelterAnimal } from '@levy/shared';
 import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { Photo } from '../../ui/Photo';

@@ -1,7 +1,7 @@
 // The urgent message of an hour is about the report, not about the sighting that
 // happened to open the hour: whoever opened it must not be able to take it away
 // by changing theirs.
-import { criticalDedupeKey, THRESHOLDS } from '@huellas/shared';
+import { criticalDedupeKey, THRESHOLDS } from '@levy/shared';
 import type { Tx } from '../common/ports/tx.js';
 import type { Match, Notification } from '../generated/prisma/client.js';
 

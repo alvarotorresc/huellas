@@ -1,6 +1,6 @@
 'use client';
 
-import type { Species } from '@huellas/shared';
+import type { Species } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { ReactNode } from 'react';

@@ -1,4 +1,4 @@
-import type { PushAck } from '@huellas/shared';
+import type { PushAck } from '@levy/shared';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
 import { NotificationTracking } from '../notifications/tracking.js';

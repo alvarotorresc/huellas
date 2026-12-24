@@ -1,6 +1,6 @@
 // Who may touch a match, and in which order its rows are locked. Whatever answers
 // the owner of a report starts here.
-import { isSightingPublic } from '@huellas/shared';
+import { isSightingPublic } from '@levy/shared';
 import { AppError } from '../common/app-error.js';
 import { holdActiveAccount } from '../common/held-account.js';
 import type { Tx } from '../common/ports/tx.js';

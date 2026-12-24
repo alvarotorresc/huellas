@@ -9,7 +9,7 @@ import type {
   ShelterAnimal,
   ShelterCard,
   ShelterPin,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { caseOf, complain, resolve } from '../admin/kit.js';
 import { createWorld, dataOf, errorOf, picture } from '../journeys/world.js';

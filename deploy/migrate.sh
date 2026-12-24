@@ -13,6 +13,6 @@ for password in "$DB_OWNER_PASSWORD" "$DB_APP_PASSWORD"; do
   esac
 done
 
-export MIGRATION_DATABASE_URL="postgresql://huellas:$DB_OWNER_PASSWORD@db:5432/huellas"
+export MIGRATION_DATABASE_URL="postgresql://levy:$DB_OWNER_PASSWORD@db:5432/levy"
 prisma migrate deploy
-printf "ALTER ROLE huellas_app PASSWORD '%s';\n" "$DB_APP_PASSWORD" | prisma db execute --stdin
+printf "ALTER ROLE levy_app PASSWORD '%s';\n" "$DB_APP_PASSWORD" | prisma db execute --stdin

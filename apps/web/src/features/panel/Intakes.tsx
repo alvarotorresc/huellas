@@ -1,7 +1,7 @@
 'use client';
 
 // The animals taken in, one line each, with what each one is waiting for.
-import type { Shelter, ShelterSighting } from '@huellas/shared';
+import type { Shelter, ShelterSighting } from '@levy/shared';
 import { Camera, Check, House, Plus, Tag, X } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';

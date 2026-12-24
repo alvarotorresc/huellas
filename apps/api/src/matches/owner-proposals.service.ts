@@ -2,8 +2,8 @@
 // of them. They are a person looking at it, so how long after or how far away is
 // theirs to judge once they have been told why it does not fit. Another species
 // never is.
-import { hardFilters, scoreMatch } from '@huellas/shared';
-import type { OwnerMatch } from '@huellas/shared';
+import { hardFilters, scoreMatch } from '@levy/shared';
+import type { OwnerMatch } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { sightingsOfAccount } from '../common/account-sightings.js';
 import { AppError } from '../common/app-error.js';

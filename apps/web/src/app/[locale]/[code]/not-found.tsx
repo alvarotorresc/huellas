@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, PUBLIC_PAGE_TEXTS } from '@huellas/shared';
+import { DEFAULT_LOCALE, PUBLIC_PAGE_TEXTS } from '@levy/shared';
 import { NotAvailable } from '../../../features/report/ReportView';
 
 export default function ReportNotFound() {

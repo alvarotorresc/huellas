@@ -4,8 +4,8 @@ import {
   ownerLostReportSchema,
   reportLinkSchema,
   reportLinkViewSchema,
-} from '@huellas/shared';
-import type { AnimalDto, OwnerLostReport, ReportLink, ReportLinkView } from '@huellas/shared';
+} from '@levy/shared';
+import type { AnimalDto, OwnerLostReport, ReportLink, ReportLinkView } from '@levy/shared';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { z } from 'zod';
 import { NoStore } from '../common/no-store.js';

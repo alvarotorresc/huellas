@@ -1,7 +1,7 @@
 // The list and the map. Both measure from the published zones, never from the real
 // points: a distance to the point would give it away after a few searches.
-import { distanceBand, isReportPublic, MAP_MAX_SPAN, MAP_POINT_LIMIT } from '@huellas/shared';
-import type { ExploreCard, ExploreQuery, ExploreType, MapPoint, MapQuery } from '@huellas/shared';
+import { distanceBand, isReportPublic, MAP_MAX_SPAN, MAP_POINT_LIMIT } from '@levy/shared';
+import type { ExploreCard, ExploreQuery, ExploreType, MapPoint, MapQuery } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { madridDay } from '../common/days.js';

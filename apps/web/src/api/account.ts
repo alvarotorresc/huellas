@@ -6,7 +6,7 @@ import {
   linkOwnerSchema,
   meSchema,
   signInSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { z } from 'zod';
 import { request } from './client';
 

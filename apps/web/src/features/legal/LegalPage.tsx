@@ -1,6 +1,6 @@
 // What any serious web says about itself. The words live in the messages, so this
 // only lays them out. While nobody has reviewed them they say they are a draft.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { Info } from '@phosphor-icons/react/dist/ssr';
 import { useMessages, useTranslations } from 'next-intl';
 import { Notice, useMoneyWarning } from '../../ui/Notice';

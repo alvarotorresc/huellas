@@ -2,8 +2,8 @@
 
 // One case with everything needed to decide it on one screen: what it is, what was
 // said about it, who has read a contact, and what can be done.
-import type { CaseAction, CaseDetail, CaseKind } from '@huellas/shared';
-import { FINDER_COMPLAINT_REASONS } from '@huellas/shared';
+import type { CaseAction, CaseDetail, CaseKind } from '@levy/shared';
+import { FINDER_COMPLAINT_REASONS } from '@levy/shared';
 import { ArrowLeft, ArrowSquareOut, LockSimple } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

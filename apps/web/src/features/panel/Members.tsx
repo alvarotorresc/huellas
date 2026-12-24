@@ -2,7 +2,7 @@
 
 // Who runs the shelter. All its members are equal; inviting and removing ask for
 // a code first.
-import type { ShelterMember } from '@huellas/shared';
+import type { ShelterMember } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';

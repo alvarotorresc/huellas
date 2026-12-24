@@ -1,6 +1,6 @@
 // Moments are read in the time of the place where they happened: the Canary Islands
 // run an hour behind the rest of the country.
-import type { LatLng } from '@huellas/shared';
+import type { LatLng } from '@levy/shared';
 import { isInCanaries } from '../../ui/map/geometry';
 
 export const timeZoneAt = (point?: LatLng | null): string =>

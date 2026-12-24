@@ -2,7 +2,7 @@
 
 // The head of every page, also inside the forms: where one is, the way to
 // everything else and the one thing that is urgent.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { UserCircle } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

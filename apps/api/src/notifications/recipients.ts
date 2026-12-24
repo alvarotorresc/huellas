@@ -1,5 +1,5 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import { NOTIFICATIONS } from '@huellas/shared';
+import { NOTIFICATIONS } from '@levy/shared';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
 import type { ContactCrypto } from '../common/ports/contact-crypto.port.js';
 import type { Tx } from '../common/ports/tx.js';

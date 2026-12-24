@@ -1,7 +1,7 @@
 // The picture that a message shows of a link: half photo and half words, large enough
 // to be understood in a chat. It is drawn on the server, without a stylesheet: every
 // box says that it is `flex`, which is all that the drawing knows.
-import type { Species } from '@huellas/shared';
+import type { Species } from '@levy/shared';
 import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { BLACK, CORAL } from '../../ui/brand/drawings';
 import { ON_DARK, ON_LIGHT } from '../../ui/brand/large';

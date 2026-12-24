@@ -10,7 +10,7 @@ import type {
   OwnerLostReport,
   OwnerMatch,
   PublicSighting,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { administrator } from '../shelters/kit.js';
 import { createWorld, dataOf, errorOf, hoursAgo, picture, summary } from './world.js';

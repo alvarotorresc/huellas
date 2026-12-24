@@ -1,7 +1,7 @@
 // What whoever saw an animal does from the link of an email, without an account: say
 // whether their contact may be given, or take back a confirmation of their sighting.
-import { isReportPublic } from '@huellas/shared';
-import type { ContactAnswer, ContactUndo, FinderContact } from '@huellas/shared';
+import { isReportPublic } from '@levy/shared';
+import type { ContactAnswer, ContactUndo, FinderContact } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';

@@ -1,6 +1,6 @@
 // Tapping what says how a handover ended leads to the sighting it was about, where
 // what the message suggests can be done.
-import type { NotificationDestination } from '@huellas/shared';
+import type { NotificationDestination } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, picture } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

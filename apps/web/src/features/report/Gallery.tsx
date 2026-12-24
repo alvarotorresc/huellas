@@ -1,7 +1,7 @@
 'use client';
 
 // The photos of a report: one large, and the rest to put in its place.
-import type { PhotoDto } from '@huellas/shared';
+import type { PhotoDto } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Photo } from '../../ui/Photo';

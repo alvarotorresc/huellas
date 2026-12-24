@@ -2,7 +2,7 @@
 // of a revoked shelter, one by one, those a shelter recorded on its own for whoever
 // it could not reach, and those it closed after a false claim. Nothing here happens
 // by itself.
-import type { CaseAction } from '@huellas/shared';
+import type { CaseAction } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { MATCH_PORT } from '../common/ports/match.port.js';

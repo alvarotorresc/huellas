@@ -2,7 +2,7 @@
 // confirmation says it can do has to be doable from wherever it is read, also
 // when it arrives as a push.
 import { randomUUID } from 'node:crypto';
-import type { FinderContact, NotificationDestination, OwnerMatch } from '@huellas/shared';
+import type { FinderContact, NotificationDestination, OwnerMatch } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Person as Reporter } from '../../src/common/testing/reports-app.js';
 import { publishedReport } from '../../src/common/testing/reports-fixtures.js';

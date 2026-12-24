@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { DEFAULT_LOCALE } from '@huellas/shared';
-import type { SignIn } from '@huellas/shared';
+import { DEFAULT_LOCALE } from '@levy/shared';
+import type { SignIn } from '@levy/shared';
 import type { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
 import { AppError } from '../common/app-error.js';

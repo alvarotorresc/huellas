@@ -1,5 +1,5 @@
-import { DEFAULT_LOCALE, ERROR_MESSAGES } from '@huellas/shared';
-import type { ErrorCode } from '@huellas/shared';
+import { DEFAULT_LOCALE, ERROR_MESSAGES } from '@levy/shared';
+import type { ErrorCode } from '@levy/shared';
 import { Catch, HttpException } from '@nestjs/common';
 import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
 import type { Response } from 'express';

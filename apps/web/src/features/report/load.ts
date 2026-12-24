@@ -1,7 +1,7 @@
 // What the server reads to render the pages of a report. Always fresh: a page must
 // say "home" as soon as it is, and never keep showing a report that was withdrawn.
-import { appConfig, formatCode, parseCode } from '@huellas/shared';
-import type { PublicLostReport } from '@huellas/shared';
+import { appConfig, formatCode, parseCode } from '@levy/shared';
+import type { PublicLostReport } from '@levy/shared';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { ApiError } from '../../api/client';

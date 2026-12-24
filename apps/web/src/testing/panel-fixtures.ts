@@ -8,7 +8,7 @@ import type {
   ShelterSighting,
   ShelterTransfer,
   Verification,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { openReport, photo, publicSighting } from './fixtures';
 import { me as account } from './fixtures';
 

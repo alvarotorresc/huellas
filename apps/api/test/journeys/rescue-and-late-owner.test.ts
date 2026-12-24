@@ -10,7 +10,7 @@ import type {
   ShelterAnimal,
   ShelterTransfer,
   Transfer,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { expectNoPersonalData } from '../../src/common/testing/public-response.js';

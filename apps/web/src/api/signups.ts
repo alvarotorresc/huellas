@@ -1,5 +1,5 @@
 // New accounts can be stopped for a while. Whoever comes then leaves an address.
-import { serviceStatusSchema } from '@huellas/shared';
+import { serviceStatusSchema } from '@levy/shared';
 import { z } from 'zod';
 import { solveCaptcha } from './captcha';
 import { request } from './client';

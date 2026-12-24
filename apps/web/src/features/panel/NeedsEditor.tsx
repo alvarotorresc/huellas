@@ -1,8 +1,8 @@
 'use client';
 
 // What the shelter says it needs, one row each, in the order they are read.
-import { SHELTER_NEED_LIMITS } from '@huellas/shared';
-import type { ShelterNeed } from '@huellas/shared';
+import { SHELTER_NEED_LIMITS } from '@levy/shared';
+import type { ShelterNeed } from '@levy/shared';
 import { ArrowDown, ArrowUp, Plus, Trash } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';

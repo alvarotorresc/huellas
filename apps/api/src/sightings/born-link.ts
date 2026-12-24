@@ -1,7 +1,7 @@
 // Whether a sighting sent from the page of a report is linked to it from the start,
 // decided by the matching rules of the shared package.
-import { canBeBornLinked, hardFilters, scoreMatch } from '@huellas/shared';
-import type { CreatedSighting, ScoreResult } from '@huellas/shared';
+import { canBeBornLinked, hardFilters, scoreMatch } from '@levy/shared';
+import type { CreatedSighting, ScoreResult } from '@levy/shared';
 import type { LostReport, Sighting } from '../generated/prisma/client.js';
 import { reportSubject, sightingSubject } from '../matching/subjects.js';
 

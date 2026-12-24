@@ -1,6 +1,6 @@
 // The two pictures that say the same for everybody, already drawn in `public/share`.
-import { appConfig } from '@huellas/shared';
-import type { Locale } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
+import type { Locale } from '@levy/shared';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 

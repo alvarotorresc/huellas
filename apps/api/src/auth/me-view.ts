@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Me } from '@huellas/shared';
+import type { Me } from '@levy/shared';
 import type { MemberStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../database/prisma.service.js';
 

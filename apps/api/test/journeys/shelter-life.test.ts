@@ -17,7 +17,7 @@ import type {
   ShelterSighting,
   TransferCode,
   Verification,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { expectNoPersonalData } from '../../src/common/testing/public-response.js';
 import {

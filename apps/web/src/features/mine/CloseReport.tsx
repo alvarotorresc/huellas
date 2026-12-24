@@ -3,7 +3,7 @@
 // Closing, for either reason, weighing the same. Coming home is celebrated after;
 // any other reason is said once, plainly, and nothing more.
 import { HouseLine, XCircle } from '@phosphor-icons/react/dist/ssr';
-import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
+import type { OwnerLostReport, OwnerMatch } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { closeReport } from '../../api/owner';

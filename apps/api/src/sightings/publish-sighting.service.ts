@@ -12,8 +12,8 @@ import {
   parseCode,
   publicPoint,
   THRESHOLDS,
-} from '@huellas/shared';
-import type { AuthorSighting, CreatedSighting, CreateSighting, ScoreResult } from '@huellas/shared';
+} from '@levy/shared';
+import type { AuthorSighting, CreatedSighting, CreateSighting, ScoreResult } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';

@@ -3,8 +3,8 @@ import {
   setSignupsSchema,
   signupWaitlistSchema,
   switchesSchema,
-} from '@huellas/shared';
-import type { ServiceStatus, SetSignups, SignupWaitlist, Switches } from '@huellas/shared';
+} from '@levy/shared';
+import type { ServiceStatus, SetSignups, SignupWaitlist, Switches } from '@levy/shared';
 import { Body, Controller, Get, HttpCode, Post, Put, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { NoStore } from '../common/no-store.js';

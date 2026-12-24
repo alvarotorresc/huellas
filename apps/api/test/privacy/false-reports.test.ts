@@ -1,7 +1,7 @@
 // A report made up to get the contact of whoever saw an animal must not be able to
 // destroy their sighting nor keep it from the real owner.
 import { randomUUID } from 'node:crypto';
-import type { CreatedSighting, LatLng, MatchDecisionResult, OwnerMatch } from '@huellas/shared';
+import type { CreatedSighting, LatLng, MatchDecisionResult, OwnerMatch } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AccountService } from '../../src/account/account.service.js';
 import {

@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ACTIONS_OF_CASE, CASE_KINDS } from '@huellas/shared';
-import type { CaseDetail, CaseSummary, Metrics, Verification } from '@huellas/shared';
+import { ACTIONS_OF_CASE, CASE_KINDS } from '@levy/shared';
+import type { CaseDetail, CaseSummary, Metrics, Verification } from '@levy/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/es.json';
 import { writeStored } from '../../api/storage';

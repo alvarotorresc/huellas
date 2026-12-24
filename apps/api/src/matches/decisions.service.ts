@@ -1,11 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { THRESHOLDS } from '@huellas/shared';
+import { THRESHOLDS } from '@levy/shared';
 import type {
   MatchDecisionInput,
   MatchDecisionResult,
   PublicSighting,
   RevealedContactDto,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { AppError } from '../common/app-error.js';
 import { madridDay } from '../common/days.js';
 import { GEO_QUERIES } from '../common/ports/geo-queries.port.js';

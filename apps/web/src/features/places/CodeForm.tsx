@@ -1,7 +1,7 @@
 'use client';
 
 // The code of a poster, typed or dictated over the phone.
-import { appConfig, formatCode, parseCode } from '@huellas/shared';
+import { appConfig, formatCode, parseCode } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

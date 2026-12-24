@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { chmodSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { z } from 'zod';
 
 const KEY_BYTES = 32;

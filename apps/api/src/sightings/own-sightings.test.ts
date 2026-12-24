@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { SIGHTING_TOKEN_HEADER } from '@huellas/shared';
+import { SIGHTING_TOKEN_HEADER } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { storedKeys } from '../animals/testing/fake-photos.js';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';

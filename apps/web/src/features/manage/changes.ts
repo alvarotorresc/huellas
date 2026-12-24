@@ -1,5 +1,5 @@
 // What differs between the form and what is published, in the words of the API.
-import type { AuthorSighting, UpdateSighting } from '@huellas/shared';
+import type { AuthorSighting, UpdateSighting } from '@levy/shared';
 import { emailOf, phoneOf } from '../../drafts/payload';
 import type { TraitValues } from '../sighting/Traits';
 

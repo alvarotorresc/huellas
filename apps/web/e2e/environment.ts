@@ -21,11 +21,10 @@ export const PHOTO_DIR = join(scratch, 'photos');
 export const SEEDED = { code: 'L-7K2QX', name: 'Toby' };
 export const TRIANA = { latitude: 37.3836, longitude: -6.0022 };
 
-export const DATABASE_URL =
-  process.env.DATABASE_URL ?? 'postgresql://huellas_app@localhost:5439/huellas';
+export const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://levy_app@localhost:5439/levy';
 /** The owner of the tables, for what the journeys write straight into them. */
 export const MIGRATION_DATABASE_URL =
-  process.env.MIGRATION_DATABASE_URL ?? 'postgresql://huellas@localhost:5439/huellas';
+  process.env.MIGRATION_DATABASE_URL ?? 'postgresql://levy@localhost:5439/levy';
 
 /** What the API of the journeys runs with, whichever port it listens on. */
 export const apiEnv = (port: number): Record<string, string> => ({

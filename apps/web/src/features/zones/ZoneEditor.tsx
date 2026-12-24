@@ -2,8 +2,8 @@
 
 // One zone: the map moves under a circle of the size chosen. Everything else has a
 // sensible answer already, so placing it and pressing the button is enough.
-import { containsContact, distanceMeters } from '@huellas/shared';
-import type { AlertZone, LatLng } from '@huellas/shared';
+import { containsContact, distanceMeters } from '@levy/shared';
+import type { AlertZone, LatLng } from '@levy/shared';
 import { LockSimple, Trash } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

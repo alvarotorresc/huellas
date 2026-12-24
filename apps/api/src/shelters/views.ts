@@ -1,5 +1,5 @@
 // How a shelter and a verification request are answered. Every field is listed.
-import type { PublicShelter, Shelter, Verification } from '@huellas/shared';
+import type { PublicShelter, Shelter, Verification } from '@levy/shared';
 import { versionOf } from '../common/version-of.js';
 import type { ShelterChange, VerificationRequest } from '../generated/prisma/client.js';
 import { toPendingChange } from './identity-changes.service.js';

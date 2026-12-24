@@ -6,7 +6,7 @@ import {
   exploreCardSchema,
   publicLostReportSchema,
   publicSightingSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { describe, expect, it } from 'vitest';
 import {
   animal,

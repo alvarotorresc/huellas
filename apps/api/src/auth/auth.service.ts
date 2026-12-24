@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { SignIn } from '@huellas/shared';
+import type { SignIn } from '@levy/shared';
 import type { Request, Response } from 'express';
 import { AppError } from '../common/app-error.js';
 import { CaptchaService } from '../captcha/index.js';

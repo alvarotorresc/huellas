@@ -1,8 +1,8 @@
 // The migration that moved the points already stored to the fixed grid must publish
 // exactly what the application publishes from then on.
 import { readFileSync } from 'node:fs';
-import { publicPoint } from '@huellas/shared';
-import type { LatLng } from '@huellas/shared';
+import { publicPoint } from '@levy/shared';
+import type { LatLng } from '@levy/shared';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createIsolatedDatabase } from '../../src/crypto/testing/isolated-database.js';

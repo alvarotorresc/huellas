@@ -1,7 +1,7 @@
 // Invented data around a point, inside a transaction that is always rolled back,
 // so that test files never see each other's rows. Not part of the build.
 import { randomUUID } from 'node:crypto';
-import type { LatLng } from '@huellas/shared';
+import type { LatLng } from '@levy/shared';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../generated/prisma/client.js';
 import type { Prisma } from '../../generated/prisma/client.js';

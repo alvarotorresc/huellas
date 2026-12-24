@@ -1,5 +1,5 @@
-import { deletionPreviewSchema } from '@huellas/shared';
-import type { DeletionPreview } from '@huellas/shared';
+import { deletionPreviewSchema } from '@levy/shared';
+import type { DeletionPreview } from '@levy/shared';
 import { Body, Controller, Delete, Get, HttpCode, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';

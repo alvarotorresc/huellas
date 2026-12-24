@@ -2,8 +2,8 @@
 // that works once. The shelter hands it over itself, and can ask for another,
 // which leaves the previous one useless.
 import { createHmac, randomBytes } from 'node:crypto';
-import { ALPHABET, generateCode } from '@huellas/shared';
-import type { AcceptAnimalTransfer, AnimalDto, TransferCode } from '@huellas/shared';
+import { ALPHABET, generateCode } from '@levy/shared';
+import type { AcceptAnimalTransfer, AnimalDto, TransferCode } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { PinoLogger } from 'nestjs-pino';

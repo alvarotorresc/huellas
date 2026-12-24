@@ -1,6 +1,6 @@
 // An animal as its owner reads it. Both the profiles and the reports answer it.
-import { appConfig, formatCode } from '@huellas/shared';
-import type { AnimalDto, PhotoDto } from '@huellas/shared';
+import { appConfig, formatCode } from '@levy/shared';
+import type { AnimalDto, PhotoDto } from '@levy/shared';
 import type { Prisma } from '../generated/prisma/client.js';
 
 export const ANIMAL_WITH_HISTORY = {

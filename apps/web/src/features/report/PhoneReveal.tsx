@@ -1,7 +1,7 @@
 'use client';
 
 // The number of an owner is not in the page: it is asked for when somebody wants it.
-import type { LostReportPhone } from '@huellas/shared';
+import type { LostReportPhone } from '@levy/shared';
 import { Phone } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

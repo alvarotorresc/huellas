@@ -1,5 +1,5 @@
-import { isLocale } from '@huellas/shared';
-import type { Locale } from '@huellas/shared';
+import { isLocale } from '@levy/shared';
+import type { Locale } from '@levy/shared';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 

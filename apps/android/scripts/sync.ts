@@ -2,7 +2,7 @@
 // with what the project reads from the shared configuration of the product.
 //
 //   node scripts/sync.ts debug|release
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,7 +27,7 @@ const run = (args: string[], env: Record<string, string> = {}) =>
     env: { ...process.env, ...env },
   });
 
-run(['--filter', '@huellas/web', 'build:static'], { API_URL: apiUrl, WEB_URL: webUrl });
+run(['--filter', '@levy/web', 'build:static'], { API_URL: apiUrl, WEB_URL: webUrl });
 
 for (const file of readdirSync(exported, { recursive: true, encoding: 'utf8' })) {
   if (!file.endsWith('.html')) continue;

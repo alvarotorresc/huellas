@@ -1,4 +1,4 @@
-import { latLng, publicText } from '@huellas/shared';
+import { latLng, publicText } from '@levy/shared';
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

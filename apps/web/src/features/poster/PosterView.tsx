@@ -1,8 +1,8 @@
 // The A4 poster: the word, the photo, the name, what to look for, where and when,
 // and the way to the page. No phone number: anybody can print it. It is white, so that
 // it costs little ink and reads as well from a black and white printer.
-import { appConfig } from '@huellas/shared';
-import type { OpenPublicLostReport, PublicLostReport } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
+import type { OpenPublicLostReport, PublicLostReport } from '@levy/shared';
 import { Cat, Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

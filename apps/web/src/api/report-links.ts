@@ -1,6 +1,6 @@
 // What the owner does from the link of an email about their report, without
 // signing in. The token travels in the body, so that no address or log keeps it.
-import { reportLinkViewSchema } from '@huellas/shared';
+import { reportLinkViewSchema } from '@levy/shared';
 import { request } from './client';
 
 async function send(action: 'view' | 'keep', token: string) {

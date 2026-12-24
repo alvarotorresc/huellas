@@ -9,7 +9,7 @@ import {
   COLLAR_STATUSES,
   SEXES,
   SIZES,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   CoatLength,
   CollarColor,
@@ -19,7 +19,7 @@ import type {
   Mark,
   Sex,
   Size,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { ReactNode } from 'react';

@@ -8,7 +8,7 @@ import {
   verifyCodeSchema,
   verifyReauthSchema,
   viewLinkSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   CodeRequested,
   ExchangeLink,
@@ -19,7 +19,7 @@ import type {
   VerifyCode,
   VerifyReauth,
   ViewLink,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { Body, Controller, Header, HttpCode, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { CurrentUser, SignedIn } from '../common/session.js';

@@ -1,7 +1,7 @@
 'use client';
 
 // The shelters that invited this address. Joining one opens its panel.
-import type { MemberInvitation } from '@huellas/shared';
+import type { MemberInvitation } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { acceptInvitation } from '../../api/panel';

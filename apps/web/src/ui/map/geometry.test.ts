@@ -1,4 +1,4 @@
-import { distanceMeters } from '@huellas/shared';
+import { distanceMeters } from '@levy/shared';
 import { describe, expect, it } from 'vitest';
 import {
   boundsAround,

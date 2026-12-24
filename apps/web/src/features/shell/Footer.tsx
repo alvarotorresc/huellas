@@ -1,7 +1,7 @@
 // The foot of every page: what this is, everything there is, and who the data comes
 // from, which the licences ask to be said. Inside the application it is only the last
 // part: the rest is in its menu, and a phone does not need it twice.
-import { appConfig } from '@huellas/shared';
+import { appConfig } from '@levy/shared';
 import {
   Bell,
   Code,

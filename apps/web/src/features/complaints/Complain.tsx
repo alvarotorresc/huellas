@@ -2,8 +2,8 @@
 
 // The way to report a report, a sighting, a shelter or an adoption: quiet until it
 // is asked for, a reason and, if wanted, a few words.
-import { COMPLAINT_DETAILS_MAX, FINDER_COMPLAINT_REASONS, CATALOG_TEXTS } from '@huellas/shared';
-import type { ComplaintInput } from '@huellas/shared';
+import { COMPLAINT_DETAILS_MAX, FINDER_COMPLAINT_REASONS, CATALOG_TEXTS } from '@levy/shared';
+import type { ComplaintInput } from '@levy/shared';
 import { Flag } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';

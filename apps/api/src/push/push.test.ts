@@ -2,7 +2,7 @@ import { generateKeyPairSync, randomInt, randomUUID } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ALPHABET } from '@huellas/shared';
+import { ALPHABET } from '@levy/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort, NotificationRequest } from '../common/ports/notification.port.js';

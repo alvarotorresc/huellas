@@ -25,11 +25,11 @@ COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY apps/android/package.json apps/android/
-RUN pnpm install --frozen-lockfile --ignore-scripts --filter '@huellas/web...'
+RUN pnpm install --frozen-lockfile --ignore-scripts --filter '@levy/web...'
 COPY packages/shared packages/shared
 COPY apps/web apps/web
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN pnpm --filter @huellas/shared build && STANDALONE=1 pnpm --filter @huellas/web build:server
+RUN pnpm --filter @levy/shared build && STANDALONE=1 pnpm --filter @levy/web build:server
 
 FROM base AS web
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000

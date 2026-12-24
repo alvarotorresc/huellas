@@ -3,7 +3,7 @@
 // checked in every table and every file.
 import { randomUUID } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
-import type { PublicSighting } from '@huellas/shared';
+import type { PublicSighting } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, hoursAgo, picture } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';

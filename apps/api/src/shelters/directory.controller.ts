@@ -5,14 +5,14 @@ import {
   shelterDirectoryQuerySchema,
   shelterPinQuerySchema,
   shelterPinSchema,
-} from '@huellas/shared';
+} from '@levy/shared';
 import type {
   PublicShelterPage,
   ShelterCard,
   ShelterDirectoryQuery,
   ShelterPin,
   ShelterPinQuery,
-} from '@huellas/shared';
+} from '@levy/shared';
 import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';

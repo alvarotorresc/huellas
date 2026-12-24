@@ -1,6 +1,6 @@
 // The few things every view of a report or a sighting says the same way.
-import { appConfig, formatCode, PUBLIC_RADIUS_METERS } from '@huellas/shared';
-import type { PublicZone } from '@huellas/shared';
+import { appConfig, formatCode, PUBLIC_RADIUS_METERS } from '@levy/shared';
+import type { PublicZone } from '@levy/shared';
 import { toPhotoDto } from '../photos/photo-dto.js';
 import type { PhotoStorage } from '../ports/photo-storage.port.js';
 

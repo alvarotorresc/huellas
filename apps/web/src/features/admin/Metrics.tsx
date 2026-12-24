@@ -1,7 +1,7 @@
 'use client';
 
 // How the service is doing, in ten figures that name nobody.
-import type { Metrics as Figures } from '@huellas/shared';
+import type { Metrics as Figures } from '@levy/shared';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import { metrics } from '../../api/admin';
