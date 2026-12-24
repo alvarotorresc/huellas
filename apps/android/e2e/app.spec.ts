@@ -1,0 +1,199 @@
+// The packaged screens, one by one, and what only the app does with them.
+import { appConfig } from '@huellas/shared';
+import type { Page } from '@playwright/test';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { callsTo, emit, expect, test, violations } from './phone.ts';
+import { APP_URL, MAIL_DIR } from './settings.ts';
+
+const code = `${appConfig.codePrefix}-7K2QX`;
+const site = `https://${appConfig.domain}`;
+const shots = fileURLToPath(new URL('../test-results/screens', import.meta.url));
+
+/** A screen loaded anew has to listen again before Android can tell it anything. */
+const listening = (page: Page) =>
+  expect.poll(() => callsTo(page, 'App.addListener').then((c) => c.length)).toBe(2);
+
+const SCREENS: [name: string, path: string][] = [
+  ['home', '/'],
+  ['explore', '/es/explore'],
+  ['lost', '/es/lost'],
+  ['sighting', '/es/sighting'],
+  ['mine', '/es/mine'],
+  ['animals', '/es/animals'],
+  ['account', '/es/account'],
+  ['zones', '/es/zones'],
+  ['saved', '/es/saved'],
+  ['shelters', '/es/shelters'],
+  ['panel', '/es/panel'],
+  ['admin', '/es/admin'],
+  ['about', '/es/about'],
+  ['privacy', '/es/privacy'],
+  ['terms', '/es/terms'],
+  ['report', `/es/report?code=${code}`],
+  ['poster', `/es/report/poster?code=${code}`],
+  ['email-link', '/e#s.not-a-real-token'],
+  ['notification', '/n?id=00000000-0000-4000-8000-000000000000'],
+];
+
+for (const scheme of ['light', 'dark'] as const) {
+  test.describe(`in ${scheme}`, () => {
+    test.use({ colorScheme: scheme });
+
+    for (const [name, path] of SCREENS) {
+      test(`shows ${name} whole, with its policy and no errors`, async ({ page, problems }) => {
+        await page.goto(`${APP_URL}${path}`);
+        await expect(page.locator('h1').first()).toBeAttached();
+        await expect
+          .poll(() => callsTo(page, 'Shell.paint').then((c) => c.length))
+          .toBeGreaterThan(0);
+        await page.waitForLoadState('networkidle');
+
+        const width = await page.evaluate(() => document.documentElement.scrollWidth);
+        expect(width).toBeLessThanOrEqual(390);
+        expect(await violations(page)).toEqual([]);
+        expect(problems).toEqual([]);
+        await page.screenshot({ path: join(shots, scheme, `${name}.png`) });
+      });
+    }
+
+    test('paints the system bars with the edges of the screen', async ({ page }) => {
+      await page.goto(APP_URL);
+      const salmon = scheme === 'light' ? '#ff937f' : '#ee826e';
+
+      await expect
+        .poll(() => callsTo(page, 'Shell.paint').then((calls) => calls.at(-1)?.options.top))
+        .toBe(salmon);
+    });
+  });
+}
+
+test.describe('opened by the link of a poster', () => {
+  test.use({ android: { launch: `${site}/${code}` } });
+
+  test('lands on the report, goes back home and leaves from there', async ({ page }) => {
+    await page.goto(APP_URL);
+
+    await expect(page.getByRole('heading', { name: /Toby/ }).first()).toBeVisible();
+    await expect(page).toHaveURL(`${APP_URL}/es/report?code=${code}`);
+
+    await emit(page, 'backButton', { canGoBack: true });
+    await expect(page).toHaveURL(`${APP_URL}/`);
+    await listening(page);
+
+    await emit(page, 'backButton', { canGoBack: true });
+    await expect.poll(() => callsTo(page, 'App.minimizeApp').then((c) => c.length)).toBe(1);
+  });
+});
+
+test.describe('opened by the link of an email', () => {
+  test.use({ android: { launch: `${site}/e#s.not-a-real-token` } });
+
+  test('loads the screen that reads the token, and hides it', async ({ page }) => {
+    await page.goto(APP_URL);
+
+    await expect(page).toHaveURL(`${APP_URL}/e`);
+    await expect(page.locator('h1').first()).toBeVisible();
+  });
+});
+
+test.describe('opened by a notification', () => {
+  test.use({ android: { launch: `${site}/n/00000000-0000-4000-8000-000000000000` } });
+
+  test('asks the API what it was about, on its own page', async ({ page }) => {
+    await page.goto(APP_URL);
+
+    await expect(page).toHaveURL(`${APP_URL}/n?id=00000000-0000-4000-8000-000000000000`);
+    // There is no such notification, which is what the page says.
+    await expect(page.getByText('Esto ya no está disponible.')).toBeVisible();
+  });
+});
+
+test('refuses a script that was not packaged', async ({ page }) => {
+  await page.goto(APP_URL);
+  await page.evaluate(() => {
+    const script = document.createElement('script');
+    script.textContent = 'window.injected = true';
+    document.body.append(script);
+  });
+
+  expect(await page.evaluate(() => 'injected' in window)).toBe(false);
+  expect(await violations(page)).toContain('script-src-elem inline');
+});
+
+test('closes a dialog with the back button and stays on the screen', async ({ page }) => {
+  await page.goto(`${APP_URL}/es/explore`);
+  await page.getByRole('button', { name: /^Filtros/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  await emit(page, 'backButton', { canGoBack: true });
+
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page).toHaveURL(`${APP_URL}/es/explore`);
+});
+
+test('goes back one question of a flow, as its arrow does', async ({ page }) => {
+  await page.goto(APP_URL);
+  await page.getByRole('link', { name: /He visto o encontrado/ }).click();
+  const title = page.locator('h1').first();
+  const loose = page.getByRole('button', { name: /lo he visto suelto/ });
+  await page.getByText('Perro', { exact: true }).click();
+  await expect(title).toHaveText('¿Lo tienes contigo?');
+
+  await loose.click();
+  await expect(title).not.toHaveText('¿Lo tienes contigo?');
+  await page.locator('[data-back]').click();
+  await expect(title).toHaveText('¿Lo tienes contigo?');
+
+  await loose.click();
+  await expect(title).not.toHaveText('¿Lo tienes contigo?');
+  await emit(page, 'backButton', { canGoBack: true });
+  await expect(title).toHaveText('¿Lo tienes contigo?');
+  await expect(page).toHaveURL(`${APP_URL}/es/sighting`);
+});
+
+test('shares with the sheet of the phone and sends the poster as a picture', async ({ page }) => {
+  await page.goto(`${APP_URL}/es/report/poster?code=${code}`);
+  await page.getByRole('button', { name: 'Compartir el cartel' }).click();
+
+  await expect.poll(() => callsTo(page, 'Share.share').then((c) => c.length)).toBe(1);
+  const [capture] = await callsTo(page, 'Shell.capture');
+  const options = capture!.options as Record<'width' | 'y' | 'height', number>;
+  expect(options.width).toBeGreaterThan(300);
+  expect(options.y + options.height).toBeLessThanOrEqual(845);
+
+  await page.getByRole('button', { name: 'Imprimir' }).click();
+  await expect.poll(() => callsTo(page, 'Shell.print').then((c) => c.length)).toBe(1);
+});
+
+test('signs in with a code and keeps the session in the phone, not the page', async ({ page }) => {
+  // An account of the seed: new ones may be paused when the disk of the computer is full.
+  const email = 'marta@example.test';
+  rmSync(MAIL_DIR, { recursive: true, force: true });
+  await page.goto(`${APP_URL}/es/account`);
+  await page.locator('input[type="email"]').fill(email);
+  await page.getByRole('button', { name: /código/i }).click();
+
+  let digits = '';
+  await expect
+    .poll(() => {
+      const mail = (existsSync(MAIL_DIR) ? readdirSync(MAIL_DIR) : [])
+        .map((file) => readFileSync(join(MAIL_DIR, file), 'utf8'))
+        .find((text) => text.includes(email));
+      digits = /\b\d{6}\b/.exec(mail ?? '')?.[0] ?? '';
+      return digits;
+    })
+    .toMatch(/^\d{6}$/);
+  await page.locator('input[autocomplete="one-time-code"]').fill(digits);
+
+  await expect.poll(() => callsTo(page, 'Vault.set').then((c) => c.length)).toBeGreaterThan(0);
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  expect(stored).not.toContain('session-token');
+  expect(stored).not.toContain('device-key');
+
+  // A full load reads the session back from the phone and uses it.
+  const me = page.waitForRequest((request) => request.url().endsWith('/api/v1/me'));
+  await page.reload();
+  expect((await me).headers().authorization).toMatch(/^Bearer /);
+});

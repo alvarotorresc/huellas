@@ -1,0 +1,156 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: var(--type-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure,
+blockquote,
+dl,
+dd,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The blue of the browser belongs to no palette, and cannot be read in the dark. */
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+h1 {
+  font: var(--type-title);
+  letter-spacing: -0.012em;
+}
+
+h2,
+h3 {
+  font: var(--type-section);
+  letter-spacing: -0.005em;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Controls are not selectable text; content stays selectable. */
+button,
+a,
+label,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+button,
+[role='button'] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  -webkit-user-drag: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/*
+ * A title takes the focus on a new screen so that it is read from there. It is not
+ * a control, so no ring is drawn around it.
+ */
+:is(h1, h2)[tabindex='-1']:focus {
+  outline: 0;
+}
+
+/* What a page says when it needs scripts to do its job. */
+.noscript {
+  padding: var(--space-4) var(--space-5);
+  font: var(--type-data);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * A hidden radio or file input stays inside its label. Without this it escapes a
+ * row that scrolls sideways and widens the whole page on a phone.
+ */
+label:has(> .visually-hidden) {
+  position: relative;
+}
+
+/*
+ * A salmon block: the app speaks in large type on it and you answer below.
+ * Everything inside switches to dark-on-salmon.
+ */
+[data-surface='block'] {
+  --color-text: var(--color-on-block);
+  --color-text-muted: var(--color-on-block);
+  --color-action: var(--color-on-block);
+  --color-on-action: #ffffff;
+  --color-action-pressed: #5e1a30;
+  --color-focus: var(--color-on-block);
+  --color-line: rgb(67 10 29 / 0.35);
+  --color-border: var(--color-on-block);
+  background: var(--color-block);
+  color: var(--color-on-block);
+}

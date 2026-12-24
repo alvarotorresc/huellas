@@ -90,9 +90,27 @@ const animal: Transition<AnimalStatus>[] = [
     'SYSTEM',
     'MEMBER',
   ]),
-  ...between<AnimalStatus>(['AT_SHELTER'], ['AT_HOME'], 'return', ['MEMBER']),
+  // The owner can turn up until the animal is adopted, offered or reserved included.
+  ...between<AnimalStatus>(
+    ['AT_SHELTER', 'ADOPTION_AVAILABLE', 'ADOPTION_RESERVED'],
+    ['AT_HOME'],
+    'return',
+    ['MEMBER'],
+  ),
   ...between<AnimalStatus>(['AT_SHELTER'], ['ADOPTION_AVAILABLE'], 'offer', ['MEMBER']),
-  ...between<AnimalStatus>(['AT_SHELTER'], ['RECLAIMED'], 'reclaim', ['SYSTEM']),
+  ...between<AnimalStatus>(
+    ['AT_SHELTER', 'ADOPTION_AVAILABLE', 'ADOPTION_RESERVED'],
+    ['RECLAIMED'],
+    'reclaim',
+    ['SYSTEM'],
+  ),
+  // Only when the confirmation that closed the profile is undone.
+  ...between<AnimalStatus>(
+    ['RECLAIMED'],
+    ['AT_SHELTER', 'ADOPTION_AVAILABLE', 'ADOPTION_RESERVED'],
+    'undo-reclaim',
+    ['SYSTEM'],
+  ),
   ...between<AnimalStatus>(['ADOPTION_AVAILABLE'], ['ADOPTION_RESERVED'], 'reserve', ['MEMBER']),
   ...between<AnimalStatus>(['ADOPTION_RESERVED'], ['ADOPTION_AVAILABLE'], 'unreserve', ['MEMBER']),
   ...between<AnimalStatus>(['ADOPTION_RESERVED'], ['ADOPTED'], 'adopt', ['MEMBER']),

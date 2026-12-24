@@ -96,7 +96,8 @@ export const NOTIFICATIONS: Record<NotificationKey, NotificationRule> = {
   ZONE_QUIET_DIGEST: rule('PUSH', 'ZONE_DIGEST', { optOut: 'DIGEST' }),
   SHELTER_MEMBER_INVITE: email('SHELTER_PANEL'),
   TRANSFER_REQUESTED: email('SHELTER_TRANSFER'),
-  SHELTER_SIGHTING_CONFIRMED: email('SHELTER_SIGHTING'),
+  SHELTER_CLAIM_REQUESTED: email('SHELTER_SIGHTING'),
+  SHELTER_CLAIM_ANSWERED: rule('BY_AVAILABILITY', 'MATCHED_SIGHTING', { quietHours: 'IGNORES' }),
   SHELTER_REPORT_MATCH: email('SHELTER_MATCHES', {
     grouping: 'WINDOW_15M',
     optOut: 'SHELTER_MATCHES',
@@ -108,6 +109,11 @@ export const NOTIFICATIONS: Record<NotificationKey, NotificationRule> = {
   ADOPTION_TRANSFER_CODE: email('ANIMAL_TRANSFER'),
   ADMIN_ACCOUNT_FLAGGED: email('ADMIN_COMPLAINT', { grouping: 'PER_DAY' }),
   CONTENT_REMOVED: rule('PUSH_AND_EMAIL', 'REMOVED_CONTENT'),
+  // An animal is lost meanwhile: neither waits for the morning.
+  CONTACT_PERMISSION_REQUESTED: rule('BY_AVAILABILITY', 'OWN_SIGHTING', { quietHours: 'IGNORES' }),
+  CONTACT_PERMISSION_GRANTED: rule('BY_AVAILABILITY', 'MATCHED_SIGHTING', {
+    quietHours: 'IGNORES',
+  }),
 };
 
 export const NOTIFICATION_TIMING = {

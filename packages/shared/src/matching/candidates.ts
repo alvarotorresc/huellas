@@ -6,7 +6,7 @@ const HOUR_MS = 60 * 60 * 1000;
 
 /**
  * Orders the lists an owner or a finder reads: the same chip, then the score,
- * then whoever has the animal, then the latest and the nearest.
+ * then whoever has the animal, then the latest and the nearest, then by identifier.
  */
 export function compareCandidates(a: Candidate, b: Candidate): number {
   return (
@@ -14,7 +14,8 @@ export function compareCandidates(a: Candidate, b: Candidate): number {
     (b.result.score ?? -1) - (a.result.score ?? -1) ||
     Number(b.inCustody) - Number(a.inCustody) ||
     b.occurredAt.getTime() - a.occurredAt.getTime() ||
-    a.distanceMeters - b.distanceMeters
+    a.distanceMeters - b.distanceMeters ||
+    a.id.localeCompare(b.id)
   );
 }
 

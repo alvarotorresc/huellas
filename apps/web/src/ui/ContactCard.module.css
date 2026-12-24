@@ -1,0 +1,109 @@
+.contact {
+  display: grid;
+  gap: 14px;
+}
+
+.card {
+  padding: 18px;
+  border-radius: 26px;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-line);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.photo {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-control);
+}
+
+.name {
+  font: var(--type-section);
+}
+
+.district {
+  font: var(--type-data);
+  color: var(--color-text-muted);
+}
+
+.phone {
+  display: block;
+  min-height: 48px;
+  font: 800 2.8125rem/1 var(--font-display);
+  /* On the narrowest phones the whole number still fits its card. */
+  font-size: clamp(1.75rem, 9vw, 2.8125rem);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.email {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: var(--type-data);
+  overflow-wrap: anywhere;
+}
+
+.email svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.copied {
+  font: var(--type-small);
+  color: var(--color-text-muted);
+}
+
+.scam {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: 22px;
+  background: var(--color-soft);
+  font: 600 1.0625rem/1.4 var(--font-body);
+}
+
+.scam svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--color-lost);
+}
+
+.call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60px;
+  border-radius: var(--radius-control);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font: var(--type-button);
+  text-decoration: none;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.call:active {
+  transform: scale(var(--press-scale));
+  background: var(--color-action-pressed);
+}
+
+.call svg {
+  width: 24px;
+  height: 24px;
+}

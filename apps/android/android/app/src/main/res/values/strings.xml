@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the system shows outside the web page. Spanish, the language of the product. -->
+<resources>
+    <string name="channel_urgent">Avisos sobre tu animal</string>
+    <string name="channel_urgent_about">Cuando alguien ha visto o tiene al animal que buscas.</string>
+    <string name="channel_updates">Tus anuncios y avisos</string>
+    <string name="channel_updates_about">Recordatorios, respuestas y cambios en lo que has publicado.</string>
+    <string name="channel_nearby">Cerca de ti</string>
+    <string name="channel_nearby_about">Lo que pasa en las zonas que has elegido.</string>
+    <string name="photo_title">Añadir una foto</string>
+    <string name="photo_camera">Hacer una foto</string>
+    <string name="photo_gallery">Elegir de la galería</string>
+    <string name="print_job">Cartel</string>
+    <string name="offline">Sin conexión. Lo que has escrito no se borra.</string>
+</resources>

@@ -29,7 +29,8 @@ const EXPECTED = `
   ZONE_QUIET_DIGEST              PUSH            DELAYS  -          DIGEST
   SHELTER_MEMBER_INVITE          EMAIL           IGNORES -          -
   TRANSFER_REQUESTED             EMAIL           IGNORES -          -
-  SHELTER_SIGHTING_CONFIRMED     EMAIL           IGNORES -          -
+  SHELTER_CLAIM_REQUESTED        EMAIL           IGNORES -          -
+  SHELTER_CLAIM_ANSWERED         BY_AVAILABILITY IGNORES -          -
   SHELTER_REPORT_MATCH           EMAIL           IGNORES WINDOW_15M SHELTER_MATCHES
   SHELTER_ANIMAL_RECLAIMED       EMAIL           IGNORES -          -
   SHELTER_ADOPTION_INTEREST      EMAIL           IGNORES -          -
@@ -38,6 +39,8 @@ const EXPECTED = `
   ADOPTION_TRANSFER_CODE         EMAIL           IGNORES -          -
   ADMIN_ACCOUNT_FLAGGED          EMAIL           IGNORES PER_DAY    -
   CONTENT_REMOVED                PUSH_AND_EMAIL  DELAYS  -          -
+  CONTACT_PERMISSION_REQUESTED   BY_AVAILABILITY IGNORES -          -
+  CONTACT_PERMISSION_GRANTED     BY_AVAILABILITY IGNORES -          -
 `
   .trim()
   .split('\n')

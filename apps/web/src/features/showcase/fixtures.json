@@ -1,0 +1,140 @@
+{
+  "nearby": [
+    {
+      "id": "nala",
+      "status": "lost",
+      "sex": "FEMALE",
+      "name": "Nala",
+      "description": "Perra mediana, canela, con el pecho blanco",
+      "place": "Los Remedios, entre 1 y 3 km",
+      "time": "Hoy, por la tarde",
+      "animal": "dog",
+      "scene": 1,
+      "lat": 37.3722,
+      "lng": -6.0005
+    },
+    {
+      "id": "misi",
+      "status": "lost",
+      "sex": "FEMALE",
+      "name": "Misi",
+      "description": "Gata joven, marrón oscura",
+      "place": "Triana, a menos de 1 km",
+      "time": "Ayer, por la noche",
+      "animal": "cat",
+      "scene": 0,
+      "lat": 37.3812,
+      "lng": -6.0052
+    },
+    {
+      "id": "greta",
+      "status": "seen",
+      "sex": "FEMALE",
+      "name": "Gata negra",
+      "description": "Pequeña, de cola corta, sin collar",
+      "place": "San Jacinto, a menos de 1 km",
+      "time": "Hoy, por la mañana",
+      "animal": "cat",
+      "scene": 2,
+      "lat": 37.3868,
+      "lng": -6.0095
+    },
+    {
+      "id": "pepa",
+      "status": "inCustody",
+      "sex": "FEMALE",
+      "name": "Gata parda",
+      "description": "Pelo largo, sin collar",
+      "place": "El Tardón, a menos de 1 km",
+      "time": "Hoy, a mediodía",
+      "animal": "cat",
+      "scene": 3,
+      "lat": 37.3822,
+      "lng": -6.0128
+    },
+    {
+      "id": "bruno",
+      "status": "lost",
+      "sex": "MALE",
+      "name": "Bruno",
+      "description": "Perro grande, negro, con el hocico canoso",
+      "place": "El Arenal, entre 1 y 3 km",
+      "time": "Domingo, por la noche",
+      "animal": "dog",
+      "scene": 2,
+      "lat": 37.3868,
+      "lng": -5.9958
+    },
+    {
+      "id": "simba",
+      "status": "lost",
+      "sex": "MALE",
+      "name": "Simba",
+      "description": "Gato naranja, grande",
+      "place": "Plaza de Cuba, a menos de 1 km",
+      "time": "Domingo, por la noche",
+      "animal": "cat",
+      "scene": 1,
+      "lat": 37.3782,
+      "lng": -5.9975
+    }
+  ],
+  "timeline": [
+    {
+      "id": "home",
+      "status": "lost",
+      "name": "Toby",
+      "time": "mar 18:30",
+      "animal": "dog",
+      "scene": 1,
+      "lat": 37.3835,
+      "lng": -6.0021
+    },
+    {
+      "id": "park",
+      "status": "seen",
+      "name": "Parque de los Príncipes",
+      "time": "mar 18:50",
+      "animal": "dog",
+      "scene": 0,
+      "lat": 37.3764,
+      "lng": -6.0089
+    },
+    {
+      "id": "bridge",
+      "status": "seen",
+      "name": "Puente de San Telmo",
+      "time": "mar 19:20",
+      "animal": "dog",
+      "scene": 3,
+      "lat": 37.3797,
+      "lng": -5.9969
+    },
+    {
+      "id": "door",
+      "status": "inCustody",
+      "name": "Triana",
+      "time": "jue 10:15",
+      "animal": "dog",
+      "scene": 1,
+      "lat": 37.3836,
+      "lng": -6.0082
+    }
+  ],
+  "cities": [
+    [37.3886, -5.9823],
+    [40.4168, -3.7038],
+    [41.3874, 2.1686],
+    [39.4699, -0.3763],
+    [43.263, -2.935],
+    [43.3623, -8.4115],
+    [36.7213, -4.4214],
+    [28.1235, -15.4363],
+    [39.5696, 2.6502],
+    [41.6488, -0.8891],
+    [37.9922, -1.1307],
+    [38.9942, -1.8585],
+    [42.5987, -5.5671],
+    [39.4753, -6.3724]
+  ]
+}

@@ -69,14 +69,18 @@ enum Color {
 }
 
 enum CollarColor {
+  RED
+  BLUE
+  GREEN
+  YELLOW
+  ORANGE
+  PINK
+  PURPLE
   BLACK
   WHITE
   GREY
   BROWN
-  TAN
-  TABBY
-  TRICOLOR
-  MIXED
+  MULTICOLOR
   OTHER
 }
 
@@ -244,7 +248,7 @@ enum NotificationKey {
   ZONE_QUIET_DIGEST
   SHELTER_MEMBER_INVITE
   TRANSFER_REQUESTED
-  SHELTER_SIGHTING_CONFIRMED
+  SHELTER_CLAIM_REQUESTED
   SHELTER_REPORT_MATCH
   SHELTER_ANIMAL_RECLAIMED
   SHELTER_ADOPTION_INTEREST
@@ -253,6 +257,9 @@ enum NotificationKey {
   ADOPTION_TRANSFER_CODE
   ADMIN_ACCOUNT_FLAGGED
   CONTENT_REMOVED
+  CONTACT_PERMISSION_REQUESTED
+  CONTACT_PERMISSION_GRANTED
+  SHELTER_CLAIM_ANSWERED
 }
 
 enum NotificationChannel {
@@ -295,6 +302,20 @@ enum ComplaintReason {
   ANIMAL_FOR_SALE
   OTHER
   DAILY_LIMIT_EXCEEDED
+  CONTACT_LIMIT_EXCEEDED
+}
+
+enum ShelterClaimStatus {
+  REQUESTED
+  ACCEPTED
+  REJECTED
+}
+
+enum ContactRequestStatus {
+  PENDING
+  GRANTED
+  DECLINED
+  REVIEW
 }
 
 enum ComplaintStatus {
@@ -352,8 +373,12 @@ model User {
   savedReports      SavedReport[]
   suspensions       AnonymousPostingSuspension[]
   reveals           ContactReveal[]
+  contactRequests   ContactRequest[]
   matchDecisions    MatchDecision[]
+  answeredClaims    ShelterClaim[]
+  shelterChanges    ShelterChange[]
   secondFactor      AdminSecondFactor?
+  zoneAlerts        ZoneAlert[]
 
   @@map("users")
 }
@@ -365,6 +390,11 @@ model DeviceSession {
   userId            String         @map("user_id") @db.Uuid
   user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   tokenHash         String         @unique @map("token_hash")
+  /// Common to every token of the session, so an old one is still recognised.
+  tokenFamilyHash   String?        @unique @map("token_family_hash")
+  /// The token the last rotation replaced, good for a minute more.
+  previousTokenHash String?        @map("previous_token_hash")
+  rotatedAt         DateTime?      @map("rotated_at") @db.Timestamptz(3)
   platform          DevicePlatform
   status            DeviceStatus   @default(ACTIVE)
   deviceLabel       String?        @map("device_label")
@@ -390,6 +420,8 @@ model AuthChallenge {
   email      String
   kind       AuthChallengeKind
   secretHash String            @map("secret_hash")
+  /// Live requests for one inbox share this, and with it the code.
+  codeSeed   String?           @map("code_seed") @db.Uuid
   userId     String?           @map("user_id") @db.Uuid
   newEmail   String?           @map("new_email")
   attempts   Int               @default(0) @db.SmallInt
@@ -400,6 +432,30 @@ model AuthChallenge {
   @@index([email, kind, createdAt])
   @@index([expiresAt])
   @@map("auth_challenges")
+}
+
+/// A number the app asks Google to put in a token, good for one sign-in. Only its
+/// hash is kept, until it is used or it expires.
+model GoogleNonce {
+  hash      String   @id @map("nonce_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("google_nonces")
+}
+
+/// A browser or phone that has signed in to an inbox before.
+model KnownDevice {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  emailHash  String   @map("email_hash")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt DateTime @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([emailHash])
+  @@index([expiresAt])
+  @@map("known_devices")
 }
 
 model AdminSecondFactor {
@@ -439,16 +495,20 @@ model Animal {
   adoptionRequirements String?  @map("adoption_requirements")
 
   anonymizedAt DateTime? @map("anonymized_at") @db.Timestamptz(3)
+  /// A listing the administration took down, which cannot be offered again.
+  withdrawnAt  DateTime? @map("withdrawn_at") @db.Timestamptz(3)
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owners    AnimalOwner[]
-  reports   LostReport[]
-  sightings Sighting[]
-  photos    Photo[]
-  transfers Transfer[]
-  interests AdoptionInterest[]
-  shortCode ShortCode?
+  owners     AnimalOwner[]
+  reports    LostReport[]
+  sightings  Sighting[]
+  photos     Photo[]
+  transfers  Transfer[]
+  interests  AdoptionInterest[]
+  complaints Complaint[]
+  shortCode  ShortCode?
+  claims     ShelterClaim[]
 
   @@index([shelterId, status])
   @@map("animals")
@@ -469,12 +529,14 @@ model AnimalOwner {
 // ---------------------------------------------------------------- Lost report
 
 model LostReport {
-  id          String       @id @default(uuid(7)) @db.Uuid
-  animalId    String       @map("animal_id") @db.Uuid
-  animal      Animal       @relation(fields: [animalId], references: [id], onDelete: Restrict)
-  ownerUserId String?      @map("owner_user_id") @db.Uuid
-  owner       User?        @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
-  status      ReportStatus @default(DRAFT)
+  id                   String       @id @default(uuid(7)) @db.Uuid
+  animalId             String       @map("animal_id") @db.Uuid
+  animal               Animal       @relation(fields: [animalId], references: [id], onDelete: Restrict)
+  ownerUserId          String?      @map("owner_user_id") @db.Uuid
+  owner                User?        @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  status               ReportStatus @default(DRAFT)
+  // The profile was made for this report: discarding the draft removes it too.
+  animalBornWithReport Boolean      @default(false) @map("animal_born_with_report")
 
   // Snapshot of the animal taken when the report is prepared.
   species     Species
@@ -520,19 +582,21 @@ model LostReport {
   createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  matches    Match[]
-  photos     Photo[]
-  shortCode  ShortCode?
-  complaints Complaint[]
-  savedBy    SavedReport[]
-  scoreLogs  MatchScoreLog[]
-  reveals    ContactReveal[]
+  matches     Match[]
+  photos      Photo[]
+  shortCode   ShortCode?
+  complaints  Complaint[]
+  savedBy     SavedReport[]
+  scoreLogs   MatchScoreLog[]
+  reveals     ContactReveal[]
+  zoneFanouts ZoneFanout[]
+  zoneAlerts  ZoneAlert[]
 
   @@index([animalId, status])
   @@index([ownerUserId, status])
   @@index([status, species, lostAt])
+  @@index([chipNumber])
   @@index([status, publishedAt])
-  @@index([exactGeo], type: Gist)
   @@index([publicGeo], type: Gist)
   @@map("lost_reports")
 }
@@ -600,12 +664,14 @@ model Sighting {
   scoreLogs     MatchScoreLog[]
   reveals       ContactReveal[]
   notifications Notification[]
+  zoneFanouts   ZoneFanout[]
+  zoneAlerts    ZoneAlert[]
 
   @@index([status, species, occurredAt])
+  @@index([chipNumber])
   @@index([status, inCustody, expiryAnchorAt])
   @@index([authorUserId])
   @@index([shelterId, status])
-  @@index([exactGeo], type: Gist)
   @@index([publicGeo], type: Gist)
   @@map("sightings")
 }
@@ -654,12 +720,16 @@ model Match {
   pointsInPlay        Int?         @map("points_in_play") @db.SmallInt
   explanation         Json?
   endorsedBySighterAt DateTime?    @map("endorsed_by_sighter_at") @db.Timestamptz(3)
+  /// False when accepting it left the sighting as it was: nobody could be told.
+  holdsSighting       Boolean      @default(true) @map("holds_sighting")
   createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  decisions  MatchDecision[]
-  reveals    ContactReveal[]
-  resolvedBy LostReport?     @relation("ResolvingMatch")
+  decisions      MatchDecision[]
+  reveals        ContactReveal[]
+  contactRequest ContactRequest?
+  resolvedBy     LostReport?     @relation("ResolvingMatch")
+  shelterClaim   ShelterClaim?
 
   @@unique([sightingId, lostReportId])
   @@index([lostReportId, status])
@@ -707,8 +777,13 @@ model ContactReveal {
   lostReportId      String?      @map("lost_report_id") @db.Uuid
   lostReport        LostReport?  @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
   viewer            RevealViewer
-  revealedByUserId  String       @map("revealed_by_user_id") @db.Uuid
-  revealedBy        User         @relation(fields: [revealedByUserId], references: [id], onDelete: Cascade)
+  /// `null` once the account is deleted: the digest still tells whose it was.
+  revealedByUserId  String?      @map("revealed_by_user_id") @db.Uuid
+  revealedBy        User?        @relation(fields: [revealedByUserId], references: [id], onDelete: SetNull)
+  /// Keyed hash of the address of the viewer, which outlives the account.
+  viewerDigest      String?      @map("viewer_digest")
+  /// Whoever was read had left no address, so could not be asked first.
+  phoneOnly         Boolean      @default(false) @map("phone_only")
   reason            String?
   countsTowardQuota Boolean      @default(false) @map("counts_toward_quota")
   quotaDay          DateTime?    @map("quota_day") @db.Date
@@ -716,10 +791,49 @@ model ContactReveal {
   revealedAt        DateTime     @default(now()) @map("revealed_at") @db.Timestamptz(3)
 
   @@index([revealedByUserId, quotaDay])
+  @@index([viewerDigest, revealedAt])
   @@index([matchId])
   @@index([sightingId])
   @@index([revealedAt])
   @@map("contact_reveals")
+}
+
+// The question put to whoever saw an animal, or left for the administration, before
+// the owner of a report gets their contact. A yes or a no is kept with the pair.
+model ContactRequest {
+  id                String               @id @default(uuid(7)) @db.Uuid
+  matchId           String               @unique @map("match_id") @db.Uuid
+  match             Match                @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  requestedByUserId String?              @map("requested_by_user_id") @db.Uuid
+  requestedBy       User?                @relation(fields: [requestedByUserId], references: [id], onDelete: SetNull)
+  requesterDigest   String               @map("requester_digest")
+  status            ContactRequestStatus @default(PENDING)
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt         DateTime             @map("expires_at") @db.Timestamptz(3)
+  answeredAt        DateTime?            @map("answered_at") @db.Timestamptz(3)
+
+  @@index([requestedByUserId, createdAt])
+  @@index([requesterDigest, createdAt])
+  @@index([createdAt])
+  @@map("contact_requests")
+}
+
+// "It is mine" about an animal that a shelter holds, which only the shelter can
+// confirm. A no is kept with the pair.
+model ShelterClaim {
+  matchId          String             @id @map("match_id") @db.Uuid
+  match            Match              @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  status           ShelterClaimStatus @default(REQUESTED)
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt       DateTime?          @map("resolved_at") @db.Timestamptz(3)
+  resolvedByUserId String?            @map("resolved_by_user_id") @db.Uuid
+  resolvedBy       User?              @relation(fields: [resolvedByUserId], references: [id], onDelete: SetNull)
+  // How the sighting and the profile of the shelter were before it said yes.
+  restoreAnimalId     String?       @map("restore_animal_id") @db.Uuid
+  restoreAnimal       Animal?       @relation(fields: [restoreAnimalId], references: [id], onDelete: SetNull)
+  restoreAnimalStatus AnimalStatus? @map("restore_animal_status")
+
+  @@map("shelter_claims")
 }
 
 // ---------------------------------------------------------------- Shelter
@@ -752,10 +866,40 @@ model Shelter {
   transfersReceived Transfer[]           @relation("TransferToShelter")
   interests         AdoptionInterest[]
   notifications     Notification[]
+  complaints        Complaint[]
+  changes           ShelterChange[]
 
   @@index([status])
   @@index([geo], type: Gist)
   @@map("shelters")
+}
+
+// A new name, kind or public contact of a verified shelter, waiting for an
+// administrator. Until then the shelter is seen as it was.
+model ShelterChange {
+  id                  String             @id @default(uuid(7)) @db.Uuid
+  shelterId           String             @map("shelter_id") @db.Uuid
+  shelter             Shelter            @relation(fields: [shelterId], references: [id], onDelete: Cascade)
+  requestedByUserId   String?            @map("requested_by_user_id") @db.Uuid
+  requestedBy         User?              @relation(fields: [requestedByUserId], references: [id], onDelete: SetNull)
+  status              VerificationStatus @default(REQUESTED)
+  name                String
+  kind                ShelterKind
+  publicEmail         String             @map("public_email")
+  publicPhone         String?            @map("public_phone")
+  previousName        String             @map("previous_name")
+  previousKind        ShelterKind        @map("previous_kind")
+  previousPublicEmail String             @map("previous_public_email")
+  previousPublicPhone String?            @map("previous_public_phone")
+  rejectionReason     String?            @map("rejection_reason")
+  /// The account that asked for each field still waiting, by the name of the field.
+  askedBy             Json               @default("{}") @map("asked_by")
+  createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt          DateTime?          @map("resolved_at") @db.Timestamptz(3)
+
+  @@index([shelterId])
+  @@index([status, createdAt])
+  @@map("shelter_changes")
 }
 
 // ---------------------------------------------------------------- Shelter member
@@ -834,6 +978,8 @@ model Transfer {
 
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   resolvedAt DateTime? @map("resolved_at") @db.Timestamptz(3)
+  /// When the administrator looked at one a shelter recorded on its own.
+  reviewedAt DateTime? @map("reviewed_at") @db.Timestamptz(3)
 
   @@index([sightingId, status])
   @@index([animalId, status])
@@ -881,9 +1027,52 @@ model AlertZone {
   status          AlertZoneStatus                        @default(ACTIVE)
   createdAt       DateTime                               @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  alerts ZoneAlert[]
+
   @@unique([userId, slot])
   @@index([geo], type: Gist)
   @@map("alert_zones")
+}
+
+// What was published and still has to be matched against the zones. Filled by the
+// database, in the transaction that publishes.
+model ZoneFanout {
+  id           BigInt      @id @default(autoincrement())
+  lostReportId String?     @unique @map("lost_report_id") @db.Uuid
+  lostReport   LostReport? @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
+  sightingId   String?     @unique @map("sighting_id") @db.Uuid
+  sighting     Sighting?   @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("zone_fanouts")
+}
+
+// What a person hears about through a zone, once at most for each report or sighting.
+model ZoneAlert {
+  id             String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId         String      @map("user_id") @db.Uuid
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  zoneId         String?     @map("zone_id") @db.Uuid
+  zone           AlertZone?  @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  lostReportId   String?     @map("lost_report_id") @db.Uuid
+  lostReport     LostReport? @relation(fields: [lostReportId], references: [id], onDelete: Cascade)
+  sightingId     String?     @map("sighting_id") @db.Uuid
+  sighting       Sighting?   @relation(fields: [sightingId], references: [id], onDelete: Cascade)
+  distanceMeters Int         @map("distance_meters")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Not to be looked at before then.
+  dueAt          DateTime?   @map("due_at") @db.Timestamptz(3)
+  /// Held back, to go out in a summary.
+  forDigest      Boolean     @default(false) @map("for_digest")
+  /// When it left in a message, or was dropped.
+  handledAt      DateTime?   @map("handled_at") @db.Timestamptz(3)
+  messageKey     String?     @map("message_key")
+
+  @@unique([userId, lostReportId])
+  @@unique([userId, sightingId])
+  @@index([handledAt, dueAt])
+  @@index([userId, createdAt])
+  @@map("zone_alerts")
 }
 
 // ---------------------------------------------------------------- Notification (also the outbox)
@@ -914,12 +1103,16 @@ model Notification {
   fallbackDueAt       DateTime?           @map("fallback_due_at") @db.Timestamptz(3)
   fallbackSentAt      DateTime?           @map("fallback_sent_at") @db.Timestamptz(3)
   createdAt           DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// The address an email went to, as a keyed hash, and who caused it. Kept a few days.
+  toDigest            String?             @map("to_digest")
+  causedBy            String?             @map("caused_by")
 
   @@unique([dedupeKey, channel])
   @@index([status, notBefore])
   @@index([recipientUserId, createdAt])
   @@index([groupKey, status])
   @@index([fallbackDueAt])
+  @@index([toDigest, sentAt])
   @@map("notifications")
 }
 
@@ -934,6 +1127,10 @@ model Complaint {
   accountUserId  String?         @map("account_user_id") @db.Uuid
   account        User?           @relation("ReportedAccount", fields: [accountUserId], references: [id], onDelete: Cascade)
   origin         ComplaintOrigin @default(PERSON)
+  shelterId      String?         @map("shelter_id") @db.Uuid
+  shelter        Shelter?        @relation(fields: [shelterId], references: [id], onDelete: Cascade)
+  animalId       String?         @map("animal_id") @db.Uuid
+  animal         Animal?         @relation(fields: [animalId], references: [id], onDelete: Cascade)
   reporterUserId String?         @map("reporter_user_id") @db.Uuid
   reporter       User?           @relation("Reporter", fields: [reporterUserId], references: [id], onDelete: SetNull)
   reason         ComplaintReason
@@ -948,6 +1145,9 @@ model Complaint {
   @@index([status, priority, createdAt])
   @@index([lostReportId])
   @@index([sightingId])
+  @@index([shelterId])
+  @@index([animalId])
+  @@index([accountUserId])
   @@map("complaints")
 }
 
@@ -1052,6 +1252,8 @@ model IdempotencyKey {
   requestHash String   @map("request_hash")
   resourceId  String?  @map("resource_id") @db.Uuid
   statusCode  Int?     @map("status_code") @db.SmallInt
+  /// What the first answer said that reading the resource again would not tell.
+  outcome     Json?
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
 

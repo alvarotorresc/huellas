@@ -205,6 +205,12 @@ describe('animals', () => {
     sql`UPDATE animals SET shelter_id = pg_temp.id(31) WHERE id = pg_temp.id(11)`,
   );
   rejects(
+    'offering a listing that was taken down',
+    'ck_animals_withdrawn_not_offered',
+    sql`UPDATE animals SET status = 'ADOPTION_AVAILABLE', shelter_id = pg_temp.id(31),
+withdrawn_at = now() WHERE id = pg_temp.id(14)`,
+  );
+  rejects(
     'anonymised animal keeping name',
     'ck_animals_anonymized',
     sql`UPDATE animals SET anonymized_at = now() WHERE id = pg_temp.id(14)`,
@@ -227,7 +233,13 @@ INSERT INTO animal_owners (animal_id, user_id) VALUES (pg_temp.id(111), pg_temp.
     'trg_animals_reclaimed_is_final',
     sql`INSERT INTO animals (id, species, status, shelter_id, updated_at)
   VALUES (pg_temp.id(112), 'DOG', 'RECLAIMED', pg_temp.id(31), now());
-UPDATE animals SET status = 'ADOPTION_AVAILABLE' WHERE id = pg_temp.id(112)`,
+UPDATE animals SET status = 'AT_HOME', shelter_id = NULL WHERE id = pg_temp.id(112)`,
+  );
+  accepts(
+    'a reclaimed animal going back to its shelter',
+    sql`INSERT INTO animals (id, species, status, shelter_id, updated_at)
+  VALUES (pg_temp.id(113), 'DOG', 'RECLAIMED', pg_temp.id(31), now());
+UPDATE animals SET status = 'ADOPTION_AVAILABLE' WHERE id = pg_temp.id(113)`,
   );
   rejects(
     'hard delete of an animal with reports',
@@ -303,6 +315,11 @@ WHERE id = pg_temp.id(21)`,
     sql`UPDATE lost_reports SET owner_phone_ciphertext = '\x01' WHERE id = pg_temp.id(21)`,
   );
   rejects(
+    'a report that was taken down and is still open',
+    'ck_reports_withdrawn_not_open',
+    sql`UPDATE lost_reports SET withdrawn_at = now() WHERE id = pg_temp.id(21)`,
+  );
+  rejects(
     'third reminder',
     'ck_reports_reminders',
     sql`UPDATE lost_reports SET reminder_count = 3 WHERE id = pg_temp.id(21)`,
@@ -312,6 +329,11 @@ WHERE id = pg_temp.id(21)`,
     'ck_reports_anonymized',
     sql`UPDATE lost_reports SET status = 'CLOSED', closed_at = now(), close_reason = 'OTHER',
 owner_user_id = NULL, anonymized_at = now() WHERE id = pg_temp.id(21)`,
+  );
+  rejects(
+    'open without the exact point, which the search starts from',
+    'ck_reports_location_present',
+    sql`UPDATE lost_reports SET exact_lat = NULL, exact_lng = NULL WHERE id = pg_temp.id(21)`,
   );
   rejects(
     'reopening a closed report',
@@ -325,6 +347,31 @@ UPDATE lost_reports SET status = 'OPEN', closed_at = NULL, close_reason = NULL W
     sql`UPDATE lost_reports SET status = 'CLOSED', closed_at = now(), close_reason = 'OTHER',
   published_at = now(), lost_at = now(), exact_lat = 37, exact_lng = -6, public_lat = 37, public_lng = -6
 WHERE id = pg_temp.id(24)`,
+  );
+});
+
+describe('a report that is over', () => {
+  accepts(
+    'without its exact point once closed',
+    sql`INSERT INTO lost_reports (id, animal_id, owner_user_id, status, species, lost_at, published_at,
+  public_lat, public_lng, closed_at, close_reason, updated_at)
+VALUES (pg_temp.id(26), pg_temp.id(11), pg_temp.id(1), 'CLOSED', 'DOG', now() - interval '1 day', now(),
+  37.386, -6.004, now(), 'OTHER', now())`,
+  );
+  accepts(
+    'without its exact point once it can no longer be reopened',
+    sql`INSERT INTO lost_reports (id, animal_id, owner_user_id, status, species, lost_at, published_at,
+  public_lat, public_lng, archived_at, updated_at)
+VALUES (pg_temp.id(27), pg_temp.id(11), pg_temp.id(1), 'ARCHIVED', 'DOG', now() - interval '1 day', now(),
+  37.386, -6.004, now(), now())`,
+  );
+  rejects(
+    'without even its published zone',
+    'ck_reports_location_present',
+    sql`INSERT INTO lost_reports (id, animal_id, owner_user_id, status, species, lost_at, published_at,
+  closed_at, close_reason, updated_at)
+VALUES (pg_temp.id(28), pg_temp.id(11), pg_temp.id(1), 'CLOSED', 'DOG', now() - interval '1 day', now(),
+  now(), 'OTHER', now())`,
   );
 });
 
@@ -383,6 +430,11 @@ VALUES (pg_temp.id(42), '\x01', 1)`,
     sql`UPDATE sightings SET status = 'WITHDRAWN', status_before_withdrawal = 'ACTIVE' WHERE id = pg_temp.id(42);
 UPDATE sightings SET status = 'CONFIRMED', status_before_withdrawal = NULL WHERE id = pg_temp.id(42)`,
   );
+  accepts(
+    'reopening a sighting that a report had closed',
+    sql`UPDATE sightings SET status = 'CLOSED', closed_at = now(), close_cause = 'REPORT_CLOSED' WHERE id = pg_temp.id(43);
+UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL WHERE id = pg_temp.id(43)`,
+  );
   rejects(
     'reviving a closed sighting',
     'trg_sightings_transition',
@@ -430,6 +482,90 @@ VALUES (pg_temp.id(152), pg_temp.id(42), pg_temp.id(24), 'SUGGESTED', 'ACCEPTED'
   );
 });
 
+describe('claims of what a shelter holds', () => {
+  accepts(
+    'a claim that waits for its shelter',
+    sql`INSERT INTO matches (id, sighting_id, lost_report_id, origin, status, holds_sighting, updated_at)
+VALUES (pg_temp.id(159), pg_temp.id(44), pg_temp.id(22), 'PROPOSED_BY_OWNER', 'ACCEPTED', false, now());
+INSERT INTO shelter_claims (match_id) VALUES (pg_temp.id(159))`,
+  );
+  rejects(
+    'confirmed without the answer of its shelter',
+    'trg_matches_confirmed_by_shelter',
+    sql`UPDATE matches SET holds_sighting = true WHERE id = pg_temp.id(159)`,
+  );
+  rejects(
+    'answered without a date',
+    'ck_shelter_claims_answered',
+    sql`UPDATE shelter_claims SET status = 'ACCEPTED' WHERE match_id = pg_temp.id(159)`,
+  );
+  accepts(
+    'confirmed once its shelter says yes',
+    sql`UPDATE shelter_claims SET status = 'ACCEPTED', resolved_at = now() WHERE match_id = pg_temp.id(159);
+UPDATE matches SET holds_sighting = true WHERE id = pg_temp.id(159)`,
+  );
+});
+
+describe('a sighting a shelter closed', () => {
+  setup(sql`INSERT INTO sightings (id, shelter_id, in_custody, current_location, species, occurred_at,
+  exact_lat, exact_lng, public_lat, public_lng, updated_at)
+VALUES (pg_temp.id(145), pg_temp.id(31), true, 'SHELTER', 'DOG', now(), 37.39, -6, 37.39, -6, now());
+UPDATE sightings SET status = 'CLOSED', closed_at = now(), close_cause = 'AUTHOR'
+WHERE id = pg_temp.id(145)`);
+  rejects(
+    'reopened while the shelter keeps it',
+    'trg_sightings_transition',
+    sql`UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL WHERE id = pg_temp.id(145)`,
+  );
+  accepts(
+    'reopened by taking it back from the shelter',
+    sql`UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL, shelter_id = NULL,
+  in_custody = false, current_location = NULL WHERE id = pg_temp.id(145)`,
+  );
+});
+
+describe('a sighting a shelter closed after saying yes', () => {
+  setup(sql`INSERT INTO sightings (id, shelter_id, in_custody, current_location, species, occurred_at,
+  exact_lat, exact_lng, public_lat, public_lng, updated_at)
+VALUES (pg_temp.id(147), pg_temp.id(31), true, 'SHELTER', 'DOG', now(), 37.39, -6, 37.39, -6, now());
+INSERT INTO matches (id, sighting_id, lost_report_id, origin, status, holds_sighting, updated_at)
+VALUES (pg_temp.id(148), pg_temp.id(147), pg_temp.id(22), 'PROPOSED_BY_OWNER', 'ACCEPTED', false, now());
+INSERT INTO shelter_claims (match_id, status, resolved_at) VALUES (pg_temp.id(148), 'REJECTED', now());
+UPDATE sightings SET status = 'CLOSED', closed_at = now(), close_cause = 'AUTHOR'
+WHERE id = pg_temp.id(147)`);
+  rejects(
+    'reopened when the answer was a no',
+    'trg_sightings_transition',
+    sql`UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL WHERE id = pg_temp.id(147)`,
+  );
+  accepts(
+    'reopened while its yes still stands',
+    sql`UPDATE shelter_claims SET status = 'ACCEPTED' WHERE match_id = pg_temp.id(148);
+UPDATE sightings SET status = 'ACTIVE', closed_at = NULL, close_cause = NULL WHERE id = pg_temp.id(147)`,
+  );
+});
+
+describe('changes of a verified shelter', () => {
+  const change = (id: number, status: string, resolved: string, reason = 'NULL') => sql`
+INSERT INTO shelter_changes (id, shelter_id, status, name, kind, public_email, previous_name,
+  previous_kind, previous_public_email, resolved_at, rejection_reason)
+VALUES (pg_temp.id(${String(id)}), pg_temp.id(31), '${status}', 'Otro', 'RESCUE', 'a@example.test',
+  'Refugio Prueba', 'RESCUE', 'hola@refugio.example.test', ${resolved}, ${reason})`;
+
+  accepts('one waiting', change(196, 'REQUESTED', 'NULL'));
+  rejects('two waiting', 'uq_shelter_changes_one_pending', change(197, 'REQUESTED', 'NULL'));
+  rejects(
+    'answered without a date',
+    'ck_shelter_changes_answered',
+    change(198, 'APPROVED', 'NULL'),
+  );
+  rejects(
+    'turned down without a reason',
+    'ck_shelter_changes_reason',
+    change(199, 'REJECTED', 'now()'),
+  );
+});
+
 describe('with pending matches', () => {
   setup(sql`INSERT INTO matches (id, sighting_id, lost_report_id, origin, score, points_in_play, updated_at) VALUES
 (pg_temp.id(51), pg_temp.id(41), pg_temp.id(21), 'SUGGESTED', 90, 90, now()),
@@ -450,6 +586,11 @@ VALUES (pg_temp.id(153), pg_temp.id(41), pg_temp.id(21), 'PROPOSED_BY_OWNER', no
     'blocked without remembering',
     'ck_matches_blocked',
     sql`UPDATE matches SET status = 'BLOCKED' WHERE id = pg_temp.id(51)`,
+  );
+  rejects(
+    'a sighting left as it was by a match that was not accepted',
+    'ck_matches_holds_sighting',
+    sql`UPDATE matches SET holds_sighting = false WHERE id = pg_temp.id(51)`,
   );
   rejects(
     'reveal before accepting',
@@ -542,6 +683,31 @@ VALUES (pg_temp.id(159), pg_temp.id(41), 'ADMIN', pg_temp.id(4))`,
     'admin reads with reason',
     sql`INSERT INTO contact_reveals (id, sighting_id, viewer, revealed_by_user_id, reason)
 VALUES (pg_temp.id(63), pg_temp.id(41), 'ADMIN', pg_temp.id(4), 'complaint under review')`,
+  );
+  accepts(
+    'taking the account off a reveal',
+    sql`UPDATE contact_reveals SET revealed_by_user_id = NULL WHERE id = pg_temp.id(62)`,
+  );
+  accepts(
+    'a question about a contact',
+    sql`INSERT INTO contact_requests (id, match_id, requester_digest, expires_at)
+VALUES (pg_temp.id(65), pg_temp.id(51), 'digest', now() + interval '7 days')`,
+  );
+  rejects(
+    'a second question about the same pair',
+    'contact_requests_match_id_key',
+    sql`INSERT INTO contact_requests (id, match_id, requester_digest, expires_at)
+VALUES (pg_temp.id(66), pg_temp.id(51), 'digest', now() + interval '7 days')`,
+  );
+  rejects(
+    'an answer to a question still pending',
+    'ck_contact_requests_answered',
+    sql`UPDATE contact_requests SET answered_at = now() WHERE id = pg_temp.id(65)`,
+  );
+  rejects(
+    'a question that ran out before it was made',
+    'ck_contact_requests_expires_later',
+    sql`UPDATE contact_requests SET expires_at = created_at WHERE id = pg_temp.id(65)`,
   );
   rejects(
     'two matches in the same slot',
@@ -1130,7 +1296,7 @@ VALUES (pg_temp.id(362), pg_temp.id(341), pg_temp.id(351), pg_temp.id(321), 'OWN
     sql`UPDATE sightings SET status = 'WITHDRAWN', status_before_withdrawal = 'CONFIRMED', withdrawn_at = now() WHERE id = pg_temp.id(341);
 UPDATE sightings SET status = 'CONFIRMED', status_before_withdrawal = NULL WHERE id = pg_temp.id(341);
 UPDATE lost_reports SET status = 'WITHDRAWN', withdrawn_at = now() WHERE id = pg_temp.id(322);
-UPDATE lost_reports SET status = 'OPEN' WHERE id = pg_temp.id(322)`,
+UPDATE lost_reports SET status = 'OPEN', withdrawn_at = NULL WHERE id = pg_temp.id(322)`,
   );
   accepts(
     'archive and reopen keeping the accepted match',
@@ -1206,6 +1372,19 @@ VALUES (pg_temp.id(345), true, 'HOME', 'DOG', now(), 37.38, -6, 37.381, -6, now(
 INSERT INTO sighting_contacts (sighting_id, phone_ciphertext, key_version) VALUES (pg_temp.id(345), '\x01', 1);
 INSERT INTO transfers (id, kind, status, sighting_id, to_shelter_id, handed_over_by_note, resolved_at)
 VALUES (pg_temp.id(373), 'SIGHTING', 'ACCEPTED', pg_temp.id(345), pg_temp.id(31), 'the finder', now())`,
+  );
+});
+
+describe('queued zone alerts', () => {
+  rejects(
+    'a fan out about nothing',
+    'ck_zone_fanouts_one_subject',
+    sql`INSERT INTO zone_fanouts DEFAULT VALUES`,
+  );
+  rejects(
+    'an alert about nothing',
+    'ck_zone_alerts_one_subject',
+    sql`INSERT INTO zone_alerts (user_id, distance_meters) VALUES (pg_temp.id(1), 10)`,
   );
 });
 

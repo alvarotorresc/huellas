@@ -1,0 +1,57 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 27px;
+  padding: 0 9px 0 7px;
+  border-radius: var(--radius-tag);
+  font: 700 0.875rem/1 var(--font-body);
+  white-space: nowrap;
+}
+
+.tag svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+.tag[data-status='lost'] {
+  background: var(--color-lost);
+  color: var(--color-on-lost);
+}
+
+.tag[data-status='seen'] {
+  box-shadow: inset 0 0 0 2px currentColor;
+  color: var(--color-text);
+}
+
+.tag[data-status='inCustody'] {
+  background: var(--color-blush);
+  color: #430a1d;
+}
+
+.tag[data-status='home'] {
+  background: var(--color-home);
+  color: var(--color-on-home);
+}
+
+.tag[data-status='adoption'] {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.tag[data-status='pending'],
+.tag[data-status='unsure'] {
+  background: var(--color-soft);
+  color: var(--color-text);
+}
+
+.tag[data-status='accepted'] {
+  background: var(--color-home-soft);
+  color: var(--color-home);
+}
+
+.tag[data-status='rejected'] {
+  box-shadow: inset 0 0 0 2px var(--color-line);
+  color: var(--color-text-muted);
+}

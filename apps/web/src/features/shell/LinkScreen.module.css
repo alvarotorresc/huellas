@@ -1,0 +1,65 @@
+.brand {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  min-height: 48px;
+  margin: calc(var(--space-2) + env(safe-area-inset-top, 0px)) var(--space-5) 0;
+  color: inherit;
+  font-size: 1.75rem;
+  text-decoration: none;
+}
+
+@media (min-width: 700px) {
+  .brand {
+    display: none;
+  }
+}
+
+/* The block takes what the actions leave, so that they end at the thumb. */
+.stage {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.words h1 {
+  font: 800 clamp(2rem, 10vw, 2.75rem) / 1.02 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.photo {
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.photo > * {
+  display: block;
+  width: 100%;
+  height: clamp(160px, 30dvh, 280px);
+  border-radius: var(--radius-photo);
+}
+
+/* Standing on the edge of the block, never floating over it. */
+.cast {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: clamp(104px, 30vw, 132px);
+  margin-top: auto;
+  padding: 0 var(--space-4);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}

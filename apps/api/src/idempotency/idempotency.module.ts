@@ -1,4 +1,9 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { IdempotencyService } from './idempotency.service.js';
 
-@Module({})
+@Global()
+@Module({
+  providers: [IdempotencyService],
+  exports: [IdempotencyService],
+})
 export class IdempotencyModule {}

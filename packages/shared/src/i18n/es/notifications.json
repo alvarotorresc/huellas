@@ -21,17 +21,17 @@
   },
   "REPORT_REMINDER": {
     "first": {
-      "title": "¿Sigues buscando a {name}?",
-      "body": "Han pasado 30 días. Un toque y su anuncio sigue activo."
+      "title": "El anuncio de {name} sigue abierto",
+      "body": "Han pasado 30 días y la gente de la zona lo sigue viendo. Si quieres que siga así, confírmalo con un toque. Si ya no hace falta, puedes cerrarlo cuando quieras, sin dar explicaciones."
     },
     "second": {
-      "title": "{name} sigue en búsqueda",
-      "body": "Van 60 días. Un toque y su anuncio sigue activo; si no respondes, a los 90 se archiva y sale del mapa."
+      "title": "El anuncio de {name} sigue aquí",
+      "body": "Han pasado 60 días. No tienes que explicar nada: un toque y sigue publicado. Si no nos dices nada, a los 90 días lo archivaremos; durante un año podrás recuperarlo."
     }
   },
   "REPORT_ARCHIVED": {
-    "title": "El anuncio de {name} se ha archivado",
-    "body": "Ha salido del mapa y de las sugerencias. Un toque lo reabre: sus avisos vuelven con él."
+    "title": "Hemos archivado el anuncio de {name}",
+    "body": "Llevaba 90 días sin novedades y ha salido del mapa. No se ha perdido nada: durante un año, un toque vuelve a publicarlo, con sus avisos."
   },
   "LINKED_SIGHTING_UPDATED": {
     "title": "Han actualizado un aviso de {name}",
@@ -43,11 +43,11 @@
   },
   "SIGHTING_CONFIRMED": {
     "title": "Han confirmado tu aviso",
-    "body": "Quien busca a {name} ({code}) ha marcado tu aviso como suyo y va a ponerse en contacto contigo. {brand} nunca pide dinero: no pagues nada antes de ver al animal. Si no te encaja, denúncialo desde tu aviso."
+    "body": "Quien busca a {name} ({code}) ha marcado tu aviso como suyo y va a ponerse en contacto contigo. {brand} nunca pide dinero: no pagues nada antes de ver al animal. Si no le conoces o no es su animal, deshazlo y denúncialo aquí: {link}"
   },
   "SIGHTING_CONFIRMATION_REVERTED": {
-    "title": "Ya no es su animal",
-    "body": "Quien había confirmado tu aviso ha rectificado: no era su animal. Tu aviso vuelve a estar visible para los demás."
+    "title": "Tu aviso ya no está confirmado",
+    "body": "La confirmación ya no vale: no era su animal o su anuncio se ha retirado. Tu aviso vuelve a estar visible para los demás. Si aun así te contactan, no entregues al animal ni pagues nada."
   },
   "REPORT_CLOSED_THANKS": {
     "found": {
@@ -61,7 +61,7 @@
   },
   "CUSTODY_CHECK": {
     "title": "¿Sigue contigo?",
-    "body": "Han pasado 60 días. ¿El animal sigue contigo, o lo has llevado a una protectora? Si no respondes, el aviso se archiva."
+    "body": "Gracias por cuidar de este animal. Han pasado 60 días desde tu aviso: ¿sigue contigo o lo has llevado a una protectora? Tienes 7 días para contestar; si no llega respuesta, el aviso saldrá del mapa."
   },
   "TRANSFER_RESOLVED": {
     "accepted": {
@@ -75,6 +75,10 @@
     "expired": {
       "title": "La solicitud a {shelter} ha caducado",
       "body": "No han respondido en 7 días. El aviso sigue siendo tuyo; puedes intentarlo con otra protectora."
+    },
+    "returned": {
+      "title": "El aviso vuelve a ser tuyo",
+      "body": "{shelter} ya no puede encargarse del animal que les llevaste, así que su aviso vuelve a estar a tu nombre, con tu contacto. Habla con la protectora para saber dónde está ahora. Si no puedes hacerte cargo, cierra el aviso o llévalo a otra protectora."
     }
   },
   "ANIMAL_NOW_AT_SHELTER": {
@@ -107,9 +111,33 @@
     "title": "Alguien ha llevado un animal a tu protectora",
     "body": "Revisad la solicitud y aceptadla o rechazadla desde el panel. Si no respondéis, caduca en 7 días."
   },
-  "SHELTER_SIGHTING_CONFIRMED": {
-    "title": "Han reconocido a un animal vuestro",
-    "body": "La persona que busca a {name} dice que es el animal que tenéis. Se pondrá en contacto con vosotros para la entrega."
+  "SHELTER_CLAIM_REQUESTED": {
+    "plain": {
+      "title": "Alguien dice que un animal vuestro es suyo",
+      "body": "La persona que busca a {name} ({code}) dice que es el animal que tenéis. Aceptad o rechazad la solicitud desde el panel. Hasta entonces nada cambia."
+    },
+    "chip": {
+      "title": "Urgente: el chip coincide con un animal vuestro",
+      "body": "La persona que busca a {name} ({code}) ha dado el número de chip entero de un animal que tenéis. Revisad la solicitud cuanto antes y aceptadla o rechazadla desde el panel."
+    },
+    "withdrawn": {
+      "title": "Una confirmación ha quedado sin efecto",
+      "body": "La confirmación de que un animal vuestro es {name} ({code}) ha quedado sin efecto. Revisad su ficha en el panel."
+    }
+  },
+  "SHELTER_CLAIM_ANSWERED": {
+    "accepted": {
+      "title": "{shelter} ha aceptado tu solicitud",
+      "body": "Confirman que el animal que tienen es {name}. Acordad la entrega con su contacto público."
+    },
+    "rejected": {
+      "title": "{shelter} no ha aceptado tu solicitud",
+      "body": "No creen que el animal que tienen sea {name}. Si no lo ves claro, habla con ellos por su contacto público."
+    },
+    "withdrawn": {
+      "title": "{shelter} ha retirado su confirmación",
+      "body": "El aviso ya no figura como {name}. Habla con ellos por su contacto público si no lo esperabas."
+    }
   },
   "SHELTER_REPORT_MATCH": {
     "title": "Anuncios que coinciden con animales vuestros",
@@ -151,6 +179,14 @@
     "revoked": {
       "title": "Hemos revocado la verificación de {shelter}",
       "body": "Motivo: {reason}. Vuestra página, vuestros animales en adopción y vuestros recogidos han dejado de ser públicos. Os contactaremos por vuestro correo público para ver los recogidos uno a uno."
+    },
+    "changeApproved": {
+      "title": "Cambio aprobado en {shelter}",
+      "body": "Hemos aprobado el cambio de nombre, tipo o contacto público. Ya se publica así."
+    },
+    "changeRejected": {
+      "title": "No hemos aprobado el cambio de {shelter}",
+      "body": "Motivo: {reason}. Todo sigue publicado como antes."
     }
   },
   "ADOPTION_TRANSFER_CODE": {
@@ -164,17 +200,29 @@
     }
   },
   "ADMIN_ACCOUNT_FLAGGED": {
-    "title": "Una cuenta ha pasado del límite de «Aplica»",
-    "body": "Ha marcado cinco «Aplica» hoy y ha intentado uno más: no puede marcar más hoy. Está en la cola, priorizada, con los registros de revelación de contacto."
+    "title": "Hay cuentas que han llegado a su límite",
+    "body": "Alguna cuenta ha intentado pasar del límite de «Aplica» o de contactos y no puede. Están en la cola, priorizadas, con el registro de quién vio cada contacto. Por hoy no se envían más correos por esto."
   },
   "CONTENT_REMOVED": {
     "report": {
       "title": "Hemos retirado tu anuncio",
-      "body": "Lo hemos retirado tras revisar una denuncia. Motivo: {reason}. Si crees que es un error, responde a este mensaje y lo revisamos otra vez."
+      "body": "Lo hemos retirado tras revisar una denuncia. Motivo: {reason}."
     },
     "sighting": {
       "title": "Hemos retirado tu aviso",
-      "body": "Lo hemos retirado tras revisar una denuncia. Motivo: {reason}. Si crees que es un error, responde a este mensaje y lo revisamos otra vez."
+      "body": "Lo hemos retirado tras revisar una denuncia. Motivo: {reason}."
+    },
+    "listing": {
+      "title": "Hemos retirado una ficha de adopción",
+      "body": "La hemos retirado tras revisar una denuncia. Motivo: {reason}. El animal sigue en vuestro panel, sin publicar."
     }
+  },
+  "CONTACT_PERMISSION_REQUESTED": {
+    "title": "¿Es este el animal que viste?",
+    "body": "Quien busca a {name} ({code}) pide tu contacto. Mira sus fotos y di que sí solo si es el animal que viste: {link} Si no contestas, no le damos nada."
+  },
+  "CONTACT_PERMISSION_GRANTED": {
+    "title": "Ya puedes contactar",
+    "body": "Ya se puede ver el contacto de quien vio al animal. Entra en su aviso para verlo y preguntar por {name}."
   }
 }

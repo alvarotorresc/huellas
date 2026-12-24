@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="screen_background">#22050F</color>
+    <color name="splash_background">#22050F</color>
+    <color name="notice_background">#FFE4DC</color>
+    <color name="notice_text">#2A0612</color>
+</resources>

@@ -11,6 +11,7 @@ function candidate(
 ): Candidate {
   const { score = 50, chip = null, ...rest } = overrides;
   return {
+    id: 'a',
     result: { ...scored, score, chip },
     inCustody: false,
     occurredAt: hoursAfter(0),
@@ -37,6 +38,18 @@ describe('compareCandidates', () => {
     expect([...ranked].sort(compareCandidates)).toEqual(ranked);
   });
 
+  it('should order ties by identifier, whatever order they arrive in', () => {
+    const tied = ['b', 'c', 'a'].map((id) => candidate({ id }));
+
+    expect([...tied].sort(compareCandidates).map(({ id }) => id)).toEqual(['a', 'b', 'c']);
+    expect(
+      [...tied]
+        .reverse()
+        .sort(compareCandidates)
+        .map(({ id }) => id),
+    ).toEqual(['a', 'b', 'c']);
+  });
+
   it('should treat identical candidates as equal', () => {
     expect(compareCandidates(candidate({}), candidate({}))).toBe(0);
     expect(compareCandidates(candidate({ score: null }), candidate({ score: null }))).toBe(0);
@@ -47,10 +60,10 @@ describe('isSimilarSighting', () => {
   const confirmed = subject();
 
   it.each<[string, Partial<Subject>, boolean]>([
-    ['close and soon after', { point: north(999), at: hoursAfter(71) }, true],
+    ['close and soon after', { point: north(1_799), at: hoursAfter(71) }, true],
     ['three days earlier', { at: hoursAfter(-72) }, true],
     ['another species', { species: 'CAT' }, false],
-    ['further than 1 km', { point: north(1_001) }, false],
+    ['further than 1.8 km', { point: north(1_801) }, false],
     ['more than three days later', { at: hoursAfter(73) }, false],
     ['more than three days earlier', { at: hoursAfter(-73) }, false],
   ])('should judge a sighting %s', (_case, overrides, similar) => {

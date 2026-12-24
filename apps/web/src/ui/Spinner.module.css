@@ -1,0 +1,15 @@
+.spinner {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 3.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin var(--duration-spin) linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

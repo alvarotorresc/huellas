@@ -1,0 +1,487 @@
+/* A step that has to be a form keeps the column of the others. */
+.step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.tall {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 380px;
+}
+
+.walker {
+  margin-top: auto;
+}
+
+.notices:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5) 0;
+}
+
+.notices:empty {
+  display: none;
+}
+
+.recovered {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  padding: var(--space-2) var(--space-5);
+  font: var(--type-data);
+}
+
+.notices .recovered {
+  padding: 0;
+}
+
+.recovered button {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: var(--type-data);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.species {
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.answers {
+  display: grid;
+  gap: 10px;
+  padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+
+.body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  margin-top: auto;
+  padding: var(--space-3) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  background: var(--color-background);
+}
+
+.error:empty {
+  display: none;
+}
+
+.error {
+  margin-block: var(--space-2);
+  color: var(--color-lost);
+  font: var(--type-data);
+  font-weight: 700;
+}
+
+/* On salmon the red of errors does not read: the words are bold and dark. */
+[data-surface='block'] .error {
+  color: var(--color-on-block);
+}
+
+.picker {
+  display: flex;
+  flex: none;
+  height: clamp(180px, 34dvh, 340px);
+}
+
+.picker > * {
+  flex: 1;
+}
+
+.where {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.where:has(.chosen:empty) {
+  display: none;
+}
+
+.change {
+  flex: none;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: var(--type-data);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* One row that scrolls sideways, so that "when" stays above the button. */
+.row > div {
+  flex-wrap: nowrap;
+  margin-inline: calc(var(--space-5) * -1);
+  padding: 3px var(--space-5);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.row label {
+  flex: none;
+}
+
+/* A mouse cannot drag a row with no scrollbar: there it takes a second line. */
+@media (hover: hover) and (pointer: fine) {
+  .row > div {
+    flex-wrap: wrap;
+  }
+}
+
+.chosen:empty {
+  display: none;
+}
+
+.chosen {
+  display: flex;
+  gap: var(--space-2);
+  font: var(--type-data);
+  font-weight: 700;
+}
+
+.chosen svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.invite {
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+  font: var(--type-data);
+}
+
+.faceTitle {
+  margin-bottom: calc(var(--space-2) * -1);
+}
+
+.take {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  padding: 18px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2.5px var(--color-border);
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.take:active {
+  transform: scale(var(--press-scale));
+}
+
+.take:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.take svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.takeTitle,
+.takeDetail {
+  display: block;
+}
+
+.takeTitle {
+  font: var(--type-section);
+}
+
+.takeDetail {
+  color: var(--color-text-muted);
+}
+
+.preparing:empty {
+  display: none;
+}
+
+.preparing {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  font: var(--type-data);
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+  font: var(--type-data);
+  font-weight: 700;
+  text-align: left;
+}
+
+.more svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.traitList {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-4);
+}
+
+.without p {
+  font: var(--type-data);
+  font-weight: 700;
+}
+
+.without ul {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.without li {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.without svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+}
+
+.lost {
+  color: var(--color-text-muted);
+}
+
+.failure,
+.reused {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: var(--space-7);
+}
+
+.reused {
+  gap: var(--space-4);
+  padding-inline: var(--space-5);
+}
+
+.candidates {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.candidates > h1,
+.candidates > p {
+  padding: 0 var(--space-5);
+}
+
+.candidates > h1 {
+  padding-top: var(--space-6);
+  margin-bottom: var(--space-2);
+}
+
+.candidates > p + p {
+  margin-top: var(--space-2);
+}
+
+.candidates ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: var(--space-4) var(--space-3);
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.candidates li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.candidates li h2 {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.candidates li > p {
+  color: var(--color-text-muted);
+}
+
+/* Whatever the length of each description, the answers line up. */
+.candidates li > :nth-last-child(2) {
+  margin-bottom: var(--space-2);
+}
+
+.candidates li > :last-child {
+  margin-top: auto;
+}
+
+.candidates li > button {
+  padding-inline: var(--space-2);
+}
+
+/* A very long name is already written above its button. */
+.pickLabel {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* With one candidate the photo must not push its button off the screen. */
+.candidates ul:has(> li:only-child) .facePhoto {
+  aspect-ratio: 4 / 3;
+}
+
+.candidates .bottom {
+  position: static;
+}
+
+.face {
+  display: block;
+  border-radius: var(--radius-photo);
+}
+
+.facePhoto {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-photo);
+  background: var(--color-soft);
+}
+
+.facePhoto svg {
+  width: 56px;
+  height: 56px;
+}
+
+.candidates li > .picked {
+  color: var(--color-text);
+  font: var(--type-data);
+  font-weight: 700;
+}
+
+.thanks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.thanksText {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-5) var(--space-5);
+  font-size: 1.125rem;
+}
+
+.thanksText h1 {
+  font: var(--type-poster);
+  letter-spacing: -0.02em;
+}
+
+.chipNote {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: #ffffff;
+  color: #430a1d;
+}
+
+.chipNote a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: inherit;
+  font: var(--type-data);
+}
+
+.friends {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: clamp(110px, 30vw, 132px);
+  margin-top: auto;
+  padding: 0 var(--space-4);
+}
+
+.thanksActions {
+  --color-action: #ffffff;
+  --color-on-action: #430a1d;
+  --color-action-pressed: #ffd5ca;
+  --color-text: #ffffff;
+  --color-border: #ffffff;
+  --color-soft: rgb(255 255 255 / 0.14);
+  --color-focus: #ffffff;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  background: var(--color-door-lost);
+  color: #ffffff;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 8px 18px;
+  border-radius: var(--radius-control);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font: var(--type-button);
+  text-align: center;
+  text-decoration: none;
+}
+
+.plain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  color: inherit;
+  font: var(--type-data);
+  text-underline-offset: 4px;
+}
+
+.essentials {
+  display: grid;
+  gap: var(--space-5);
+  padding-bottom: var(--space-4);
+}

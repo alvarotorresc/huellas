@@ -1,0 +1,274 @@
+.header {
+  padding-inline: max(0px, calc((100% - 960px) / 2));
+}
+
+.body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5) var(--space-6);
+}
+
+.near {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font: var(--type-data);
+  font-weight: 800;
+}
+
+.change,
+.own a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--type-data);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.directory,
+.animals,
+.waiting {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-1);
+  min-height: 96px;
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-line);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.card:active {
+  transform: scale(var(--press-scale));
+}
+
+.name {
+  display: block;
+  font: var(--type-section);
+  overflow-wrap: anywhere;
+}
+
+.hint,
+.verified {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font: var(--type-data);
+  font-weight: 500;
+}
+
+.hint svg,
+.verified svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.verified {
+  font-weight: 800;
+}
+
+/* On a line of its own, as a sentence of its own. */
+.away {
+  display: block;
+}
+
+.away::first-letter {
+  text-transform: uppercase;
+}
+
+.page {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding-bottom: var(--space-7);
+}
+
+.hero {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: 0 0 var(--radius-block) var(--radius-block);
+}
+
+.hero h1 {
+  font: var(--type-poster);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.hero .verified {
+  color: inherit;
+}
+
+.contact {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 var(--space-5);
+}
+
+.contact li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  font: var(--type-data);
+  overflow-wrap: anywhere;
+}
+
+.contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: inherit;
+}
+
+.contact svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 var(--space-5);
+}
+
+.free {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+  font: var(--type-data);
+}
+
+.free svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.animals {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-5);
+}
+
+.animal {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.picture {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-photo);
+}
+
+.unpictured {
+  display: grid;
+  place-items: center;
+  background: var(--color-soft);
+}
+
+.unpictured svg {
+  width: 72px;
+  height: 72px;
+}
+
+.about {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.about > button,
+.about > form,
+.about > p {
+  justify-self: stretch;
+}
+
+.about h3 {
+  overflow-wrap: anywhere;
+}
+
+.reserved {
+  font: var(--type-small);
+  font-weight: 800;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sent {
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-home-soft);
+  font: var(--type-data);
+}
+
+.error:empty {
+  display: none;
+}
+
+.error {
+  color: var(--color-lost);
+  font: var(--type-data);
+  font-weight: 700;
+}
+
+.waitingCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 72px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.thumb {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-control);
+}
+
+.own {
+  text-align: center;
+}
+
+@media (min-width: 700px) {
+  .contact {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow: inset 0 0 0 2px var(--color-border);
+  }
+}

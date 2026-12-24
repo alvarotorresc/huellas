@@ -1,0 +1,6 @@
+{
+  "WAITING": "Hemos pedido permiso a quien lo vio. Si dice que sí, te avisamos y verás su contacto.",
+  "DECLINED": "Ha dicho que no.",
+  "NO_ANSWER": "No contesta.",
+  "UNDER_REVIEW": "Solo dejó un teléfono y ya has pedido varios así. Lo tiene que revisar la administración."
+}

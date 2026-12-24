@@ -11,6 +11,13 @@
     "types": ["node"],
     "plugins": [{ "name": "next" }]
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "dist-server/types/**/*.ts"],
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    // A wildcard skips the folders that start with a dot.
+    "src/app/.well-known/**/*.ts",
+    "dist-server/types/**/*.ts"
+  ],
   "exclude": ["node_modules"]
 }

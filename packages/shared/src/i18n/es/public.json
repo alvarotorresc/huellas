@@ -1,0 +1,14 @@
+{
+  "closedFound": {
+    "title": "Ya está en casa",
+    "body": "Este anuncio se ha cerrado porque ha aparecido."
+  },
+  "closedOther": {
+    "title": "Este anuncio ya no está activo",
+    "body": "Quien lo publicó lo ha cerrado."
+  },
+  "notAvailable": {
+    "title": "Este anuncio no está disponible",
+    "body": "Puede que se haya retirado o que el código no sea correcto."
+  }
+}

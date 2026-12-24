@@ -7,7 +7,10 @@ import type { Prisma } from '../src/generated/prisma/client.js';
 import { createTestApp } from './app.js';
 import type { TestApp } from './app.js';
 
+// Other test files write sightings in the same database: these are told apart.
+const SAMPLE_AREA = 'constraint sample';
 const sightingWithoutContact = {
+  areaLabel: SAMPLE_AREA,
   inCustody: true,
   currentLocation: 'HOME',
   species: 'DOG',
@@ -125,9 +128,12 @@ describe('constraint errors', () => {
     const response = await request(test.app.getHttpServer()).post('/api/samples').expect(400);
 
     expect(response.body).toEqual({
-      error: { code: 'CONTACT_REQUIRED', message: 'CONTACT_REQUIRED' },
+      error: {
+        code: 'CONTACT_REQUIRED',
+        message: 'Si tienes al animal contigo, deja un teléfono o un correo.',
+      },
     });
     expect(test.logs.join()).toContain('"constraint":"trg_custody_requires_contact"');
-    expect(await prisma.sighting.count()).toBe(0);
+    expect(await prisma.sighting.count({ where: { areaLabel: SAMPLE_AREA } })).toBe(0);
   });
 });

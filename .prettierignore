@@ -4,6 +4,8 @@ dist-server/
 dist-static/
 .next/
 coverage/
+test-results/
+playwright-report/
 next-env.d.ts
 apps/api/src/generated/
 apps/android/android/

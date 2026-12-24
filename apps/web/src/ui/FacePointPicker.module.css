@@ -1,0 +1,61 @@
+.picker {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 420px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-photo);
+  background: var(--color-soft);
+  cursor: crosshair;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ring {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #430a1d,
+    inset 0 0 0 3px #430a1d;
+  pointer-events: none;
+}
+
+.previews {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.round,
+.wide {
+  flex: none;
+  background-repeat: no-repeat;
+}
+
+.round {
+  border: 3px solid var(--color-action);
+  border-radius: 50%;
+}
+
+.wide {
+  border-radius: 14px;
+}
+
+.caption {
+  font: var(--type-data);
+}

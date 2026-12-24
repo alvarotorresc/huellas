@@ -1,0 +1,54 @@
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.head label {
+  font: var(--type-data);
+}
+
+.head output {
+  font: 800 2.5rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.range {
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--color-line);
+}
+
+.range::-webkit-slider-thumb {
+  width: 38px;
+  height: 38px;
+  margin-top: -13px;
+  border: 0;
+  border-radius: 14px;
+  appearance: none;
+  background: var(--color-action);
+}
+
+.range::-moz-range-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--color-line);
+}
+
+.range::-moz-range-thumb {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-action);
+}

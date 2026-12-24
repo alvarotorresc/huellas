@@ -4,7 +4,7 @@ export interface LatLng {
 }
 
 /** Mean radius of the Earth. */
-const EARTH_RADIUS_METERS = 6_371_008.8;
+export const EARTH_RADIUS_METERS = 6_371_008.8;
 
 export const METERS_PER_DEGREE = (EARTH_RADIUS_METERS * Math.PI) / 180;
 

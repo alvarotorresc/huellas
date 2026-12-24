@@ -80,3 +80,30 @@ describe('isSightingPublic', () => {
     }
   });
 });
+
+describe('content that was taken down or ended long ago', () => {
+  const now = new Date('2028-06-01T12:00:00Z');
+  const recently = new Date('2028-01-01T12:00:00Z');
+  const longAgo = new Date('2027-01-01T12:00:00Z');
+
+  it('should stop opening a sighting a year after it ended', () => {
+    for (const ended of [{ archivedAt: longAgo }, { closedAt: longAgo }]) {
+      expect(isSightingPublic({ status: 'ARCHIVED', ...ended }, undefined, now)).toBe(false);
+    }
+    expect(isSightingPublic({ status: 'CLOSED', closedAt: recently }, undefined, now)).toBe(
+      'BY_LINK',
+    );
+    expect(isSightingPublic({ status: 'ACTIVE', archivedAt: longAgo }, undefined, now)).toBe(
+      'LISTED',
+    );
+  });
+
+  it('should hide what was taken down, whatever its state', () => {
+    expect(isSightingPublic({ status: 'CLOSED', withdrawnAt: recently }, undefined, now)).toBe(
+      false,
+    );
+    const report = { status: 'CLOSED' as const, closedAt: now, anonymizedAt: null };
+    expect(isReportPublic({ ...report, withdrawnAt: recently }, now)).toBe(false);
+    expect(isReportPublic(report, now)).toBe('CLOSED_NOTICE');
+  });
+});

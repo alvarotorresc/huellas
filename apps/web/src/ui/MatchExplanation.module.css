@@ -1,0 +1,51 @@
+.match {
+  padding: 18px var(--space-5) 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.score {
+  font: 800 3.125rem/0.9 var(--font-display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.score small {
+  margin-left: 3px;
+  font-size: 1.75rem;
+}
+
+.verdict {
+  font: 600 1.0625rem/1.3 var(--font-body);
+}
+
+.verdict span {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.list {
+  display: grid;
+  gap: 9px;
+  padding-top: 14px;
+}
+
+.list li {
+  display: flex;
+  gap: 10px;
+  font: 500 1.0625rem/1.35 var(--font-body);
+}
+
+.list svg {
+  flex: none;
+  width: 23px;
+  height: 23px;
+}
+
+.doubt {
+  color: var(--color-text-muted);
+}

@@ -21,6 +21,12 @@ const envSchema = z.object({
         .filter(Boolean),
     )
     .pipe(z.array(origin)),
+  /** Shared with the web server, so that it can say whom it is reading for. */
+  WEB_SERVER_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value || undefined)
+    .pipe(z.string().min(32).optional()),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
 });
 

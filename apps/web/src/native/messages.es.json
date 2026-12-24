@@ -1,0 +1,19 @@
+{
+  "push": {
+    "denied": "Las tienes bloqueadas. Actívalas en los ajustes del móvil, en las notificaciones de {brand}.",
+    "unsupported": "Esta versión de la app todavía no puede recibir notificaciones.",
+    "settings": "Abrir los ajustes"
+  },
+  "poster": {
+    "share": "Compartir el cartel",
+    "failed": "No hemos podido preparar la imagen. Con «Imprimir» puedes guardarlo como PDF."
+  },
+  "google": {
+    "button": "Entrar con Google",
+    "failed": "No hemos podido entrar con Google. Prueba con tu correo."
+  },
+  "outdated": {
+    "title": "Hay que actualizar el móvil",
+    "body": "{brand} necesita una versión más nueva de Android System WebView. Actualízalo en Google Play y vuelve a abrir la app."
+  }
+}

@@ -1,0 +1,81 @@
+'use client';
+
+// Sightings already there that could be the animal, before the report goes out.
+// Nothing can be confirmed yet: that happens once it is published.
+import { Megaphone } from '@phosphor-icons/react/dist/ssr';
+import type { OwnerLostReport, OwnerMatch } from '@huellas/shared';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { decideMatch } from '../../api/owner';
+import { Block, Question, TopBar } from '../../ui/Block';
+import { Button } from '../../ui/Button';
+import type { Decision } from '../../ui/DecisionButtons';
+import { MatchCard } from '../match/MatchCard';
+import { useErrorText } from '../shell/useErrorText';
+import styles from './Lost.module.css';
+
+const STATUS = { accepted: 'ACCEPTED', rejected: 'REJECTED', unsure: 'UNSURE' } as const;
+
+interface Props {
+  report: OwnerLostReport;
+  matches: OwnerMatch[];
+  onMatches: (matches: OwnerMatch[]) => void;
+  sending: boolean;
+  onPublish: () => void;
+  onBack: () => void;
+}
+
+export function Review({ report, matches, onMatches, sending, onPublish, onBack }: Props) {
+  const t = useTranslations('loss');
+  const errorText = useErrorText();
+  const [problem, setProblem] = useState<string>();
+  const name = report.name ?? t('yourAnimal');
+
+  const decide = async (id: string, status: 'REJECTED' | 'UNSURE' | 'PENDING') => {
+    setProblem(undefined);
+    try {
+      const { match } = await decideMatch(id, status);
+      onMatches(matches.map((each) => (each.id === id ? match : each)));
+    } catch (error) {
+      setProblem(errorText(error));
+    }
+  };
+
+  return (
+    <>
+      <Block>
+        <TopBar onBack={onBack} />
+        <Question title={t('reviewTitle')}>
+          {t('reviewLead', { count: matches.length, name })}
+        </Question>
+      </Block>
+      <div className={styles.body}>
+        <p role="alert" className={styles.error}>
+          {problem}
+        </p>
+        {matches.map((match) => (
+          <MatchCard
+            key={match.id}
+            report={report}
+            match={match}
+            canAccept={false}
+            onDecide={(decision: Decision) =>
+              void decide(match.id, decision === 'rejected' ? STATUS.rejected : STATUS.unsure)
+            }
+            onChange={() => void decide(match.id, 'PENDING')}
+          />
+        ))}
+      </div>
+      <div className={styles.bottom}>
+        <Button
+          loading={sending}
+          loadingLabel={t('sending.publish')}
+          icon={<Megaphone weight="bold" aria-hidden="true" />}
+          onClick={onPublish}
+        >
+          {t('publishAfterReview')}
+        </Button>
+      </div>
+    </>
+  );
+}

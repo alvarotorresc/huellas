@@ -4,6 +4,7 @@ import {
   COVERAGE_CAPS,
   DIFFERENT_CHIP_FACTOR,
   DISTANCE_FACTORS,
+  MINIMAL_MAX_DISTANCE_METERS,
   MINIMAL_SCORE,
   THRESHOLDS,
   TIME_FACTORS,
@@ -14,8 +15,9 @@ import type { FilterFailure, ScoreResult, Subject } from './types.js';
 
 export function scoreMatch(report: Subject, sighting: Subject): ScoreResult {
   const chip = compareChips(report, sighting);
+  const distance = matchDistance(report, sighting);
   const bands = {
-    distanceBand: distanceBand(matchDistance(report, sighting)),
+    distanceBand: distanceBand(distance),
     timeBand: timeBand(report.at, sighting.at),
   };
   const nothingCompared = { minimal: false, matched: [], partial: [], mismatched: [], ...bands };
@@ -41,7 +43,7 @@ export function scoreMatch(report: Subject, sighting: Subject): ScoreResult {
     const decayed =
       attributes * DISTANCE_FACTORS[bands.distanceBand] * TIME_FACTORS[bands.timeBand];
     score = Math.min(decayed, coverage.cap);
-  } else if (bands.distanceBand === 'LT_1' && bands.timeBand === 'SAME_DAY') {
+  } else if (distance <= MINIMAL_MAX_DISTANCE_METERS && bands.timeBand === 'SAME_DAY') {
     score = MINIMAL_SCORE;
   }
   if (score !== null) {

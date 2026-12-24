@@ -86,7 +86,7 @@ describe.each<[Attribute, Partial<Traits>, Partial<Traits>, Outcome]>([
   ],
   ['COLLAR', { collar: 'YES', collarColor: 'GREY' }, { collar: 'YES' }, 'full'],
   ['COLLAR', { collar: 'YES' }, { collar: 'YES', collarColor: 'GREY' }, 'full'],
-  ['COLLAR', { collar: 'YES', collarColor: 'GREY' }, { collar: 'YES', collarColor: 'TAN' }, 0.4],
+  ['COLLAR', { collar: 'YES', collarColor: 'GREY' }, { collar: 'YES', collarColor: 'RED' }, 0.4],
   ['COLLAR', { collar: 'YES' }, { collar: 'NO' }, 0.25],
   ['COLLAR', { collar: 'NO' }, { collar: 'YES' }, 'none'],
   ['COLLAR', { collar: 'YES' }, {}, 'out'],
@@ -161,8 +161,8 @@ describe('distance and time', () => {
     [3_001, 85],
     [5_001, 70],
     [10_001, 50],
-    [24_999, 50],
-    [25_001, null],
+    [25_999, 50],
+    [26_001, null],
   ])('should weigh %i metres as %s', (meters, score) => {
     expect(seen({ point: north(meters) })).toBe(score);
   });
@@ -197,9 +197,9 @@ describe('sighting with nothing to compare', () => {
   const result = (overrides: Partial<Subject>) => scoreMatch(subject(), subject(overrides));
 
   it.each<[string, Partial<Subject>, number | null]>([
-    ['near and recent', { point: north(999), at: hoursAfter(23) }, 45],
+    ['near and recent', { point: north(1_999), at: hoursAfter(23) }, 45],
     ['at the very time of the loss', {}, 45],
-    ['too far', { point: north(1_001) }, null],
+    ['too far', { point: north(2_001) }, null],
     ['too late', { at: hoursAfter(25) }, null],
     ['before the loss', { at: hoursAfter(-1) }, null],
   ])('should score it when %s', (_case, overrides, score) => {

@@ -16,7 +16,18 @@ All notable changes to this project are documented here. The format follows
 - PostgreSQL with PostGIS for development and the first migration.
 - Data model, with its rules enforced by check constraints, partial indexes and triggers, and a
   database role for the API that owns nothing.
-- Translation of constraint names into API error codes, interfaces between the API modules, the
-  modules themselves still empty, and invented data for development.
+- Sign-in without passwords, by a code or a link sent by email or with Google, account deletion, and
+  limits against abuse.
+- Profiles of animals, lost reports with a page to share and a poster, sightings with or without an
+  account, matches between both, and the reveal of contacts under its rules.
+- Public list and map, address search, saved reports and alert zones.
+- Notifications by email, browser push and Firebase, kept in an outbox.
+- Shelters: verification, members, rescued animals, adoptions and transfers.
+- Reports of content, the queue of the administrator, suspensions and figures.
+- Android app, with push, camera, links and the session handled natively.
+- Deadlines: reminders for a report at thirty and sixty days and its archive at ninety, renewed or
+  reopened with one tap from the email; sightings that expire, with a question first to whoever has
+  the animal; and owners linking a sighting they recognise themselves.
+- Invented data for development.
 - Continuous integration: lint, types, tests with a coverage threshold, builds, secret scanning,
   dependency audit and a check that the schema and the migrations agree.

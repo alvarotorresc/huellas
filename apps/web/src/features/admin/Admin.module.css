@@ -1,0 +1,384 @@
+/*
+ * The administration: one column that reads on a phone and does not sprawl on a
+ * computer. Words and controls, nothing else.
+ */
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 20;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font: var(--type-data);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.header {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 52px;
+  padding: 0 var(--space-2);
+  color: inherit;
+  font-size: 1.5rem;
+  text-decoration: none;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-control);
+  color: inherit;
+  font: var(--type-data);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.menu a[aria-current] {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
+  outline: 0;
+  overflow-wrap: anywhere;
+}
+
+.block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--color-line);
+}
+
+.block h2 {
+  font: var(--type-section);
+}
+
+.block h3,
+.confirm h3 {
+  font: var(--type-button);
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.cases,
+.list {
+  display: grid;
+}
+
+.cases li,
+.list li {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.list li {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+}
+
+.list blockquote {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-line);
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.case > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.case > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.kind {
+  font: var(--type-button);
+}
+
+/* The word and the icon say it; the colour only helps to find it. */
+.urgency {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-small);
+  font-weight: 800;
+}
+
+.urgency[data-urgency='CONTACT'] {
+  color: var(--color-lost);
+}
+
+.urgency svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* Five places: one row where there is room for them. */
+@media (min-width: 600px) {
+  .menu {
+    display: flex;
+  }
+
+  .menu a {
+    padding: 0 var(--space-3);
+  }
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.facts > div {
+  display: grid;
+  gap: 2px;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.facts dd {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.facts a,
+.contact a,
+.inline {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.url {
+  display: block;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+}
+
+.photo {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.link,
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+  min-height: 48px;
+  color: inherit;
+  font: var(--type-data);
+  font-weight: 800;
+  text-underline-offset: 4px;
+}
+
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  border-radius: var(--radius-control);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font: var(--type-button);
+  text-decoration: none;
+}
+
+.choices,
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+/* The second step stands apart, so that it is not mistaken for the first. */
+.confirm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 2.5px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.contact {
+  display: grid;
+  gap: var(--space-2);
+  font: var(--type-button);
+}
+
+.done:empty,
+.problem:empty {
+  display: none;
+}
+
+.done {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+  font: var(--type-data);
+  font-weight: 800;
+}
+
+.problem {
+  color: var(--color-lost);
+  font: var(--type-data);
+  font-weight: 700;
+}
+
+.state {
+  font: var(--type-button);
+}
+
+.gauge {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.gauge meter {
+  width: 100%;
+  height: 14px;
+}
+
+.history summary {
+  display: list-item;
+  min-height: 48px;
+  padding: var(--space-3) 0;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.metrics {
+  display: grid;
+  margin: 0;
+}
+
+.metrics > div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.metrics dt {
+  color: var(--color-text-muted);
+  font: var(--type-data);
+}
+
+.metrics dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.metrics strong {
+  font: var(--type-title);
+}
+
+.qr {
+  width: min(240px, 100%);
+  height: auto;
+  justify-self: center;
+}
+
+.code,
+.codes {
+  font-family: ui-monospace, monospace;
+  font-size: 1.0625rem;
+}
+
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .case:hover,
+  .menu a:not([aria-current]):hover {
+    background: var(--color-soft);
+  }
+}

@@ -29,6 +29,8 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   users_email_key: { status: 409, code: 'EMAIL_UNAVAILABLE' },
   users_google_subject_key: conflict,
   device_sessions_token_hash_key: null,
+  device_sessions_token_family_hash_key: null,
+  known_devices_token_hash_key: null,
 
   // Animals.
   ck_animals_anonymized: null,
@@ -36,6 +38,7 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   ck_animals_collar_color: invalid,
   ck_animals_max_colors: invalid,
   ck_animals_shelter_state: null,
+  ck_animals_withdrawn_not_offered: { status: 409, code: 'CONTENT_WITHDRAWN' },
   trg_animals_anonymized_inert: anonymized,
   trg_animals_reclaimed_is_final: invalidTransition,
   trg_owners_not_on_anonymized: anonymized,
@@ -55,6 +58,8 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   ck_reports_public_zone_contains_point: null,
   ck_reports_published_complete: { status: 409, code: 'REPORT_INCOMPLETE' },
   ck_reports_reminders: null,
+  // Taken down by the administration: only it puts it back.
+  ck_reports_withdrawn_not_open: { status: 409, code: 'CONTENT_WITHDRAWN' },
   lost_reports_resolving_match_id_key: null,
   trg_public_point_frozen: null,
   trg_reports_resolving_match: invalid,
@@ -86,6 +91,7 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
 
   // Matches and reveals.
   ck_matches_blocked: null,
+  ck_matches_holds_sighting: null,
   ck_matches_points: null,
   ck_matches_score: null,
   ck_reveals_admin_no_quota: null,
@@ -98,9 +104,16 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   trg_matches_accept_open_report: { status: 409, code: 'REPORT_NOT_OPEN' },
   trg_matches_blocked_while_accepted: { status: 409, code: 'MATCH_BLOCKED' },
   trg_matches_closed_is_final: { status: 409, code: 'MATCH_CLOSED' },
+  // The service asks the shelter first: reaching the database is a defect.
+  trg_matches_confirmed_by_shelter: null,
+  ck_shelter_claims_answered: null,
   trg_matches_not_own: { status: 409, code: 'OWN_SIGHTING' },
   trg_matches_pair_immutable: null,
   trg_matches_same_species: { status: 409, code: 'SPECIES_MISMATCH' },
+  ck_contact_requests_answered: null,
+  ck_contact_requests_expires_later: null,
+  // Two questions about one pair at once: the second finds it already asked.
+  contact_requests_match_id_key: conflict,
   trg_reveals_first_takes_slot: null,
   trg_reveals_immutable: null,
   trg_reveals_requires_accepted_match: { status: 409, code: 'MATCH_NOT_ACCEPTED' },
@@ -122,6 +135,10 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   ck_verifications_approved_has_shelter: null,
   ck_verifications_rejection_reason: { status: 400, code: 'REASON_REQUIRED' },
   transfers_code_hash_key: null,
+  ck_shelter_changes_answered: null,
+  ck_shelter_changes_reason: { status: 400, code: 'REASON_REQUIRED' },
+  // Two members changing it at once: the second finds one already waiting.
+  uq_shelter_changes_one_pending: conflict,
   trg_interests_adoptable: { status: 409, code: 'ADOPTION_CLOSED' },
   trg_shelter_not_verified: { status: 403, code: 'FORBIDDEN' },
   trg_transfers_resolved_is_final: { status: 409, code: 'TRANSFER_RESOLVED' },
@@ -154,6 +171,13 @@ export const CONSTRAINT_ERRORS: Readonly<Record<string, Answer | null>> = {
   ck_zones_location_range: invalid,
   ck_zones_max_three: { status: 409, code: 'ZONE_LIMIT_REACHED' },
   ck_zones_radius: invalid,
+  ck_zone_alerts_one_subject: null,
+  ck_zone_fanouts_one_subject: null,
+  // Written by the database and the clocks, which skip what is already there.
+  zone_alerts_user_id_lost_report_id_key: null,
+  zone_alerts_user_id_sighting_id_key: null,
+  zone_fanouts_lost_report_id_key: null,
+  zone_fanouts_sighting_id_key: null,
   notifications_dedupe_key_channel_key: null,
   photos_animal_id_position_key: conflict,
   photos_lost_report_id_position_key: conflict,

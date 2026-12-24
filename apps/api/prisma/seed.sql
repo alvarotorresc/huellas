@@ -2,15 +2,18 @@
 --
 -- Marta has lost Toby in Triana. Javi saw a loose dog from his bike and Lucía took
 -- one home and to the vet. Marta has not decided about Lucía's sighting yet, so
--- accepting it is the next thing to try. Pedro watches the neighbourhood.
+-- accepting it is the next thing to try. Pedro watches the neighbourhood, and a
+-- verified shelter has a dog in adoption.
 --
--- Loading it again adds nothing. The contact bytes are placeholders that nothing can
--- decrypt: there is no encryption key in the repository.
+-- Loading it again adds nothing. The contact bytes written here are placeholders:
+-- there is no encryption key in the repository, so `pnpm db:seed` then writes them
+-- encrypted with the development key of the machine (src/database/seed-contacts.ts).
 
 -- People
 INSERT INTO users (id, email, email_verified_at) VALUES
   ('5eed0000-0000-4000-8000-000000000001', 'marta@example.test', now()),
-  ('5eed0000-0000-4000-8000-000000000002', 'pedro@example.test', now())
+  ('5eed0000-0000-4000-8000-000000000002', 'pedro@example.test', now()),
+  ('5eed0000-0000-4000-8000-000000000003', 'protectora@example.test', now())
 ON CONFLICT DO NOTHING;
 
 INSERT INTO alert_zones (id, user_id, slot, name, lat, lng, radius_meters) VALUES
@@ -22,7 +25,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO animals (id, species, name, breed_key, size, sex, colors, coat_length, collar,
                      collar_color, marks, marks_note, chip_number, status, updated_at) VALUES
   ('5eed0000-0000-4000-8000-000000000021', 'DOG', 'Toby', 'mixed', 'MEDIUM', 'MALE',
-   '{BROWN,WHITE}', 'SHORT', 'YES', 'OTHER', '{LIMPS}', 'Cojea de la pata trasera izquierda.',
+   '{BROWN,WHITE}', 'SHORT', 'YES', 'RED', '{LIMPS}', 'Cojea de la pata trasera izquierda.',
    '941000000000001', 'LOST', now())
 ON CONFLICT DO NOTHING;
 
@@ -36,9 +39,9 @@ INSERT INTO lost_reports (id, animal_id, owner_user_id, status, species, name, b
                           location_source, area_label, updated_at) VALUES
   ('5eed0000-0000-4000-8000-000000000031', '5eed0000-0000-4000-8000-000000000021',
    '5eed0000-0000-4000-8000-000000000001', 'OPEN', 'DOG', 'Toby', 'mixed', 'MEDIUM', 'MALE',
-   '{BROWN,WHITE}', 'SHORT', 'YES', 'OTHER', '{LIMPS}', 'Cojea de la pata trasera izquierda.',
+   '{BROWN,WHITE}', 'SHORT', 'YES', 'RED', '{LIMPS}', 'Cojea de la pata trasera izquierda.',
    '941000000000001', now() - interval '2 days', now() - interval '47 hours',
-   37.3836, -6.0021, 37.3845, -6.0030, 'ADDRESS', 'Triana', now())
+   37.3836, -6.0021, 37.38656955597359, -6.0002252701195475, 'ADDRESS', 'Triana', now())
 ON CONFLICT DO NOTHING;
 
 INSERT INTO short_codes (code, animal_id) VALUES
@@ -55,20 +58,20 @@ INSERT INTO sightings (id, in_custody, current_location, species, occurred_at, p
                        chip_number, updated_at) VALUES
   ('5eed0000-0000-4000-8000-000000000041', false, NULL, 'DOG',
    now() - interval '50 hours', now() - interval '49 hours', now() - interval '49 hours',
-   37.3790, -5.9985, 37.3798, -5.9993, 'DEVICE', 'Los Remedios',
+   37.3790, -5.9985, 37.3799645535186, -5.995137308873327, 'DEVICE', 'Los Remedios',
    '{BROWN}', 'MEDIUM', NULL, NULL, 'Perro marrón suelto junto al parque.', NULL, now()),
   ('5eed0000-0000-4000-8000-000000000042', false, NULL, 'DOG',
    now() - interval '49 hours', now() - interval '48 hours', now() - interval '48 hours',
-   37.3755, -6.0010, 37.3763, -6.0018, 'DEVICE', 'Los Remedios',
+   37.3755, -6.0010, 37.373160828569496, -5.99979173282415, 'DEVICE', 'Los Remedios',
    '{WHITE}', 'SMALL', 'NO', NULL, NULL, NULL, now()),
   ('5eed0000-0000-4000-8000-000000000043', false, NULL, 'DOG',
    now() - interval '46 hours', now() - interval '46 hours', now() - interval '46 hours',
-   37.3834, -5.9862, 37.3842, -5.9870, 'DEVICE', 'Puente de San Telmo',
+   37.3834, -5.9862, 37.380162676255914, -5.985394923773709, 'DEVICE', 'Puente de San Telmo',
    '{}', NULL, NULL, NULL, 'Llevaba un collar rojo.', NULL, now()),
   ('5eed0000-0000-4000-8000-000000000044', true, 'VET', 'DOG',
    now() - interval '3 hours', now() - interval '2 hours', now() - interval '2 hours',
-   37.3849, -6.0040, 37.3857, -6.0048, 'ADDRESS', 'Triana',
-   '{BROWN,WHITE}', 'MEDIUM', 'YES', 'OTHER', 'Estaba en mi portal. En el veterinario han leído el chip.',
+   37.3849, -6.0040, 37.38656955597359, -6.0002252701195475, 'ADDRESS', 'Triana',
+   '{BROWN,WHITE}', 'MEDIUM', 'YES', 'RED', 'Estaba en mi portal. En el veterinario han leído el chip.',
    '941000000000001', now())
 ON CONFLICT DO NOTHING;
 
@@ -100,4 +103,37 @@ INSERT INTO match_decisions (id, match_id, from_status, to_status, actor_kind, a
    'PENDING', 'REJECTED', 'OWNER', '5eed0000-0000-4000-8000-000000000001'),
   ('5eed0000-0000-4000-8000-000000000063', '5eed0000-0000-4000-8000-000000000053',
    'PENDING', 'UNSURE', 'OWNER', '5eed0000-0000-4000-8000-000000000001')
+ON CONFLICT DO NOTHING;
+
+-- A shelter that was verified, with its one member and a dog waiting for a home
+INSERT INTO shelters (id, name, kind, address, lat, lng, opening_hours, public_phone,
+                      public_email, description, updated_at) VALUES
+  ('5eed0000-0000-4000-8000-000000000071', 'Protectora de muestra', 'RESCUE',
+   'Calle de Muestra, Sevilla', 37.3900, -6.0100, 'Sábados de 10:00 a 14:00', '+34600000000',
+   'hola@example.test', 'Datos inventados para probar en local.', now())
+ON CONFLICT DO NOTHING;
+
+INSERT INTO verification_requests (id, requester_user_id, shelter_id, status, organisation_name,
+                                   organisation_kind, address, lat, lng, contact_email,
+                                   resolved_at) VALUES
+  ('5eed0000-0000-4000-8000-000000000072', '5eed0000-0000-4000-8000-000000000003',
+   '5eed0000-0000-4000-8000-000000000071', 'APPROVED', 'Protectora de muestra', 'RESCUE',
+   'Calle de Muestra, Sevilla', 37.3900, -6.0100, 'hola@example.test', now())
+ON CONFLICT DO NOTHING;
+
+INSERT INTO shelter_members (id, shelter_id, user_id, status, joined_at) VALUES
+  ('5eed0000-0000-4000-8000-000000000073', '5eed0000-0000-4000-8000-000000000071',
+   '5eed0000-0000-4000-8000-000000000003', 'ACTIVE', now())
+ON CONFLICT DO NOTHING;
+
+INSERT INTO animals (id, species, name, breed_key, size, sex, colors, status, shelter_id,
+                     approx_age_months, neutered, temperament, adoption_requirements,
+                     updated_at) VALUES
+  ('5eed0000-0000-4000-8000-000000000081', 'DOG', 'Luna', 'mixed', 'MEDIUM', 'FEMALE',
+   '{TAN}', 'ADOPTION_AVAILABLE', '5eed0000-0000-4000-8000-000000000071', 36, true,
+   'Convive con gatos.', 'Paseos largos y alguien en casa parte del día.', now())
+ON CONFLICT DO NOTHING;
+
+INSERT INTO short_codes (code, animal_id) VALUES
+  ('5ADPT', '5eed0000-0000-4000-8000-000000000081')
 ON CONFLICT DO NOTHING;

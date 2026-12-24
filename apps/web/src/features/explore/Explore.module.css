@@ -1,0 +1,357 @@
+.explore {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage .map {
+  position: absolute;
+  inset: 0;
+  --map-controls-top: 140px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  padding-top: max(var(--space-2), env(safe-area-inset-top, 0px));
+  pointer-events: none;
+}
+
+.overlay > * {
+  pointer-events: auto;
+  min-width: 0;
+}
+
+/* While the search is in use, its answers come before the list. */
+.overlay:focus-within {
+  z-index: 6;
+}
+
+/* With the list all the way up, the button would be half hidden behind it. */
+.stage[data-snap='full'] .overlay:not(:focus-within) .filtersButton {
+  visibility: hidden;
+}
+
+/* The answers of the search take the place of the button. */
+.overlay:has(input:not(:placeholder-shown)) .filtersButton {
+  display: none;
+}
+
+.filtersButton {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 2px solid #430a1d;
+  border-radius: var(--radius-control);
+  background: #ffffff;
+  color: #430a1d;
+  font: var(--type-data);
+  font-weight: 800;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.filtersButton:active {
+  transform: scale(var(--press-scale));
+}
+
+.filtersButton svg {
+  width: 22px;
+  height: 22px;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 85dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: rgb(34 5 15 / 0.45);
+}
+
+.dialogBody {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dialogFoot {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  background: var(--color-background);
+}
+
+.dialog .filters,
+.dialog .more fieldset > div {
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 3px;
+  overflow: visible;
+}
+
+.dialog .more {
+  gap: var(--space-4);
+  padding: 0;
+}
+
+.bar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.bar .search {
+  flex: 1;
+  min-width: 0;
+}
+
+.bar > button {
+  box-shadow: 0 0 0 2px #430a1d;
+}
+
+/* Over the map the field speaks for itself: its name is only read out. */
+.bar .search label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bar .search > div:first-child {
+  gap: 0;
+}
+
+/* A white field in both themes, so its hint keeps the dark ink. */
+.bar .search input::placeholder {
+  color: #6e3546;
+}
+
+.bar .search input {
+  min-height: 48px;
+  padding-block: 10px;
+  border-color: #430a1d;
+  background: #ffffff;
+  color: #430a1d;
+}
+
+.bar .search > :not(:first-child) {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+}
+
+.bar .search > p:empty {
+  display: none;
+}
+
+.bar .search > ul {
+  padding: 0;
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+
+.problem:not(:empty) {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  font: var(--type-data);
+}
+
+.problem:empty {
+  display: none;
+}
+
+.filters {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: 3px;
+  scrollbar-width: none;
+}
+
+.split {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.panelHead {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5) var(--space-3);
+}
+
+.panelHead .filters {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.split .map {
+  border-radius: var(--radius-block) 0 0;
+}
+
+/* One row each, however narrow: the list is what matters. */
+.more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: 0 0 var(--space-2);
+}
+
+.more fieldset > div {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 3px var(--space-5);
+  scrollbar-width: none;
+}
+
+.more label {
+  flex: none;
+}
+
+/* A mouse cannot drag a row with no scrollbar: there it takes a second line. */
+@media (hover: hover) and (pointer: fine) {
+  .more fieldset > div {
+    flex-wrap: wrap;
+  }
+}
+
+.nothing {
+  padding: var(--space-3) var(--space-5);
+}
+
+.next {
+  padding: var(--space-3) var(--space-5);
+}
+
+.detail {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: 0 var(--space-5) var(--space-6);
+}
+
+.detail > button:not(.back),
+.detail > div {
+  justify-self: stretch;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: var(--type-data);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.detailSkeleton {
+  height: 220px;
+  border-radius: var(--radius-photo);
+}
+
+.detailError {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.detailPhoto {
+  width: 100%;
+  height: 260px;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.quote figcaption {
+  font: var(--type-data);
+  font-weight: 700;
+}
+
+.primaryLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: stretch;
+  min-height: 60px;
+  border-radius: var(--radius-control);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font: var(--type-button);
+  text-decoration: none;
+}
+
+.primaryLink {
+  gap: 10px;
+}
+
+.primaryLink svg {
+  width: 24px;
+  height: 24px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-2);
+  justify-self: stretch;
+}
+
+.pair p:empty {
+  display: none;
+}
+
+.pageLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: inherit;
+  font: var(--type-data);
+  font-weight: 800;
+}

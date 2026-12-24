@@ -1,3 +1,5 @@
+import type { ErrorCode } from '../api/errors.js';
+import type { WarningKey } from '../api/warnings.js';
 import type { DistanceBand, TimeBand } from '../geo/bands.js';
 import type { Attribute } from '../matching/constants.js';
 import type {
@@ -7,6 +9,7 @@ import type {
   CollarStatus,
   Color,
   ComplaintReason,
+  ContactRequestState,
   CurrentLocation,
   Mark,
   NotificationKey,
@@ -17,9 +20,12 @@ import type {
 } from '../domain/enums.js';
 import type { Locale } from '../locales.js';
 import esCatalogs from './es/catalogs.json' with { type: 'json' };
+import esContact from './es/contact.json' with { type: 'json' };
+import esErrors from './es/errors.json' with { type: 'json' };
 import esMatching from './es/matching.json' with { type: 'json' };
 import esNotifications from './es/notifications.json' with { type: 'json' };
-import esText from './es/text.json' with { type: 'json' };
+import esPublic from './es/public.json' with { type: 'json' };
+import esWarnings from './es/warnings.json' with { type: 'json' };
 
 export { formatText } from './format.js';
 
@@ -93,12 +99,14 @@ export interface Message {
 /** Notifications worded differently depending on what happened or who reads. */
 interface MessageVariants {
   REPORT_REMINDER: 'first' | 'second';
+  SHELTER_CLAIM_REQUESTED: 'plain' | 'chip' | 'withdrawn';
+  SHELTER_CLAIM_ANSWERED: 'accepted' | 'rejected' | 'withdrawn';
   REPORT_CLOSED_THANKS: 'found' | 'other';
   TRANSFER_RESOLVED: 'accepted' | 'rejected' | 'expired';
   ZONE_NEW_SIGHTING: 'seen' | 'inCustody';
   SHELTER_ADOPTION_INTEREST: 'available' | 'reserved';
   SHELTER_FROZEN: 'admin' | 'shelter';
-  VERIFICATION_RESOLVED: 'approved' | 'rejected' | 'revoked';
+  VERIFICATION_RESOLVED: 'approved' | 'rejected' | 'revoked' | 'changeApproved' | 'changeRejected';
   ADOPTION_TRANSFER_CODE: 'shelter' | 'adopter';
   CONTENT_REMOVED: 'report' | 'sighting';
 }
@@ -110,5 +118,22 @@ export type NotificationTexts = Record<Exclude<NotificationKey, keyof MessageVar
 /** Fill their placeholders with `formatText`. */
 export const NOTIFICATION_TEXTS: Record<Locale, NotificationTexts> = { es: esNotifications };
 
-/** Texts about free text fields. */
-export const TEXT_FIELD_TEXTS: Record<Locale, { contactInText: string }> = { es: esText };
+/** What people read for each error code of the API. */
+export const ERROR_MESSAGES: Record<Locale, Record<ErrorCode, string>> = { es: esErrors };
+
+/** Fill their placeholders with `formatText`. */
+export const WARNING_TEXTS: Record<Locale, Record<WarningKey, string>> = { es: esWarnings };
+
+/** What the owner of a report reads while, or after, a contact needs permission. */
+export const CONTACT_REQUEST_TEXTS: Record<Locale, Record<ContactRequestState, string>> = {
+  es: esContact,
+};
+
+/** What the page of a report that is no longer open says. */
+export interface PublicPageTexts {
+  closedFound: Message;
+  closedOther: Message;
+  notAvailable: Message;
+}
+
+export const PUBLIC_PAGE_TEXTS: Record<Locale, PublicPageTexts> = { es: esPublic };

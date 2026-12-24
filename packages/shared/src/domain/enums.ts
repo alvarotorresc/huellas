@@ -42,7 +42,22 @@ export const COLORS = [
 ] as const;
 export type Color = (typeof COLORS)[number];
 
-export const COLLAR_COLORS = [...COLORS, 'OTHER'] as const;
+/** Apart from the colours of a coat: a collar is often red or blue, and never tabby. */
+export const COLLAR_COLORS = [
+  'RED',
+  'BLUE',
+  'GREEN',
+  'YELLOW',
+  'ORANGE',
+  'PINK',
+  'PURPLE',
+  'BLACK',
+  'WHITE',
+  'GREY',
+  'BROWN',
+  'MULTICOLOR',
+  'OTHER',
+] as const;
 export type CollarColor = (typeof COLLAR_COLORS)[number];
 
 export const COAT_LENGTHS = ['SHORT', 'MEDIUM', 'LONG'] as const;
@@ -141,6 +156,10 @@ export type TransferKind = (typeof TRANSFER_KINDS)[number];
 export const TRANSFER_STATUSES = ['REQUESTED', 'ACCEPTED', 'REJECTED', 'EXPIRED'] as const;
 export type TransferStatus = (typeof TRANSFER_STATUSES)[number];
 
+/** Where "it is mine" stands about an animal that a shelter holds. */
+export const SHELTER_CLAIM_STATES = ['REQUESTED', 'ACCEPTED', 'REJECTED'] as const;
+export type ShelterClaimState = (typeof SHELTER_CLAIM_STATES)[number];
+
 export const INTEREST_STATUSES = ['SENT'] as const;
 export type InterestStatus = (typeof INTEREST_STATUSES)[number];
 
@@ -168,7 +187,7 @@ export const NOTIFICATION_KEYS = [
   'ZONE_QUIET_DIGEST',
   'SHELTER_MEMBER_INVITE',
   'TRANSFER_REQUESTED',
-  'SHELTER_SIGHTING_CONFIRMED',
+  'SHELTER_CLAIM_REQUESTED',
   'SHELTER_REPORT_MATCH',
   'SHELTER_ANIMAL_RECLAIMED',
   'SHELTER_ADOPTION_INTEREST',
@@ -177,6 +196,9 @@ export const NOTIFICATION_KEYS = [
   'ADOPTION_TRANSFER_CODE',
   'ADMIN_ACCOUNT_FLAGGED',
   'CONTENT_REMOVED',
+  'CONTACT_PERMISSION_REQUESTED',
+  'CONTACT_PERMISSION_GRANTED',
+  'SHELTER_CLAIM_ANSWERED',
 ] as const;
 export type NotificationKey = (typeof NOTIFICATION_KEYS)[number];
 
@@ -218,8 +240,26 @@ export const COMPLAINT_REASONS = [
   'ANIMAL_FOR_SALE',
   'OTHER',
   'DAILY_LIMIT_EXCEEDED',
+  'CONTACT_LIMIT_EXCEEDED',
 ] as const;
 export type ComplaintReason = (typeof COMPLAINT_REASONS)[number];
+
+/** The reasons a person can give; the others are raised by the application. */
+export const FINDER_COMPLAINT_REASONS = [
+  'SPAM',
+  'SCAM',
+  'INAPPROPRIATE',
+  'ANIMAL_FOR_SALE',
+  'OTHER',
+] as const satisfies ComplaintReason[];
+
+/** A question about a contact, as it is stored. */
+export const CONTACT_REQUEST_STATUSES = ['PENDING', 'GRANTED', 'DECLINED', 'REVIEW'] as const;
+export type ContactRequestStatus = (typeof CONTACT_REQUEST_STATUSES)[number];
+
+/** The same, as the owner of the report reads it: an unanswered one runs out. */
+export const CONTACT_REQUEST_STATES = ['WAITING', 'DECLINED', 'NO_ANSWER', 'UNDER_REVIEW'] as const;
+export type ContactRequestState = (typeof CONTACT_REQUEST_STATES)[number];
 
 export const COMPLAINT_STATUSES = [
   'PENDING',

@@ -10,12 +10,13 @@
     "watch:serve": "node --watch --env-file-if-exists=../../.env dist/main.js",
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=../../.env dist/main.js",
+    "contact-keys": "node --env-file-if-exists=../../.env dist/crypto/cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:new": "prisma migrate dev --create-only",
     "db:check-drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
-    "db:seed": "prisma db execute --file prisma/seed.sql"
+    "db:seed": "prisma db execute --file prisma/seed.sql && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env dist/database/seed-contacts.js"
   },
   "dependencies": {
     "@huellas/shared": "workspace:*",

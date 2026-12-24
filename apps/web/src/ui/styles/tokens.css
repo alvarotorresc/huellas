@@ -1,0 +1,129 @@
+/*
+ * Design tokens. Every colour is written once with its light and dark values;
+ * the document follows the system unless `data-theme` pins one of them.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Brand */
+  --color-salmon: light-dark(#ff937f, #ee826e);
+  --color-garnet: light-dark(#430a1d, #2a0612);
+  --color-blush: #ffd5ca;
+
+  /* Surfaces and text */
+  --color-background: light-dark(#fff6f3, #22050f);
+  --color-surface: light-dark(#ffffff, #360a19);
+  --color-soft: light-dark(#ffe8e1, #4a1326);
+  --color-line: light-dark(#ebc8be, #642a3d);
+  --color-border: light-dark(#9a6472, #b9808c);
+  --color-text: light-dark(#430a1d, #ffe4dc);
+  --color-text-muted: light-dark(#6e3546, #dfb0a5);
+
+  /* Salmon blocks keep dark text in both themes */
+  --color-block: var(--color-salmon);
+  --color-on-block: light-dark(#430a1d, #2a0612);
+
+  /* Actions */
+  --color-action: light-dark(#430a1d, #ffe4dc);
+  --color-on-action: light-dark(#ffffff, #2a0612);
+  --color-action-pressed: light-dark(#5e1a30, #ffcbbe);
+  --color-focus: light-dark(#430a1d, #ffe4dc);
+
+  /* States. Green is reserved: it means someone is back or a sighting applies. */
+  --color-lost: light-dark(#a81f3b, #ff9fa6);
+  --color-on-lost: light-dark(#ffffff, #2a0612);
+  --color-home: light-dark(#0e6147, #86dbba);
+  --color-on-home: light-dark(#ffffff, #0b2a20);
+  --color-home-soft: light-dark(#ddf0e7, #123f31);
+
+  /* Pieces that float over everything else */
+  --color-toast: light-dark(#430a1d, #ffe4dc);
+  --color-on-toast: light-dark(#ffffff, #2a0612);
+  --color-toast-action: light-dark(#ff937f, #2a0612);
+
+  /* The two doors of the home screen */
+  --color-door-lost: light-dark(#430a1d, #2a0612);
+  --color-on-door-lost: light-dark(#ffffff, #ffe4dc);
+  --color-door-found: light-dark(#ffffff, #ffe4dc);
+  --color-on-door-found: #430a1d;
+
+  /* Mascots */
+  --pack-garnet: light-dark(#430a1d, #2a0612);
+  --pack-ruby: #a81f3b;
+  --pack-white: #ffffff;
+  --pack-blush: #ffd5ca;
+  --pack-ground: var(--color-block);
+
+  /* Type. Sizes in rem so that the reader's own setting is respected. */
+  --font-display: var(--font-gabarito, 'Gabarito'), 'Trebuchet MS', sans-serif;
+  --font-body: var(--font-hanken, 'Hanken Grotesk'), system-ui, sans-serif;
+  --type-poster: 800 2.75rem/1 var(--font-display);
+  --type-title: 800 2rem/1.06 var(--font-display);
+  --type-section: 800 1.4375rem/1.15 var(--font-display);
+  --type-button: 700 1.1875rem/1.15 var(--font-display);
+  --type-body: 500 1.0625rem/1.45 var(--font-body);
+  --type-data: 600 1rem/1.35 var(--font-body);
+  --type-small: 500 0.875rem/1.4 var(--font-body);
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 28px;
+  --space-7: 40px;
+
+  /* Corners */
+  --radius-tag: 9px;
+  --radius-control: 18px;
+  --radius-photo: 20px;
+  --radius-card: 24px;
+  --radius-sheet: 30px;
+  --radius-block: 34px;
+
+  /* Only what really floats casts a shadow */
+  --shadow-sheet: 0 -10px 30px light-dark(rgb(67 10 29 / 0.16), rgb(0 0 0 / 0.45));
+  --shadow-toast: 0 8px 24px light-dark(rgb(67 10 29 / 0.28), rgb(0 0 0 / 0.5));
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.42, 0.5, 1); /* mascots peeking in, nothing else */
+  --duration-press: 120ms;
+  --duration-fade: 150ms;
+  --duration-toast: 200ms;
+  --duration-screen: 240ms;
+  --duration-reveal: 250ms;
+  --duration-peek: 420ms;
+  --duration-home: 600ms;
+  --press-scale: 0.97;
+  --duration-mascot: 320ms;
+  --duration-spin: 0.7s;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/*
+ * Reduced motion: nothing moves or scales, things only fade. `data-motion` lets
+ * a screen or a test ask for it regardless of the system setting.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+    --duration-mascot: 0ms;
+    --duration-spin: 2.4s;
+  }
+}
+
+:root[data-motion='reduced'] {
+  --press-scale: 1;
+  --duration-mascot: 0ms;
+  --duration-spin: 2.4s;
+}

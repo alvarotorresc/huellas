@@ -1,0 +1,71 @@
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-decoration: none;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.action:active,
+.action[data-show='pressed'] {
+  transform: scale(var(--press-scale));
+}
+
+.action[data-show='focus'] {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.action svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.title,
+.detail {
+  display: block;
+}
+
+.title {
+  font: 800 1.8125rem/1.03 var(--font-display);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.detail {
+  margin-top: var(--space-2);
+  font: var(--type-data);
+  font-weight: 500;
+}
+
+.lost {
+  min-height: 136px;
+  padding: 22px 20px 22px 22px;
+  border-radius: 28px;
+  background: var(--color-door-lost);
+  color: var(--color-on-door-lost);
+}
+
+.found {
+  min-height: 84px;
+  padding: 14px 20px 14px 22px;
+  border-radius: 22px;
+  background: var(--color-door-found);
+  color: var(--color-on-door-found);
+}
+
+.found .title {
+  font-size: 1.3125rem;
+  line-height: 1.12;
+}
+
+.found .detail {
+  margin-top: 3px;
+}
+
+.found svg {
+  width: 30px;
+  height: 30px;
+}
