@@ -31,7 +31,7 @@ import { keepSession, keptSession } from '../sighting/session';
 import type { SightingSession } from '../sighting/session';
 import { AskLink } from './AskLink';
 import { EditSighting } from './EditSighting';
-import { readFragment, releaseFragment } from './held-link';
+import { hideFragment, readFragment, releaseFragment } from './held-link';
 import { linkKindOf } from './link-kind';
 import styles from './Manage.module.css';
 
@@ -154,13 +154,16 @@ export function ManageSighting() {
   // one, since the link of a report never changes.
   useEffect(() => {
     const again = () => {
-      if (window.location.hash) {
-        setLink((before) => ({ fragment: readFragment(), visit: before.visit + 1 }));
-      }
+      if (!window.location.hash) return;
+      const next = readFragment();
+      hideFragment();
+      setLink((before) => ({ fragment: next, visit: before.visit + 1 }));
     };
     window.addEventListener('hashchange', again);
     return () => window.removeEventListener('hashchange', again);
   }, []);
+
+  useEffect(hideFragment, []);
 
   switch (fragment ? linkKindOf(fragment) : null) {
     case 'contact':
