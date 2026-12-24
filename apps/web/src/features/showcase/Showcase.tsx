@@ -7,8 +7,14 @@ import {
   Eye,
   House,
   MapTrifold,
-  Megaphone,
+  Clock,
+  Info,
+  MagnifyingGlass,
+  ShieldWarning,
+  Stethoscope,
   HandHeart,
+  HouseLine,
+  LockSimple,
   MapPin,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Color } from '@huellas/shared';
@@ -18,27 +24,32 @@ import { useFeedback } from '../../platform/FeedbackContext';
 import type { SoundName } from '../../platform/feedback';
 import { BigAction } from '../../ui/BigAction';
 import { AnswerChip, Block, Question, TopBar } from '../../ui/Block';
-import { Wordmark } from '../../ui/brand/Wordmark';
-import { Button, IconButton } from '../../ui/Button';
+import { Breadcrumbs } from '../../ui/Breadcrumbs';
+import { Button, ButtonLink, IconButton } from '../../ui/Button';
+import { Card } from '../../ui/Card';
 import { ColorPicker } from '../../ui/ColorPicker';
 import { ContactCard } from '../../ui/ContactCard';
 import { DecisionButtons } from '../../ui/DecisionButtons';
 import type { Decision } from '../../ui/DecisionButtons';
 import { DraftCard } from '../../ui/DraftCard';
+import { ExampleTag } from '../../ui/ExampleTag';
 import { FacePointPicker } from '../../ui/FacePointPicker';
 import type { Focal } from '../../ui/focal';
+import { IconTile } from '../../ui/IconTile';
 import { MarksPicker } from '../../ui/MarksPicker';
 import type { Marks } from '../../ui/MarksPicker';
 import { MatchExplanation } from '../../ui/MatchExplanation';
 import { NavBar } from '../../ui/NavBar';
+import { Highlight, MoneyNotice, Notice } from '../../ui/Notice';
 import { OptionCard } from '../../ui/OptionCard';
 import { DRAWINGS, PACK_CHARACTERS } from '../../ui/pack/drawings';
 import { Homecoming } from '../../ui/pack/Homecoming';
 import { PackCharacter } from '../../ui/pack/PackCharacter';
 import type { PackMood } from '../../ui/pack/PackCharacter';
-import { StepDachshund } from '../../ui/pack/StepDachshund';
 import { PhotoCompare } from '../../ui/PhotoCompare';
+import { Questions } from '../../ui/Questions';
 import { ReportCard, ReportCardSkeleton } from '../../ui/ReportCard';
+import { Section as Band } from '../../ui/Section';
 import { Segmented } from '../../ui/Segmented';
 import { SensitivePhoto } from '../../ui/SensitivePhoto';
 import { SightingCard } from '../../ui/SightingCard';
@@ -47,8 +58,11 @@ import { STATUS_ICONS, StatusTag } from '../../ui/StatusTag';
 import type { Status } from '../../ui/StatusTag';
 import { Switch } from '../../ui/Switch';
 import { TextField } from '../../ui/TextField';
+import { chooseTheme, useTheme } from '../../ui/theme';
 import { ToastRegion } from '../../ui/Toast';
 import type { ToastMessage } from '../../ui/Toast';
+import { Flow, FlowHelp, StepHead } from '../shell/FlowFrame';
+import { Shell } from '../shell/Shell';
 import { NEARBY } from './data';
 import { Maps } from './Maps';
 import { placeholder } from './placeholders';
@@ -58,39 +72,37 @@ import styles from './Showcase.module.css';
 const PET = placeholder('dog', 1);
 const SIGHTING = placeholder('dog', 3);
 const nothing = () => undefined;
+const TONES = ['coral', 'ruby', 'blue', 'amber', 'green'] as const;
 
 function useAppearance() {
-  const [theme, setTheme] = useState<'system' | 'light' | 'dark'>('system');
+  const theme = useTheme();
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'system') delete root.dataset.theme;
-    else root.dataset.theme = theme;
     if (reduced) root.dataset.motion = 'reduced';
     else delete root.dataset.motion;
-  }, [theme, reduced]);
+  }, [reduced]);
 
-  return { theme, setTheme, reduced, setReduced };
+  return { theme, reduced, setReduced };
 }
 
 function Appearance() {
   const t = useTranslations('showcase');
-  const { theme, setTheme, reduced, setReduced } = useAppearance();
+  const { theme, reduced, setReduced } = useAppearance();
 
   return (
     <header className={styles.header}>
-      <Wordmark />
       <h1>{t('title')}</h1>
       <p>{t('intro')}</p>
       <Segmented
         label={t('theme')}
-        options={(['system', 'light', 'dark'] as const).map((value) => ({
+        options={(['light', 'dark'] as const).map((value) => ({
           value,
           label: t(value),
         }))}
         value={theme}
-        onChange={setTheme}
+        onChange={chooseTheme}
       />
       <Switch
         label={t('reduced')}
@@ -102,38 +114,44 @@ function Appearance() {
   );
 }
 
-const SWATCHES = [
-  'salmon',
-  'garnet',
-  'background',
-  'surface',
-  'soft',
-  'line',
-  'border',
-  'text',
-  'text-muted',
-  'action',
-  'lost',
-  'home',
-  'home-soft',
-  'blush',
-];
+const SWATCHES = {
+  grounds: ['background', 'tint', 'warm', 'surface', 'soft', 'field', 'floating', 'foot'],
+  lines: ['line', 'border', 'underline'],
+  words: ['text', 'text-muted', 'heading', 'error'],
+  actions: ['action', 'action-pressed', 'strong'],
+  states: ['lost', 'found', 'seen', 'home'],
+  tones: TONES.flatMap((tone) => [`${tone}-soft`, `${tone}-ink`]),
+};
 
-const TYPES = ['poster', 'title', 'section', 'button', 'body', 'data', 'small'];
+const TYPES = [
+  'title',
+  'section',
+  'subsection',
+  'lead',
+  'button',
+  'label',
+  'body',
+  'data',
+  'small',
+] as const;
 
 function Foundations() {
   const t = useTranslations('showcase');
 
   return (
     <Section id="color" title={t('sections.color')}>
-      <ul className={styles.swatches}>
-        {SWATCHES.map((name) => (
-          <li key={name}>
-            <span style={{ background: `var(--color-${name})` }} />
-            {name}
-          </li>
-        ))}
-      </ul>
+      {(Object.keys(SWATCHES) as (keyof typeof SWATCHES)[]).map((group) => (
+        <State key={group} name={t(`colors.${group}`)}>
+          <ul className={styles.swatches}>
+            {SWATCHES[group].map((name) => (
+              <li key={name}>
+                <span style={{ background: `var(--color-${name})` }} />
+                {name}
+              </li>
+            ))}
+          </ul>
+        </State>
+      ))}
       {TYPES.map((type) => (
         <p key={type} style={{ font: `var(--type-${type})` }}>
           {t('blocks.question')}
@@ -178,6 +196,14 @@ function Buttons() {
       </State>
       <State name={t('normal')}>
         <Button variant="text">{t('buttons.text')}</Button>
+      </State>
+      <State name={t('buttons.links')}>
+        <ButtonLink href="#buttons" icon={<MagnifyingGlass weight="bold" aria-hidden="true" />}>
+          {t('blocks.lostTitle')}
+        </ButtonLink>
+        <ButtonLink href="#buttons" variant="secondary" small inline>
+          {t('buttons.small')}
+        </ButtonLink>
       </State>
       <State name={t('normal')}>
         <IconButton label={t('buttons.bookmark')}>
@@ -278,6 +304,153 @@ function Cards() {
         ))}
       </Section>
     </>
+  );
+}
+
+/** Four in a row, as on a page that is wide enough. */
+function Grid() {
+  const t = useTranslations('showcase');
+
+  return (
+    <Section id="grid" title={t('sections.grid')} wide>
+      <div className={styles.tiles}>
+        {NEARBY.slice(0, 4).map((item) => (
+          <ReportCard key={item.id} {...item} layout="tile" onSelect={nothing} />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function Words() {
+  const t = useTranslations('showcase');
+
+  return (
+    <>
+      <Section id="notices" title={t('sections.notices')}>
+        <MoneyNotice />
+        <Notice icon={Info} tone="amber">
+          <p>{t('notices.amber')}</p>
+        </Notice>
+        <Notice icon={Stethoscope} tone="blue">
+          <p>{t('notices.blue')}</p>
+        </Notice>
+        <Notice icon={HouseLine} tone="green">
+          <p>{t('notices.green')}</p>
+        </Notice>
+        <Highlight icon={ShieldWarning} title={t('notices.highlight')}>
+          <p>{t('notices.highlightBody')}</p>
+        </Highlight>
+      </Section>
+      <Section id="questions" title={t('sections.questions')}>
+        <Questions
+          items={[
+            {
+              question: t('questions.time'),
+              answer: <p>{t('questions.timeAnswer')}</p>,
+              icon: Clock,
+            },
+            {
+              question: t('questions.phone'),
+              answer: <p>{t('questions.phoneAnswer')}</p>,
+              icon: LockSimple,
+              tone: 'blue',
+            },
+          ]}
+        />
+      </Section>
+      <Section id="small" title={t('sections.small')}>
+        <State name={t('small.crumbs')}>
+          <Breadcrumbs path={[{ label: t('small.back'), href: '#small' }]} />
+          <Breadcrumbs
+            path={[
+              { label: t('nav.home'), href: '#small' },
+              { label: t('small.help'), href: '#questions' },
+            ]}
+            current={t('small.here')}
+          />
+        </State>
+        <State name={t('small.example')}>
+          <div className={styles.row}>
+            <ExampleTag />
+            <ExampleTag>{t('small.exampleData')}</ExampleTag>
+          </div>
+        </State>
+        <State name={t('small.tiles')}>
+          <div className={styles.row}>
+            {TONES.map((tone) => (
+              <IconTile key={tone} icon={Bell} tone={tone} />
+            ))}
+          </div>
+        </State>
+        <State name={t('small.card')}>
+          <Card>
+            <p>{t('small.cardBody')}</p>
+          </Card>
+        </State>
+      </Section>
+    </>
+  );
+}
+
+const BANDS = [undefined, 'tint', 'warm', 'home'] as const;
+
+/** From side to side, outside the columns of this page. */
+function Bands() {
+  const t = useTranslations('showcase');
+
+  return (
+    <div id="bands">
+      {BANDS.map((surface) => (
+        <Band key={surface ?? 'plain'} surface={surface}>
+          <div className={styles.band}>
+            <h2>{t(`bands.${surface ?? 'plain'}`)}</h2>
+            <p>{t('bands.body')}</p>
+            <Card>
+              <p>{t('small.cardBody')}</p>
+            </Card>
+          </div>
+        </Band>
+      ))}
+    </div>
+  );
+}
+
+/** The frame of the forms, with the two things that go beside a question. */
+function FlowSample() {
+  const t = useTranslations('showcase');
+  const [step, setStep] = useState(2);
+
+  return (
+    <div id="flow">
+      <Flow
+        title={t('flow.title')}
+        lead={t('flow.lead')}
+        steps={{
+          names: [t('flow.animal'), t('flow.photo'), t('flow.traits'), t('flow.place')],
+          current: step,
+          onStep: setStep,
+        }}
+        aside={
+          <>
+            <ReportCard {...NEARBY[0]!} layout="tile" onSelect={nothing} />
+            <FlowHelp title={t('flow.help')} more={{ label: t('flow.more'), href: '#flow' }}>
+              {t('flow.helpBody')}
+            </FlowHelp>
+          </>
+        }
+      >
+        <StepHead title={t('blocks.question')} onBack={nothing}>
+          {t('blocks.help')}
+        </StepHead>
+        <div className={styles.fields}>
+          <TextField multiline label={t('fields.comment')} />
+          <Button inline onClick={() => setStep(Math.min(step + 1, 5))}>
+            {t('flow.next')}
+          </Button>
+        </div>
+      </Flow>
+    </div>
   );
 }
 
@@ -455,7 +628,7 @@ function Blocks() {
   return (
     <Section id="blocks" title={t('sections.blocks')}>
       <Block>
-        <TopBar onBack={nothing} step={{ step: 2, total: 4 }} />
+        <TopBar onBack={nothing} onClose={nothing} />
         <div className={styles.answers}>
           <AnswerChip
             media={
@@ -471,20 +644,13 @@ function Blocks() {
           />
         </div>
         <Question title={t('blocks.question')}>{t('blocks.help')}</Question>
-        <StepDachshund step={2} />
       </Block>
-      <Block className={styles.doors}>
-        <div className={styles.hero}>
-          <p className={styles.headline}>{t('blocks.what')}</p>
-          <div className={styles.heroPet}>
-            <PackCharacter character="podenco" look={[-0.5, 1]} peek blink />
-          </div>
-        </div>
+      <div className={styles.doors}>
         <BigAction
           tone="lost"
           title={t('blocks.lostTitle')}
           detail={t('blocks.lostDetail')}
-          icon={Megaphone}
+          icon={MagnifyingGlass}
           href="#blocks"
         />
         <BigAction
@@ -494,7 +660,7 @@ function Blocks() {
           icon={Eye}
           href="#blocks"
         />
-      </Block>
+      </div>
       <OptionCard
         icon={Eye}
         title={t('blocks.loose')}
@@ -507,7 +673,7 @@ function Blocks() {
         detail={t('blocks.withMeDetail')}
         onClick={nothing}
       />
-      <div className={styles.night} data-surface="block">
+      <div className={styles.night} data-surface="warm">
         <Switch
           label={t('blocks.night')}
           detail={t(night ? 'blocks.nightOn' : 'blocks.nightOff')}
@@ -560,7 +726,7 @@ function Pack() {
         onChange={setMood}
       />
       <p>{t('pack.look')}</p>
-      <ul className={styles.pack} data-surface="block">
+      <ul className={styles.pack} data-surface="warm">
         {PACK_CHARACTERS.map((character) => (
           <li key={character}>
             <button
@@ -637,27 +803,33 @@ function SoundAndTouch() {
 /** Every component of the design system, in every state. */
 export function Showcase() {
   return (
-    <main className={styles.page}>
-      <Appearance />
-      <div className={styles.grid}>
-        <Foundations />
-        <Buttons />
-        <Fields />
-        <Choices />
-        <Cards />
-        <Comparison />
-        <Decisions />
-        <Toasts />
-        <Navigation />
-        <Photos />
-        <States />
-        <Blocks />
-        <Contact />
-        <Home />
-        <SoundAndTouch />
-        <Pack />
-        <Maps />
+    <Shell>
+      <div className={styles.page}>
+        <Appearance />
+        <div className={styles.grid}>
+          <Foundations />
+          <Buttons />
+          <Fields />
+          <Choices />
+          <Cards />
+          <Comparison />
+          <Decisions />
+          <Toasts />
+          <Navigation />
+          <Photos />
+          <States />
+          <Blocks />
+          <Contact />
+          <Home />
+          <SoundAndTouch />
+          <Pack />
+          <Grid />
+          <Words />
+          <Maps />
+        </div>
       </div>
-    </main>
+      <FlowSample />
+      <Bands />
+    </Shell>
   );
 }

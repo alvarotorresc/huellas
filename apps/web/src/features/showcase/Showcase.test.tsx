@@ -29,8 +29,8 @@ describe('sample page', () => {
     await user.click(screen.getByRole('radio', { name: 'Oscuro' }));
     await user.click(screen.getByRole('switch', { name: /Movimiento reducido/ }));
     expect(document.documentElement.dataset).toMatchObject({ theme: 'dark', motion: 'reduced' });
-    await user.click(screen.getByRole('radio', { name: 'Sistema' }));
-    expect(document.documentElement.dataset.theme).toBeUndefined();
+    await user.click(screen.getByRole('radio', { name: 'Claro' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
 
     await user.click(section('decision').getAllByRole('button', { name: 'No aplica' })[0]!);
     await user.click(section('decision').getAllByRole('button', { name: 'Cambiar' })[0]!);

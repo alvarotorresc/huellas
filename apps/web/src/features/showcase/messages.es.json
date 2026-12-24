@@ -2,7 +2,6 @@
   "title": "Muestra del sistema de diseño",
   "intro": "Página interna. No sale en la compilación de producción.",
   "theme": "Tema",
-  "system": "Sistema",
   "light": "Claro",
   "dark": "Oscuro",
   "reduced": "Movimiento reducido",
@@ -29,7 +28,7 @@
     "nav": "Navegación",
     "photos": "Foto con punto de la cara y foto sensible",
     "states": "Cargando, vacío, error y sin conexión",
-    "blocks": "Bloques y respuestas",
+    "blocks": "Entrada de una página y respuestas",
     "contact": "Contacto revelado",
     "pack": "La pandilla",
     "home": "Ya está en casa",
@@ -39,7 +38,11 @@
     "timeline": "Avisos de un animal",
     "spain": "Toda España, 200 anuncios",
     "picker": "Elegir la zona",
-    "area": "Zona de alerta"
+    "area": "Zona de alerta",
+    "grid": "Tarjetas en rejilla",
+    "notices": "Avisos de la página",
+    "questions": "Preguntas que se abren",
+    "small": "Migas, etiqueta de ejemplo, iconos y cajas"
   },
   "buttons": {
     "accept": "Aplica",
@@ -48,7 +51,9 @@
     "sending": "Publicando",
     "retry": "Volver a intentarlo",
     "publish": "Publicar el anuncio",
-    "bookmark": "Guardar"
+    "bookmark": "Guardar",
+    "links": "Enlaces con forma de botón",
+    "small": "Pequeño"
   },
   "fields": {
     "phone": "Teléfono",
@@ -64,8 +69,16 @@
     "commentPlaceholder": "Hacia dónde iba, si llevaba collar…"
   },
   "size": "Tamaño",
-  "sizes": { "small": "Pequeño", "medium": "Mediano", "large": "Grande" },
-  "filters": { "lost": "Perdidos", "seen": "Vistos", "inCustody": "Recogidos" },
+  "sizes": {
+    "small": "Pequeño",
+    "medium": "Mediano",
+    "large": "Grande"
+  },
+  "filters": {
+    "lost": "Perdidos",
+    "seen": "Vistos",
+    "inCustody": "Encontrados"
+  },
   "nearbyTitle": "{count} animales cerca",
   "compare": {
     "pet": "Toby",
@@ -89,7 +102,12 @@
     "showNews": "Aviso que llega",
     "see": "Ver"
   },
-  "nav": { "home": "Inicio", "map": "Mapa", "pet": "Toby", "zones": "Zonas" },
+  "nav": {
+    "home": "Inicio",
+    "map": "Mapa",
+    "pet": "Toby",
+    "zones": "Zonas"
+  },
   "states": {
     "searching": "Buscando por Triana",
     "quietTitle": "Todo tranquilo por aquí",
@@ -101,11 +119,10 @@
     "draft": "Foto, señas y zona guardadas en este móvil."
   },
   "blocks": {
-    "what": "¿Qué ha pasado?",
     "question": "¿Cómo se le reconoce?",
     "help": "Lo hemos copiado de su ficha. Cambia lo que haga falta.",
     "photoReady": "Foto lista",
-    "lostTitle": "He perdido a mi mascota",
+    "lostTitle": "He perdido a mi animal",
     "lostDetail": "Avisamos a la gente de tu zona.",
     "foundTitle": "He visto o encontrado un animal",
     "foundDetail": "Sin cuenta. Medio minuto.",
@@ -117,7 +134,10 @@
     "nightOn": "De 23:00 a 8:00 no te despertamos",
     "nightOff": "Te avisamos a cualquier hora"
   },
-  "contact": { "name": "Lucía", "district": "Triana" },
+  "contact": {
+    "name": "Lucía",
+    "district": "Triana"
+  },
   "pack": {
     "calm": "Normal",
     "attentive": "Atento",
@@ -147,5 +167,56 @@
     "picked": "Centro de la zona: {lat}, {lng}",
     "selected": "Elegido: {name}",
     "stacked": "En el mismo sitio: {count}"
+  },
+  "colors": {
+    "grounds": "Fondos",
+    "lines": "Líneas",
+    "words": "Letra",
+    "actions": "Lo que se pulsa y lo elegido",
+    "states": "Estados",
+    "tones": "Significados: fondo e icono"
+  },
+  "notices": {
+    "amber": "Tienes 48 horas para comunicar la pérdida.",
+    "blue": "En una clínica veterinaria leen el chip en un segundo.",
+    "green": "Ya está en casa. El anuncio sale del mapa.",
+    "highlight": "¿Alguien te pide dinero por devolvértelo?",
+    "highlightBody": "Lo más importante de la página: siempre abierto, y uno solo."
+  },
+  "questions": {
+    "time": "¿Cuánto tarda en salir mi anuncio?",
+    "timeAnswer": "Sale en cuanto pones el código que te llega al correo.",
+    "phone": "¿Quién ve mi teléfono?",
+    "phoneAnswer": "Solo quien pulsa el botón, y solo si lo has activado."
+  },
+  "small": {
+    "crumbs": "Migas: volver, y el camino entero",
+    "back": "Todas las guías",
+    "help": "Ayuda",
+    "here": "La primera hora",
+    "example": "Lo inventado lo dice",
+    "exampleData": "Datos de ejemplo",
+    "tiles": "Icono con su significado",
+    "card": "Caja",
+    "cardBody": "Una cosa entre otras."
+  },
+  "bands": {
+    "plain": "Fondo normal",
+    "tint": "Una parte de la siguiente",
+    "warm": "Donde empieza una página",
+    "home": "Ya está en casa",
+    "body": "De lado a lado, con el contenido en línea con la cabecera."
+  },
+  "flow": {
+    "title": "He perdido a mi animal",
+    "lead": "El marco de los procesos: pasos, pregunta y ayuda.",
+    "animal": "Qué animal es",
+    "photo": "Su foto",
+    "traits": "Cómo es",
+    "place": "Dónde y cuándo",
+    "help": "Lo raro ayuda más",
+    "helpBody": "Una mancha o una cojera distinguen a un perro marrón de otro.",
+    "more": "Qué hacer en la primera hora",
+    "next": "Seguir"
   }
 }
