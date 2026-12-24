@@ -38,6 +38,9 @@ const choose = (name: string) => userEvent.click(screen.getByRole('radio', { nam
 async function whereAndWhen() {
   await press('Aquí: usar mi ubicación');
   await screen.findByText('Donde estás ahora');
+  // Where the phone is need not be where it was lost: one line says how to move it.
+  expect(screen.getByText('Si fue en otro sitio, mueve el mapa.')).toBeTruthy();
+  expect(screen.queryByText(/Mueve el mapa hasta el sitio/)).toBeNull();
   await choose('Hace una hora');
   await press('Publicar el anuncio');
 }

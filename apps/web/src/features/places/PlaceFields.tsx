@@ -141,9 +141,10 @@ export function PlaceFields({
                 choose({ lat, lng, label, areaLabel, source: 'ADDRESS' })
               }
             />
-            {!location && <p className={styles.hint}>{t('moveMap')}</p>}
           </>
         )}
+        {/* One instruction about the map, the one that fits what there is. */}
+        <p className={styles.hint}>{t(location ? 'adjustMap' : 'moveMap')}</p>
         <p className={styles.hint}>{note}</p>
         <ChipGroup
           className={styles.row}
