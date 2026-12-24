@@ -108,92 +108,97 @@ export function FinderScreen({ token }: { token: string }) {
     );
   }
 
+  const shown = stage !== 'undone' && stage !== 'declined' ? open : null;
+
   return (
-    <FlowFrame>
-      <div className={styles.head}>
-        <p className={styles.about}>{t('about', { brand: appConfig.displayName })}</p>
-        <h1 ref={titleRef} tabIndex={-1}>
-          {heading()}
-        </h1>
-        {stage === 'ask' && (
-          <>
-            <p>{t('askWhy', { species: open?.species ?? 'other' })}</p>
-            <ul className={styles.means}>
-              <li>
-                <Check weight="bold" aria-hidden="true" />
-                {t('yesMeans')}
-              </li>
-              <li>
-                <X weight="bold" aria-hidden="true" />
-                {t('noMeans')}
-              </li>
-            </ul>
-          </>
-        )}
-      </div>
+    <FlowFrame wide={shown !== null}>
+      <div className={styles.page} data-animal={shown ? '' : undefined}>
+        <div className={styles.head}>
+          <p className={styles.about}>{t('about', { brand: appConfig.displayName })}</p>
+          <h1 ref={titleRef} tabIndex={-1}>
+            {heading()}
+          </h1>
+          {stage === 'ask' && (
+            <>
+              <p>{t('askWhy', { species: open?.species ?? 'other' })}</p>
+              <ul className={styles.means}>
+                <li>
+                  <Check weight="bold" aria-hidden="true" />
+                  {t('yesMeans')}
+                </li>
+                <li>
+                  <X weight="bold" aria-hidden="true" />
+                  {t('noMeans')}
+                </li>
+              </ul>
+            </>
+          )}
+          {stage && stage !== 'ask' && <p role="status">{t(`${stage}Body`)}</p>}
+        </div>
 
-      {!data && !error && <LoadingList message={t('opening')} count={1} />}
-      {!data && error !== undefined && (
-        <ErrorState
-          title={t('failed')}
-          body={errorText(error)}
-          retryLabel={t('retry')}
-          onRetry={reload}
-        />
-      )}
+        {shown && <Animal report={shown} />}
 
-      <div className={styles.body}>
-        {stage && stage !== 'ask' && <p role="status">{t(`${stage}Body`)}</p>}
-        {open && stage !== 'undone' && stage !== 'declined' && <Animal report={open} />}
-        {stage === 'ask' && data?.expiresAt && <Deadline at={data.expiresAt} />}
-        {stage && stage !== 'undone' && data?.canUndo && (
-          <TakeBack
-            busy={busy === 'undo'}
-            onConfirm={(reason) => void act('undo', () => takeContactBack(token, reason))}
+        {!data && !error && <LoadingList message={t('opening')} count={1} />}
+        {!data && error !== undefined && (
+          <ErrorState
+            title={t('failed')}
+            body={errorText(error)}
+            retryLabel={t('retry')}
+            onRetry={reload}
           />
         )}
-        {(stage === 'ask' || stage === 'gave' || stage === 'confirmed') && <MoneyNotice />}
-        {stage !== 'ask' && (
-          <p role="alert" className={styles.problem}>
-            {problem}
-          </p>
-        )}
-        {open && (
-          <Link href={routes.report(open.code)} className={styles.link}>
-            {t('seeReport')}
-          </Link>
-        )}
-        {stage && stage !== 'ask' && (
-          <Link href={routes.home} className={styles.link}>
-            {shell('home')}
-          </Link>
+
+        <div className={styles.body}>
+          {stage === 'ask' && data?.expiresAt && <Deadline at={data.expiresAt} />}
+          {stage && stage !== 'undone' && data?.canUndo && (
+            <TakeBack
+              busy={busy === 'undo'}
+              onConfirm={(reason) => void act('undo', () => takeContactBack(token, reason))}
+            />
+          )}
+          {(stage === 'ask' || stage === 'gave' || stage === 'confirmed') && <MoneyNotice />}
+          {stage !== 'ask' && (
+            <p role="alert" className={styles.problem}>
+              {problem}
+            </p>
+          )}
+          {open && (
+            <Link href={routes.report(open.code)} className={styles.link}>
+              {t('seeReport')}
+            </Link>
+          )}
+          {stage && stage !== 'ask' && (
+            <Link href={routes.home} className={styles.link}>
+              {shell('home')}
+            </Link>
+          )}
+        </div>
+
+        {stage === 'ask' && (
+          <div className={styles.answers}>
+            <p role="alert" className={styles.problem}>
+              {problem}
+            </p>
+            <Button
+              loading={busy === 'yes'}
+              loadingLabel={t('saving')}
+              disabled={busy === 'no'}
+              onClick={() => void act('yes', () => answerContactRequest(token, true))}
+            >
+              {t('yes')}
+            </Button>
+            <Button
+              variant="secondary"
+              loading={busy === 'no'}
+              loadingLabel={t('saving')}
+              disabled={busy === 'yes'}
+              onClick={() => void act('no', () => answerContactRequest(token, false))}
+            >
+              {t('no')}
+            </Button>
+          </div>
         )}
       </div>
-
-      {stage === 'ask' && (
-        <div className={styles.answers}>
-          <p role="alert" className={styles.problem}>
-            {problem}
-          </p>
-          <Button
-            loading={busy === 'yes'}
-            loadingLabel={t('saving')}
-            disabled={busy === 'no'}
-            onClick={() => void act('yes', () => answerContactRequest(token, true))}
-          >
-            {t('yes')}
-          </Button>
-          <Button
-            variant="secondary"
-            loading={busy === 'no'}
-            loadingLabel={t('saving')}
-            disabled={busy === 'yes'}
-            onClick={() => void act('no', () => answerContactRequest(token, false))}
-          >
-            {t('no')}
-          </Button>
-        </div>
-      )}
     </FlowFrame>
   );
 }

@@ -1,10 +1,10 @@
 'use client';
 
 import type { AuthorSighting } from '@huellas/shared';
-import { Trash } from '@phosphor-icons/react/dist/ssr';
+import { Info, SealCheck, Trash } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { ApiError } from '../../api/client';
 import {
   closeSighting,
@@ -17,6 +17,8 @@ import {
 import { commentProblem, contactProblem } from '../../drafts/payload';
 import { emptyDraft } from '../../drafts/sighting-draft';
 import { Button } from '../../ui/Button';
+import { Card } from '../../ui/Card';
+import { Notice } from '../../ui/Notice';
 import { Photo } from '../../ui/Photo';
 import { StatusTag } from '../../ui/StatusTag';
 import { Switch } from '../../ui/Switch';
@@ -26,6 +28,7 @@ import { photoSource } from '../animal/photo';
 import { useErrorText } from '../shell/useErrorText';
 import { ContactFields } from '../sighting/ContactFields';
 import { PhotoInput } from '../sighting/PhotoInput';
+import { Preview } from '../sighting/Preview';
 import { Traits } from '../sighting/Traits';
 import { changesOf, editOf } from './changes';
 import { TakenToShelter } from './TakenToShelter';
@@ -52,6 +55,7 @@ const dayOf = (date: string): string =>
 export function EditSighting({ sighting, token, onChange, onExpired }: Props) {
   const t = useTranslations('manage');
   const form = useTranslations('sighting');
+  const flow = useTranslations('flow');
   const errorText = useErrorText();
   const animal = useAnimalText();
   const when = useWhen();
@@ -123,153 +127,223 @@ export function EditSighting({ sighting, token, onChange, onExpired }: Props) {
       t('photoDeleted'),
     );
 
+  /** With what is being changed, as it will be read. */
+  const shown = { ...edit, species: sighting.species };
   const moment = when.full(sighting.occurredAt, sighting.location);
 
+  const hidden = [
+    flow('hiddenPlace'),
+    form('hiddenContact'),
+    ...(edit.inCustody ? [form('hiddenCurrent')] : []),
+  ];
+
   return (
-    <div className={styles.body}>
-      <StatusTag status={sighting.inCustody ? 'inCustody' : 'seen'} sex={sighting.sex} />
-      <p className={styles.summary}>{animal.summary(sighting)}</p>
-      <p>{t(sighting.inCustody ? 'held' : 'seen', { ...moment })}</p>
-      {sighting.links.length > 0 && (
-        <p>
-          {t('links', {
-            names: new Intl.ListFormat('es').format(
-              sighting.links.map((link) => link.reportName ?? link.reportCode),
-            ),
-          })}
-        </p>
-      )}
-      {confirmed && <p className={styles.notice}>{t('confirmed')}</p>}
-      {!live && <p className={styles.notice}>{t('closedStatus')}</p>}
-      {/* Whoever has the animal is asked every so often; this answers it. */}
-      {live && sighting.inCustody && (
-        <section className={styles.ask} aria-labelledby="still-here">
-          <h2 id="still-here">{t('stillHere')}</h2>
-          <p>
-            {sighting.expiresOn && t('stillHereUntil', { date: dayOf(sighting.expiresOn) })}{' '}
-            {t('stillHereLead')}
-          </p>
-          <Button
-            variant="secondary"
-            loading={busy === 'renew'}
-            loadingLabel={t('saving')}
-            onClick={() => void run('renew', () => renewSighting(sighting.id, token), t('renewed'))}
-          >
-            {t('renew')}
-          </Button>
-        </section>
-      )}
-      {/* Above the form: whoever comes from the thanks screen comes for this. */}
-      {live && <TakenToShelter sighting={sighting} token={token} />}
-
-      {sighting.photo && (
-        <Photo {...photoSource(sighting.photo)} sensitive={false} alt="" className={styles.photo} />
-      )}
-      {live && can('photo') && (
-        <div className={styles.photoActions}>
-          <PhotoInput title={t(sighting.photo ? 'changePhoto' : 'addPhoto')} onPhoto={addPhoto} />
-          {sighting.photo && (
+    <div className={styles.columns}>
+      <div className={styles.body}>
+        <div className={styles.about}>
+          <StatusTag status={sighting.inCustody ? 'inCustody' : 'seen'} sex={sighting.sex} />
+          <p className={styles.summary}>{animal.summary(sighting)}</p>
+          <p>{t(sighting.inCustody ? 'held' : 'seen', { ...moment })}</p>
+          {sighting.links.length > 0 && (
+            <p>
+              {t('links', {
+                names: new Intl.ListFormat('es').format(
+                  sighting.links.map((link) => link.reportName ?? link.reportCode),
+                ),
+              })}
+            </p>
+          )}
+        </div>
+        {confirmed && (
+          <Notice icon={SealCheck} tone="green">
+            <p>{t('confirmed')}</p>
+          </Notice>
+        )}
+        {!live && (
+          <Notice icon={Info}>
+            <p>{t('closedStatus')}</p>
+          </Notice>
+        )}
+        {/* Whoever has the animal is asked every so often; this answers it. */}
+        {live && sighting.inCustody && (
+          <Part title={t('stillHere')}>
+            <p>
+              {sighting.expiresOn && t('stillHereUntil', { date: dayOf(sighting.expiresOn) })}{' '}
+              {t('stillHereLead')}
+            </p>
             <Button
-              variant="text"
-              loading={busy === 'photo'}
-              icon={<Trash weight="bold" aria-hidden="true" />}
-              onClick={removePhoto}
+              inline
+              loading={busy === 'renew'}
+              loadingLabel={t('saving')}
+              onClick={() =>
+                void run('renew', () => renewSighting(sighting.id, token), t('renewed'))
+              }
             >
-              {t('deletePhoto')}
+              {t('renew')}
             </Button>
-          )}
-        </div>
-      )}
+          </Part>
+        )}
+        {/* Above the form: whoever comes from the thanks screen comes for this. */}
+        {live && <TakenToShelter sighting={sighting} token={token} />}
 
-      {live && can('location') && (
-        <Whereabouts
-          key={`${sighting.occurredAt}-${sighting.exactLocation?.lat}`}
-          sighting={sighting}
-          busy={busy === 'save'}
-          onSave={(changes) =>
-            run('save', () => updateSighting(sighting.id, changes, token), t('saved'))
-          }
+        {(sighting.photo || (live && can('photo'))) && (
+          <Part title={t('sectionPhoto')}>
+            {sighting.photo && (
+              <Photo
+                {...photoSource(sighting.photo)}
+                sensitive={false}
+                alt=""
+                className={styles.photo}
+              />
+            )}
+            {live && can('photo') && (
+              <>
+                <PhotoInput
+                  title={t(sighting.photo ? 'changePhoto' : 'addPhoto')}
+                  onPhoto={addPhoto}
+                />
+                {sighting.photo && (
+                  <Button
+                    variant="secondary"
+                    inline
+                    small
+                    loading={busy === 'photo'}
+                    icon={<Trash weight="bold" aria-hidden="true" />}
+                    onClick={removePhoto}
+                  >
+                    {t('deletePhoto')}
+                  </Button>
+                )}
+              </>
+            )}
+          </Part>
+        )}
+
+        {live && can('location') && (
+          <Part title={t('sectionPlace')}>
+            <Whereabouts
+              key={`${sighting.occurredAt}-${sighting.exactLocation?.lat}`}
+              sighting={sighting}
+              busy={busy === 'save'}
+              onSave={(changes) =>
+                run('save', () => updateSighting(sighting.id, changes, token), t('saved'))
+              }
+            />
+          </Part>
+        )}
+
+        {live && (
+          <Part title={t('sectionDetails')}>
+            <form className={styles.form} onSubmit={save} noValidate>
+              {can('inCustody') && !sighting.inCustody && (
+                <Switch
+                  label={t('custody')}
+                  detail={t('custodyDetail')}
+                  checked={edit.inCustody}
+                  onChange={(inCustody) => change({ inCustody })}
+                />
+              )}
+              {(can('contact') || (edit.inCustody && can('currentLocation'))) && (
+                <ContactFields
+                  inCustody={edit.inCustody}
+                  phone={edit.phone}
+                  email={edit.email}
+                  currentLocation={edit.currentLocation}
+                  onChange={change}
+                  problem={tried && can('contact') ? contact : null}
+                  missingLocation={tried && missingLocation}
+                  contact={can('contact')}
+                />
+              )}
+              {can('comment') && (
+                <TextField
+                  multiline
+                  label={form('comment')}
+                  value={edit.comment}
+                  maxLength={500}
+                  error={commentProblem(edit.comment) ? form('commentContact') : undefined}
+                  onChange={(event) => change({ comment: event.target.value })}
+                />
+              )}
+              {can('marksNote') && (
+                <TextField
+                  multiline
+                  label={t('note')}
+                  value={edit.marksNote}
+                  maxLength={500}
+                  onChange={(event) => change({ marksNote: event.target.value })}
+                />
+              )}
+              {can('colors') && <Traits value={edit} onChange={change} />}
+              <Button type="submit" inline loading={busy === 'save'} loadingLabel={t('saving')}>
+                {t('save')}
+              </Button>
+            </form>
+          </Part>
+        )}
+
+        <p role="status" className={styles.done}>
+          {message}
+        </p>
+        <p role="alert" className={styles.problem}>
+          {problem}
+        </p>
+
+        {live && (
+          <Part title={t('sectionClose')}>
+            <p>{t('closeExplain')}</p>
+            <div className={styles.answers}>
+              {closing ? (
+                <>
+                  <Button
+                    inline
+                    loading={busy === 'close'}
+                    loadingLabel={t('closing')}
+                    onClick={() => void run('close', () => closeSighting(sighting.id, token), '')}
+                  >
+                    {t('closeConfirm')}
+                  </Button>
+                  <Button variant="secondary" inline onClick={() => setClosing(false)}>
+                    {t('closeCancel')}
+                  </Button>
+                </>
+              ) : (
+                <Button variant="secondary" inline onClick={() => setClosing(true)}>
+                  {t('close')}
+                </Button>
+              )}
+            </div>
+          </Part>
+        )}
+      </div>
+      <div className={styles.aside}>
+        <Preview
+          title={t('preview')}
+          status={edit.inCustody ? 'inCustody' : 'seen'}
+          sex={edit.sex}
+          photo={sighting.photo ? photoSource(sighting.photo) : undefined}
+          missingName={flow('missing.species')}
+          name={animal.titleOf(shown, edit.inCustody ? 'IN_CUSTODY' : 'SEEN')}
+          description={animal.summary(shown)}
+          details={animal.details(shown)}
+          note={[edit.marksNote, edit.comment].filter(Boolean).join(' ')}
+          place={sighting.areaLabel ?? flow('zone')}
+          time={when.short(sighting.occurredAt, sighting.location)}
+          hidden={hidden}
         />
-      )}
-
-      {live && (
-        <form className={styles.form} onSubmit={save} noValidate>
-          {can('inCustody') && !sighting.inCustody && (
-            <Switch
-              label={t('custody')}
-              detail={t('custodyDetail')}
-              checked={edit.inCustody}
-              onChange={(inCustody) => change({ inCustody })}
-            />
-          )}
-          {(can('contact') || (edit.inCustody && can('currentLocation'))) && (
-            <ContactFields
-              inCustody={edit.inCustody}
-              phone={edit.phone}
-              email={edit.email}
-              currentLocation={edit.currentLocation}
-              onChange={change}
-              problem={tried && can('contact') ? contact : null}
-              missingLocation={tried && missingLocation}
-              contact={can('contact')}
-            />
-          )}
-          {can('comment') && (
-            <TextField
-              multiline
-              label={form('comment')}
-              value={edit.comment}
-              maxLength={500}
-              error={commentProblem(edit.comment) ? form('commentContact') : undefined}
-              onChange={(event) => change({ comment: event.target.value })}
-            />
-          )}
-          {can('marksNote') && (
-            <TextField
-              multiline
-              label={t('note')}
-              value={edit.marksNote}
-              maxLength={500}
-              onChange={(event) => change({ marksNote: event.target.value })}
-            />
-          )}
-          {can('colors') && <Traits value={edit} onChange={change} />}
-          <Button type="submit" loading={busy === 'save'} loadingLabel={t('saving')}>
-            {t('save')}
-          </Button>
-        </form>
-      )}
-
-      <p role="status" className={styles.done}>
-        {message}
-      </p>
-      <p role="alert" className={styles.problem}>
-        {problem}
-      </p>
-
-      {live && (
-        <div className={styles.close}>
-          {closing ? (
-            <>
-              <p>{t('closeExplain')}</p>
-              <Button
-                loading={busy === 'close'}
-                loadingLabel={t('closing')}
-                onClick={() => void run('close', () => closeSighting(sighting.id, token), '')}
-              >
-                {t('closeConfirm')}
-              </Button>
-              <Button variant="secondary" onClick={() => setClosing(false)}>
-                {t('closeCancel')}
-              </Button>
-            </>
-          ) : (
-            <Button variant="secondary" onClick={() => setClosing(true)}>
-              {t('close')}
-            </Button>
-          )}
-        </div>
-      )}
+      </div>
     </div>
+  );
+}
+
+/** One thing that can be done, on its own card. */
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Card>
+      <section className={styles.part}>
+        <h2>{title}</h2>
+        {children}
+      </section>
+    </Card>
   );
 }

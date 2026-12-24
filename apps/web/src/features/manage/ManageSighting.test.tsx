@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeStored } from '../../api/storage';
@@ -148,6 +148,23 @@ describe('one’s own sighting', () => {
 
     expect(await screen.findByText('Cambios guardados.')).toBeTruthy();
     expect(api.of(PATCH)[0]!.body).toEqual({ comment: 'En la clínica.' });
+  });
+
+  it('should show how it is left on the web, without what stays out of it', async () => {
+    keepSession({ sightingId, sightingToken: 'kept' });
+    const contact = { phone: '+34600123456', email: 'finder@example.test' };
+    fakeApi({ [OWN]: { data: { ...ownSighting, contact } } });
+    renderWithTexts(<ManageSighting />);
+    await form();
+    const preview = screen.getByRole('region', { name: 'Así queda en la web' });
+
+    const comment = screen.getByLabelText(/que ayude/);
+    await userEvent.clear(comment);
+    await userEvent.type(comment, 'Iba hacia el puente.');
+
+    expect(within(preview).getByText(/Iba hacia el puente\./)).toBeTruthy();
+    expect(preview.textContent).not.toMatch(/600123456|finder@/);
+    expect(within(preview).getByText(/^Tu teléfono y tu correo/)).toBeTruthy();
   });
 
   it('should ask for a contact and a place before saying it is held', async () => {

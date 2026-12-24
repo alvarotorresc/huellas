@@ -1,43 +1,76 @@
 .head {
-  padding: var(--space-6) var(--space-5) 0;
+  padding: clamp(16px, 2.6vw, 44px) var(--space-5) 0;
+}
+
+.head p {
+  max-width: 44rem;
+  margin-top: 0.5rem;
+  color: var(--color-text-muted);
+}
+
+.over {
+  padding: var(--space-5) var(--space-5) var(--space-section);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 88px);
+  padding: clamp(16px, 2.4vw, 36px) var(--space-5) var(--space-section);
 }
 
 .body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: var(--space-4);
-  padding: var(--space-5);
+  gap: 1.3rem;
 }
 
-.body > span {
-  justify-self: start;
+.about {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
 }
 
 .summary {
+  color: var(--color-heading);
   font: var(--type-subsection);
 }
 
-.notice {
-  padding: var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--color-soft);
-  font: var(--type-data);
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.part > button {
+  justify-self: start;
+}
+
+.part h2 {
+  font: var(--type-subsection);
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
 }
 
 .photo {
   width: 100%;
-  height: 300px;
-}
-
-.photoActions {
-  display: grid;
-  gap: var(--space-2);
+  max-width: 28rem;
+  aspect-ratio: 4 / 3;
 }
 
 .form {
   display: grid;
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.4rem;
+}
+
+.form > button[type='submit'] {
+  justify-self: start;
 }
 
 .done:empty,
@@ -45,7 +78,14 @@
   display: none;
 }
 
+/* What was changed may be far up the page: the answer stays in sight. */
 .done {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 6;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-home-soft);
   font: var(--type-data);
   font-weight: 700;
 }
@@ -56,16 +96,17 @@
   font-weight: 700;
 }
 
-.close {
-  display: grid;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-line);
-}
-
 .ask {
   display: grid;
   gap: var(--space-3);
+}
+
+/* What a link of an email has to say before anything is pressed. */
+.notice {
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+  font: var(--type-data);
 }
 
 .quiet {
@@ -84,7 +125,7 @@
   text-underline-offset: 4px;
 }
 
-/* The map and the field reach the edges, as when it was published. */
+/* The fields bring their own room at the sides. */
 .where {
   display: grid;
   gap: var(--space-3);
@@ -92,7 +133,32 @@
 }
 
 .whereActions {
-  display: grid;
-  gap: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
   padding-inline: var(--space-5);
+}
+
+.whereActions > p {
+  flex: 1 0 100%;
+}
+
+/* Over the bar of a phone. */
+@media (max-width: 899px) {
+  .done {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* The changes beside how they are looking. */
+@media (min-width: 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr);
+  }
+
+  .aside {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    max-width: 30rem;
+  }
 }

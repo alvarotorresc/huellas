@@ -192,6 +192,7 @@ export function ManageSighting() {
 function OwnLink({ fragment }: { fragment: string }) {
   const t = useTranslations('manage');
   const view = useTranslations('sightingView');
+  const form = useTranslations('sighting');
   const routes = useRoutes();
   const router = useRouter();
   const errorText = useErrorText();
@@ -245,13 +246,16 @@ function OwnLink({ fragment }: { fragment: string }) {
 
   if (state.phase === 'ready') {
     return (
-      <FlowFrame>
+      <FlowFrame wide tabs>
         <div className={styles.head} data-grave={closed || undefined}>
           <h1>{t(closed ? 'closedTitle' : 'title')}</h1>
+          <p>{t(closed ? 'closedBody' : 'lead')}</p>
         </div>
         {closed ? (
-          <div className={styles.body}>
-            <p>{t('closedBody')}</p>
+          <div className={styles.over}>
+            <ButtonLink inline href={routes.explore}>
+              {form('seeMap')}
+            </ButtonLink>
           </div>
         ) : (
           <EditSighting
@@ -361,7 +365,7 @@ function OwnLink({ fragment }: { fragment: string }) {
   }
 
   return (
-    <FlowFrame>
+    <FlowFrame wide={Boolean(photo)}>
       <LinkScreen title={title} photo={photo} cast={cast} actions={actions}>
         {lead}
       </LinkScreen>

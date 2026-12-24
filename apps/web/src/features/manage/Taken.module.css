@@ -1,3 +1,12 @@
+.box h2 {
+  font: var(--type-subsection);
+}
+
+.box > button {
+  justify-self: start;
+  width: auto;
+}
+
 .box {
   display: grid;
   gap: var(--space-3);

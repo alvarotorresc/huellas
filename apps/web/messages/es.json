@@ -873,7 +873,13 @@
       "date": "Pon el día y la hora.",
       "future": "Esa hora todavía no ha llegado."
     },
-    "published": "El sitio que publicaste"
+    "published": "El sitio que publicaste",
+    "lead": "Corrígelo, di si sigue contigo o ciérralo. Lo que cambias se ve en la web en cuanto lo guardas.",
+    "preview": "Así queda en la web",
+    "sectionPhoto": "Su foto",
+    "sectionPlace": "Dónde y cuándo",
+    "sectionDetails": "Lo que has contado",
+    "sectionClose": "¿Ya no hace falta?"
   },
   "errors": {
     "OFFLINE": "Sin conexión.",

@@ -150,24 +150,17 @@ export function ReportLinkScreen({ token }: { token: string }) {
     );
   };
 
+  const photo = face && data && (done || data.action) && (
+    <Photo
+      {...photoSource(face)}
+      alt={page('photoAlt', { name: data.name ?? data.code })}
+      priority
+    />
+  );
+
   return (
-    <FlowFrame>
-      <LinkScreen
-        title={heading()}
-        photo={
-          face &&
-          data &&
-          (done || data.action) && (
-            <Photo
-              {...photoSource(face)}
-              alt={page('photoAlt', { name: data.name ?? data.code })}
-              priority
-            />
-          )
-        }
-        cast={cast()}
-        actions={actions()}
-      >
+    <FlowFrame wide={Boolean(photo)}>
+      <LinkScreen title={heading()} photo={photo} cast={cast()} actions={actions()}>
         {body()}
       </LinkScreen>
     </FlowFrame>
