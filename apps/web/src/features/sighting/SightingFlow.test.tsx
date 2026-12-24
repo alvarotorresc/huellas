@@ -287,6 +287,31 @@ describe('telling that an animal was seen', () => {
     expect(await heading('¿Lo tienes contigo?')).toBeTruthy();
   });
 
+  it('should show the three most alike, and the rest when asked', async () => {
+    // As the API orders them: the most alike first.
+    const candidates = ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco'].map((name, index) => ({
+      report: { ...openReport, code: `H-2222${index + 2}`, name },
+      score: 70 - index,
+      explanation,
+    }));
+    fakeApi({ [SEND]: { data: created({ candidates }) } });
+    renderWithTexts(<SightingFlow />);
+    await toContact();
+    await press('Enviar el aviso');
+    await heading('¿Es alguno de estos?');
+    const names = () =>
+      screen.getAllByRole('button', { name: /^Creo que es/ }).map((button) => button.textContent);
+
+    expect(names()).toEqual(['Creo que es Uno', 'Creo que es Dos', 'Creo que es Tres']);
+
+    await press('Ver más');
+
+    expect(names()).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: 'Ver más' })).toBeNull();
+    // What appeared is where the reader is taken.
+    expect(document.activeElement?.textContent).toBe('Cuatro');
+  });
+
   it('should thank without linking when none rings a bell', async () => {
     fakeApi({
       [SEND]: { data: created({ candidates: [{ report: openReport, score: 50, explanation }] }) },
