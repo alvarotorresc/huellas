@@ -25,6 +25,7 @@ import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import { codeOf } from '../common/views/public-fields.js';
+import { StorageAllowance } from '../common/storage-allowance.js';
 import { parseInput } from '../common/validation.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Animal, Prisma } from '../generated/prisma/client.js';
@@ -58,6 +59,7 @@ export class ShelterAnimalsService {
     private readonly idempotency: IdempotencyService,
     private readonly access: ShelterAccess,
     private readonly album: PhotoAlbum,
+    private readonly allowance: StorageAllowance,
     @Inject(ANIMAL_PORT) private readonly animals: AnimalPort,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
@@ -82,14 +84,18 @@ export class ShelterAnimalsService {
   ): Promise<ShelterAnimal> {
     await this.access.operatingMember(this.prisma, userId, shelterId);
     const removed: string[] = [];
-    const { resourceId } = await this.idempotency.once(
-      { scope: `POST /shelters/${shelterId}/animals:${userId}`, key, body: input },
-      async (tx) => {
+    const attempt = { scope: `POST /shelters/${shelterId}/animals:${userId}`, key };
+    // Offering one already taken in adds nothing: its sighting has been counted.
+    const spent = 'animal' in input ? await this.allowance.spendAnimal({ shelterId }, attempt) : [];
+    const { resourceId } = await this.allowance.use(spent, () =>
+      this.idempotency.once({ ...attempt, body: input }, async (tx) => {
         await this.access.lockOperating(tx, userId, shelterId);
-        return 'sightingId' in input
-          ? this.offer(tx, shelterId, input.sightingId, removed)
-          : this.record(tx, shelterId, input.animal);
-      },
+        if ('sightingId' in input) {
+          return this.offer(tx, shelterId, input.sightingId, removed);
+        }
+        await this.allowance.assertRoomForAnimal(tx, { shelterId });
+        return this.record(tx, shelterId, input.animal);
+      }),
     );
     await deleteUnusedFiles(this.prisma, this.storage, removed);
     return this.one(userId, shelterId, resourceId);
@@ -270,6 +276,7 @@ export class ShelterAnimalsService {
       lock: (tx) => this.hold(tx, userId, shelterId, animalId),
       scope: `POST /shelters/${shelterId}/animals/${animalId}/photos:${userId}`,
       max: MAX_PHOTOS,
+      holder: { shelterId },
     };
   }
 

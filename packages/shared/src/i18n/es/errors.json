@@ -29,6 +29,7 @@
   "ANIMAL_HAS_OPEN_REPORT": "Este animal tiene un anuncio abierto. Ciérralo antes de continuar.",
   "ANIMAL_NOT_UNRESOLVED": "Solo se puede marcar como de vuelta un animal que sigue sin resolver.",
   "PHOTO_LIMIT_REACHED": "Ya has subido todas las fotos que se pueden.",
+  "ANIMAL_LIMIT_REACHED": "Ya tienes todas las fichas que se pueden. Borra alguna que no necesites.",
   "REPORT_NOT_EDITABLE": "Este anuncio ya no se puede editar.",
   "REPORT_INCOMPLETE": "Faltan datos para publicar el anuncio.",
   "REPORT_NOT_OPEN": "El anuncio no está abierto.",

@@ -7,6 +7,7 @@ import { ANIMAL_PORT } from '../common/ports/animal.port.js';
 import type { AnimalPort } from '../common/ports/animal.port.js';
 import { removePhotos } from '../common/photos/photo-rows.js';
 import { anonymizeReports } from '../common/report-anonymization.js';
+import { StorageAllowance } from '../common/storage-allowance.js';
 import { parseInput } from '../common/validation.js';
 import { descriptionOf, editDescription } from '../common/description.js';
 import { PrismaService } from '../database/prisma.service.js';
@@ -20,17 +21,20 @@ export class AnimalsService {
     private readonly prisma: PrismaService,
     private readonly idempotency: IdempotencyService,
     private readonly owned: OwnedAnimals,
+    private readonly allowance: StorageAllowance,
     @Inject(ANIMAL_PORT) private readonly records: AnimalPort,
   ) {}
 
   async create(userId: string, key: string, input: CreateAnimal): Promise<AnimalDto> {
     const description = parseInput(animalDescription, { ...UNKNOWN_ANIMAL, ...input });
-    const { resourceId } = await this.idempotency.once(
-      { scope: `POST /animals:${userId}`, key, body: input },
-      async (tx) => {
+    const attempt = { scope: `POST /animals:${userId}`, key };
+    const spent = await this.allowance.spendAnimal({ userId }, attempt);
+    const { resourceId } = await this.allowance.use(spent, () =>
+      this.idempotency.once({ ...attempt, body: input }, async (tx) => {
         await holdActiveAccount(tx, userId);
+        await this.allowance.assertRoomForAnimal(tx, { userId });
         return this.records.createFromFields(tx, description, userId);
-      },
+      }),
     );
     return this.owned.get(userId, resourceId);
   }

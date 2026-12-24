@@ -79,6 +79,12 @@ export const LIMITS = {
   sightingPerAccount: rule('sighting-account', 10, DAY),
   sightingPerShelterAccount: rule('sighting-shelter', 50, DAY),
   reportPerAccount: rule('report-account', 3, DAY),
+  /** Profiles created and photos uploaded to them or to reports: they are disk. */
+  animalPerAccount: rule('animal-account', 10, DAY),
+  photoPerAccount: rule('photo-account', 30, DAY),
+  /** The same for a shelter, which arrives with every animal it already had. */
+  animalPerShelter: rule('animal-shelter', 100, DAY),
+  photoPerShelter: rule('photo-shelter', 300, DAY),
   /** Sightings an owner links by hand to their reports. */
   manualLinkPerAccount: rule('manual-link', 20, DAY),
   phonePerReport: rule('phone-report', 3, DAY),
@@ -165,6 +171,14 @@ export const QUOTAS = {
    */
   complaintsWaitingPerAccount: 20,
   reviewsWaitingPerAccount: 3,
+  /**
+   * What an account or a shelter may hold at once, so that none of them fills the
+   * disk a day at a time. A picture copied to a report or a profile counts once.
+   */
+  animalsPerAccount: 30,
+  picturesPerAccount: 120,
+  animalsPerShelter: 500,
+  picturesPerShelter: 1500,
   /**
    * How full the disk of the photos gets before new accounts stop, the last step of
    * the ladder. Configurable, and off while developing.

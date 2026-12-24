@@ -35,6 +35,7 @@ export class AnimalPhotosService {
       lock: (tx) => this.owned.lock(tx, userId, animalId),
       scope: `POST /animals/${animalId}/photos:${userId}`,
       max: limits.photosPerAnimal,
+      holder: { userId },
     };
   }
 }

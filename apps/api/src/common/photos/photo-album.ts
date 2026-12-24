@@ -11,6 +11,8 @@ import type { PhotoProcessor, ProcessedPhoto } from '../ports/photo-processor.po
 import { PHOTO_STORAGE } from '../ports/photo-storage.port.js';
 import type { PhotoStorage, PhotoVariant } from '../ports/photo-storage.port.js';
 import type { Tx } from '../ports/tx.js';
+import { StorageAllowance } from '../storage-allowance.js';
+import type { Holder } from '../storage-allowance.js';
 import { toPhotoDto } from './photo-dto.js';
 import { deleteUnusedFiles, removePhotos } from './photo-rows.js';
 
@@ -27,6 +29,8 @@ export interface Album {
   /** Route, owner and person: what an idempotency key belongs to. */
   scope: string;
   max: number;
+  /** Whose disk it is. */
+  holder: Holder;
 }
 
 @Injectable()
@@ -34,48 +38,55 @@ export class PhotoAlbum {
   constructor(
     private readonly prisma: PrismaService,
     private readonly idempotency: IdempotencyService,
+    private readonly allowance: StorageAllowance,
     @Inject(PHOTO_PROCESSOR) private readonly processor: PhotoProcessor,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
 
   async add(album: Album, key: string, upload: PhotoUpload): Promise<PhotoDto> {
-    const { file, focalX, focalY } = upload;
     // Whose album it is comes before reading anything they sent.
     await this.prisma.$transaction((tx) => album.lock(tx));
-    const processed = await this.processor.process(file);
+    const attempt = { scope: album.scope, key };
+    const spent = await this.allowance.spendPhoto(album.holder, attempt);
     const storageKey = randomBytes(16).toString('hex');
-
     let used = false;
     try {
-      // Files first: a row never points to a file that is not there.
-      await this.store(storageKey, processed);
-      const body = { sha256: createHash('sha256').update(file).digest('hex'), focalX, focalY };
-      const { resourceId, replayed } = await this.idempotency.once(
-        { scope: album.scope, key, body },
-        async (tx) => {
-          await album.lock(tx);
-          const { id } = await tx.photo.create({
-            data: {
-              ...album.owner,
-              position: await this.freePosition(tx, album),
-              storageKey,
-              width: processed.width,
-              height: processed.height,
-              byteSize: processed.variants.original.length,
-              focalX,
-              focalY,
-            },
-            select: { id: true },
-          });
-          return id;
-        },
-      );
-      used = !replayed;
+      const { resourceId } = await this.allowance.use(spent, async () => {
+        const made = await this.insert(album, key, storageKey, upload);
+        used = !made.replayed;
+        return made;
+      });
       return await this.view(album, resourceId);
     } finally {
       // A refused upload, or a repeated one, leaves its files without a row.
       if (!used) await deleteUnusedFiles(this.prisma, this.storage, [storageKey]);
     }
+  }
+
+  private async insert(album: Album, key: string, storageKey: string, upload: PhotoUpload) {
+    const { file, focalX, focalY } = upload;
+    const processed = await this.processor.process(file);
+    // Files first: a row never points to a file that is not there.
+    await this.store(storageKey, processed);
+    const body = { sha256: createHash('sha256').update(file).digest('hex'), focalX, focalY };
+    return this.idempotency.once({ scope: album.scope, key, body }, async (tx) => {
+      await album.lock(tx);
+      await this.allowance.assertRoomForPhoto(tx, album.holder);
+      const { id } = await tx.photo.create({
+        data: {
+          ...album.owner,
+          position: await this.freePosition(tx, album),
+          storageKey,
+          width: processed.width,
+          height: processed.height,
+          byteSize: processed.variants.original.length,
+          focalX,
+          focalY,
+        },
+        select: { id: true },
+      });
+      return id;
+    });
   }
 
   async update(album: Album, photoId: string, { position, focal }: PhotoUpdate): Promise<PhotoDto> {

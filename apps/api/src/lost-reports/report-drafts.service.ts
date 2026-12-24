@@ -14,6 +14,7 @@ import type { AnimalPort } from '../common/ports/animal.port.js';
 import { PHOTO_STORAGE } from '../common/ports/photo-storage.port.js';
 import type { PhotoStorage } from '../common/ports/photo-storage.port.js';
 import type { Tx } from '../common/ports/tx.js';
+import { StorageAllowance } from '../common/storage-allowance.js';
 import { parseInput } from '../common/validation.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { IdempotencyService } from '../idempotency/index.js';
@@ -27,14 +28,17 @@ export class ReportDraftsService {
     private readonly prisma: PrismaService,
     private readonly idempotency: IdempotencyService,
     private readonly owned: OwnedReports,
+    private readonly allowance: StorageAllowance,
     @Inject(ANIMAL_PORT) private readonly animals: AnimalPort,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
 
   async create(userId: string, key: string, input: CreateLostReport): Promise<OwnerLostReport> {
-    const { resourceId } = await this.idempotency.once(
-      { scope: `POST /lost-reports:${userId}`, key, body: input },
-      (tx) => this.prepare(tx, userId, input),
+    const attempt = { scope: `POST /lost-reports:${userId}`, key };
+    // Only a draft from scratch creates a profile.
+    const spent = input.animal ? await this.allowance.spendAnimal({ userId }, attempt) : [];
+    const { resourceId } = await this.allowance.use(spent, () =>
+      this.idempotency.once({ ...attempt, body: input }, (tx) => this.prepare(tx, userId, input)),
     );
     return this.owned.get(userId, resourceId);
   }
@@ -82,6 +86,7 @@ export class ReportDraftsService {
     { animalId, animal }: CreateLostReport,
   ): Promise<string> {
     await holdActiveAccount(tx, userId);
+    if (animal) await this.allowance.assertRoomForAnimal(tx, { userId });
     const id = animalId ?? (await this.createAnimal(tx, userId, animal!));
     const source = await this.ownedAnimal(tx, userId, id);
 

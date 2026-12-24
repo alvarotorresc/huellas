@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PhotoAlbum } from '../common/photos/photo-album.js';
+import { StorageAllowance } from '../common/storage-allowance.js';
 import { ENV } from '../config/env.js';
 import type { Env } from '../config/env.js';
 import { parseWebUrl } from '../notifications/notifications.config.js';
@@ -18,6 +19,7 @@ import { ShelterAnimalsService } from './shelter-animals.service.js';
       inject: [ENV],
       useFactory: (env: Env) => parseWebUrl(process.env, env.NODE_ENV),
     },
+    StorageAllowance,
     PhotoAlbum,
     ShelterAnimalsService,
     HandoverService,

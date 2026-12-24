@@ -52,6 +52,7 @@ export class ReportPhotosService {
       lock: async (tx) => assertEditable((await this.owned.lock(tx, userId, reportId)).status),
       scope: `POST /lost-reports/${reportId}/photos:${userId}`,
       max: limits.photosPerReport,
+      holder: { userId },
     };
   }
 }

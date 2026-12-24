@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PhotoAlbum } from '../common/photos/photo-album.js';
+import { StorageAllowance } from '../common/storage-allowance.js';
 import { PublicModule } from '../public/public.module.js';
 import {
   CloseReportsErasureStep,
@@ -25,6 +26,7 @@ import { ReportScoring } from './report-scoring.js';
   imports: [PublicModule],
   controllers: [LostReportsController, ReportRenewalController, ReportLinksController],
   providers: [
+    StorageAllowance,
     PhotoAlbum,
     OwnedReports,
     OwnerPhoneService,
