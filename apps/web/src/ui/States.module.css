@@ -3,6 +3,11 @@
   color: var(--color-text-muted);
 }
 
+/* Where nothing comes before, the words must not touch the edge of the screen. */
+:first-child > .loading:first-child {
+  padding-top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
+}
+
 .empty {
   display: flex;
   flex: 1;

@@ -64,3 +64,20 @@ test('a very long name does not push the other places out of the bar', async ({ 
     rename(long, SEEDED.name);
   }
 });
+
+test('loading words with nothing above them keep off the top edge', async ({ page }) => {
+  await page.goto('/es/account');
+  await signInByCode(page, 'pedro@example.test');
+  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
+  // The list of reports never comes.
+  await page.route('**/api/v1/lost-reports', () => undefined);
+  await page.goto('/es/mine');
+  const words = page.getByRole('status').filter({ hasText: 'Un momento' });
+  await expect(words).toBeVisible();
+
+  const room = await words.evaluate((element) => {
+    const { top } = element.getBoundingClientRect();
+    return top + parseFloat(getComputedStyle(element).paddingTop);
+  });
+  expect(room).toBeGreaterThanOrEqual(16);
+});
