@@ -59,6 +59,7 @@ export function routesFor(locale: string, target = process.env.BUILD_TARGET) {
     poster: (code: string) =>
       packaged ? `${base}/report/poster?code=${code}` : `${base}/${code}/poster`,
     seenReport: (code: string) => `${base}/sighting?report=${code}`,
+    foundReport: (code: string) => `${base}/sighting?report=${code}&kind=found`,
     exploreSighting: (id: string) => `${base}/explore?sighting=${id}`,
   };
 }

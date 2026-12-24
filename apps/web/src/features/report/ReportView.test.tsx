@@ -40,6 +40,9 @@ describe('the public page of an open report', () => {
     expect(screen.getByRole('link', { name: /Lo he visto/ }).getAttribute('href')).toBe(
       '/es/sighting?report=H-7K2QX',
     );
+    expect(screen.getByRole('link', { name: /tengo conmigo/ }).getAttribute('href')).toBe(
+      '/es/sighting?report=H-7K2QX&kind=found',
+    );
     expect(screen.getByRole('link', { name: /Imprimir el cartel/ }).getAttribute('href')).toBe(
       '/es/H-7K2QX/poster',
     );

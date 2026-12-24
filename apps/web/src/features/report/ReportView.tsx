@@ -142,7 +142,7 @@ function OpenReport({ report }: { report: OpenPublicLostReport }) {
                 inline
                 variant="secondary"
                 icon={<HandHeart weight="bold" aria-hidden="true" />}
-                href={routes.seenReport(report.code)}
+                href={routes.foundReport(report.code)}
               >
                 {t('holding', { sex })}
               </ButtonLink>
