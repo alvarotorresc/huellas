@@ -10,6 +10,7 @@ import type {
   ShelterCard,
   ShelterPin,
 } from '@levy/shared';
+import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { caseOf, complain, resolve } from '../admin/kit.js';
 import { createWorld, dataOf, errorOf, picture } from '../journeys/world.js';
@@ -92,6 +93,48 @@ async function adoptions(query = '') {
 const offeredBy = async ({ shelterId }: Refuge, query = '') =>
   (await adoptions(query)).filter(({ shelter }) => shelter.id === shelterId);
 
+/**
+ * The titles that a shelter shows once a backup with those needs is restored and what
+ * was erased since is erased again. All of it is undone.
+ */
+async function afterRestoring({ shelterId }: Refuge, needs: { title: string; detail: string }[]) {
+  const [{ name }] = await world.prisma.$queryRaw<[{ name: string }]>`
+    SELECT current_database()::text AS name`;
+  const address = new URL(process.env.MIGRATION_DATABASE_URL!);
+  address.pathname = `/${name}`;
+  const owner = new pg.Client({ connectionString: address.href });
+  await owner.connect();
+  try {
+    await owner.query('BEGIN');
+    const { rows: notes } = await owner.query<{ note: object }>(
+      `SELECT row_to_json(e) AS note FROM erasure_log e
+       WHERE table_name = 'shelter_needs' AND row_key ->> 'shelter_id' = $1 ORDER BY seq`,
+      [shelterId],
+    );
+    await owner.query('DELETE FROM shelter_needs WHERE shelter_id = $1', [shelterId]);
+    for (const [index, { title, detail }] of needs.entries()) {
+      await owner.query('INSERT INTO shelter_needs VALUES ($1, $2, $3, $4)', [
+        shelterId,
+        index + 1,
+        title,
+        detail,
+      ]);
+    }
+    await owner.query('DELETE FROM erasure_log');
+    const { rows: failed } = await owner.query('SELECT * FROM replay_erasures($1)', [
+      JSON.stringify(notes.map(({ note }) => note)),
+    ]);
+    expect(failed).toEqual([]);
+    const { rows } = await owner.query<{ title: string }>(
+      'SELECT title FROM shelter_needs WHERE shelter_id = $1 ORDER BY position',
+      [shelterId],
+    );
+    return rows.map(({ title }) => title);
+  } finally {
+    await owner.end();
+  }
+}
+
 describe('what a shelter says it needs', () => {
   let shelter: Refuge;
   const needs = [
@@ -127,6 +170,23 @@ describe('what a shelter says it needs', () => {
 
     await save({ needs: [second] }).expect(200);
     expect((await pageOf(shelter)).shelter.needs).toEqual([second]);
+  });
+
+  it.each([
+    ['the last one', [0, 1], ['Pienso de perro', 'Mantas']],
+    ['one in the middle', [0, 2], ['Pienso de perro']],
+    ['the first one, with the rest in another order', [2, 1], []],
+  ])('should not bring back %s from an older backup', async (_case, left, restored) => {
+    const own = await refuge('Refugio de la copia');
+    const path = `/shelters/${own.shelterId}`;
+    await own.member.patch(path).send({ needs }).expect(200);
+    await own.member
+      .patch(path)
+      .send({ needs: left.map((at) => needs[at]) })
+      .expect(200);
+
+    expect((await pageOf(own)).shelter.needs).toEqual(left.map((at) => needs[at]));
+    expect(await afterRestoring(own, needs)).toEqual(restored);
   });
 
   it.each([
