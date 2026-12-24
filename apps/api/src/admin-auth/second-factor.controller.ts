@@ -1,6 +1,7 @@
 import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';
+import { RequireReauth } from '../auth/index.js';
 import type { SessionContext } from '../auth/index.js';
 import { CurrentUser, SignedIn } from '../common/session.js';
 import { ZodPipe } from '../common/validation.js';
@@ -17,9 +18,14 @@ const anyCode = z.strictObject({ code: z.string().trim().max(40) });
 export class SecondFactorController {
   constructor(private readonly factors: SecondFactorService) {}
 
+  /**
+   * Whoever adds the authenticator is asked for their email again, the first time
+   * too: there is nothing else to ask for yet.
+   */
   @Post('enroll')
   @HttpCode(200)
   @BeforeSecondFactor()
+  @RequireReauth()
   enroll(@CurrentUser() session: SessionContext) {
     return this.factors.enroll(session);
   }

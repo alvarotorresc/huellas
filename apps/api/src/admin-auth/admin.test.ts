@@ -97,7 +97,19 @@ describe('administration', { timeout: 30_000 }, () => {
     await verify('123456').expect(400);
   });
 
+  it('should ask for the email again before a secret is handed out', async () => {
+    // Somebody holding a stolen session would otherwise add an authenticator of theirs.
+    const response = await call('post', 'second-factor/enroll').expect(401);
+
+    expect(body(response).error.code).toBe('REAUTH_REQUIRED');
+    expect(await harness.prisma.adminSecondFactor.count({ where: { userId: admin.userId } })).toBe(
+      0,
+    );
+  });
+
   it('should enrol once the authenticator proves it works', async () => {
+    // Also the first time: the code goes to the email the account signs in with.
+    await harness.client().reauthenticate(admin);
     await call('post', 'second-factor/enroll').expect(200);
     // Starting again before confirming replaces the secret.
     const response = await call('post', 'second-factor/enroll').expect(200);

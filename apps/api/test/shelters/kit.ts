@@ -37,6 +37,7 @@ export const application = (
 export async function administrator(world: World): Promise<Person> {
   const person = await world.person('admin').signUp();
   await world.prisma.user.update({ where: { email: person.email }, data: { isAdmin: true } });
+  await reauthenticate(world, person);
   const enrolled = await person.post('/admin/second-factor/enroll').expect(200);
   const { otpauthUri } = dataOf<{ otpauthUri: string }>(enrolled);
   const secret = new URL(otpauthUri).searchParams.get('secret')!;

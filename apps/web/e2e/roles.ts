@@ -4,7 +4,15 @@ import { createHmac } from 'node:crypto';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { sql } from './database';
 import { TRIANA } from './environment';
-import { bigPhoto, expect, isolate, placeAndTime, sawADog, signInByCode } from './fixtures';
+import {
+  bigPhoto,
+  codeSentTo,
+  expect,
+  isolate,
+  placeAndTime,
+  sawADog,
+  signInByCode,
+} from './fixtures';
 
 const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
@@ -43,13 +51,16 @@ export async function phone(browser: Browser): Promise<BrowserContext> {
 export async function becomeAdmin(page: Page): Promise<void> {
   const email = `admin-${Date.now()}@example.test`;
   await page.goto('/es/account');
-  await signInByCode(page, email);
+  const signInCode = await signInByCode(page, email);
   await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
   // There is one administrator: whoever an earlier journey made stops being it.
   sql(`UPDATE users SET is_admin = false WHERE is_admin AND email <> '${email}';`);
   sql(`UPDATE users SET is_admin = true WHERE email = '${email}';`);
   await page.goto('/es/admin');
   await page.getByRole('button', { name: 'Todavía no lo he configurado' }).click();
+  // Setting it up asks for the email once more, also the first time.
+  await page.getByRole('button', { name: 'Mandadme el código' }).click();
+  await page.getByLabel('Código de 6 cifras').fill(await codeSentTo(email, signInCode));
   const secret = await page.getByText(/^([A-Z2-7]{4} ){7}[A-Z2-7]{4}$/).innerText();
   await page.getByLabel('Código de 6 cifras que sale en la aplicación').fill(totp(secret));
   await page.getByRole('button', { name: 'Activar' }).click();

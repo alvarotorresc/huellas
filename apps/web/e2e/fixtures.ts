@@ -157,10 +157,12 @@ async function codeAlreadySentTo(email: string): Promise<string | undefined> {
   return undefined;
 }
 
-/** Signs an address of the development data in, with the code sent now. */
-export async function signInByCode(page: Page, email: string): Promise<void> {
+/** Signs an address of the development data in, with the code sent now. Returns it. */
+export async function signInByCode(page: Page, email: string): Promise<string> {
   const before = await codeAlreadySentTo(email);
   await page.getByLabel('Tu correo').fill(email);
   await page.getByRole('button', { name: 'Mandadme un código' }).click();
-  await page.getByLabel('Código de 6 cifras').fill(await codeSentTo(email, before));
+  const code = await codeSentTo(email, before);
+  await page.getByLabel('Código de 6 cifras').fill(code);
+  return code;
 }
