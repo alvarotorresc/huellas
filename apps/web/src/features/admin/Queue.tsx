@@ -3,7 +3,7 @@
 // Everything that waits, in the order the API gives it: what puts a contact at
 // stake first, then what is in public view.
 import { CATALOG_TEXTS } from '@huellas/shared';
-import type { CaseKind, CaseSummary, Locale } from '@huellas/shared';
+import type { CaseKind, CaseSummary } from '@huellas/shared';
 import { CaretRight, Eye, Hourglass, Phone } from '@phosphor-icons/react/dist/ssr';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -85,9 +85,9 @@ export function Queue({ done, caseAt, verifications }: Props) {
 }
 
 export function useReasonText() {
-  const locale = useLocale() as Locale;
-  return (reason: string): string =>
-    (CATALOG_TEXTS[locale].complaintReasons as Record<string, string>)[reason] ?? reason;
+  const locale = useLocale();
+  const texts: Record<string, string> = CATALOG_TEXTS[locale].complaintReasons;
+  return (reason: string): string => texts[reason] ?? reason;
 }
 
 function CaseRow({ item, href }: { item: CaseSummary; href: string }) {
