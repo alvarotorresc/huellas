@@ -124,7 +124,7 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
                 )}
                 <li>
                   <EnvelopeSimple weight="bold" aria-hidden="true" />
-                  <span className={styles.address}>{shelter.publicEmail}</span>
+                  <a href={`mailto:${shelter.publicEmail}`}>{shelter.publicEmail}</a>
                 </li>
                 <li>
                   <MapPin weight="bold" aria-hidden="true" />

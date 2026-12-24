@@ -192,6 +192,7 @@ test.describe('with a mouse', () => {
 
   test('every date of the map can be chosen', async ({ page }) => {
     await page.goto('/es/explore');
+    await page.getByText('Fecha y distancia').click();
     const dates = page.getByRole('group', { name: 'Desde cuándo' }).locator('label');
     await expect(dates.first()).toBeVisible();
 

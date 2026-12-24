@@ -126,7 +126,7 @@
 }
 
 /* The answers of the search take the place of the filters. */
-.overlay:has(input:not(:placeholder-shown)) .chips {
+.overlay:has(.search input:not(:placeholder-shown)) .chips {
   display: none;
 }
 

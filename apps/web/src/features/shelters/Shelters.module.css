@@ -439,11 +439,6 @@
   height: 1.4rem;
 }
 
-/* To be copied where no program opens an email. */
-.address {
-  user-select: all;
-}
-
 .place {
   height: clamp(240px, 20vw, 340px);
 }
