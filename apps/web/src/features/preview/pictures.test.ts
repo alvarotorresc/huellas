@@ -31,6 +31,7 @@ const shelter = {
   publicPhone: null,
   publicEmail: 'hola@example.test',
   description: null,
+  needs: [],
   verified: true,
 };
 
