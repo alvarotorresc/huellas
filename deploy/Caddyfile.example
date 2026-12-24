@@ -1,0 +1,19 @@
+# The reverse proxy in front, with Caddy, which gets the certificates by itself.
+# Replace the two names with yours.
+#
+# Keep access logs off, or filter the query string out of them: it carries signed
+# photo addresses.
+
+example.org {
+	# With the proxy in a container on PROXY_NETWORK: huellas-web:3000
+	reverse_proxy 127.0.0.1:8081
+}
+
+api.example.org {
+	# A photo is at most 8 MB.
+	request_body {
+		max_size 10MB
+	}
+	# With the proxy in a container on PROXY_NETWORK: huellas-api:3101
+	reverse_proxy 127.0.0.1:8082
+}

@@ -3,7 +3,7 @@
 import { SIGHTING_TOKEN_HEADER } from '@huellas/shared';
 import type { CursorMeta, ErrorCode, FieldError } from '@huellas/shared';
 import { z } from 'zod';
-import { API_URL } from './config';
+import { apiCallUrl } from './config';
 import { credentialHeaders, credentialsReady, sessionEnded, sessionUnread } from './credentials';
 import { deviceId } from './device';
 import { parseTolerant } from './tolerant';
@@ -115,7 +115,7 @@ async function attempt<Schema extends z.ZodType>(
   let response: Response;
   let payload: unknown;
   try {
-    response = await fetch(new URL(path, API_URL), {
+    response = await fetch(new URL(path, apiCallUrl()), {
       method,
       headers: headersOf(options),
       body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),

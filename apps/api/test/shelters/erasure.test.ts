@@ -32,7 +32,10 @@ const signed = (name: string) => world.person(`${name}-${randomUUID().slice(0, 6
 async function everything(): Promise<string> {
   const tables = await world.prisma.$queryRaw<{ name: string }[]>`
     SELECT tablename::text AS name FROM pg_tables WHERE schemaname = 'public'
-    AND tablename NOT IN ('_prisma_migrations', 'spatial_ref_sys', 'country_areas')`;
+    AND tablename NOT IN (
+      -- The API cannot read the notes of erasures, which hold no values: see
+      -- test/database/erasure-log.test.ts.
+      '_prisma_migrations', 'spatial_ref_sys', 'country_areas', 'erasure_log')`;
   const rows: string[] = [];
   for (const { name } of tables) {
     const found = await world.prisma.$queryRawUnsafe<{ row: string }[]>(

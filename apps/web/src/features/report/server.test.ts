@@ -49,6 +49,17 @@ describe('reading a report on the server', () => {
     vi.unstubAllEnvs();
   });
 
+  it('should take the private road to the API when it is told one', async () => {
+    vi.stubEnv('API_INTERNAL_URL', 'http://api:3101');
+    const api = fakeApi({ [REPORT]: { data: openReport } });
+
+    await loadReport('H-7K2QX');
+
+    expect(api.of(REPORT)).toHaveLength(1);
+    expect((vi.mocked(fetch).mock.calls[0]![0] as URL).origin).toBe('http://api:3101');
+    vi.unstubAllEnvs();
+  });
+
   it('should ask without an address when there is none', async () => {
     forwarded.value = null;
     const api = fakeApi({ [REPORT]: { data: openReport } });

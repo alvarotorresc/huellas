@@ -1313,3 +1313,17 @@ model CountryArea {
 
   @@map("country_areas")
 }
+
+// Written by triggers, never by the application: what was erased, so that restoring
+// a backup can erase it again.
+model ErasureLogEntry {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seq       BigInt   @default(autoincrement())
+  erasedAt  DateTime @default(now()) @map("erased_at") @db.Timestamptz(3)
+  tableName String   @map("table_name")
+  rowKey    Json     @map("row_key")
+  changes   Json?
+
+  @@index([erasedAt])
+  @@map("erasure_log")
+}

@@ -14,5 +14,13 @@ export const API_URL = apiUrlOf(process.env.API_URL, production);
 export const WEB_URL =
   process.env.WEB_URL || (production ? `https://${appConfig.domain}` : 'http://localhost:3100');
 
+/**
+ * Where this process calls the API. The server of the web can be told a shorter
+ * road, such as another container of a private network, with `API_INTERNAL_URL`.
+ * Unlike the two above it is read while running, and browsers never see it.
+ */
+export const apiCallUrl = (): string =>
+  (typeof window === 'undefined' && process.env.API_INTERNAL_URL) || API_URL;
+
 /** Photos come with a path of the API, which each build has to complete. */
 export const mediaUrl = (path: string): string => new URL(path, API_URL).href;

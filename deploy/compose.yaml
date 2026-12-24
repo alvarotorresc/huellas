@@ -1,0 +1,204 @@
+# Production. Run it through `./deploy/stack`, which fills in what is worked out:
+# the user, the release and the public Web Push key. See deploy/README.md.
+name: ${COMPOSE_PROJECT_NAME:-huellas}
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: '3' }
+
+x-service: &service
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  logging: *logging
+
+services:
+  db:
+    <<: *service
+    image: postgis/postgis:19-3.7@sha256:be7283bbe397ca1462e9706e9d667be18792332f9e14bac07f7562f7731a5201
+    # Its entry point starts as root to hand the data to the `postgres` user, which
+    # is who runs the server. These are the only powers it needs for that.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    # Errors are logged without the rows and statements that caused them, which
+    # would put addresses and emails in the log.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=40
+      - -c
+      - log_error_verbosity=terse
+      - -c
+      - log_min_error_statement=panic
+    environment:
+      POSTGRES_USER: huellas
+      POSTGRES_DB: huellas
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_owner_password
+    secrets: [db_owner_password]
+    volumes:
+      - db-data:/var/lib/postgresql
+    tmpfs: [/tmp, /var/run/postgresql]
+    shm_size: 128m
+    networks: [data]
+    mem_limit: 512m
+    healthcheck:
+      # Over the network: the server that initialises an empty volume has none.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'huellas', '-d', 'huellas']
+      interval: 10s
+      start_period: 60s
+      start_interval: 2s
+      timeout: 5s
+      retries: 6
+
+  migrate:
+    <<: *service
+    image: ${COMPOSE_PROJECT_NAME:-huellas}-migrate:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+      target: migrate
+    # Whoever owns the secrets, which nobody else can read.
+    user: '${APP_UID:?run it through deploy/stack}:${APP_GID:?}'
+    restart: 'no'
+    depends_on:
+      db: { condition: service_healthy }
+    secrets:
+      - { source: db_owner_password, target: DB_OWNER_PASSWORD }
+      - { source: db_app_password, target: DB_APP_PASSWORD }
+    tmpfs: [/tmp]
+    networks: [data]
+    mem_limit: 512m
+
+  api:
+    <<: *service
+    image: ${COMPOSE_PROJECT_NAME:-huellas}-api:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+      target: api
+    user: '${APP_UID:?run it through deploy/stack}:${APP_GID:?}'
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    environment:
+      API_PORT: 3101
+      # The role that owns nothing. Its password is the secret PGPASSWORD.
+      DATABASE_URL: postgresql://huellas_app@db:5432/huellas
+      WEB_URL: ${WEB_URL:?set it in deploy/.env}
+      API_URL: ${API_URL:?set it in deploy/.env}
+      # The second one is the origin of the Android app.
+      CORS_ORIGINS: ${WEB_URL},https://localhost
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      CONTACT_KEYS_FILE: /run/secrets/contact-keys.json
+      PHOTO_DIR: /data/photos
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT:?set it in deploy/.env}
+      MAIL_SINK_DIR: /data/mail
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
+      MAIL_DAILY_CAP: ${MAIL_DAILY_CAP:-}
+      SIGN_IN_DAILY_EMAILS: ${SIGN_IN_DAILY_EMAILS:-200}
+      SIGN_IN_RESERVED_EMAILS: ${SIGN_IN_RESERVED_EMAILS:-50}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      FCM_CREDENTIALS_FILE: ${FCM_CREDENTIALS_FILE:-}
+      GEOCODING_URL: ${GEOCODING_URL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    secrets:
+      - { source: db_app_password, target: PGPASSWORD }
+      - { source: app_secret, target: APP_SECRET }
+      - { source: media_url_secret, target: MEDIA_URL_SECRET }
+      - { source: web_server_key, target: WEB_SERVER_KEY }
+      - { source: brevo_api_key, target: BREVO_API_KEY }
+      - { source: google_client_secret, target: GOOGLE_CLIENT_SECRET }
+      - { source: vapid_private_key, target: VAPID_PRIVATE_KEY }
+      - contact-keys.json
+      - fcm.json
+    volumes:
+      - ${DATA_DIR:?}/photos:/data/photos
+      - ${DATA_DIR:?}/mail:/data/mail
+    tmpfs: [/tmp]
+    ports: ['127.0.0.1:${API_HOST_PORT:-8082}:3101']
+    networks: [data, front]
+    # Room for two photos being re-encoded at once, each in its own process.
+    mem_limit: 768m
+
+  web:
+    <<: *service
+    image: ${COMPOSE_PROJECT_NAME:-huellas}-web:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      # Written into the pages: changing one needs `./deploy/stack update`.
+      args:
+        WEB_URL: ${WEB_URL:?}
+        API_URL: ${API_URL:?}
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+        GOOGLE_SIGN_IN: ${GOOGLE_SIGN_IN:-}
+    user: '${APP_UID:?}:${APP_GID:?}'
+    environment:
+      # Pages rendered here call the API over the private network.
+      API_INTERNAL_URL: http://api:3101
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+    secrets:
+      - { source: web_server_key, target: WEB_SERVER_KEY }
+    tmpfs:
+      - /tmp
+      - /app/apps/web/dist-server/cache:uid=${APP_UID:?},gid=${APP_GID:?}
+    ports: ['127.0.0.1:${WEB_HOST_PORT:-8081}:3000']
+    networks: [front]
+    mem_limit: 384m
+
+  backup:
+    <<: *service
+    image: ${COMPOSE_PROJECT_NAME:-huellas}-backup:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: deploy/backup.Dockerfile
+    user: '${APP_UID:?}:${APP_GID:?}'
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    environment:
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+    secrets:
+      - { source: db_owner_password, target: PGPASSWORD }
+      - { source: restic_password, target: RESTIC_PASSWORD }
+    volumes:
+      - ${DATA_DIR:?}/photos:/data/photos
+      - ${DATA_DIR:?}/backups:/data/backups
+    # The image of the database declares a volume for its data, which this service
+    # has none of: without this, Docker leaves an empty one behind each time.
+    tmpfs: [/tmp, /var/lib/postgresql]
+    networks: [data]
+    mem_limit: 384m
+    healthcheck:
+      # Unhealthy after more than a day without a full backup.
+      test: ['CMD-SHELL', 'test -n "$$(find /data/backups/.last-success -mmin -1600)"']
+      interval: 5m
+      start_period: 5m
+      start_interval: 5s
+
+networks:
+  # The database is only reachable from here, and nothing here reaches the internet.
+  data: { internal: true }
+  front: {}
+
+volumes:
+  db-data:
+
+secrets:
+  db_owner_password: { file: '${SECRETS_DIR:?}/db_owner_password' }
+  db_app_password: { file: '${SECRETS_DIR:?}/db_app_password' }
+  app_secret: { file: '${SECRETS_DIR:?}/app_secret' }
+  media_url_secret: { file: '${SECRETS_DIR:?}/media_url_secret' }
+  web_server_key: { file: '${SECRETS_DIR:?}/web_server_key' }
+  restic_password: { file: '${SECRETS_DIR:?}/restic_password' }
+  contact-keys.json: { file: '${SECRETS_DIR:?}/contact-keys.json' }
+  vapid_private_key: { file: '${SECRETS_DIR:?}/vapid_private_key' }
+  brevo_api_key: { file: '${SECRETS_DIR:?}/brevo_api_key' }
+  google_client_secret: { file: '${SECRETS_DIR:?}/google_client_secret' }
+  fcm.json: { file: '${SECRETS_DIR:?}/fcm.json' }
