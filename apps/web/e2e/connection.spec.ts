@@ -11,7 +11,7 @@ test.describe('without permission to know where the phone is', () => {
   test('the street can be written instead', async ({ page }) => {
     await page.goto('/es/sighting');
     await sawADog(page);
-    await page.getByRole('button', { name: 'Aquí: usar mi ubicación' }).click();
+    await page.getByRole('button', { name: 'Estoy aquí' }).click();
     await expect(page.getByText(/No tenemos permiso/)).toBeVisible();
 
     await page.getByLabel('Buscar una dirección').fill('calle betis');

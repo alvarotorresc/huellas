@@ -112,12 +112,23 @@ export async function bigPhoto(page: Page, width: number, height: number): Promi
 
 /** The two first questions of somebody who saw a dog, up to where and when. */
 export async function sawADog(page: Page): Promise<void> {
-  await page.getByRole('radio', { name: 'Perro' }).check({ force: true });
-  await page.getByRole('button', { name: /No, lo he visto suelto/ }).click();
+  await page.getByRole('button', { name: /No, he visto un animal suelto/ }).click();
+  await choose(page, 'Perro');
+}
+
+/** The same of somebody who has the animal with them. */
+export async function holds(page: Page, species: 'Perro' | 'Gato'): Promise<void> {
+  await page.getByRole('button', { name: /Sí, he encontrado un animal/ }).click();
+  await choose(page, species);
+}
+
+async function choose(page: Page, species: 'Perro' | 'Gato'): Promise<void> {
+  await page.getByRole('radio', { name: species }).check({ force: true });
+  await page.getByRole('button', { name: 'Seguir' }).click();
 }
 
 export async function placeAndTime(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Aquí: usar mi ubicación' }).click();
+  await page.getByRole('button', { name: 'Estoy aquí' }).click();
   await expect(page.getByText('Donde estás ahora')).toBeVisible();
   await page.getByRole('button', { name: 'Seguir' }).click();
 }
