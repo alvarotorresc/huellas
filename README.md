@@ -262,8 +262,8 @@ reasons behind each choice are in [`adr/`](./adr):
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) and, for anything that people see, [BRAND.md](./BRAND.md). To report a vulnerability, see
-[SECURITY.md](./SECURITY.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and, for anything that people see, [BRAND.md](./BRAND.md).
+To report a vulnerability, see [SECURITY.md](./SECURITY.md).
 
 ## License
 

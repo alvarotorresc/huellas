@@ -84,5 +84,8 @@ What to replace:
 - the icons, in [`apps/web/src/app`](./apps/web/src/app) and
   [`apps/web/public/icons`](./apps/web/public/icons);
 - the pictures for links, in [`apps/web/public/share`](./apps/web/public/share);
+- the ones of the emails and the notifications, in
+  [`apps/web/public/email`](./apps/web/public/email) and
+  [`apps/web/public/notifications`](./apps/web/public/notifications);
 - the drawings of the Android app, in
   [`res/drawable`](./apps/android/android/app/src/main/res/drawable).
