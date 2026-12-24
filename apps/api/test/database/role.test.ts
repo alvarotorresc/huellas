@@ -38,6 +38,7 @@ describe('the database role of the API', () => {
     'CREATE TABLE intruder (id int)',
     'SELECT * FROM _prisma_migrations',
     'DELETE FROM spatial_ref_sys',
+    'DELETE FROM erasure_log',
   ])('should not be allowed to run: %s', async (statement) => {
     // insufficient_privilege
     await expect(client.query(statement)).rejects.toMatchObject({ code: '42501' });
@@ -47,7 +48,8 @@ describe('the database role of the API', () => {
     const { rows } = await client.query<{ name: string }>(`
       SELECT c.relname AS name FROM pg_class c
       WHERE c.relnamespace = 'public'::regnamespace
-        AND c.relname NOT IN ('_prisma_migrations', 'spatial_ref_sys')
+        AND c.relname NOT IN (
+          '_prisma_migrations', 'spatial_ref_sys', 'erasure_log', 'erasure_log_seq_seq')
         AND CASE c.relkind
           WHEN 'r' THEN NOT (has_table_privilege(c.oid, 'SELECT') AND has_table_privilege(c.oid, 'INSERT')
                              AND has_table_privilege(c.oid, 'UPDATE') AND has_table_privilege(c.oid, 'DELETE'))
