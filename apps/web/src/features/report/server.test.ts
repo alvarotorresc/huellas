@@ -56,7 +56,7 @@ describe('reading a report on the server', () => {
     await loadReport('H-7K2QX');
 
     expect(api.of(REPORT)).toHaveLength(1);
-    expect(String(vi.mocked(fetch).mock.calls[0]![0])).toMatch(/^http:\/\/api:3101\//);
+    expect((vi.mocked(fetch).mock.calls[0]![0] as URL).origin).toBe('http://api:3101');
     vi.unstubAllEnvs();
   });
 

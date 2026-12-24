@@ -70,7 +70,9 @@ async function restoreAndReplay(notes: Note[]) {
 }
 
 async function replay(notes: Note[]) {
-  const { rows } = await client.query('SELECT * FROM replay_erasures($1)', [JSON.stringify(notes)]);
+  const { rows } = await client.query<Record<string, string>>('SELECT * FROM replay_erasures($1)', [
+    JSON.stringify(notes),
+  ]);
   return rows;
 }
 
@@ -197,7 +199,7 @@ describe('the notes of what was erased', () => {
         table_name: 'lost_reports',
         row_key: { id: id(21) },
         changes: { name: null, status: 'OPEN', closed_at: '2026-01-01T00:00:00Z' },
-      } as Note,
+      },
     ];
 
     expect(await replay(notes)).toEqual([]);
@@ -210,7 +212,7 @@ describe('the notes of what was erased', () => {
 
   it('should say which erasures it could not apply', async () => {
     const failed = await replay([
-      { id: id(99), table_name: 'no_such_table', row_key: { id: id(1) }, changes: null } as Note,
+      { id: id(99), table_name: 'no_such_table', row_key: { id: id(1) }, changes: null },
     ]);
 
     expect(failed).toEqual([
