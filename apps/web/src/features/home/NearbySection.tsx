@@ -39,7 +39,13 @@ export function NearbySection() {
 
   let body;
   if (area === undefined) {
-    body = <ReportCardSkeleton />;
+    // What is served, and what a first visit reads: it must not wait for scripts.
+    body = (
+      <div className={styles.ask}>
+        <p>{t('askBody')}</p>
+        <ReportCardSkeleton />
+      </div>
+    );
   } else if (area === null) {
     body = (
       <div className={styles.ask}>
