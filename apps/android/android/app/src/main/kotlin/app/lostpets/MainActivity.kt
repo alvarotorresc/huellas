@@ -23,6 +23,7 @@ import app.lostpets.push.Notifications
 import app.lostpets.web.PhotoChooser
 import app.lostpets.web.PhotoChromeClient
 import app.lostpets.web.StaticExportClient
+import app.lostpets.web.StaticRoutes
 import com.getcapacitor.BridgeActivity
 
 class MainActivity : BridgeActivity() {
@@ -63,6 +64,15 @@ class MainActivity : BridgeActivity() {
         keepClearOfTheSystem(root)
         offlineNotice = OfflineNotice(root, webView)
         watchConnection()
+        // Android may close the app behind the camera: it comes back to the screen
+        // it was on, where what was being written is waiting.
+        StaticRoutes.pageToReopen(savedInstanceState?.getString(PAGE), bridge.localUrl)
+            ?.let(webView::loadUrl)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        bridge?.webView?.url?.let { outState.putString(PAGE, it) }
+        super.onSaveInstanceState(outState)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -129,5 +139,6 @@ class MainActivity : BridgeActivity() {
 
     private companion object {
         const val SPLASH_LIMIT_MS = 3_000L
+        const val PAGE = "page"
     }
 }
