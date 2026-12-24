@@ -6,7 +6,7 @@ import org.json.JSONObject
 
 /**
  * What the API sends: a data message with `notificationId`, `title`, `body`,
- * `url`, `tag` and the `token` that proves it arrived.
+ * `url`, `tag`, `kind` and the `token` that proves it arrived.
  */
 data class PushMessage(
     val notificationId: String,
@@ -15,13 +15,15 @@ data class PushMessage(
     val url: String?,
     val tag: String,
     val token: String,
+    val kind: String? = null,
 ) {
     /**
-     * A critical message is tagged with its own id, so that none replaces another.
-     * The rest are tagged `KEY:entity`.
+     * The one the API names. Without one the tag says it: a critical message is
+     * tagged with its own id, so that none replaces another, and the rest are
+     * tagged `KEY:entity`.
      */
     val channel: Channel
-        get() = when {
+        get() = Channel.entries.firstOrNull { it.id == kind } ?: when {
             tag == notificationId -> Channel.URGENT
             tag.startsWith("ZONE_") -> Channel.NEARBY
             else -> Channel.UPDATES
@@ -42,6 +44,7 @@ data class PushMessage(
                 url = text("url")?.takeIf { isOurs(it, origins) },
                 tag = text("tag") ?: return null,
                 token = text("token")?.takeIf { it.length <= MAX_TOKEN } ?: return null,
+                kind = text("kind"),
             )
         }
 

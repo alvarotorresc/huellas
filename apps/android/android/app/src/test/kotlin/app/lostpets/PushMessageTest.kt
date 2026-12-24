@@ -52,6 +52,21 @@ class PushMessageTest {
     }
 
     @Test
+    fun `takes the channel the API names, whatever the tag says`() {
+        assertEquals(Channel.NEARBY, read("kind" to "nearby")!!.channel)
+        assertEquals(Channel.UPDATES, read("kind" to "updates")!!.channel)
+        assertEquals(Channel.URGENT, read("kind" to "urgent", "tag" to "REPORT_REMINDER:x")!!.channel)
+    }
+
+    @Test
+    fun `reads the tag when the kind is missing or unknown`() {
+        for (kind in listOf("", "later")) {
+            assertEquals(Channel.NEARBY, read("kind" to kind, "tag" to "ZONE_NEW_REPORT:x")!!.channel)
+            assertEquals(Channel.URGENT, read("kind" to kind)!!.channel)
+        }
+    }
+
+    @Test
     fun `ignores what is not a whole message`() {
         for (missing in listOf("notificationId", "title", "body", "tag", "token")) {
             assertNull(missing, PushMessage.from(data - missing, origins))
