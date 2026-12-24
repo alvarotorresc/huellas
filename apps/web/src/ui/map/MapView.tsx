@@ -1,7 +1,7 @@
 'use client';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Cat, Dog, MapPinArea, Minus, Plus } from '@phosphor-icons/react/dist/ssr';
+import { Cat, Dog, ArrowsOutSimple, Minus, Plus } from '@phosphor-icons/react/dist/ssr';
 import type { LatLng } from '@huellas/shared';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
@@ -251,17 +251,17 @@ export function MapView({
       old.length === next.length && old.every((pin, i) => pin.key === next[i]!.key) ? old : next,
     );
 
-    const ring = (point: LatLng, meters: number, isSelected = false) => ({
+    const ring = (point: LatLng, meters: number, properties = {}) => ({
       type: 'Feature' as const,
-      properties: { selected: isSelected },
+      properties: { selected: false, ...properties },
       geometry: { type: 'Polygon' as const, coordinates: [circleRing(point, meters)] },
     });
     void view.getSource<GeoJSONSource>('zones')?.setData({
       type: 'FeatureCollection',
       features: [
         ...zones.map((point) => ring(point, ZONE_RADIUS_METERS)),
-        ...(selected ? [ring(selected, ZONE_RADIUS_METERS, true)] : []),
-        ...(area && !picking ? [ring(area.center, area.radiusMeters)] : []),
+        ...(selected ? [ring(selected, ZONE_RADIUS_METERS, { selected: true, alone: true })] : []),
+        ...(area && !picking ? [ring(area.center, area.radiusMeters, { alone: true })] : []),
       ],
     });
     void view.getSource<GeoJSONSource>('spacers')?.setData({
@@ -520,8 +520,9 @@ export function MapView({
           )}
           <Button
             inline
+            variant="secondary"
             className={styles.spain}
-            icon={<MapPinArea weight="bold" aria-hidden="true" />}
+            icon={<ArrowsOutSimple weight="bold" aria-hidden="true" />}
             onClick={toggleSpain}
           >
             {t(wide ? 'back' : 'spain')}

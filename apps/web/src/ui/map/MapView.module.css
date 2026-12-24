@@ -1,8 +1,19 @@
+/*
+ * The markers. The ring and the badge say what each animal is; in the dark they are
+ * lighter than the tags, because the map under them is darker than a card.
+ */
 .map {
+  --marker-edge: light-dark(#ffffff, #1c1819);
+  --marker-lost: light-dark(#b4213f, #ff6f8c);
+  --marker-on-lost: light-dark(#ffffff, #3a0512);
+  --marker-found: light-dark(#1b5e9e, #6db3f7);
+  --marker-on-found: light-dark(#ffffff, #06243d);
+  --marker-group: light-dark(#430a1d, #ff937f);
+  --marker-on-group: light-dark(#ffffff, #3a0817);
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: light-dark(#fce7df, #2c0716);
+  background: light-dark(#f3f2ef, #3b3331);
 }
 
 /* MapLibre sets `position: relative` on its container. */
@@ -11,19 +22,29 @@
   inset: 0;
 }
 
-/* Buttons over the map keep the same colours in both themes. */
 .zoom {
   position: absolute;
   top: var(--map-controls-top, var(--space-3));
   right: var(--space-3);
   z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  overflow: hidden;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
 }
 
 .zoom > button {
-  box-shadow: 0 0 0 2px #430a1d;
+  border: 0;
+  border-radius: 0;
+}
+
+.zoom > button + button {
+  border-top: 1px solid var(--color-line);
+}
+
+.zoom > button:focus-visible {
+  outline-offset: -3px;
 }
 
 /* Fingers pinch: there the buttons would only cover animals. */
@@ -49,13 +70,9 @@
 }
 
 .views .spain {
-  --color-action: #ffffff;
-  --color-on-action: #430a1d;
-  --color-action-pressed: #ffe8e1;
   min-height: 48px;
   padding: 0 14px;
-  border-radius: 16px;
-  box-shadow: 0 0 0 2px #430a1d;
+  background: var(--color-surface);
   font: 700 1rem/1 var(--font-body);
 }
 
@@ -75,10 +92,10 @@
   gap: var(--space-2);
   min-height: 56px;
   padding: 0 14px 0 6px;
-  border: 2px dashed #430a1d;
-  border-radius: 16px;
-  background: #ffffff;
-  color: #430a1d;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
   font: 700 1rem/1 var(--font-body);
 }
 
@@ -88,8 +105,8 @@
   min-width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: #430a1d;
-  color: #ffffff;
+  background: var(--marker-group);
+  color: var(--marker-on-group);
   font: 800 1.125rem/1 var(--font-display);
 }
 
@@ -99,9 +116,9 @@
   left: 50%;
   z-index: 2;
   translate: -50% -50%;
-  border: 3px solid light-dark(#430a1d, #ffe4dc);
+  border: 3px solid light-dark(#430a1d, #ffb8a8);
   border-radius: 50%;
-  background: rgb(168 31 59 / 0.13);
+  background: rgb(255 147 127 / 0.32);
   pointer-events: none;
 }
 
@@ -120,67 +137,74 @@
 }
 
 .failed {
-  background: light-dark(#fce7df, #2c0716);
+  background: light-dark(#f3f2ef, #3b3331);
 }
 
 .marker {
+  --marker: var(--marker-group);
+  --marker-ink: var(--marker-on-group);
   position: relative;
   display: block;
   width: 58px;
   height: 58px;
-  padding: 4px;
-  border: 0;
-  border-radius: 18px;
-  background: #430a1d;
-  box-shadow: 0 0 0 2px #ffffff;
+  padding: 0;
+  border: 4px solid var(--marker);
+  border-radius: 50%;
+  background: var(--color-soft);
+  box-shadow:
+    0 0 0 2px var(--marker-edge),
+    0 2px 8px rgb(0 0 0 / 0.35);
+}
+
+.marker[data-status='lost'] {
+  --marker: var(--marker-lost);
+  --marker-ink: var(--marker-on-lost);
+}
+
+.marker[data-status='inCustody'] {
+  --marker: var(--marker-found);
+  --marker-ink: var(--marker-on-found);
+}
+
+.marker[data-status='seen'] {
+  --marker: var(--color-seen);
+  --marker-ink: var(--color-on-seen);
 }
 
 .marker[aria-pressed='true'] {
-  background: #ffffff;
-  box-shadow: 0 0 0 4px #430a1d;
-  scale: 1.14;
+  box-shadow:
+    0 0 0 3px var(--marker-edge),
+    0 0 0 6px var(--color-text);
+}
+
+.marker:focus-visible {
+  outline-offset: 5px;
 }
 
 .face {
   width: 100%;
   height: 100%;
-  border-radius: 14px;
+  border-radius: 50%;
 }
 
 .kind {
   position: absolute;
-  right: -9px;
-  bottom: -9px;
+  right: -10px;
+  bottom: -8px;
   display: grid;
   place-items: center;
-  min-width: 28px;
-  height: 28px;
-  border: 2px solid #ffffff;
-  border-radius: 10px;
-  background: #430a1d;
-  color: #ffffff;
+  min-width: 27px;
+  height: 27px;
+  border-radius: 14px;
+  background: var(--marker);
+  box-shadow: 0 0 0 2px var(--marker-edge);
+  color: var(--marker-ink);
   font: 800 0.875rem/1 var(--font-body);
 }
 
 .kind svg {
-  width: 17px;
-  height: 17px;
-}
-
-.marker[data-status='lost'] .kind {
-  background: #a81f3b;
-}
-
-.marker[data-status='seen'] .kind {
-  border-color: #430a1d;
-  background: #ffffff;
-  color: #430a1d;
-}
-
-.marker[data-status='inCustody'] .kind {
-  border-color: #430a1d;
-  background: #ffd5ca;
-  color: #430a1d;
+  width: 16px;
+  height: 16px;
 }
 
 .tag {
@@ -188,12 +212,13 @@
   top: 100%;
   left: 50%;
   translate: -50% 0;
-  margin-top: 6px;
+  margin-top: 8px;
   padding: 5px 7px;
-  border-radius: 7px;
-  background: #430a1d;
-  color: #ffffff;
-  font: 700 0.8125rem/1 var(--font-body);
+  border-radius: var(--radius-tag);
+  background: var(--color-floating);
+  box-shadow: 0 0 0 1.5px var(--color-border);
+  color: var(--color-text);
+  font: 700 0.875rem/1 var(--font-body);
   white-space: nowrap;
 }
 
@@ -203,10 +228,13 @@
   width: 50px;
   height: 50px;
   padding: 0;
-  border: 3px solid #ffffff;
+  border: 0;
   border-radius: 50%;
-  background: #430a1d;
-  color: #ffffff;
+  background: var(--marker-group);
+  box-shadow:
+    0 0 0 3px var(--marker-edge),
+    0 2px 8px rgb(0 0 0 / 0.35);
+  color: var(--marker-on-group);
   font: 800 1.25rem/1 var(--font-display);
   font-variant-numeric: tabular-nums;
 }
@@ -218,7 +246,17 @@
 
 /* Somebody is looking for an animal in here. */
 .bubble[data-lost] {
-  box-shadow: 0 0 0 3px #a81f3b;
+  box-shadow:
+    0 0 0 3px var(--marker-edge),
+    0 0 0 6px var(--marker-lost);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .marker:hover {
+    box-shadow:
+      0 0 0 3px var(--marker-edge),
+      0 0 0 6px var(--color-text);
+  }
 }
 
 /* The credit: always readable, and above whatever covers the bottom. */
@@ -226,21 +264,21 @@
   bottom: var(--map-inset, 0px);
 }
 
-.map :global(.maplibregl-ctrl-attrib) {
-  background: rgb(255 255 255 / 0.9);
-  color: #430a1d;
-  font: 500 0.6875rem/1.4 var(--font-body);
+.map :global(.maplibregl-ctrl.maplibregl-ctrl-attrib) {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: 500 0.75rem/1.4 var(--font-body);
 }
 
-.map :global(.maplibregl-ctrl-attrib a) {
-  color: #430a1d;
+.map :global(.maplibregl-ctrl.maplibregl-ctrl-attrib a) {
+  color: inherit;
 }
 
 .unpictured {
   display: grid;
   place-items: center;
-  background: #ffd5ca;
-  color: #430a1d;
+  background: var(--color-soft);
+  color: var(--color-text-muted);
 }
 
 .unpictured svg {

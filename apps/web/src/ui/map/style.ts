@@ -1,5 +1,5 @@
-// The map of the design: salmon water, white streets, no buildings and few
-// words, so that the zones and the animals are what is seen first.
+// The colours of any map, very low: blue water, green parks, white streets, no
+// buildings and few words, so that the animals are what is seen first.
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 
 export type MapTheme = 'light' | 'dark';
@@ -10,32 +10,30 @@ export const SOURCE = 'osm';
 
 export const MAP_COLORS = {
   light: {
-    land: '#fce7df',
-    water: '#ffa795',
-    park: '#f2d0c2',
+    land: '#f3f2ef',
+    water: '#bfd8e6',
+    park: '#dbe8d2',
     road: '#ffffff',
-    casing: '#efc4b7',
-    border: '#a86d7a',
-    text: '#430a1d',
-    textSoft: '#6e3546',
-    halo: '#fff2ee',
+    casing: '#dcdad5',
+    border: '#a7a39c',
+    text: '#3f4247',
+    halo: '#ffffff',
     zoneLine: '#430a1d',
-    zoneFill: '#a81f3b',
-    zoneOpacity: 0.08,
+    zoneFill: '#ff937f',
+    zoneOpacity: 0.32,
   },
   dark: {
-    land: '#2c0716',
-    water: '#8a3a40',
-    park: '#3d0f21',
-    road: '#5c1e31',
-    casing: '#1d040c',
-    border: '#b9808c',
-    text: '#ffe4dc',
-    textSoft: '#dfb0a5',
-    halo: '#22050f',
-    zoneLine: '#ffe4dc',
+    land: '#3b3331',
+    water: '#27506a',
+    park: '#3f4a36',
+    road: '#62544f',
+    casing: '#2a2321',
+    border: '#a08c84',
+    text: '#fbeee7',
+    halo: '#2a2220',
+    zoneLine: '#ffb8a8',
     zoneFill: '#ff937f',
-    zoneOpacity: 0.12,
+    zoneOpacity: 0.34,
   },
 } as const;
 
@@ -192,7 +190,16 @@ export function mapStyle(theme: MapTheme): StyleSpecification {
         id: 'zone-fill',
         type: 'fill',
         source: 'zones',
-        paint: { 'fill-color': c.zoneFill, 'fill-opacity': c.zoneOpacity },
+        // Several zones on top of each other must not hide the streets.
+        paint: {
+          'fill-color': c.zoneFill,
+          'fill-opacity': [
+            'case',
+            ['==', ['get', 'alone'], true],
+            c.zoneOpacity,
+            c.zoneOpacity / 2,
+          ],
+        },
       },
       {
         id: 'zone-line',
@@ -219,7 +226,7 @@ export function mapStyle(theme: MapTheme): StyleSpecification {
           'text-size': 13,
           'symbol-spacing': 420,
         },
-        paint: { 'text-color': c.textSoft, 'text-halo-color': c.halo, 'text-halo-width': 2 },
+        paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 2 },
       },
       place('neighbourhood', ['suburb', 'neighbourhood', 'quarter'], [12.5, 24], [13, 17]),
       place('town', ['town', 'village'], [9, 13], [12, 16]),

@@ -70,7 +70,7 @@ describe('MapView', () => {
     const map = await loadedMap();
 
     expect(screen.getByRole('button', { name: '2 animales en esta zona. Acercar' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Recogido: Toby. Zona aproximada' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Encontrado: Toby. Zona aproximada' })).toBeDefined();
     // Kira is off screen. Only who is drawn as a photo gets a zone.
     expect(markers()).toHaveLength(2);
     expect(zonesOf(map)).toHaveLength(1);
