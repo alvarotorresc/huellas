@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import type { MatchDecisionResult, OwnerMatch, ShelterSighting } from '@huellas/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createWorld, dataOf, errorOf, picture } from '../journeys/world.js';
+import { createWorld, dataOf, errorOf, hoursAgo, picture } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
 import {
   administrator,
@@ -422,6 +422,41 @@ describe('the administration', () => {
     await shelter.member.post(`${shelter.sightings}/${shelter.sighting}/close`).expect(200);
   });
 
+  it('shows the shelter what was put away as found, and lets it take its yes back', async () => {
+    const shelter = await held();
+    const animal = await offered(shelter);
+    const family = await claimant(shelter);
+    await decide(family, 'ACCEPTED').expect(200);
+    await answer(shelter, family, 'accept').expect(200);
+    await close(family, { reason: 'FOUND', resolvingMatchId: family.matchId }).expect(200);
+
+    expect(await panel(shelter)).toMatchObject({
+      status: 'ARCHIVED',
+      closedAsFound: { matchId: family.matchId },
+    });
+
+    // The animal never left: the shelter takes its yes back.
+    await answer(shelter, family, 'reject').expect(200);
+
+    const reopened = await panel(shelter);
+    expect(reopened.status).toBe('ACTIVE');
+    expect(reopened).not.toHaveProperty('closedAsFound');
+    expect((await profile(animal.id)).status).toBe('ADOPTION_AVAILABLE');
+    expect((await page(shelter)).animals.map(({ code }) => code)).toContain(animal.code);
+  });
+
+  it('reopens one that had no profile of the shelter', async () => {
+    const shelter = await held();
+    const family = await claimant(shelter);
+    await decide(family, 'ACCEPTED').expect(200);
+    await answer(shelter, family, 'accept').expect(200);
+    await close(family, { reason: 'FOUND', resolvingMatchId: family.matchId }).expect(200);
+
+    await answer(shelter, family, 'reject').expect(200);
+
+    expect((await row(shelter)).status).toBe('ACTIVE');
+  });
+
   it('gives back a sighting of a neighbour that a false report had put away', async () => {
     const finder = await signed('finder');
     const published = await finder.report(
@@ -495,5 +530,17 @@ describe('a shelter that publishes', () => {
       await shelter.member.get(`${shelter.sightings}?withMatches=true`).expect(200),
     );
     expect(list[0]!.id).toBe(shelter.sighting);
+  });
+
+  it('lists the latest taken in first, whatever the order they were entered', async () => {
+    const shelter = await held({ occurredAt: hoursAgo(1) });
+    const older = await takenIn(shelter.member, shelter.shelterId, { occurredAt: hoursAgo(90) });
+    const middle = await takenIn(shelter.member, shelter.shelterId, { occurredAt: hoursAgo(30) });
+
+    const list = dataOf<ShelterSighting[]>(
+      await shelter.member.get(`${shelter.sightings}?withMatches=true`).expect(200),
+    );
+
+    expect(list.map(({ id }) => id)).toEqual([shelter.sighting, middle.id, older.id]);
   });
 });

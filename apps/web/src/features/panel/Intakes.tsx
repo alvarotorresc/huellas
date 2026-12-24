@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { closeIntake, createShelterAnimal } from '../../api/panel';
+import { answerClaim, closeIntake, createShelterAnimal } from '../../api/panel';
 import { Button } from '../../ui/Button';
 import { Photo } from '../../ui/Photo';
 import { Segmented } from '../../ui/Segmented';
@@ -205,12 +205,13 @@ function Detail({ intake, shelterId, data, set, reload }: PartProps & { intake: 
   const text = useAnimalText();
   const errorText = useErrorText();
   const [closing, setClosing] = useState(false);
-  const [busy, setBusy] = useState<'close' | 'adopt'>();
+  const [reopening, setReopening] = useState(false);
+  const [busy, setBusy] = useState<'close' | 'adopt' | 'reopen'>();
   const [problem, setProblem] = useState<string>();
   const [key] = useState(() => crypto.randomUUID());
   const offered = intake.animal?.status.startsWith('ADOPTION_') ?? false;
 
-  const run = async (kind: 'close' | 'adopt', step: () => Promise<void>) => {
+  const run = async (kind: 'close' | 'adopt' | 'reopen', step: () => Promise<void>) => {
     setBusy(kind);
     setProblem(undefined);
     try {
@@ -229,6 +230,12 @@ function Detail({ intake, shelterId, data, set, reload }: PartProps & { intake: 
         ...data,
         intakes: data.intakes.map((each) => (each.id === closed.id ? closed : each)),
       });
+      reload();
+    });
+
+  const reopen = (matchId: string) =>
+    run('reopen', async () => {
+      await answerClaim(shelterId, intake.id, matchId, 'reject');
       reload();
     });
 
@@ -281,6 +288,29 @@ function Detail({ intake, shelterId, data, set, reload }: PartProps & { intake: 
           ) : (
             <Button variant="text" onClick={() => setClosing(true)}>
               {t('close')}
+            </Button>
+          )}
+        </>
+      )}
+      {intake.closedAsFound && (
+        <>
+          <p>{t('foundNote')}</p>
+          {reopening ? (
+            <div className={styles.confirm}>
+              <p>{t('reopenExplain')}</p>
+              <Button
+                loading={busy === 'reopen'}
+                onClick={() => void reopen(intake.closedAsFound!.matchId)}
+              >
+                {t('reopenConfirm')}
+              </Button>
+              <Button variant="text" onClick={() => setReopening(false)}>
+                {t('cancel')}
+              </Button>
+            </div>
+          ) : (
+            <Button variant="secondary" onClick={() => setReopening(true)}>
+              {t('reopen')}
             </Button>
           )}
         </>

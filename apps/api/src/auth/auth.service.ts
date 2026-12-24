@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { SignIn } from '@huellas/shared';
 import type { Request, Response } from 'express';
 import { AppError } from '../common/app-error.js';
 import { CaptchaService } from '../captcha/index.js';
@@ -10,7 +11,7 @@ import { SessionService } from './session.service.js';
 import type { SessionContext } from './session.service.js';
 import { SignInMail } from './sign-in-mail.js';
 import { SignInService } from './sign-in.service.js';
-import type { Device, SignIn } from './sign-in.service.js';
+import type { Device } from './sign-in.service.js';
 
 /** Sign-in by email code or link, and proving the email again. */
 @Injectable()

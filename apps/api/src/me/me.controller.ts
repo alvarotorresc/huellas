@@ -1,5 +1,11 @@
-import { changeEmailSchema, confirmEmailSchema, updateMeSchema } from '@huellas/shared';
-import type { ChangeEmail, ConfirmEmail, UpdateMe } from '@huellas/shared';
+import {
+  accountSessionSchema,
+  changeEmailSchema,
+  confirmEmailSchema,
+  meSchema,
+  updateMeSchema,
+} from '@huellas/shared';
+import type { AccountSession, ChangeEmail, ConfirmEmail, Me, UpdateMe } from '@huellas/shared';
 import {
   Body,
   Controller,
@@ -22,10 +28,10 @@ import {
   RequireSecondFactorFromAdmin,
   SessionService,
 } from '../auth/index.js';
-import type { Me, SessionContext } from '../auth/index.js';
+import type { SessionContext } from '../auth/index.js';
 import { AppError } from '../common/app-error.js';
 import { CurrentUser, SignedIn } from '../common/session.js';
-import { ZodPipe } from '../common/validation.js';
+import { Respond, ZodPipe } from '../common/validation.js';
 import { PrismaService } from '../database/prisma.service.js';
 
 @Controller('v1/me')
@@ -40,12 +46,14 @@ export class MeController {
 
   @Get()
   @SignedIn()
+  @Respond(meSchema)
   get(@CurrentUser() { userId }: SessionContext): Promise<Me> {
     return this.view.of(userId);
   }
 
   @Patch()
   @SignedIn()
+  @Respond(meSchema)
   async update(
     @CurrentUser() { userId }: SessionContext,
     @Body(new ZodPipe(updateMeSchema)) body: UpdateMe,
@@ -84,6 +92,7 @@ export class MeController {
 
   @Post('email/confirm')
   @HttpCode(200)
+  @Respond(meSchema)
   @RequireReauth()
   @RequireSecondFactorFromAdmin()
   async confirmEmail(
@@ -100,7 +109,8 @@ export class MeController {
 
   @Get('sessions')
   @SignedIn()
-  async list(@CurrentUser() { userId, sessionId }: SessionContext) {
+  @Respond(z.array(accountSessionSchema))
+  async list(@CurrentUser() { userId, sessionId }: SessionContext): Promise<AccountSession[]> {
     const sessions = await this.sessions.list(userId);
     return sessions.map((session) => ({
       id: session.id,

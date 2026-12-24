@@ -4,6 +4,7 @@ import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import { ENV } from '../config/env.js';
 import type { Env } from '../config/env.js';
 import { MailModule } from '../mail/mail.module.js';
+import { ContactLinks } from '../matches/contact-links.js';
 import { API_URL, Composer, REPLY_TO, WEB_URL } from './composer.js';
 import { NotificationDispatcher } from './dispatcher.js';
 import { DestinationsController } from './destinations.controller.js';
@@ -39,6 +40,7 @@ import { NotificationTracking } from './tracking.js';
     NotificationDispatcher,
     NotificationTracking,
     Destinations,
+    ContactLinks,
     NotificationsErasureStep,
     { provide: EMAIL_CHANGE_NOTICE, useClass: EmailChangeMail },
   ],

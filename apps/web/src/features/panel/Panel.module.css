@@ -481,6 +481,17 @@ li[data-selected] .waiting {
   gap: var(--space-3);
 }
 
+/* Above whatever part of the panel is open. */
+.invitations {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.invitations p:empty {
+  display: none;
+}
+
 .invitation,
 .status {
   display: grid;

@@ -87,7 +87,7 @@ export function MatchSummary({ match, claim }: { match: ShelterMatch; claim: Cla
   const { report, score, explanation, confirmed } = match;
   const name = report.name ?? text.titleOf(report);
   const [photo] = report.photos;
-  const reasons = reasonsOf({ chip: null, explanation }, { locale, name });
+  const reasons = reasonsOf({ chip: null, score, explanation }, { locale, name });
 
   return (
     <article className={styles.match} aria-label={t('isIt', { name })}>

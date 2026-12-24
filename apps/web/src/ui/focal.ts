@@ -11,6 +11,12 @@ export interface Size {
   height: number;
 }
 
+/**
+ * Where the circle starts before anybody points: a little above the middle, which
+ * is where a face usually is.
+ */
+export const FACE_GUESS: Focal = { x: 0.5, y: 0.4 };
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** `object-position` for a cropped thumbnail. */

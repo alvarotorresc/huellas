@@ -54,6 +54,18 @@ test('the reminder and the archive of a report are answered in one tap', async (
   });
 });
 
+test('a mistyped address says so, and only a code speaks of a report', async ({ page }) => {
+  for (const [address, heading] of [
+    ['/es/lo-que-sea', 'No hemos encontrado esta página.'],
+    ['/es/lo-que-sea/poster', 'No hemos encontrado esta página.'],
+    ['/es/H-22222', 'Este anuncio no está disponible'],
+  ] as const) {
+    const response = await page.goto(address);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+  }
+});
+
 const VOLUNTEER = 'protectora@example.test';
 
 /** A second browser: the shelter, on its own computer. */

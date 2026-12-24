@@ -10,7 +10,7 @@ export interface Reasons {
 }
 
 export function reasonsOf(
-  { chip, explanation }: Pick<OwnerMatch, 'chip' | 'explanation'>,
+  { chip, score, explanation }: Pick<OwnerMatch, 'chip' | 'score' | 'explanation'>,
   { locale, name }: { locale: Locale; name: string },
 ): Reasons {
   const texts = MATCHING_TEXTS[locale];
@@ -39,7 +39,11 @@ export function reasonsOf(
 
   const far = distanceBand === '5_10' || distanceBand === 'GT_10';
   (far ? doubts : agrees).push(capital(texts.distance[distanceBand]));
-  (timeBand === 'BEFORE' ? doubts : agrees).push(capital(texts.time[timeBand]));
+  // From before the loss and with a score, it is within the hours of doubt about the
+  // moment: it counts in favour. Further back, only the chip or the owner put it here.
+  const tooEarly = timeBand === 'BEFORE' && (score === null || chip === 'SAME');
+  if (tooEarly) doubts.push(capital(texts.longBefore));
+  else agrees.push(capital(texts.time[timeBand]));
   return { agrees, doubts };
 }
 

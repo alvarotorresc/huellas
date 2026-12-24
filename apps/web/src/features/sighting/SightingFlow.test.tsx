@@ -88,6 +88,10 @@ describe('telling that an animal was seen', () => {
 
     await press('Seguir');
     expect(screen.getByText(/Falta decir dónde/)).toBeTruthy();
+    // With no place there is no map in the way: it is asked for.
+    expect(screen.queryByRole('group', { name: 'Mapa para marcar dónde lo viste' })).toBeNull();
+    await press('Marcarlo en el mapa');
+    expect(screen.queryByRole('button', { name: 'Marcarlo en el mapa' })).toBeNull();
     await press('fly there');
     await press('point from far away');
     await press('Seguir');
@@ -101,6 +105,19 @@ describe('telling that an animal was seen', () => {
     await press('Seguir');
     expect(await heading('¿Tienes una foto?')).toBeTruthy();
     expect(loadDraft()?.location).toMatchObject({ source: 'ADDRESS', lat: 37.39 });
+  });
+
+  it('should show the map once there is a place', async () => {
+    renderWithTexts(<SightingFlow />);
+    await userEvent.click(screen.getByRole('radio', { name: 'Gato' }));
+    await press(/No, lo he visto suelto/);
+    expect(screen.queryByRole('group', { name: 'Mapa para marcar dónde lo viste' })).toBeNull();
+
+    await press('Aquí: usar mi ubicación');
+
+    expect(
+      await screen.findByRole('group', { name: 'Mapa para marcar dónde lo viste' }),
+    ).toBeTruthy();
   });
 
   it('should take a chosen address and a typed moment', async () => {
@@ -268,6 +285,31 @@ describe('telling that an animal was seen', () => {
     expect(await screen.findByText('La familia ya tiene tu aviso.')).toBeTruthy();
     await press('Avisar de otro animal');
     expect(await heading('¿Lo tienes contigo?')).toBeTruthy();
+  });
+
+  it('should show the three most alike, and the rest when asked', async () => {
+    // As the API orders them: the most alike first.
+    const candidates = ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco'].map((name, index) => ({
+      report: { ...openReport, code: `H-2222${index + 2}`, name },
+      score: 70 - index,
+      explanation,
+    }));
+    fakeApi({ [SEND]: { data: created({ candidates }) } });
+    renderWithTexts(<SightingFlow />);
+    await toContact();
+    await press('Enviar el aviso');
+    await heading('¿Es alguno de estos?');
+    const names = () =>
+      screen.getAllByRole('button', { name: /^Creo que es/ }).map((button) => button.textContent);
+
+    expect(names()).toEqual(['Creo que es Uno', 'Creo que es Dos', 'Creo que es Tres']);
+
+    await press('Ver más');
+
+    expect(names()).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: 'Ver más' })).toBeNull();
+    // What appeared is where the reader is taken.
+    expect(document.activeElement?.textContent).toBe('Cuatro');
   });
 
   it('should thank without linking when none rings a bell', async () => {

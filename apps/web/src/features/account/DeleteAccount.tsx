@@ -5,7 +5,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { deleteAccount, deletionPreview } from '../../api/account';
-import type { DeletionPreview } from '../../api/account';
+import type { DeletionPreview } from '@huellas/shared';
 import { Button } from '../../ui/Button';
 import { useErrorText } from '../shell/useErrorText';
 import { Reauth } from './Reauth';

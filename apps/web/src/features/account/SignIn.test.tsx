@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readStored } from '../../api/storage';
 import { fakeApi } from '../../testing/fake-api';
+import { me } from '../../testing/fixtures';
 import { renderWithTexts } from '../../testing/render';
 import { keepPending, loadPending } from './pending';
 import { googleAddress, SignIn } from './SignIn';
@@ -15,7 +16,7 @@ vi.mock('../../api/captcha', () => ({
 
 const CODE = 'POST /api/v1/auth/code';
 const VERIFY = 'POST /api/v1/auth/code/verify';
-const signIn = { data: { me: { id: '1', email: 'marta@example.test' }, isNewAccount: true } };
+const signIn = { data: { me, isNewAccount: true } };
 
 beforeEach(() => captcha.take.mockResolvedValue('solved'));
 afterEach(() => {
@@ -30,7 +31,7 @@ describe('signing in', () => {
   it('should offer to leave the address when no new account can be made', async () => {
     const WAIT = 'POST /api/v1/signup-waitlist';
     const api = fakeApi({
-      [CODE]: { status: 202, data: { requestId: 'r1' } },
+      [CODE]: { status: 202, data: { requestId: '01890000-0000-7000-8000-0000000000d1' } },
       [VERIFY]: { error: 'SIGNUPS_PAUSED', status: 403 },
       [WAIT]: { status: 202, data: {} },
     });
@@ -51,7 +52,10 @@ describe('signing in', () => {
   });
 
   it('should send a code and enter with its sixth digit', async () => {
-    const api = fakeApi({ [CODE]: { status: 202, data: { requestId: 'r1' } }, [VERIFY]: signIn });
+    const api = fakeApi({
+      [CODE]: { status: 202, data: { requestId: '01890000-0000-7000-8000-0000000000d1' } },
+      [VERIFY]: signIn,
+    });
     const done = vi.fn();
     renderWithTexts(<SignIn returnTo="/es/lost" onSignedIn={done} />);
 
@@ -64,7 +68,7 @@ describe('signing in', () => {
     expect(api.of(VERIFY)[0]!.body).toMatchObject({
       email: 'Marta@Example.test',
       code: '123456',
-      requestId: 'r1',
+      requestId: '01890000-0000-7000-8000-0000000000d1',
       platform: 'WEB',
     });
     expect(loadPending()).toBeNull();
@@ -72,7 +76,12 @@ describe('signing in', () => {
   });
 
   it('should come back to the code after going to the mail application', () => {
-    keepPending({ email: 'a@b.es', requestId: 'r1', sentAt: Date.now(), returnTo: '/es' });
+    keepPending({
+      email: 'a@b.es',
+      requestId: '01890000-0000-7000-8000-0000000000d1',
+      sentAt: Date.now(),
+      returnTo: '/es',
+    });
     renderWithTexts(<SignIn returnTo="/es" />);
 
     expect(screen.getByLabelText('Código de 6 cifras')).toBeTruthy();
@@ -82,23 +91,32 @@ describe('signing in', () => {
   it('should say that an old code has run out and send another', async () => {
     keepPending({
       email: 'a@b.es',
-      requestId: 'r1',
+      requestId: '01890000-0000-7000-8000-0000000000d1',
       sentAt: Date.now() - 11 * 60_000,
       returnTo: '/es',
     });
-    const api = fakeApi({ [CODE]: { status: 202, data: { requestId: 'r2' } } });
+    const api = fakeApi({
+      [CODE]: { status: 202, data: { requestId: '01890000-0000-7000-8000-0000000000d2' } },
+    });
     renderWithTexts(<SignIn returnTo="/es" />);
 
     expect(screen.getByText(/ya han pasado/)).toBeTruthy();
     await press('Mandar otra vez');
 
-    await waitFor(() => expect(loadPending()?.requestId).toBe('r2'));
+    await waitFor(() =>
+      expect(loadPending()?.requestId).toBe('01890000-0000-7000-8000-0000000000d2'),
+    );
     expect(screen.queryByText(/ya han pasado/)).toBeNull();
     expect(api.of(CODE)).toHaveLength(1);
   });
 
   it('should keep the person on the code when it is wrong', async () => {
-    keepPending({ email: 'a@b.es', requestId: 'r1', sentAt: Date.now(), returnTo: '/es' });
+    keepPending({
+      email: 'a@b.es',
+      requestId: '01890000-0000-7000-8000-0000000000d1',
+      sentAt: Date.now(),
+      returnTo: '/es',
+    });
     fakeApi({ [VERIFY]: { error: 'INVALID_CODE', status: 400 } });
     renderWithTexts(<SignIn returnTo="/es" />);
 

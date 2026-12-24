@@ -26,6 +26,7 @@ import { AnimalFields } from './AnimalFields';
 import { animalOf, badChip, EMPTY_ANIMAL, valuesOf } from './fields';
 import type { AnimalValues } from './fields';
 import { PhotoManager } from './PhotoManager';
+import { FACE_GUESS } from '../../ui/focal';
 import styles from './Animals.module.css';
 
 interface Props {
@@ -143,7 +144,7 @@ export function AnimalEditor({ animal, onSaved, onDeleted, justCreated = false }
         <PhotoInput
           title={t('addPhoto')}
           onPreparing={setPreparing}
-          onPhoto={(dataUrl) => setPicture({ dataUrl, focal: { x: 0.5, y: 0.5 } })}
+          onPhoto={(dataUrl) => setPicture({ dataUrl, focal: FACE_GUESS })}
         />
       )}
 

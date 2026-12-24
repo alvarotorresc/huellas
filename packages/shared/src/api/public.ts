@@ -123,7 +123,12 @@ export type PublicShelterAnimal = z.infer<typeof publicShelterAnimalSchema>;
 /** What a code leads to. */
 export const codeLookupSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('report'), report: publicLostReportSchema }),
-  z.strictObject({ kind: z.literal('adoption'), animal: publicShelterAnimalSchema }),
+  z.strictObject({
+    kind: z.literal('adoption'),
+    animal: publicShelterAnimalSchema,
+    /** Who offers it, with its own public page. */
+    shelter: z.strictObject({ id: z.uuid(), name: z.string() }),
+  }),
 ]);
 export type CodeLookup = z.infer<typeof codeLookupSchema>;
 

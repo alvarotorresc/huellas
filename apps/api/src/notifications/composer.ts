@@ -129,19 +129,20 @@ export class Composer {
       );
       return `${this.webUrl}/e#${this.secretFor(challenge)}`;
     }
-    const token = params.token ?? (await this.actionToken(tx, row, params));
+    // Only emails carry what answers without signing in. A push crosses other
+    // services and waits on a lock screen: it opens the application, no more.
+    const token =
+      row.channel === 'EMAIL'
+        ? (params.token ?? (await this.actionToken(tx, row, params)))
+        : undefined;
     if (token) return `${this.webUrl}/e#${token}`;
     // The web application opens the right screen and records the tap.
     return `${this.webUrl}/n/${row.id}`;
   }
 
-  /**
-   * What lets somebody answer from the email without signing in. Only emails carry
-   * it: a push opens the application, where they already are.
-   */
+  /** What lets somebody answer from the email without signing in. */
   private async actionToken(tx: Tx, row: Notification, params: Record<string, string>) {
-    const { key, channel, recipientUserId, recipientSightingId, entityId } = row;
-    if (channel !== 'EMAIL') return undefined;
+    const { key, recipientUserId, recipientSightingId, entityId } = row;
     if (key === 'REPORT_REMINDER' || key === 'REPORT_ARCHIVED') {
       const user = await tx.user.findUnique({ where: { id: recipientUserId! } });
       return user?.email ? reportLinkToken(entityId!, user.email) : undefined;

@@ -72,7 +72,12 @@ export class PublicPagesService {
     const offered = status === 'ADOPTION_AVAILABLE' || status === 'ADOPTION_RESERVED';
     if (!animal?.shelter || animal.anonymizedAt || !offered) throw notAvailable();
     if (!isShelterPublic(shelterInput(animal.shelter))) throw notAvailable();
-    return { kind: 'adoption', animal: toAdoptableAnimal(animal, status, this.storage) };
+    const { id, name } = animal.shelter;
+    return {
+      kind: 'adoption',
+      animal: toAdoptableAnimal(animal, status, this.storage),
+      shelter: { id, name },
+    };
   }
 
   /** Listed while it is live; closed and archived ones only open from their address. */

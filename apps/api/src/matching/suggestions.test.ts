@@ -17,6 +17,7 @@ import type { IsolatedDatabase } from '../crypto/testing/isolated-database.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { PostgisGeoQueries } from '../geo/postgis-geo-queries.js';
 import { ApplyFieldsService } from '../matches/apply-fields.service.js';
+import { OwnerMatches } from '../matches/owner-matches.service.js';
 import { PendingMatchingClock } from './pending-matching.clock.js';
 import { MATCHING_BUDGET_MS, MatchingOutOfTime } from './suggestions.service.js';
 import { ago, north, World } from './testing/world.js';
@@ -387,5 +388,28 @@ describe('running out of time', () => {
     delay = () => Promise.reject(new Error('boom'));
 
     await expect(onReport(report.id)).rejects.toThrow('boom');
+  });
+});
+
+describe('what a draft is shown', () => {
+  it('should leave out what was seen before the loss, past the doubt about the hour', async () => {
+    const report = await world.report({ status: 'DRAFT', publishedAt: null });
+    const earlier = await world.sighting({ occurredAt: ago(10) });
+    const justBefore = await world.sighting({ occurredAt: ago(3) });
+    await onReport(report.id);
+    const list = () => test.app.get(OwnerMatches).ofReport(report.ownerUserId, report.id);
+    const seen = async () => (await list()).map((match) => match.sighting.id).sort();
+    expect(await seen()).toEqual([earlier, justBefore].sort());
+
+    // They go back and say that it was lost an hour ago, not yesterday.
+    await prisma.lostReport.update({ where: { id: report.id }, data: { lostAt: ago(1) } });
+    await onReport(report.id);
+
+    // Two hours before may still be it: nobody knows the hour that well.
+    expect(await seen()).toEqual([justBefore]);
+
+    await prisma.lostReport.update({ where: { id: report.id }, data: { lostAt: ago(24) } });
+    await onReport(report.id);
+    expect(await seen()).toEqual([earlier, justBefore].sort());
   });
 });

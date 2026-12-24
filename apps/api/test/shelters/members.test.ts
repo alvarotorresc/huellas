@@ -200,3 +200,31 @@ describe('the mail of a shelter', () => {
     ).toBe(0);
   });
 });
+
+describe('the link of an invitation to an address with no account', () => {
+  it('should lead to the panel, where the person signs in and finds it', async () => {
+    const { founder, base } = await staffed();
+    await reauthenticate(world, founder);
+    const invited = dataOf<{ id: string }>(
+      await founder
+        .post(`${base}/members`)
+        .send({ email: `${randomUUID()}@example.test` })
+        .expect(201),
+    );
+    const { id } = await world.prisma.notification.findFirstOrThrow({
+      where: { key: 'SHELTER_MEMBER_INVITE', entityId: invited.id },
+    });
+    const stranger = world.person(`stranger-${randomUUID().slice(0, 6)}`);
+
+    const opened = dataOf(await stranger.get(`/notifications/${id}`).expect(200));
+
+    // Nothing about the shelter nor about who was invited.
+    expect(opened).toEqual({
+      key: 'SHELTER_MEMBER_INVITE',
+      destination: 'SHELTER_PANEL',
+      state: 'CURRENT',
+      entity: { type: 'MEMBERSHIP', id: invited.id },
+    });
+    await stranger.post(`/notifications/${id}/opened`).expect(204);
+  });
+});

@@ -94,6 +94,23 @@
   text-transform: uppercase;
 }
 
+/* The way to the shelter of an animal reached by its code. */
+.offeredBy {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target, 48px);
+  color: var(--color-text);
+  font-weight: 800;
+}
+
+.offeredBy svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
 .page {
   display: grid;
   align-content: start;
@@ -102,6 +119,13 @@
   max-width: 960px;
   margin: 0 auto;
   padding-bottom: var(--space-7);
+}
+
+/* One animal on its own, away from the edges of the screen. */
+.single {
+  gap: var(--space-3);
+  padding-inline: var(--space-5);
+  padding-top: var(--space-3);
 }
 
 .hero {

@@ -17,6 +17,8 @@ import PosterPage, {
   generateMetadata as posterMetadata,
 } from './[locale]/[code]/poster/page.server';
 import ReportError from './[locale]/[code]/error';
+import CodeLayout from './[locale]/[code]/layout';
+import PageNotFound from './[locale]/not-found';
 import ReportNotFound from './[locale]/[code]/not-found';
 import { GET } from './[locale]/[code]/image/route.server';
 import PackagedReportPage from './[locale]/report/page.static';
@@ -42,7 +44,8 @@ vi.mock('next/navigation', async () => ({
 }));
 vi.mock('next/headers', () => ({ headers: () => Promise.resolve(new Headers()) }));
 const loaded = vi.hoisted(() => ({ report: vi.fn() }));
-vi.mock('../features/report/load', () => ({
+vi.mock('../features/report/load', async (original) => ({
+  ...(await original<typeof import('../features/report/load')>()),
   loadReport: loaded.report,
   requireReport: loaded.report,
 }));
@@ -158,6 +161,16 @@ describe('pages', () => {
     await expect(GET(new Request('http://x'), { params: coded() })).resolves.toMatchObject({
       status: 404,
     });
+  });
+
+  it('should say that a page does not exist to an address that is no code', async () => {
+    const under = (code: string) =>
+      CodeLayout({ params: Promise.resolve({ locale: 'es', code }), children: 'the report' });
+
+    await expect(under('lo-que-sea')).rejects.toThrow('404');
+    // A code with no report behind it is answered by the report, in its own words.
+    await expect(under('H-7K2QX')).resolves.toBe('the report');
+    expect(render(<PageNotFound />)).toContain('No hemos encontrado esta página.');
   });
 
   it('should explain in the default language that a page does not exist', () => {

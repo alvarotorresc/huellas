@@ -1,13 +1,21 @@
 import {
+  codeRequestedSchema,
   exchangeLinkSchema,
+  linkOwnerSchema,
+  sessionRefreshSchema,
+  signInSchema,
   requestSignInSchema,
   verifyCodeSchema,
   verifyReauthSchema,
   viewLinkSchema,
 } from '@huellas/shared';
 import type {
+  CodeRequested,
   ExchangeLink,
+  LinkOwner,
   RequestSignIn,
+  SessionRefresh,
+  SignIn,
   VerifyCode,
   VerifyReauth,
   ViewLink,
@@ -15,11 +23,10 @@ import type {
 import { Body, Controller, Header, HttpCode, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { CurrentUser, SignedIn } from '../common/session.js';
-import { ZodPipe } from '../common/validation.js';
+import { Respond, ZodPipe } from '../common/validation.js';
 import { AuthService } from './auth.service.js';
 import { SessionService } from './session.service.js';
 import type { SessionContext } from './session.service.js';
-import type { SignIn } from './sign-in.service.js';
 
 @Controller('v1/auth')
 export class AuthController {
@@ -30,16 +37,18 @@ export class AuthController {
 
   @Post('code')
   @HttpCode(202)
+  @Respond(codeRequestedSchema)
   async code(
     @Req() request: Request,
     @Body(new ZodPipe(requestSignInSchema)) body: RequestSignIn,
-  ): Promise<{ requestId: string }> {
+  ): Promise<CodeRequested> {
     const { email, captcha } = body;
     return { requestId: await this.auth.requestSignIn(request, 'LOGIN_CODE', email, captcha) };
   }
 
   @Post('code/verify')
   @HttpCode(200)
+  @Respond(signInSchema)
   verify(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
@@ -63,12 +72,14 @@ export class AuthController {
   @Post('link/view')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
-  viewLink(@Body(new ZodPipe(viewLinkSchema)) { token }: ViewLink): Promise<{ email: string }> {
+  @Respond(linkOwnerSchema)
+  viewLink(@Body(new ZodPipe(viewLinkSchema)) { token }: ViewLink): Promise<LinkOwner> {
     return this.auth.viewLink(token);
   }
 
   @Post('link/exchange')
   @HttpCode(200)
+  @Respond(signInSchema)
   exchange(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
@@ -81,10 +92,11 @@ export class AuthController {
   @Post('session/refresh')
   @HttpCode(200)
   @SignedIn()
+  @Respond(sessionRefreshSchema)
   async refresh(
     @CurrentUser() session: SessionContext,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<{ token?: string }> {
+  ): Promise<SessionRefresh> {
     const token = await this.sessions.rotate(session);
     if (!token) return {};
     if (!session.viaCookie) return { token };

@@ -13,8 +13,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const share = (count: number, total: number) => ({
   count,
   total,
-  // A thing started before the first date may be finished after it.
-  ratio: total > 0 ? Math.min(1, count / total) : null,
+  ratio: total > 0 ? count / total : null,
 });
 
 interface Range {

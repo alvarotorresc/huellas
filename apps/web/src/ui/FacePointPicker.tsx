@@ -1,15 +1,15 @@
 'use client';
 
+import { HandTap } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { useFeedback } from '../platform/FeedbackContext';
 import styles from './FacePointPicker.module.css';
-import { centredCrop, pointInBox, pointInPicture } from './focal';
+import { centredCrop, FACE_GUESS, pointInBox, pointInPicture } from './focal';
 import type { Focal, Size } from './focal';
 import { enter } from './motion';
 
-const CENTRE: Focal = { x: 0.5, y: 0.5 };
 const STEP = 0.02;
 const BIG_STEP = 0.1;
 
@@ -31,6 +31,7 @@ export function FacePointPicker({ src, name, value, onChange }: Props) {
   const { vibrate } = useFeedback();
   const [box, setBox] = useState<Size | null>(null);
   const [picture, setPicture] = useState<Size | null>(null);
+  const [touched, setTouched] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const ringRef = useRef<HTMLSpanElement>(null);
   const helpId = useId();
@@ -51,7 +52,17 @@ export function FacePointPicker({ src, name, value, onChange }: Props) {
     }
   };
 
+  // While the circle is only a guess, the photo asks for the tap. It does not
+  // hold anybody back: whoever goes on keeps the guess.
+  const asking = !touched && value?.x === FACE_GUESS.x && value.y === FACE_GUESS.y;
+  const ready = Boolean(box && picture);
+  useEffect(() => {
+    // Once, to be seen: the circle settles on the photo.
+    if (ready) enter(ringRef.current, { transform: 'scale(1.6)', opacity: 0 }, { duration: 450 });
+  }, [ready]);
+
   const choose = (next: Focal) => {
+    setTouched(true);
     onChange(next);
     vibrate('tap');
     enter(ringRef.current, { transform: 'scale(1.18)', opacity: 0 }, { duration: 200 });
@@ -60,7 +71,7 @@ export function FacePointPicker({ src, name, value, onChange }: Props) {
   const click = (event: MouseEvent<HTMLButtonElement>) => {
     // A click from the keyboard has no position: it keeps what there is.
     if (event.detail === 0 || !picture) {
-      choose(value ?? CENTRE);
+      choose(value ?? FACE_GUESS);
       return;
     }
     const rect = event.currentTarget.getBoundingClientRect();
@@ -84,8 +95,9 @@ export function FacePointPicker({ src, name, value, onChange }: Props) {
     if (!move) return;
     event.preventDefault();
     const step = event.shiftKey ? BIG_STEP : STEP;
-    const from = value ?? CENTRE;
+    const from = value ?? FACE_GUESS;
     const clamp = (n: number) => Math.min(1, Math.max(0, n));
+    setTouched(true);
     onChange({ x: clamp(from.x + move[0] * step), y: clamp(from.y + move[1] * step) });
   };
 
@@ -111,6 +123,13 @@ export function FacePointPicker({ src, name, value, onChange }: Props) {
           onLoad={(event) => loaded(event.currentTarget)}
         />
         {at && <span ref={ringRef} className={styles.ring} style={{ left: at.x, top: at.y }} />}
+        {asking && (
+          // The button is already named "touch their face".
+          <span className={styles.ask} aria-hidden="true">
+            <HandTap weight="fill" />
+            {t('ask')}
+          </span>
+        )}
       </button>
       <span id={helpId} className="visually-hidden">
         {t('pointKeyboard')}
@@ -137,7 +156,7 @@ export function FacePointPicker({ src, name, value, onChange }: Props) {
               />
             );
           })}
-          <span className={styles.caption}>{t('preview')}</span>
+          <span className={styles.caption}>{t(asking ? 'previewGuess' : 'preview')}</span>
         </div>
       )}
     </div>

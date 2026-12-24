@@ -165,7 +165,11 @@ describe('an animal reached by its adoption code', () => {
     const api = fakeApi({
       ...routes(),
       'GET /api/v1/public/codes/H-22222': {
-        data: { kind: 'adoption', animal: { ...luna, status: 'ADOPTION_RESERVED' } },
+        data: {
+          kind: 'adoption',
+          animal: { ...luna, status: 'ADOPTION_RESERVED' },
+          shelter: { id: SHELTER, name: 'Protectora de muestra' },
+        },
       },
     });
     renderWithTexts(<SheltersPage />);
@@ -175,5 +179,10 @@ describe('an animal reached by its adoption code', () => {
     );
     expect(screen.getByText(/Está reservado/)).toBeTruthy();
     await waitFor(() => expect(api.of('GET /api/v1/public/codes/H-22222')).toHaveLength(1));
+    expect(
+      screen
+        .getByRole('link', { name: 'En adopción en Protectora de muestra' })
+        .getAttribute('href'),
+    ).toBe(`/es/shelters/${SHELTER}`);
   });
 });

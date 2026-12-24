@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PushPrompt } from '../features/notifications/PushPrompt';
 import { signedIn } from '../features/account/useSession';
 import { NotificationsProvider } from '../platform/NotificationsContext';
+import { fakeApi } from '../testing/fake-api';
+import { me } from '../testing/fixtures';
 import { renderWithTexts } from '../testing/render';
 import { nativeNotifications } from './notifications';
 
@@ -23,6 +25,8 @@ function phone(state: 'denied' | 'unsupported' | 'on') {
 }
 
 function show(push: ReturnType<typeof phone>) {
+  // Or whatever answers on this machine would end the session.
+  fakeApi({ 'GET /api/v1/me': { data: me } });
   signedIn({ email: 'marta@example.com' });
   renderWithTexts(
     <NotificationsProvider value={nativeNotifications(push)}>

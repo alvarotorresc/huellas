@@ -4,6 +4,7 @@ import type {
   AuthorSighting,
   CreatedSighting,
   ExploreCard,
+  Me,
   OpenPublicLostReport,
   OwnerLostReport,
   OwnerMatch,
@@ -150,7 +151,18 @@ export const created = (changes: Partial<CreatedSighting> = {}): CreatedSighting
   ...changes,
 });
 
-export const me = { id: '01890000-0000-7000-8000-000000000002', email: 'marta@example.test' };
+export const me: Me = {
+  id: '01890000-0000-7000-8000-000000000002',
+  email: 'marta@example.test',
+  locale: 'es',
+  countryCode: 'ES',
+  emailOptIn: true,
+  quietHours: null,
+  zoneAlertDailyCap: 3,
+  preferences: { reportUpdates: true, reportReminders: true, quietDigest: true },
+  isAdmin: false,
+  shelters: [],
+};
 
 export const animal: AnimalDto = {
   id: '01890000-0000-7000-8000-000000000021',

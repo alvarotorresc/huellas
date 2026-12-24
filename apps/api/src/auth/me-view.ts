@@ -1,29 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type {
-  MemberStatus,
-  ShelterStatus,
-  VerificationStatus,
-} from '../generated/prisma/client.js';
+import type { Me } from '@huellas/shared';
+import type { MemberStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../database/prisma.service.js';
-
-/** The signed-in account as its own owner sees it. */
-export interface Me {
-  id: string;
-  email: string | null;
-  locale: string;
-  countryCode: string;
-  emailOptIn: boolean;
-  quietHours: { startMinute: number; endMinute: number } | null;
-  zoneAlertDailyCap: number;
-  preferences: { reportUpdates: boolean; reportReminders: boolean; quietDigest: boolean };
-  isAdmin: boolean;
-  shelters: {
-    id: string;
-    name: string;
-    status: ShelterStatus;
-    verification: VerificationStatus | null;
-  }[];
-}
 
 const ACTIVE: MemberStatus = 'ACTIVE';
 

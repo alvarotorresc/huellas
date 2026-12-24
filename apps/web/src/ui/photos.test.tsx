@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeFeedback, renderWithTexts } from '../testing/render';
 import { FacePointPicker } from './FacePointPicker';
+import { FACE_GUESS } from './focal';
 import type { Focal } from './focal';
 import { Photo } from './Photo';
 import { PhotoCompare } from './PhotoCompare';
@@ -118,8 +119,14 @@ describe('sensitive photo', () => {
   });
 });
 
-function Picking({ onPick }: { onPick: (focal: Focal) => void }) {
-  const [value, setValue] = useState<Focal | null>(null);
+function Picking({
+  onPick,
+  initial = null,
+}: {
+  onPick: (focal: Focal) => void;
+  initial?: Focal | null;
+}) {
+  const [value, setValue] = useState<Focal | null>(initial);
   return (
     <FacePointPicker
       src="/toby.jpg"
@@ -133,7 +140,7 @@ function Picking({ onPick }: { onPick: (focal: Focal) => void }) {
   );
 }
 
-function renderPicker() {
+function renderPicker(initial: Focal | null = null) {
   vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
   vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(800);
   vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(800);
@@ -144,7 +151,7 @@ function renderPicker() {
   );
   const onPick = vi.fn();
   const feedback = fakeFeedback();
-  renderWithTexts(<Picking onPick={onPick} />, feedback);
+  renderWithTexts(<Picking onPick={onPick} initial={initial} />, feedback);
   return { onPick, feedback, photo: screen.getByRole('button', { name: /Foto de Toby/ }) };
 }
 
@@ -164,12 +171,40 @@ describe('face point', () => {
 
     photo.focus();
     await userEvent.keyboard('{Enter}');
-    expect(onPick).toHaveBeenLastCalledWith({ x: 0.5, y: 0.5 });
+    expect(onPick).toHaveBeenLastCalledWith({ x: 0.5, y: 0.4 });
 
     await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}{ArrowUp}x');
     const [last] = onPick.mock.lastCall as [Focal];
     expect(last.x).toBeCloseTo(0.6);
-    expect(last.y).toBeCloseTo(0.48);
+    expect(last.y).toBeCloseTo(0.38);
     expect(screen.getByRole('status').textContent).toContain('60 %');
+  });
+
+  it('should ask for a tap on the face while the circle is only a guess', () => {
+    const { photo } = renderPicker(FACE_GUESS);
+
+    // A little above the middle, which is where a face usually is.
+    expect(FACE_GUESS.y).toBeLessThan(0.5);
+    expect(screen.getByText('Toca su cara')).toBeDefined();
+    expect(screen.getByText('Aún sin tocar: así se recortaría')).toBeDefined();
+
+    fireEvent.click(photo, { clientX: 300, clientY: 100, detail: 1 });
+
+    expect(screen.queryByText('Toca su cara')).toBeNull();
+    expect(screen.getByText('Así se verá')).toBeDefined();
+  });
+
+  it('should not ask again about a face that somebody pointed at', () => {
+    renderPicker({ x: 0.3, y: 0.3 });
+
+    expect(screen.queryByText('Toca su cara')).toBeNull();
+  });
+
+  it('should take a tap on the very guess as the answer', () => {
+    const { photo } = renderPicker(FACE_GUESS);
+
+    fireEvent.click(photo, { detail: 0 });
+
+    expect(screen.queryByText('Toca su cara')).toBeNull();
   });
 });

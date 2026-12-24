@@ -1,3 +1,4 @@
+import { me } from '../testing/fixtures';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -83,7 +84,7 @@ describe('entering with Google in the app', () => {
   const routes = {
     'POST /api/v1/auth/google/nonce': { data: { nonce: 'once' } },
     'POST /api/v1/auth/google/token': {
-      data: { me: { id: 'u1', email: 'marta@example.com' }, token: 't', isNewAccount: false },
+      data: { me: { ...me, email: 'marta@example.com' }, token: 't', isNewAccount: false },
     },
   };
 

@@ -6,6 +6,7 @@ import type { Person, World } from '../journeys/world.js';
 import { administrator, ALL_DOG, lose } from '../shelters/kit.js';
 import { publishSeen, recorded } from './kit.js';
 
+const HOUR_MS = 60 * 60 * 1000;
 let world: World;
 let admin: Person;
 let owner: Person;
@@ -57,9 +58,9 @@ describe('the figures of the service', () => {
       .send({ reason: 'FOUND', resolvingMatchId: match!.id })
       .expect(200);
     await world.deliver();
-    // Sign-ups started are counted by a clock, which leaves the last minute alone.
-    await world.runClocks(new Date(Date.now() + 2 * 60 * 1000));
-    await world.runClocks(new Date(Date.now() + 3 * 60 * 1000));
+    // Sign-ups given up are counted by a clock, once no link can finish them.
+    await world.runClocks(new Date(Date.now() + 3 * HOUR_MS));
+    await world.runClocks(new Date(Date.now() + 4 * HOUR_MS));
 
     const metrics = await read();
 
@@ -98,10 +99,33 @@ describe('the figures of the service', () => {
     await world.person('returning').post('/auth/code').send({ email: owner.email }).expect(202);
     await world.deliver();
 
+    // While the link still works, they may finish.
     await world.runClocks(new Date(Date.now() + 5 * 60 * 1000));
+    expect((await read()).signups.total).toBe(before.total);
+
+    await world.runClocks(new Date(Date.now() + 3 * HOUR_MS));
+    await world.runClocks(new Date(Date.now() + 4 * HOUR_MS));
 
     const after = (await read()).signups;
     expect([after.count, after.total]).toEqual([before.count, before.total + 1]);
+  });
+
+  it('should count a sign-up as started as soon as it is finished', async () => {
+    await world.prisma.systemFlag.update({
+      where: { key: 'metrics.signups' },
+      data: { value: { until: new Date().toISOString() } },
+    });
+    const before = (await read()).signups;
+
+    await world.person('quick').signUp();
+
+    // No clock has run since: it cannot be finished and not started.
+    const after = (await read()).signups;
+    expect([after.count, after.total]).toEqual([before.count + 1, before.total + 1]);
+
+    // And the clock does not count it a second time.
+    await world.runClocks(new Date(Date.now() + 3 * HOUR_MS));
+    expect((await read()).signups.total).toBe(after.total);
   });
 
   it('should count an account made without a code as started and finished', async () => {

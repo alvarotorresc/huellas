@@ -6,7 +6,7 @@ import type { CreatedSighting } from '@huellas/shared';
 import { Dog } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { linkSighting } from '../../api/sightings';
 import { Button } from '../../ui/Button';
 import { Photo } from '../../ui/Photo';
@@ -15,6 +15,9 @@ import { photoSource } from '../animal/photo';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import styles from './Sighting.module.css';
+
+/** More than this and the look-alikes drown the likely ones. */
+const AT_FIRST = 3;
 
 interface Props {
   created: CreatedSighting;
@@ -29,6 +32,15 @@ export function Candidates({ created, onDone }: Props) {
   const [picked, setPicked] = useState<string[]>([]);
   const [linking, setLinking] = useState<string>();
   const [problem, setProblem] = useState<string>();
+  const [all, setAll] = useState(false);
+  const nextRef = useRef<HTMLHeadingElement>(null);
+  // They come ordered, the most alike first.
+  const shown = all ? created.candidates : created.candidates.slice(0, AT_FIRST);
+
+  // The button that was pressed is gone: on to what it brought.
+  useEffect(() => {
+    if (all) nextRef.current?.focus();
+  }, [all]);
 
   const pick = async (code: string) => {
     setLinking(code);
@@ -50,7 +62,7 @@ export function Candidates({ created, onDone }: Props) {
       {created.notLinkedReason && <p>{t(`notLinked.${created.notLinkedReason}`)}</p>}
       <p>{t('candidatesLead')}</p>
       <ul>
-        {created.candidates.map(({ report, score }) => {
+        {shown.map(({ report, score }, index) => {
           const name = report.name ?? animal.titleOf(report);
           const [photo] = report.photos;
           return (
@@ -64,7 +76,9 @@ export function Candidates({ created, onDone }: Props) {
                   </span>
                 )}
               </Link>
-              <h2>{name}</h2>
+              <h2 ref={index === AT_FIRST ? nextRef : undefined} tabIndex={-1}>
+                {name}
+              </h2>
               {score !== null && <p>{t('score', { score })}</p>}
               <p>{animal.summary(report)}</p>
               {picked.includes(report.code) ? (
@@ -84,6 +98,11 @@ export function Candidates({ created, onDone }: Props) {
           );
         })}
       </ul>
+      {shown.length < created.candidates.length && (
+        <Button variant="text" onClick={() => setAll(true)}>
+          {t('seeMore')}
+        </Button>
+      )}
       <p role="alert" className={styles.error}>
         {problem}
       </p>

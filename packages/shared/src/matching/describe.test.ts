@@ -40,7 +40,7 @@ describe('describeMatch', () => {
     );
 
     expect(sentence).toBe(
-      'Coinciden especie y sexo; entre 3 y 5 km; antes de que lo echaras en falta.',
+      'Coinciden especie y sexo; entre 3 y 5 km; visto poco antes de la hora de la pérdida: aún puede ser.',
     );
   });
 

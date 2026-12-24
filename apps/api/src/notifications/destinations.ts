@@ -7,6 +7,7 @@ import { AppError } from '../common/app-error.js';
 import type { SessionUser } from '../common/ports/session.port.js';
 import { PUBLIC_SIGHTING } from '../common/views/public-sighting.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { ContactLinks } from '../matches/contact-links.js';
 import type { MatchStatus, Notification } from '../generated/prisma/client.js';
 import { reportState, sightingState } from './current-state.js';
 import { NotificationTracking } from './tracking.js';
@@ -33,12 +34,16 @@ export class Destinations {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tracking: NotificationTracking,
+    private readonly contactLinks: ContactLinks,
   ) {}
 
   async of(id: string, user: SessionUser | null): Promise<NotificationDestination> {
-    const { message } = await this.read(id, user);
+    const { message, signedIn } = await this.read(id, user);
     const { destination } = NOTIFICATIONS[message.key];
-    return { key: message.key, destination, ...(await this.find(message)) };
+    const found = { key: message.key, destination, ...(await this.find(message)) };
+    const asks = signedIn && message.key === 'CONTACT_PERMISSION_REQUESTED';
+    const contactToken = asks ? await this.contactTokenOf(message) : undefined;
+    return { ...found, ...(contactToken && { contactToken }) };
   }
 
   /** Records the tap of whoever the message was for. */
@@ -49,12 +54,13 @@ export class Destinations {
 
   /**
    * The message, if the person asking is who it was for. Somebody who reported
-   * without an account has no session: what they are led to is public anyway.
+   * or was invited without an account has no session: what they are led to is
+   * public or asks to sign in anyway.
    */
   private async read(
     id: string,
     user: SessionUser | null,
-  ): Promise<{ message: Notification; reader: Reader }> {
+  ): Promise<{ message: Notification; reader: Reader; signedIn?: true }> {
     const message = await this.prisma.notification.findUnique({ where: { id } });
     if (!message) throw notFound();
     const { recipientUserId, recipientSightingId, recipientShelterId } = message;
@@ -67,6 +73,11 @@ export class Destinations {
       });
       owner = sighting.authorUserId;
       if (!owner) return { message, reader: { sightingId: recipientSightingId } };
+    }
+    // An invitation to an address with no account: what it leads to is the panel,
+    // which asks to sign in and shows it to that address alone.
+    if (!owner && !recipientShelterId && message.key === 'SHELTER_MEMBER_INVITE') {
+      return { message, reader: {} };
     }
     if (!owner && !recipientShelterId) throw notFound();
     if (!user) throw new AppError('UNAUTHORIZED', 401);
@@ -81,7 +92,17 @@ export class Destinations {
     const reader = recipientSightingId
       ? { sightingId: recipientSightingId }
       : { userId: user.userId };
-    return { message, reader };
+    return { message, reader, signedIn: true };
+  }
+
+  /** What the email about the same question carries in its link. */
+  private async contactTokenOf({ entityId, params }: Notification): Promise<string | undefined> {
+    const { lostReportId } = params as { lostReportId: string };
+    const match = await this.prisma.match.findUnique({
+      where: { sightingId_lostReportId: { sightingId: entityId!, lostReportId } },
+      select: { id: true },
+    });
+    return match ? this.contactLinks.token(match.id) : undefined;
   }
 
   private async find(message: Notification): Promise<Found> {

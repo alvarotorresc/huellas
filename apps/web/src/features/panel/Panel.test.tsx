@@ -75,6 +75,31 @@ describe('the panel of a shelter', () => {
     expect(screen.getByLabelText('Tu correo')).toBeTruthy();
   });
 
+  it('should show an invitation to a second shelter, and go to it once joined', async () => {
+    const invitation = {
+      id: '01890000-0000-7000-8000-0000000000f1',
+      shelterId: '01890000-0000-7000-8000-0000000000f2',
+      shelterName: 'Refugio Ribera',
+      invitedAt: '2026-12-22T10:00:00.000Z',
+    };
+    const JOIN = `POST /api/v1/member-invitations/${invitation.id}/accept`;
+    const api = fakeApi(
+      routes({
+        'GET /api/v1/member-invitations': { data: [invitation] },
+        [JOIN]: { data: member },
+      }),
+    );
+    show();
+
+    await heading('Recogidos');
+    await press('Unirme a Refugio Ribera');
+
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith(`/es/panel?shelter=${invitation.shelterId}`),
+    );
+    expect(api.of(JOIN)).toHaveLength(1);
+  });
+
   it('should count what waits and list the intakes with what each one awaits', async () => {
     fakeApi(routes());
     show();
@@ -106,6 +131,30 @@ describe('the panel of a shelter', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'Sí, cerrarlo' })[0]!);
 
     await waitFor(() => expect(api.of(CLOSE)).toHaveLength(1));
+  });
+
+  it('should let the shelter reopen one the family gave as found', async () => {
+    const matchId = '01890000-0000-7000-8000-0000000000f3';
+    const archived = {
+      ...intake,
+      status: 'ARCHIVED' as const,
+      closedAsFound: { matchId },
+    };
+    const REOPEN = `POST ${base}/sightings/${intake.id}/claims/${matchId}/reject`;
+    const api = fakeApi(routes({ [INTAKES]: { data: [archived] }, [REOPEN]: { data: intake } }));
+    show(`intake=${intake.id}`);
+
+    await heading('Recogidos');
+    await userEvent.click(screen.getByRole('radio', { name: 'Cerrados' }));
+    await userEvent.click(
+      (await screen.findAllByRole('button', { name: 'Sigue aquí: reabrirlo' }))[0]!,
+    );
+    // It takes back a yes, so what that does is said first.
+    expect(api.of(REOPEN)).toHaveLength(0);
+    expect(screen.getAllByText(/no podrá volver a pedirlo/).length).toBeGreaterThan(0);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Sí, reabrirlo' })[0]!);
+
+    await waitFor(() => expect(api.of(REOPEN)).toHaveLength(1));
   });
 
   it('should offer an intake for adoption and say when the API refuses', async () => {

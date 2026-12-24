@@ -2,6 +2,7 @@
 // offer them for adoption and look after the shelter itself.
 import {
   interestSchema,
+  meSchema,
   memberInvitationSchema,
   photoSchema,
   shelterAnimalSchema,
@@ -42,9 +43,7 @@ const animalPath = (shelterId: string, animalId: string) =>
   `${shelterPath(shelterId)}/animals/${encodeURIComponent(animalId)}`;
 
 /** The shelters of the account, and what it is waiting to hear. */
-const membershipSchema = z.object({
-  shelters: z.array(z.object({ id: z.string(), name: z.string() })),
-});
+const membershipSchema = meSchema.pick({ shelters: true });
 
 export const memberships = (signal?: AbortSignal) =>
   read('/api/v1/me', membershipSchema, signal).then((me) => me.shelters);

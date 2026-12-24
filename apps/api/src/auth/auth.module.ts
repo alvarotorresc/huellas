@@ -45,6 +45,7 @@ import { SignInService } from './sign-in.service.js';
     AuthErasureStep,
   ],
   exports: [
+    AUTH_CONFIG,
     SESSION_PORT,
     CHALLENGE_SECRETS,
     SessionService,

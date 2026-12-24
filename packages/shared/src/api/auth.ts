@@ -1,5 +1,6 @@
 // What the client sends to sign in, to prove who it is again and to start "Sign in
-// with Google".
+// with Google", and what those steps answer. What answers with the account itself
+// is in `me.ts`.
 import { z } from 'zod';
 import { DEVICE_PLATFORMS } from '../domain/enums.js';
 
@@ -73,3 +74,19 @@ export const googleStartSchema = z.strictObject({
   timeZone: timeZone.default('Europe/Madrid'),
 });
 export type GoogleStart = z.infer<typeof googleStartSchema>;
+
+/** What asking for a code answers: which request it is, to type the code against. */
+export const codeRequestedSchema = z.strictObject({ requestId: z.uuid() });
+export type CodeRequested = z.infer<typeof codeRequestedSchema>;
+
+/** Whose a link is. */
+export const linkOwnerSchema = z.strictObject({ email: z.string() });
+export type LinkOwner = z.infer<typeof linkOwnerSchema>;
+
+/** The number that the token the phone asks Google for has to carry. */
+export const googleNonceSchema = z.strictObject({ nonce: z.string() });
+export type GoogleNonce = z.infer<typeof googleNonceSchema>;
+
+/** A new token for a client that keeps its own; a browser gets a new cookie. */
+export const sessionRefreshSchema = z.strictObject({ token: z.string().optional() });
+export type SessionRefresh = z.infer<typeof sessionRefreshSchema>;

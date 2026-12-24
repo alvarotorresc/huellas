@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/es.json';
 import { writeStored } from '../../api/storage';
 import { fakeApi } from '../../testing/fake-api';
-import { reportId, sightingId } from '../../testing/fixtures';
+import { reportId, sightingId, me as account } from '../../testing/fixtures';
 import { router, setQuery } from '../../testing/navigation';
 import { renderWithTexts } from '../../testing/render';
 import { AdminScreen } from './AdminScreen';
@@ -18,7 +18,7 @@ const CASES = 'GET /api/v1/admin/cases';
 const DETAIL = `GET /api/v1/admin/cases/SIGHTING/${sightingId}`;
 const RESOLVE = `POST /api/v1/admin/cases/SIGHTING/${sightingId}/resolve`;
 
-const me = { data: { id: reportId, email: 'admin@example.test', isAdmin: true } };
+const me = { data: { ...account, id: reportId, email: 'admin@example.test', isAdmin: true } };
 const at = '2026-12-20T10:00:00.000Z';
 
 const summary: CaseSummary = {

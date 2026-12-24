@@ -148,7 +148,15 @@ describe('the front door', () => {
       chipLast4: null,
       photos: [],
     };
-    fakeApi({ 'GET /api/v1/public/codes/H-22222': { data: { kind: 'adoption', animal } } });
+    fakeApi({
+      'GET /api/v1/public/codes/H-22222': {
+        data: {
+          kind: 'adoption',
+          animal,
+          shelter: { id: '01890000-0000-7000-8000-000000000081', name: 'Protectora de muestra' },
+        },
+      },
+    });
     renderWithTexts(<HomeView />);
 
     await userEvent.type(screen.getByLabelText('Código del cartel'), 'H-22222{Enter}');
