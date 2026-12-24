@@ -511,7 +511,7 @@
   },
   "explore": {
     "title": "Mapa de animales",
-    "search": "Dirección o código del cartel",
+    "search": "Ciudad, calle o código de un cartel",
     "searchPlaceholder": "Calle, ciudad o código",
     "openCode": "Abrir el anuncio {code}",
     "filters": "Filtros",
@@ -536,7 +536,7 @@
     "searching": "Mirando esta zona…",
     "more": "Ver más",
     "loadingMore": "Cargando…",
-    "emptyBody": "Mueve el mapa o quita algún filtro.",
+    "emptyBody": "Mueve o aleja el mapa, o quita algún filtro. Si has visto uno, <link>avisa</link>: es un minuto.",
     "errorTitle": "No hemos podido cargar la lista",
     "retry": "Volver a intentarlo",
     "locate": "Mi ubicación",
@@ -547,7 +547,17 @@
     "filtersOn": "{count, plural, one {Filtros: # puesto} other {Filtros: # puestos}}",
     "show": "Ver: {result}",
     "clear": "Quitar los filtros",
-    "seen": "Lo he visto"
+    "seen": "Lo he visto",
+    "lead": "Perdidos, encontrados y vistos en España.",
+    "narrow": "Fecha y distancia",
+    "legend": "Qué significa cada color",
+    "meaning": {
+      "lost": "Su familia lo está buscando.",
+      "in_custody": "Alguien lo tiene y busca a su familia.",
+      "seen": "Alguien lo ha visto suelto por la calle."
+    },
+    "approximate": "El sitio es siempre aproximado.",
+    "emptyTitle": "Aquí no hay ninguno ahora"
   },
   "sightingView": {
     "seen": "Visto el {day} {oneOClock, select, one {a la} other {a las}} {time}.",

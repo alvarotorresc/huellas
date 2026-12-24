@@ -48,15 +48,38 @@
  * height depends on how they wrap: the panel stays empty rather than guess it.
  */
 @media (min-width: 900px) {
-  .frameList {
-    inset: 0 auto 0 0;
-    width: max(400px, 30rem);
-    border-radius: 0;
+  .frame {
+    display: grid;
+    grid-template-columns: var(--list-width) minmax(0, 1fr);
   }
 
-  .frameList > * {
-    visibility: hidden;
+  .frameList {
+    display: none;
   }
+
+  .frameTitle {
+    padding: var(--space-5) var(--space-5) 0 var(--page-margin);
+    border-right: 1px solid var(--color-line);
+    background: var(--color-background);
+  }
+}
+
+@media (max-width: 899px) {
+  .frameTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.title h1 {
+  font-size: 2rem;
+}
+
+.title p {
+  color: var(--color-text-muted);
 }
 
 .stage {
@@ -66,9 +89,13 @@
   overflow: hidden;
 }
 
-.stage .map {
+.stage .map,
+.ground .map {
   position: absolute;
   inset: 0;
+}
+
+.stage .map {
   --map-controls-top: 140px;
 }
 
@@ -93,20 +120,31 @@
   z-index: 6;
 }
 
-/* With the list all the way up, the button would be half hidden behind it. */
-.stage[data-snap='full'] .overlay:not(:focus-within) .filtersButton {
+/* With the list all the way up, they would be half hidden behind it. */
+.stage[data-snap='full'] .overlay:not(:focus-within) .chips {
   visibility: hidden;
 }
 
-/* The answers of the search take the place of the button. */
-.overlay:has(input:not(:placeholder-shown)) .filtersButton {
+/* The answers of the search take the place of the filters. */
+.overlay:has(input:not(:placeholder-shown)) .chips {
   display: none;
+}
+
+/* One row that slides under the finger, up to the very edge of the phone. */
+.chips {
+  display: flex;
+  gap: var(--space-2);
+  margin-inline: calc(-1 * var(--space-3));
+  padding: 3px var(--space-3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 
 .filtersButton {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  justify-self: start;
   gap: var(--space-2);
   min-height: 48px;
   padding: 0 var(--space-4);
@@ -115,7 +153,6 @@
   background: var(--color-surface);
   color: var(--color-text);
   font: var(--type-data);
-  font-weight: 800;
   transition: transform var(--duration-press) var(--ease-out);
 }
 
@@ -166,19 +203,6 @@
   background: var(--color-background);
 }
 
-.dialog .filters,
-.dialog .more fieldset > div {
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 3px;
-  overflow: visible;
-}
-
-.dialog .more {
-  gap: var(--space-4);
-  padding: 0;
-}
-
 .bar {
   display: flex;
   align-items: flex-start;
@@ -191,7 +215,7 @@
 }
 
 /* Over the map the field speaks for itself: its name is only read out. */
-.bar .search label {
+.overlay .search label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -200,16 +224,16 @@
   white-space: nowrap;
 }
 
-.bar .search > div:first-child {
+.overlay .search > div:first-child {
   gap: 0;
 }
 
-.bar .search input {
+.overlay .search input {
   min-height: 48px;
   padding-block: 10px;
 }
 
-.bar .search > :not(:first-child) {
+.overlay .search > :not(:first-child) {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-control);
   background: var(--color-background);
@@ -219,7 +243,7 @@
   display: none;
 }
 
-.bar .search > ul {
+.overlay .search > ul {
   padding: 0;
   max-height: 40dvh;
   overflow-y: auto;
@@ -239,9 +263,6 @@
 .filters {
   display: flex;
   gap: var(--space-2);
-  overflow-x: auto;
-  padding: 3px;
-  scrollbar-width: none;
 }
 
 .split {
@@ -261,8 +282,14 @@
 
 .panelHead {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   padding: var(--space-5) var(--space-5) var(--space-3);
+}
+
+/* Level with the field, whatever its name and its answers take. */
+.panelHead .bar > button {
+  margin-top: calc(1.125rem * 1.3 + 0.4rem);
+  min-height: 54px;
 }
 
 .panelHead h2 {
@@ -271,33 +298,83 @@
 
 .panelHead .filters {
   flex-wrap: wrap;
-  overflow: visible;
 }
 
-/* One row each, however narrow: the list is what matters. */
+.ground {
+  position: relative;
+  min-width: 0;
+  --map-views-top: var(--space-4);
+  --map-views-bottom: auto;
+}
+
+.narrow summary,
+.legend summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+  font: var(--type-data);
+  font-weight: 750;
+  cursor: pointer;
+  list-style: none;
+}
+
+.narrow summary {
+  justify-content: flex-start;
+  width: fit-content;
+}
+
+.narrow summary::-webkit-details-marker,
+.legend summary::-webkit-details-marker {
+  display: none;
+}
+
+.narrow[open] summary svg,
+.legend[open] summary svg {
+  transform: rotate(180deg);
+}
+
 .more {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-  padding: 0 0 var(--space-2);
+  gap: var(--space-4);
 }
 
-.more fieldset > div {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding: 3px var(--space-5);
-  scrollbar-width: none;
+.narrow .more {
+  padding-block: var(--space-2) var(--space-3);
 }
 
-.more label {
-  flex: none;
+.legend ul {
+  display: grid;
+  gap: 0.55rem;
 }
 
-/* A mouse cannot drag a row with no scrollbar: there it takes a second line. */
-@media (hover: hover) and (pointer: fine) {
-  .more fieldset > div {
-    flex-wrap: wrap;
-  }
+.legend li {
+  display: grid;
+  grid-template-columns: 8.2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7rem;
+  font: var(--type-small);
+}
+
+.legend > p {
+  padding-block: 0.6rem 0.7rem;
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+/* Over the sea and Africa when the whole of Spain is in sight, and above the credit. */
+.over {
+  position: absolute;
+  right: var(--space-3);
+  bottom: 2.75rem;
+  z-index: 3;
+  width: 25rem;
+  max-width: calc(100% - 2 * var(--space-4));
+  padding: 0 1rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
 }
 
 .nothing {
@@ -306,6 +383,10 @@
 
 .next {
   padding: var(--space-3) var(--space-5);
+}
+
+.panel > .detail {
+  padding-top: var(--space-3);
 }
 
 .detail {

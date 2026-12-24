@@ -118,16 +118,17 @@ describe('the map and the list', () => {
     vi.restoreAllMocks();
   });
 
-  it('should filter by what and by since when, from one button', async () => {
+  it('should filter by what in sight and by since when behind a button', async () => {
     onAPhone();
     const calls = api();
     renderWithTexts(<ExploreScreen />);
     await listed();
 
-    await press('Filtros');
     await press('Vistos');
     await press('Gatos');
-    expect(screen.getByRole('button', { name: 'Filtros: 2 puestos' })).toBeTruthy();
+    await press('Filtros: 2 puestos');
+    // What each colour means has no room over a map this small.
+    expect(screen.getByText('Su familia lo está buscando.')).toBeTruthy();
     await waitFor(() => {
       expect(calls.of(LIST).at(-1)!.query.get('type')).toBe('seen');
       expect(calls.of(LIST).at(-1)!.query.get('species')).toBe('CAT');
@@ -169,7 +170,10 @@ describe('the map and the list', () => {
 
     await press('Mi ubicación');
     await waitFor(() => expect(rememberedArea()).toEqual({ lat: 40.42, lng: -3.7 }));
-    await userEvent.type(screen.getByLabelText('Dirección o código del cartel'), 'plaza mayor');
+    await userEvent.type(
+      screen.getByLabelText('Ciudad, calle o código de un cartel'),
+      'plaza mayor',
+    );
     await userEvent.click(await screen.findByRole('button', { name: /PLAZA MAYOR/ }));
     expect(rememberedArea()).toEqual({ lat: 40.41, lng: -3.7, label: 'Madrid' });
   });
@@ -187,7 +191,7 @@ describe('the map and the list', () => {
   it('should open a report from its code in the same field', async () => {
     api({ 'GET /api/v1/public/codes/H-7K2QX': { data: { kind: 'report', report: openReport } } });
     renderWithTexts(<ExploreScreen />);
-    const field = screen.getByLabelText('Dirección o código del cartel');
+    const field = screen.getByLabelText('Ciudad, calle o código de un cartel');
 
     await userEvent.type(field, 'H-7K2QX');
     await press('Abrir el anuncio H-7K2QX');
@@ -305,7 +309,8 @@ describe('the map and the list', () => {
     api({ [LIST]: { data: [] }, [MAP]: { error: 'AREA_TOO_LARGE' } });
     renderWithTexts(<ExploreScreen />);
 
-    expect(await screen.findByText('Mueve el mapa o quita algún filtro.')).toBeTruthy();
+    expect(await screen.findByText(/Mueve o aleja el mapa, o quita algún filtro/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'avisa' }).getAttribute('href')).toBe('/es/sighting');
   });
 
   it('should offer to try again when the list fails, and say when offline', async () => {
@@ -330,6 +335,9 @@ describe('the map and the list', () => {
     withGeolocation('timeout');
     api();
     renderWithTexts(<ExploreScreen />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Mapa de animales' })).toBeTruthy();
+    expect(screen.getByText('Alguien lo tiene y busca a su familia.')).toBeTruthy();
 
     await listed();
     expect(screen.queryByRole('button', { name: /Subir o bajar/ })).toBeNull();
