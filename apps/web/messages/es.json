@@ -175,7 +175,8 @@
     "marker": "{kind, select, lost {Perdido} seen {Visto} other {Encontrado}}: {name}. Zona aproximada",
     "cluster": "{count, plural, one {# animal en esta zona. Acercar} other {# animales en esta zona. Acercar}}",
     "canaries": "Canarias",
-    "canariesCount": "{count, plural, one {# animal. Ir a Canarias} other {# animales. Ir a Canarias}}"
+    "canariesCount": "{count, plural, one {# animal. Ir a Canarias} other {# animales. Ir a Canarias}}",
+    "shelters": "{count, plural, one {# protectora en esta zona. Acercar} other {# protectoras en esta zona. Acercar}}"
   },
   "shell": {
     "home": "Inicio",

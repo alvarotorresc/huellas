@@ -372,6 +372,28 @@ describe('MapView', () => {
     expect(marker.querySelectorAll('svg').length).toBeGreaterThan(1);
   });
 
+  it('should draw a shelter where it is, from any distance and with no zone', async () => {
+    const onSelect = vi.fn();
+    const shelters = [
+      item('Refugio', 37.38, -6, 'shelter'),
+      item('Casa', 37.3801, -6.0001, 'shelter'),
+      item('Lejos', 39.4, -3, 'shelter'),
+    ];
+    renderWithTexts(
+      <MapView label="Dónde" items={shelters} center={triana} zoom={6} onSelect={onSelect} />,
+    );
+    const map = await loadedMap();
+
+    expect(zonesOf(map)).toHaveLength(0);
+    expect(
+      screen.getByRole('button', { name: '2 protectoras en esta zona. Acercar' }),
+    ).toBeDefined();
+    await userEvent.click(screen.getByRole('button', { name: 'Lejos' }));
+    expect(onSelect).toHaveBeenCalledWith('Lejos');
+    // There is nothing to get closer to: it is already drawn where it is.
+    expect(map.easeTo).not.toHaveBeenCalled();
+  });
+
   it('should be a picture when it is still', async () => {
     renderWithTexts(<MapView label="Cerca" center={triana} zoom={13} still />);
     const map = await loadedMap();
