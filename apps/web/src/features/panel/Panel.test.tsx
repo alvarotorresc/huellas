@@ -75,6 +75,31 @@ describe('the panel of a shelter', () => {
     expect(screen.getByLabelText('Tu correo')).toBeTruthy();
   });
 
+  it('should show an invitation to a second shelter, and go to it once joined', async () => {
+    const invitation = {
+      id: '01890000-0000-7000-8000-0000000000f1',
+      shelterId: '01890000-0000-7000-8000-0000000000f2',
+      shelterName: 'Refugio Ribera',
+      invitedAt: '2026-12-22T10:00:00.000Z',
+    };
+    const JOIN = `POST /api/v1/member-invitations/${invitation.id}/accept`;
+    const api = fakeApi(
+      routes({
+        'GET /api/v1/member-invitations': { data: [invitation] },
+        [JOIN]: { data: member },
+      }),
+    );
+    show();
+
+    await heading('Recogidos');
+    await press('Unirme a Refugio Ribera');
+
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith(`/es/panel?shelter=${invitation.shelterId}`),
+    );
+    expect(api.of(JOIN)).toHaveLength(1);
+  });
+
   it('should count what waits and list the intakes with what each one awaits', async () => {
     fakeApi(routes());
     show();

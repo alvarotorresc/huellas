@@ -12,12 +12,7 @@ import { Clock, MapPin } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import type { FormEvent } from 'react';
-import {
-  acceptInvitation,
-  myVerifications,
-  requestVerification,
-  resubmitVerification,
-} from '../../api/panel';
+import { myVerifications, requestVerification, resubmitVerification } from '../../api/panel';
 import { emailOf, phoneOf } from '../../drafts/payload';
 import { Button } from '../../ui/Button';
 import { ChipGroup } from '../../ui/ChipGroup';
@@ -27,6 +22,7 @@ import { LocationButton } from '../places/LocationButton';
 import { PlaceSearch } from '../places/PlaceSearch';
 import { useErrorText } from '../shell/useErrorText';
 import { useLoad } from '../shell/useLoad';
+import { Invitations } from './Invitations';
 import styles from './Panel.module.css';
 
 export function Verification({
@@ -34,41 +30,17 @@ export function Verification({
   onJoined,
 }: {
   invited: MemberInvitation[];
-  onJoined: () => void;
+  onJoined: (shelterId: string) => void;
 }) {
   const t = useTranslations('verify');
   const errorText = useErrorText();
   const load = useCallback((signal: AbortSignal) => myVerifications(signal), []);
   const mine = useLoad(load);
-  const [problem, setProblem] = useState<string>();
-  const [joining, setJoining] = useState<string>();
-
-  const join = async (id: string) => {
-    setJoining(id);
-    setProblem(undefined);
-    try {
-      await acceptInvitation(id);
-      onJoined();
-    } catch (error) {
-      setProblem(errorText(error));
-      setJoining(undefined);
-    }
-  };
 
   const latest = mine.data?.[0];
   return (
     <>
-      {invited.map((invitation) => (
-        <div key={invitation.id} className={styles.invitation}>
-          <p>{t('invitedBy', { name: invitation.shelterName })}</p>
-          <Button loading={joining === invitation.id} onClick={() => void join(invitation.id)}>
-            {t('join', { name: invitation.shelterName })}
-          </Button>
-        </div>
-      ))}
-      <p role="alert" className={styles.error}>
-        {problem}
-      </p>
+      <Invitations invited={invited} onJoined={onJoined} />
       {!mine.data && mine.error !== undefined ? (
         <ErrorState
           title={t('failed')}
