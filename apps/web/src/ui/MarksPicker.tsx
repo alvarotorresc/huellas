@@ -15,9 +15,11 @@ export interface Marks {
 interface Props {
   value: Marks;
   onChange: (value: Marks) => void;
+  /** Of one's own animal, that it has none is known, not a matter of having looked. */
+  own?: boolean;
 }
 
-export function MarksPicker({ value, onChange }: Props) {
+export function MarksPicker({ value, onChange, own = false }: Props) {
   const t = useTranslations('choice');
   const texts = CATALOG_TEXTS[useLocale() as Locale].marks;
 
@@ -43,7 +45,7 @@ export function MarksPicker({ value, onChange }: Props) {
           pressed={value.noMarksSeen}
           onChange={(noMarksSeen) => onChange({ marks: [], noMarksSeen })}
         >
-          {texts.none}
+          {own ? t('noMarks') : texts.none}
         </ToggleChip>
       </div>
     </fieldset>

@@ -78,7 +78,9 @@
   "choice": {
     "colors": "Colores",
     "maxColors": "Puedes elegir hasta {max}.",
-    "marks": "Señas"
+    "marks": "Señas",
+    "unknown": "No lo sé",
+    "noMarks": "Ninguna"
   },
   "photo": {
     "missing": "Sin foto",
@@ -1038,6 +1040,7 @@
     "photos": "Fotos",
     "photosHint": "Hasta {max}. La primera es la que más se ve.",
     "addPhoto": "Añadir una foto",
+    "photoDetail": "Desde este ordenador o este móvil",
     "removePhoto": "Quitar esta foto",
     "photoFailed": "La foto no se ha subido.",
     "uploading": "Subiendo la foto…",

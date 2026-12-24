@@ -46,6 +46,8 @@ interface Props {
   essentials?: boolean;
   /** Nothing is marked until it is answered. */
   plain?: boolean;
+  /** An animal of one's own: it is `plain`, and nobody says that they did not notice. */
+  own?: boolean;
   moreLabel?: string;
   /** Further questions, folded away with the rest. */
   children?: ReactNode;
@@ -87,10 +89,13 @@ export function Choice<Key extends string>({
 }
 
 export function Traits(props: Props) {
-  const { value, onChange, essentials = false, plain, moreLabel, children } = props;
+  const { value, onChange, essentials = false, own = false, moreLabel, children } = props;
+  const plain = own || props.plain;
   const t = useTranslations('sighting');
+  const choice = useTranslations('choice');
   const texts = CATALOG_TEXTS[useLocale() as Locale];
   const [open, setOpen] = useState(false);
+  const unsure = (absent: string) => (own ? choice('unknown') : absent);
   const Caret = open ? CaretUp : CaretDown;
 
   const basics = (
@@ -101,7 +106,7 @@ export function Traits(props: Props) {
         label={t('size')}
         values={SIZES}
         texts={texts.sizes.values}
-        absent={texts.sizes.absent}
+        absent={unsure(texts.sizes.absent)}
         value={value.size}
         onChange={(size) => onChange({ size })}
       />
@@ -128,7 +133,7 @@ export function Traits(props: Props) {
             label={t('coat')}
             values={COAT_LENGTHS}
             texts={texts.coatLengths.values}
-            absent={texts.coatLengths.absent}
+            absent={unsure(texts.coatLengths.absent)}
             value={value.coatLength}
             onChange={(coatLength) => onChange({ coatLength })}
           />
@@ -137,7 +142,7 @@ export function Traits(props: Props) {
             label={t('sex')}
             values={SEXES}
             texts={texts.sexes.values}
-            absent={texts.sexes.absent}
+            absent={unsure(texts.sexes.absent)}
             value={value.sex}
             onChange={(sex) => onChange({ sex })}
           />
@@ -146,7 +151,7 @@ export function Traits(props: Props) {
             label={t('collar')}
             values={COLLAR_STATUSES}
             texts={texts.collar.values}
-            absent={texts.collar.absent}
+            absent={unsure(texts.collar.absent)}
             value={value.collar}
             onChange={(collar) => onChange({ collar, collarColor: undefined })}
           />
@@ -156,12 +161,13 @@ export function Traits(props: Props) {
               label={t('collarColor')}
               values={COLLAR_COLORS}
               texts={texts.collarColors.values}
-              absent={texts.collarColors.absent}
+              absent={unsure(texts.collarColors.absent)}
               value={value.collarColor}
               onChange={(collarColor) => onChange({ collarColor })}
             />
           )}
           <MarksPicker
+            own={own}
             value={{ marks: value.marks, noMarksSeen: value.noMarksSeen }}
             onChange={onChange}
           />

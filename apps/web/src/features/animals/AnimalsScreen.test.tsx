@@ -70,6 +70,18 @@ describe('my animals', () => {
     expect(upload!.headers.get('idempotency-key')).toBeTruthy();
   });
 
+  it('should ask about an animal of theirs, not about one they saw go by', async () => {
+    fakeApi({ [LIST]: { data: [] } });
+    setQuery('new=1');
+    renderWithTexts(<AnimalsScreen />);
+    await userEvent.click(await screen.findByRole('radio', { name: 'Mediano' }));
+    await userEvent.click(screen.getByRole('button', { name: /Añadir raza/ }));
+
+    expect(screen.getByRole('radio', { name: 'No lo sé' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ninguna' })).toBeTruthy();
+    expect(screen.queryByText(/No me fijé|No sabría decir|que viera|movida/)).toBeNull();
+  });
+
   it('should not save while the photo is still being prepared', async () => {
     setQuery('new=1');
     const finish = withSlowPictures();
