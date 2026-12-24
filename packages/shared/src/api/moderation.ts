@@ -110,6 +110,8 @@ export const caseContentSchema = z.strictObject({
   sightingId: z.uuid().nullable(),
   reportCode: z.string().nullable(),
   createdAt: instant.nullable(),
+  /** A shelter closed it on a yes to a claim, which can still be taken back. */
+  reopenable: z.boolean(),
   /** Addresses that only answer to an administrator. */
   photos: z.array(z.string()),
   hasPhone: z.boolean(),

@@ -13,6 +13,7 @@ import {
   claimCase,
   readContact,
   reactivateShelter,
+  reopenSighting,
   resolveCase,
   restoreCase,
 } from '../../api/admin';
@@ -279,7 +280,7 @@ function Contact({
 const PENDING = ['PENDING', 'IN_REVIEW'];
 const REMOVABLE: readonly CaseKind[] = ['REPORT', 'SIGHTING', 'LISTING'];
 
-type Choice = CaseAction | 'RESTORE';
+type Choice = CaseAction | 'RESTORE' | 'REOPEN';
 
 function Decisions({
   detail,
@@ -315,6 +316,7 @@ function Decisions({
       return true;
     }),
     ...(removed && REMOVABLE.includes(kind) ? (['RESTORE'] as const) : []),
+    ...(content.reopenable ? (['REOPEN'] as const) : []),
   ];
 
   if (kind === 'VERIFICATION') {
@@ -329,9 +331,14 @@ function Decisions({
   }
 
   // Only the pairs of `ACTIONS_OF_CASE` happen, and a test holds them all to words.
-  const words = (choice: Choice) => `decision.${`${kind}_${choice}` as 'REPORT_REMOVE'}` as const;
+  // Recovering is always about the sighting, whatever case led to it.
+  const words = (choice: Choice) => {
+    const pair = choice === 'REOPEN' ? 'SIGHTING_REOPEN' : `${kind}_${choice}`;
+    return `decision.${pair as 'REPORT_REMOVE'}` as const;
+  };
   const confirm = async (note: string) => {
     if (chosen === 'RESTORE') await restoreCase(kind, id, note);
+    else if (chosen === 'REOPEN') await reopenSighting(content.sightingId!, note);
     else {
       try {
         await resolveCase(kind, id, {

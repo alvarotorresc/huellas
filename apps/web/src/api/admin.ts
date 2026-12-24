@@ -60,6 +60,10 @@ export const resolveCase = (kind: CaseKind, id: string, body: ResolveCase) =>
 export const restoreCase = (kind: CaseKind, id: string, note: string) =>
   send('POST', `${casePath(kind, id)}/restore`, nothing, { note });
 
+/** Puts back what a shelter closed after accepting a claim that was false. */
+export const reopenSighting = (sightingId: string, note: string) =>
+  send('POST', `${ADMIN}/sightings/${encodeURIComponent(sightingId)}/reopen`, nothing, { note });
+
 /** Writes down that it was read, and why. */
 export const readContact = (sightingId: string, reason: string) =>
   send(

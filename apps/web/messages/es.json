@@ -1583,6 +1583,13 @@
         "confirm": "Sí, reponerlo",
         "done": "Anuncio repuesto."
       },
+      "SIGHTING_REOPEN": {
+        "label": "Recuperar el recogido",
+        "title": "Recuperar el recogido",
+        "effects": "Vuelve a estar activo y la ficha queda como estaba antes de que la protectora aceptara la solicitud. La solicitud pasa a rechazada y esa cuenta no puede volver a pedir este animal. A la protectora le llega un aviso de que la confirmación ha quedado sin efecto. Si otra familia lo esperaba y aún no lo sabía, también se le avisa. A quien hizo la solicitud no se le escribe.",
+        "confirm": "Sí, recuperarlo",
+        "done": "Recogido recuperado."
+      },
       "SIGHTING_DISMISS": {
         "label": "Desestimar la denuncia",
         "title": "Desestimar",
@@ -1832,6 +1839,7 @@
         "CASE_RETURN": "Devolvió un animal",
         "CASE_REACTIVATE": "Volvió a buscar a la familia",
         "CASE_RESTORE": "Repuso",
+        "SIGHTING_REOPENED": "Recuperó un recogido",
         "CONTACT_READ": "Leyó un contacto",
         "PHOTO_VIEWED": "Vio una foto",
         "REVEALS_VIEWED": "Miró quién había visto contactos",

@@ -32,14 +32,11 @@ export class CustodyReview {
    */
   async reopen(tx: Tx, adminUserId: string, sightingId: string): Promise<string> {
     await this.lockClaimed(tx, sightingId);
-    const sighting = await tx.sighting.findUnique({ where: { id: sightingId } });
-    if (!sighting) throw new AppError('NOT_FOUND', 404);
-    const claim = await tx.shelterClaim.findFirst({
-      where: { status: 'ACCEPTED', match: { sightingId } },
-      include: { match: { include: { lostReport: { select: { animalId: true } } } } },
-    });
-    const closedByShelter = sighting.status === 'CLOSED' && sighting.closeCause === 'AUTHOR';
-    if (!claim || !sighting.shelterId || !closedByShelter) throw gone();
+    const claim = await this.claimToTakeBack(tx, sightingId);
+    if (!claim) {
+      const known = await tx.sighting.count({ where: { id: sightingId } });
+      throw known ? gone() : new AppError('NOT_FOUND', 404);
+    }
 
     const { matchId, match } = claim;
     // First, so that whoever was waiting behind can be given their place back.
@@ -65,6 +62,20 @@ export class CustodyReview {
       create: { ...refused, matchId },
     });
     return matchId;
+  }
+
+  /** The yes on which a shelter closed this sighting, if that is how it ended. */
+  claimToTakeBack(tx: Tx, sightingId: string) {
+    return tx.shelterClaim.findFirst({
+      where: {
+        status: 'ACCEPTED',
+        match: {
+          sightingId,
+          sighting: { status: 'CLOSED', closeCause: 'AUTHOR', shelterId: { not: null } },
+        },
+      },
+      include: { match: { include: { lostReport: { select: { animalId: true } } } } },
+    });
   }
 
   /** The accounts, the reports and the sighting, in the order decisions take them. */

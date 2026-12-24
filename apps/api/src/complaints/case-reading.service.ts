@@ -23,6 +23,7 @@ import type { Tx } from '../common/ports/tx.js';
 import { contactAad } from '../crypto/encrypted-columns.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { CustodyReview } from './custody-review.js';
 import { CaseQueue } from './queue.service.js';
 import { isComplaintTarget, targetOf, versionOfWaiting, WAITING } from './targets.js';
 
@@ -42,6 +43,7 @@ const EMPTY: CaseContent = {
   sightingId: null,
   reportCode: null,
   createdAt: null,
+  reopenable: false,
   photos: [],
   hasPhone: false,
   hasEmail: false,
@@ -64,6 +66,7 @@ export class CaseReading {
   constructor(
     private readonly prisma: PrismaService,
     private readonly queue: CaseQueue,
+    private readonly custody: CustodyReview,
     private readonly audit: AuditService,
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
   ) {}
@@ -322,6 +325,7 @@ export class CaseReading {
       shelterId: sighting.shelterId,
       sightingId: sighting.id,
       createdAt: sighting.publishedAt.toISOString(),
+      reopenable: Boolean(await this.custody.claimToTakeBack(tx, id)),
       photos: sighting.photos.map((photo) => adminPhotoUrl(photo.id)),
       hasPhone: Boolean(sighting.contact?.phoneCiphertext),
       hasEmail: Boolean(sighting.contact?.emailDigest),

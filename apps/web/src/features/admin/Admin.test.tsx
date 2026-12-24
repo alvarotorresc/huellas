@@ -43,6 +43,7 @@ const detail: CaseDetail = {
     species: 'DOG',
     texts: { comment: 'Piden dinero para devolverlo.' },
     areaLabel: 'Triana',
+    reopenable: false,
     accountId: null,
     shelterId: null,
     reportId: null,
@@ -228,6 +229,36 @@ describe('the administration', () => {
       'as-read',
       'one-more',
     ]);
+  });
+
+  it('should recover a sighting closed on a false claim, saying who hears of it', async () => {
+    const REOPEN = `POST /api/v1/admin/sightings/${sightingId}/reopen`;
+    const closed = {
+      ...detail,
+      case: { ...summary, complaints: 0 },
+      content: { ...detail.content, status: 'CLOSED', reopenable: true },
+      complaints: [],
+    };
+    const api = fakeApi({ [ME]: me, [DETAIL]: { data: closed }, [REOPEN]: { status: 204 } });
+    show(`view=case&kind=SIGHTING&id=${sightingId}`);
+
+    await press('Recuperar el recogido');
+    expect(screen.getByText(/A la protectora le llega un aviso/)).toBeTruthy();
+    expect(screen.getByText(/A quien hizo la solicitud no se le escribe/)).toBeTruthy();
+    expect(api.of(REOPEN)).toHaveLength(0);
+    await userEvent.type(screen.getByLabelText('Motivo'), 'No era suyo');
+    await press('Sí, recuperarlo');
+
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/es/admin'));
+    expect(api.of(REOPEN)[0]!.body).toEqual({ note: 'No era suyo' });
+  });
+
+  it('should not offer to recover what was not closed on a claim', async () => {
+    fakeApi({ [ME]: me, [DETAIL]: { data: detail } });
+    show(`view=case&kind=SIGHTING&id=${sightingId}`);
+
+    await screen.findByRole('button', { name: 'Retirar el aviso' });
+    expect(screen.queryByRole('button', { name: 'Recuperar el recogido' })).toBeNull();
   });
 
   it('should read a contact only after saying why', async () => {

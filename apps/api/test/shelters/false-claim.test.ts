@@ -1,7 +1,7 @@
 // A shelter can be talked into saying yes and then closing what it holds. The
 // administration puts it back as it was before that yes, and writes down why.
 import { randomUUID } from 'node:crypto';
-import type { OwnerMatch } from '@huellas/shared';
+import type { CaseDetail, OwnerMatch } from '@huellas/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorld, dataOf, errorOf } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
@@ -156,6 +156,20 @@ describe('a sighting closed after a false claim', () => {
 
     expect((await row(shelter)).status).toBe('ACTIVE');
     expect((await profile(shelter)).status).toBe('ADOPTION_AVAILABLE');
+  });
+
+  it('is offered to the administration only when it can be put back', async () => {
+    const { shelter } = await fooled();
+    const closed = await offering();
+    await closeIt(closed);
+    const offered = async (id: string) =>
+      dataOf<CaseDetail>(await admin.get(`/admin/cases/SIGHTING/${id}`).expect(200)).content
+        .reopenable;
+
+    expect(await offered(shelter.sighting)).toBe(true);
+    expect(await offered(closed.sighting)).toBe(false);
+    await reopen(shelter.sighting).expect(204);
+    expect(await offered(shelter.sighting)).toBe(false);
   });
 
   it('is recovered once, however many ask at the same time', async () => {
