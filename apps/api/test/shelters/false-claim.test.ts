@@ -172,6 +172,33 @@ describe('a sighting closed after a false claim', () => {
     expect(await offered(shelter.sighting)).toBe(false);
   });
 
+  it.each(['revoked', 'frozen'])(
+    'is not put back in the name of a shelter that has been %s',
+    async (state) => {
+      const { shelter } = await fooled();
+      if (state === 'frozen') {
+        await world.prisma.shelter.update({
+          where: { id: shelter.shelterId },
+          data: { status: 'FROZEN' },
+        });
+      } else {
+        await world.prisma.verificationRequest.updateMany({
+          where: { shelterId: shelter.shelterId },
+          data: { status: 'REVOKED', revocationReason: 'Not a shelter' },
+        });
+      }
+
+      const offered = dataOf<CaseDetail>(
+        await admin.get(`/admin/cases/SIGHTING/${shelter.sighting}`).expect(200),
+      );
+      const refused = await reopen(shelter.sighting);
+
+      expect(offered.content.reopenable).toBe(false);
+      expect([refused.status, errorOf(refused).code]).toEqual([409, 'SHELTER_NOT_AVAILABLE']);
+      expect((await row(shelter)).status).toBe('CLOSED');
+    },
+  );
+
   it('is recovered once, however many ask at the same time', async () => {
     const { shelter } = await fooled();
 

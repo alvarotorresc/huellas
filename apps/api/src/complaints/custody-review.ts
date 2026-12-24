@@ -11,6 +11,7 @@ import { NOTIFICATION_PORT } from '../common/ports/notification.port.js';
 import type { NotificationPort } from '../common/ports/notification.port.js';
 import type { Tx } from '../common/ports/tx.js';
 import type { Sighting } from '../generated/prisma/client.js';
+import { isOperating, SHELTER_WITH_VERIFICATION } from '../shelters/shelter-access.js';
 import { tellHowItEnded } from '../transfers/transfer-notices.js';
 
 export type CustodyKind = 'HELD_SIGHTING' | 'HANDOVER';
@@ -38,6 +39,10 @@ export class CustodyReview {
       throw known ? gone() : new AppError('NOT_FOUND', 404);
     }
 
+    if (!(await this.canTakeBack(tx, sightingId))) {
+      throw new AppError('SHELTER_NOT_AVAILABLE', 409);
+    }
+
     const { matchId, match } = claim;
     // First, so that whoever was waiting behind can be given their place back.
     await tx.match.updateMany({
@@ -62,6 +67,15 @@ export class CustodyReview {
       create: { ...refused, matchId },
     });
     return matchId;
+  }
+
+  /** A shelter that cannot act or be seen is not given an animal to answer for. */
+  async canTakeBack(tx: Tx, sightingId: string): Promise<boolean> {
+    const shelter = await tx.shelter.findFirst({
+      where: { sightings: { some: { id: sightingId } } },
+      include: SHELTER_WITH_VERIFICATION,
+    });
+    return shelter !== null && isOperating(shelter);
   }
 
   /** The yes on which a shelter closed this sighting, if that is how it ended. */
