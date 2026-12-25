@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi } from '../../testing/fake-api';
 import { openReport } from '../../testing/fixtures';
 import { messages } from '../../testing/render';
-import { adoptionOf, codeOfPath, loadReport, requireReport } from './load';
+import { codeOfPath, elsewhere, loadReport, requireReport } from './load';
 import { reportMetadata } from './metadata';
 
 const forwarded = vi.hoisted((): { value: string | null } => ({ value: '203.0.113.7' }));
@@ -113,17 +113,31 @@ describe('a code that is not of a report', () => {
     const shelter = { id: '01890000-0000-7000-8000-000000000081', name: 'Protectora de muestra' };
     const api = fakeApi({ [CODE]: { data: { kind: 'adoption', animal, shelter } } });
 
-    await expect(adoptionOf('l-7k2qx')).resolves.toBe('L-7K2QX');
+    await expect(elsewhere('l-7k2qx', 'es')).resolves.toBe('/es/shelters?animal=L-7K2QX');
     expect(api.of(CODE)[0]!.headers.get('x-forwarded-for')).toBe('203.0.113.7');
+  });
+
+  it('should lead to the report of the animal that carries it, and never to itself', async () => {
+    fakeApi({ [CODE]: { data: { kind: 'report', report: { ...openReport, code: 'L-22222' } } } });
+    await expect(elsewhere('L-7K2QX', 'es')).resolves.toBe('/es/L-22222');
+
+    fakeApi({ [CODE]: { data: { kind: 'report', report: openReport } } });
+    await expect(elsewhere('L-7K2QX', 'es')).resolves.toBeNull();
+  });
+
+  it('should be of nobody for whoever tries one after another', async () => {
+    fakeApi({ [CODE]: { error: 'TOO_MANY_REQUESTS', status: 429 } });
+
+    await expect(elsewhere('L-7K2QX', 'es')).resolves.toBeNull();
   });
 
   it('should tell nothing when it is of nobody, and fail for what is broken', async () => {
     fakeApi({ [CODE]: { error: 'NOT_AVAILABLE', status: 404 } });
-    await expect(adoptionOf('L-7K2QX')).resolves.toBeNull();
-    await expect(adoptionOf('nothing')).resolves.toBeNull();
+    await expect(elsewhere('L-7K2QX', 'es')).resolves.toBeNull();
+    await expect(elsewhere('nothing', 'es')).resolves.toBeNull();
 
     fakeApi({ [CODE]: { error: 'BAD_REQUEST' } });
-    await expect(adoptionOf('L-7K2QX')).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await expect(elsewhere('L-7K2QX', 'es')).rejects.toMatchObject({ code: 'BAD_REQUEST' });
   });
 });
 

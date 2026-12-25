@@ -7,6 +7,9 @@ import { cache } from 'react';
 import { ApiError } from '../../api/client';
 import { lookupCode, lostReport } from '../../api/public';
 import { readerHeaders } from '../../api/server';
+import { routesFor } from '../shell/routes';
+
+const NOWHERE = new Set(['NOT_AVAILABLE', 'TOO_MANY_REQUESTS']);
 
 /** The code of the address, only when it is written as on the posters. */
 export function codeOfPath(segment: string): string | null {
@@ -29,16 +32,21 @@ export const loadReport = cache(async (segment: string): Promise<PublicLostRepor
   }
 });
 
-/** The animal in adoption the code is of, since both share one kind of code. */
-export async function adoptionOf(segment: string): Promise<string | null> {
+/**
+ * Where a code that is not of a report leads: the animal in adoption it is of, or the
+ * report of the animal that carries it. Nowhere for whoever is trying one after another.
+ */
+export async function elsewhere(segment: string, locale: string): Promise<string | null> {
   const code = codeOfPath(segment);
   if (!code) return null;
   const reader = await readerHeaders();
   try {
     const found = await lookupCode(code, { cache: 'no-store', headers: reader });
-    return found.kind === 'adoption' ? found.animal.code : null;
+    const routes = routesFor(locale);
+    if (found.kind === 'adoption') return routes.adoption(found.animal.code);
+    return found.report.code === code ? null : routes.report(found.report.code);
   } catch (error) {
-    if (error instanceof ApiError && error.code === 'NOT_AVAILABLE') return null;
+    if (error instanceof ApiError && NOWHERE.has(error.code)) return null;
     throw error;
   }
 }

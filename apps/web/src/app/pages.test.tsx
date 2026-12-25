@@ -55,12 +55,12 @@ vi.mock('next/navigation', async () => ({
   },
 }));
 vi.mock('next/headers', () => ({ headers: () => Promise.resolve(new Headers()) }));
-const loaded = vi.hoisted(() => ({ report: vi.fn(), adoption: vi.fn() }));
+const loaded = vi.hoisted(() => ({ report: vi.fn(), elsewhere: vi.fn() }));
 vi.mock('../features/report/load', async (original) => ({
   ...(await original<typeof import('../features/report/load')>()),
   loadReport: loaded.report,
   requireReport: loaded.report,
-  adoptionOf: loaded.adoption,
+  elsewhere: loaded.elsewhere,
 }));
 
 const render = (node: ReactNode) =>
@@ -187,9 +187,9 @@ describe('pages', () => {
     ).resolves.toMatchObject({ title: 'Cartel de Toby', robots: { index: false } });
   });
 
-  it('should take the code of an animal in adoption to its own page', async () => {
+  it('should take a code that is not of a report where it leads', async () => {
     loaded.report.mockResolvedValue(null);
-    loaded.adoption.mockResolvedValue('L-7K2QX');
+    loaded.elsewhere.mockResolvedValue('/es/shelters?animal=L-7K2QX');
 
     await expect(ReportPage({ params: coded() })).rejects.toThrow(
       'NEXT_REDIRECT;/es/shelters?animal=L-7K2QX',
