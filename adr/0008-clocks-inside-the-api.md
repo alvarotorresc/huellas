@@ -1,6 +1,6 @@
 # 8. Scheduled rules run inside the API
 
-- Status: accepted
+- Status: accepted, except for the job queue: see [10](./0010-a-job-queue-in-the-database.md)
 - Date: 2026-12-23
 
 ## Context

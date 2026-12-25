@@ -12,7 +12,7 @@ import type { Person, PushApp } from '../push/testing/app.js';
 import { alertsOf, north } from './testing/alerts.js';
 import type { Alerts, Point } from './testing/alerts.js';
 import { ZoneFanout } from '../zones/zone-fanout.js';
-import { ZoneAlertLoop } from './zone-alerts.loop.js';
+import { ZoneAlerts } from './zone-alerts.js';
 
 const MINUTE = 60_000;
 
@@ -139,7 +139,7 @@ describe('a report published in somebody’s zone', () => {
     const place = somewhere();
     const neighbour = await alerts.listener(place);
     const report = await alerts.loss(place);
-    await world.app.get(ZoneAlertLoop).run(new Date());
+    await world.app.get(ZoneAlerts).run(new Date());
     await world.prisma.lostReport.update({
       where: { id: report.id },
       data: { status: 'CLOSED', closedAt: new Date(), closeReason: 'OTHER' },
@@ -411,19 +411,5 @@ describe('the rounds of every few seconds', () => {
     expect(
       await world.prisma.notification.count({ where: { recipientUserId: leaving.userId } }),
     ).toBe(0);
-  });
-
-  it('should not overlap, and wait for the round in progress when stopping', async () => {
-    const place = somewhere();
-    const neighbour = await alerts.listener(place);
-    await alerts.sighting(place);
-    const loop = world.app.get(ZoneAlertLoop);
-
-    const first = loop.tick();
-    await loop.tick();
-    await loop.onModuleDestroy();
-    await first;
-
-    expect(await world.prisma.zoneAlert.count({ where: { userId: neighbour.userId } })).toBe(1);
   });
 });

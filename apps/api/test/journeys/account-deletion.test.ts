@@ -14,7 +14,7 @@ import type {
 } from '@levy/shared';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { days, round } from '../clocks/kit.js';
-import { ZoneAlertLoop } from '../../src/digest/zone-alerts.loop.js';
+import { ZoneAlerts } from '../../src/digest/zone-alerts.js';
 import {
   createWorld,
   codeIn,
@@ -263,7 +263,7 @@ beforeAll(async () => {
     location: { ...HIDEOUT, source: 'DEVICE' },
     occurredAt: hoursAgo(1),
   });
-  await world.app.get(ZoneAlertLoop).run();
+  await world.app.get(ZoneAlerts).run();
   expect(await world.prisma.zoneAlert.count()).toBeGreaterThan(0);
 
   // Everything queued so far is sent: what follows is only about the deletion.

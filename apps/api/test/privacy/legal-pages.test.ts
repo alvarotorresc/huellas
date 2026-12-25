@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ZoneAlertLoop } from '../../src/digest/zone-alerts.loop.js';
+import { ZoneAlerts } from '../../src/digest/zone-alerts.js';
 import { createWorld, dataOf } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
 import { administrator, ALL_DOG, found, lose, NEARBY } from '../shelters/kit.js';
@@ -58,7 +58,7 @@ describe('what arrived through a zone', () => {
       .expect(201);
     const owner = await world.person('owner').signUp();
     await lose(owner, { ...ALL_DOG, name: 'Nala' });
-    await world.app.get(ZoneAlertLoop).run(new Date());
+    await world.app.get(ZoneAlerts).run(new Date());
     await world.deliver(new Date(Date.now() + 60_000));
 
     await world.runClocks(new Date(Date.now() + 100 * DAY_MS));

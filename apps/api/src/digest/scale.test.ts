@@ -9,7 +9,7 @@ import { NotificationDispatcher } from '../notifications/dispatcher.js';
 import { createPushApp, secondProcess } from '../push/testing/app.js';
 import type { PushApp } from '../push/testing/app.js';
 import { ZoneFanout } from '../zones/zone-fanout.js';
-import { ZoneAlertLoop } from './zone-alerts.loop.js';
+import { ZoneAlerts } from './zone-alerts.js';
 
 const PEOPLE = 1000;
 const PLACE = { lat: 38.91612, lng: -6.34366 };
@@ -66,7 +66,7 @@ const timed = async (work: () => Promise<unknown>) => {
 describe('a thousand people in the same zone', { timeout: 240_000 }, () => {
   it('should not slow publishing down, and each should hear once from two processes', async () => {
     const alone = await publishOne();
-    await world.app.get(ZoneAlertLoop).run();
+    await world.app.get(ZoneAlerts).run();
     await listeners();
 
     const crowded = await publishOne();
@@ -76,7 +76,7 @@ describe('a thousand people in the same zone', { timeout: 240_000 }, () => {
     const fanned = await timed(() => world.app.get(ZoneFanout).run());
     process.stdout.write(`fanout ${fanned} ms\n`);
     const matched = await timed(() =>
-      Promise.all(both.map((app) => app.get(ZoneAlertLoop).run(new Date()))),
+      Promise.all(both.map((app) => app.get(ZoneAlerts).run(new Date()))),
     );
     const sent = await timed(() =>
       Promise.all(

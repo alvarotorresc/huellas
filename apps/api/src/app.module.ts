@@ -43,6 +43,7 @@ import { SuspensionsModule } from './suspensions/suspensions.module.js';
 import { SystemFlagsModule } from './system-flags/system-flags.module.js';
 import { MetricsModule } from './metrics/metrics.module.js';
 import { RetentionModule } from './retention/retention.module.js';
+import { JobsModule } from './jobs/jobs.module.js';
 
 @Global()
 @Module({})
@@ -87,6 +88,7 @@ export class AppModule {
         SystemFlagsModule,
         MetricsModule,
         RetentionModule,
+        JobsModule,
       ],
       providers: [
         { provide: ENV, useValue: env },

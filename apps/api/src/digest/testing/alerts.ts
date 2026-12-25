@@ -5,7 +5,7 @@ import type { AlertZone, CreatedSighting, OwnerLostReport } from '@levy/shared';
 import { publishedReport } from '../../common/testing/reports-fixtures.js';
 import type { Person as Reporter } from '../../common/testing/reports-app.js';
 import type { Person, PushApp } from '../../push/testing/app.js';
-import { ZoneAlertLoop } from '../zone-alerts.loop.js';
+import { ZoneAlerts } from '../zone-alerts.js';
 
 export interface Point {
   lat: number;
@@ -85,7 +85,7 @@ export function alertsOf(world: PushApp) {
 
     /** Works out and sends what is due at `now`. */
     async run(now = new Date()) {
-      await world.app.get(ZoneAlertLoop).run(now);
+      await world.app.get(ZoneAlerts).run(now);
       // A message queued now is due a moment after `now`, and one round handles a
       // batch: go on until nothing is left.
       const due = new Date(now.getTime() + 1000);

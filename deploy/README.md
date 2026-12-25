@@ -76,6 +76,9 @@ then lists the migrations the old release does not know. Most migrations only ad
 does not mind. If it does, go forward again, or restore the backup `update` made just before, losing
 what was written since.
 
+A release from before the job queue leaves its jobs waiting in `queue.jobs`: they carry nothing, and
+the next release that knows them goes through them.
+
 To build elsewhere, run `./deploy/stack compose build` there, copy the images with
 `docker save … | ssh … docker load` with the same `IMAGE_TAG` and `COMPOSE_PROJECT_NAME`, and run
 `./deploy/stack update --no-build`. The web image only works for the addresses it was built with.

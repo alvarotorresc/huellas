@@ -1,5 +1,4 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import type { OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { NOTIFICATIONS, NOTIFICATION_TIMING } from '@levy/shared';
 import { PinoLogger } from 'nestjs-pino';
 import { CONTACT_CRYPTO } from '../common/ports/contact-crypto.port.js';
@@ -8,8 +7,6 @@ import type { Tx } from '../common/ports/tx.js';
 import { madridDay } from '../common/days.js';
 import { SPEND } from '../common/ports/spend.port.js';
 import type { Spend } from '../common/ports/spend.port.js';
-import { ENV } from '../config/env.js';
-import type { Env } from '../config/env.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { Notification, NotificationKey } from '../generated/prisma/client.js';
@@ -25,8 +22,6 @@ import { PUSH_SENDER } from '../common/ports/push-sender.port.js';
 import type { PushSender } from '../common/ports/push-sender.port.js';
 import { Recipients } from './recipients.js';
 import { openParams, withoutSealed } from './sealed-params.js';
-
-export const DISPATCH_INTERVAL_MS = 10_000;
 
 const MINUTE_MS = 60_000;
 /** How often a message that does not fit in the day of its address is tried. */
@@ -56,11 +51,7 @@ const paramsOf = (row: Notification) => (row.params ?? {}) as StoredParams;
  * that dies half way leaves it pending; the mail provider drops the repetition.
  */
 @Injectable()
-export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleDestroy {
-  private timer: NodeJS.Timeout | undefined;
-  private running: Promise<unknown> | undefined;
-  private stopping = false;
-
+export class NotificationDispatcher {
   constructor(
     private readonly prisma: PrismaService,
     private readonly composer: Composer,
@@ -68,48 +59,27 @@ export class NotificationDispatcher implements OnApplicationBootstrap, OnModuleD
     private readonly logger: PinoLogger,
     @Inject(MAILER) private readonly mailer: Mailer,
     @Inject(CONTACT_CRYPTO) private readonly crypto: ContactCrypto,
-    @Inject(ENV) private readonly env: Env,
     @Optional() @Inject(PUSH_SENDER) private readonly push?: PushSender,
     @Optional() @Inject(SPEND) private readonly spend?: Spend,
   ) {}
 
-  onApplicationBootstrap(): void {
-    // Tests say when to dispatch.
-    if (this.env.NODE_ENV === 'test') return;
-    this.timer = setInterval(() => void this.tick(), DISPATCH_INTERVAL_MS);
-    this.timer.unref();
-  }
-
-  /** Finishes the message being sent; the rest wait for the next start. */
-  async onModuleDestroy(): Promise<void> {
-    this.stopping = true;
-    clearInterval(this.timer);
-    await this.running;
-  }
-
-  /** One round of the timer. A round still running is not started twice. */
-  async tick(): Promise<void> {
-    if (this.running) return;
-    this.running = this.dispatchDue().catch((error: unknown) => {
-      this.logger.error({ err: error }, 'Notifications could not be dispatched');
-    });
-    try {
-      await this.running;
-    } finally {
-      this.running = undefined;
-    }
-  }
-
-  /** Sends everything that is due at `now`. Returns how many messages it handled. */
-  async dispatchDue(now = new Date()): Promise<number> {
-    while (await this.fallBack(now));
+  /**
+   * Sends everything that is due, and returns how many messages it handled. A round can
+   * be long, so what falls due meanwhile, such as something urgent, is part of it: `at`
+   * stops the clock, for the tests. When told to stop it finishes the ones being sent;
+   * the rest wait.
+   */
+  async dispatchDue(at?: Date, signal?: AbortSignal): Promise<number> {
+    const clock = () => at ?? new Date();
+    while (!signal?.aborted && (await this.fallBack(clock())));
     let claimed = 0;
     let handled = 0;
     const work = async () => {
-      while (claimed < MAX_PER_RUN && !this.stopping) {
+      while (claimed < MAX_PER_RUN && !signal?.aborted) {
         claimed += 1;
-        if (!(await this.dispatchNext(now))) return;
+        if (!(await this.dispatchNext(clock()))) return;
         handled += 1;
+        await this.fallBack(clock());
       }
     };
     await Promise.all(Array.from({ length: AT_ONCE }, work));

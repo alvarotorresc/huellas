@@ -259,6 +259,7 @@ reasons behind each choice are in [`adr/`](./adr):
 7. [The database enforces the invariants](./adr/0007-database-enforced-invariants.md)
 8. [Scheduled rules run inside the API](./adr/0008-clocks-inside-the-api.md)
 9. [A restore repeats the erasures made since the backup](./adr/0009-restores-repeat-erasures.md)
+10. [A job queue in the database](./adr/0010-a-job-queue-in-the-database.md)
 
 ## Contributing
 

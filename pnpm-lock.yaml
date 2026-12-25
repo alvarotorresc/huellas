@@ -305,12 +305,18 @@ importers:
       otpauth:
         specifier: ^9.6.0
         version: 9.6.0
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
       pino:
         specifier: ^10.4.0
         version: 10.4.0
       pino-http:
         specifier: ^11.0.0
         version: 11.0.0
+      recado:
+        specifier: github:alvarotorresc/recado#c4b0b787dbef0e7f3143ef7a4e3fd034a9c3b1ee&path:/packages/queue
+        version: https://codeload.github.com/alvarotorresc/recado/tar.gz/c4b0b787dbef0e7f3143ef7a4e3fd034a9c3b1ee#path:/packages/queue(pg@8.23.1)
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -348,9 +354,6 @@ importers:
       '@types/supertest':
         specifier: ^7.2.1
         version: 7.2.1
-      pg:
-        specifier: ^8.23.1
-        version: 8.23.1
       prisma:
         specifier: 7.10.1
         version: 7.10.1(@types/node@24.19.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(magicast@0.5.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
@@ -2241,6 +2244,10 @@ packages:
     resolution: {integrity: sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw==}
     engines: {node: '>= 0.10'}
 
+  croner@11.2.0:
+    resolution: {integrity: sha512-+Aq6/3KuXdJLKVS7sjykUMyqgfIOogCJwcaqhB/6QU/toTrOnEWNhr5EPblhms5Wx+rlOr63N9m7al6lQR0NrQ==}
+    engines: {node: '>=18.0'}
+
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
@@ -3548,6 +3555,14 @@ packages:
 
   real-require@1.0.0:
     resolution: {integrity: sha512-P4nbQYQfePJxRSmY+v/KINxVucm4NF3p3s7pJveMTtom52FR4YGltUQLB8idDXwDDWW+eYrWDFbuzUnjoWHF7g==}
+
+  recado@https://codeload.github.com/alvarotorresc/recado/tar.gz/c4b0b787dbef0e7f3143ef7a4e3fd034a9c3b1ee#path:/packages/queue:
+    resolution: {gitHosted: true, integrity: sha512-ineC9aNazoEelhxGrt9VAKxgxIxV8Zx7I4HEUPhcOv8ywrgdDbuklGdqEeS8xTwzkwDGR5SYf7MeIiyV+p/0Eg==, path: /packages/queue, tarball: https://codeload.github.com/alvarotorresc/recado/tar.gz/c4b0b787dbef0e7f3143ef7a4e3fd034a9c3b1ee}
+    version: 0.0.0
+    engines: {node: '>=22.12'}
+    hasBin: true
+    peerDependencies:
+      pg: ^8.11.0
 
   reflect-metadata@0.2.2:
     resolution: {integrity: sha512-urBwgfrvVP/eAyXx4hluJivBKzuEbSQs9rKWCrCkbSxNv8mxPcUZKeuoF3Uy4mJl3Lwprp6yy5/39VWigZ4K6Q==}
@@ -5874,6 +5889,8 @@ snapshots:
       object-assign: 4.1.1
       vary: 1.1.2
 
+  croner@11.2.0: {}
+
   cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
@@ -7200,6 +7217,12 @@ snapshots:
   readdirp@5.1.1: {}
 
   real-require@1.0.0: {}
+
+  recado@https://codeload.github.com/alvarotorresc/recado/tar.gz/c4b0b787dbef0e7f3143ef7a4e3fd034a9c3b1ee#path:/packages/queue(pg@8.23.1):
+    dependencies:
+      '@types/pg': 8.23.1
+      croner: 11.2.0
+      pg: 8.23.1
 
   reflect-metadata@0.2.2: {}
 

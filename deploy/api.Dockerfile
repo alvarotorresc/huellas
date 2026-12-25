@@ -12,9 +12,10 @@ COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY apps/android/package.json apps/android/
-RUN pnpm install --frozen-lockfile --ignore-scripts --filter '@levy/api...'
-# The engine that applies migrations is downloaded by an install script.
-RUN pnpm --filter @levy/api rebuild @prisma/engines prisma
+# The scripts that pnpm-workspace.yaml allows have to run: one downloads the engine that
+# applies migrations, another builds the job queue. The one of this repository, for whoever
+# develops it, does not.
+RUN npm pkg delete scripts.prepare && pnpm install --frozen-lockfile --filter '@levy/api...'
 COPY packages/shared packages/shared
 COPY apps/api apps/api
 RUN pnpm --filter @levy/shared build \

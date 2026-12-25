@@ -3,7 +3,7 @@
 // application moves; nothing in the database is touched to make time pass.
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { ZoneAlertLoop } from '../../src/digest/zone-alerts.loop.js';
+import { ZoneAlerts } from '../../src/digest/zone-alerts.js';
 import { createWorld, dataOf, errorOf, summary } from '../journeys/world.js';
 import type { Person, World } from '../journeys/world.js';
 import { nextPhone, PLACE, publish, sighting } from '../privacy/journey-kit.js';
@@ -34,7 +34,7 @@ let link: string;
 const phone = nextPhone();
 const anEmail = () => ({ email: `finder-${randomUUID()}@example.test` });
 const zoneAlerts = () => world.prisma.zoneAlert.count({ where: { lostReportId: toby.id } });
-const hearZones = () => world.app.get(ZoneAlertLoop).run(new Date());
+const hearZones = () => world.app.get(ZoneAlerts).run(new Date());
 
 beforeAll(async () => {
   setClock(PUBLISHED);
