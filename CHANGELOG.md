@@ -22,6 +22,7 @@ All notable changes to this project are documented here. The format follows
   account, matches between both, and the reveal of contacts under its rules.
 - Public list and map, address search, saved reports and alert zones.
 - Notifications by email, browser push and Firebase, kept in an outbox.
+- Push and email through recado-server, for whoever runs one.
 - A job queue in the database that sends each message about a second after what causes it.
 - Shelters: verification, members, rescued animals, adoptions and transfers.
 - Reports of content, the queue of the administrator, suspensions and figures.

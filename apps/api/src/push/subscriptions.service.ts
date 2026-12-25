@@ -53,7 +53,11 @@ export class SubscriptionsService {
         WHERE id <> ${sessionId}::uuid AND push_credential ->> ${identity[0]} = ${identity[1]}`;
       const { count } = await tx.deviceSession.updateMany({
         where: { id: sessionId, userId, status: 'ACTIVE', revokedAt: null },
-        data: { pushChannel: input.channel, pushCredential: stored },
+        data: {
+          pushChannel: input.channel,
+          pushCredential: stored,
+          pushRegisteredAt: new Date(),
+        },
       });
       if (count === 0) throw new AppError('UNAUTHORIZED', 401);
     });

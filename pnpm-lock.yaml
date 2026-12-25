@@ -315,8 +315,11 @@ importers:
         specifier: ^11.0.0
         version: 11.0.0
       recado:
-        specifier: github:alvarotorresc/recado#c4b0b787dbef0e7f3143ef7a4e3fd034a9c3b1ee&path:/packages/queue
-        version: https://codeload.github.com/alvarotorresc/recado/tar.gz/c4b0b787dbef0e7f3143ef7a4e3fd034a9c3b1ee#path:/packages/queue(pg@8.23.1)
+        specifier: github:alvarotorresc/recado#145d683e92171a641a4ff84205720eab98098f2f&path:/packages/queue
+        version: https://codeload.github.com/alvarotorresc/recado/tar.gz/145d683e92171a641a4ff84205720eab98098f2f#path:/packages/queue(pg@8.23.1)
+      recado-client:
+        specifier: github:alvarotorresc/recado#145d683e92171a641a4ff84205720eab98098f2f&path:/packages/client
+        version: https://codeload.github.com/alvarotorresc/recado/tar.gz/145d683e92171a641a4ff84205720eab98098f2f#path:/packages/client
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -3556,8 +3559,13 @@ packages:
   real-require@1.0.0:
     resolution: {integrity: sha512-P4nbQYQfePJxRSmY+v/KINxVucm4NF3p3s7pJveMTtom52FR4YGltUQLB8idDXwDDWW+eYrWDFbuzUnjoWHF7g==}
 
-  recado@https://codeload.github.com/alvarotorresc/recado/tar.gz/c4b0b787dbef0e7f3143ef7a4e3fd034a9c3b1ee#path:/packages/queue:
-    resolution: {gitHosted: true, integrity: sha512-ineC9aNazoEelhxGrt9VAKxgxIxV8Zx7I4HEUPhcOv8ywrgdDbuklGdqEeS8xTwzkwDGR5SYf7MeIiyV+p/0Eg==, path: /packages/queue, tarball: https://codeload.github.com/alvarotorresc/recado/tar.gz/c4b0b787dbef0e7f3143ef7a4e3fd034a9c3b1ee}
+  recado-client@https://codeload.github.com/alvarotorresc/recado/tar.gz/145d683e92171a641a4ff84205720eab98098f2f#path:/packages/client:
+    resolution: {gitHosted: true, integrity: sha512-xzWvpyEqz/4VBse43eD62/vekvlZ/Zi7eYVljUOSsB1XBodRhqfHX0KM+Zn5+xYxgoRAd1vmFm+7DhDDBddYAw==, path: /packages/client, tarball: https://codeload.github.com/alvarotorresc/recado/tar.gz/145d683e92171a641a4ff84205720eab98098f2f}
+    version: 0.0.0
+    engines: {node: '>=22.12'}
+
+  recado@https://codeload.github.com/alvarotorresc/recado/tar.gz/145d683e92171a641a4ff84205720eab98098f2f#path:/packages/queue:
+    resolution: {gitHosted: true, integrity: sha512-xzWvpyEqz/4VBse43eD62/vekvlZ/Zi7eYVljUOSsB1XBodRhqfHX0KM+Zn5+xYxgoRAd1vmFm+7DhDDBddYAw==, path: /packages/queue, tarball: https://codeload.github.com/alvarotorresc/recado/tar.gz/145d683e92171a641a4ff84205720eab98098f2f}
     version: 0.0.0
     engines: {node: '>=22.12'}
     hasBin: true
@@ -7218,7 +7226,9 @@ snapshots:
 
   real-require@1.0.0: {}
 
-  recado@https://codeload.github.com/alvarotorresc/recado/tar.gz/c4b0b787dbef0e7f3143ef7a4e3fd034a9c3b1ee#path:/packages/queue(pg@8.23.1):
+  recado-client@https://codeload.github.com/alvarotorresc/recado/tar.gz/145d683e92171a641a4ff84205720eab98098f2f#path:/packages/client: {}
+
+  recado@https://codeload.github.com/alvarotorresc/recado/tar.gz/145d683e92171a641a4ff84205720eab98098f2f#path:/packages/queue(pg@8.23.1):
     dependencies:
       '@types/pg': 8.23.1
       croner: 11.2.0

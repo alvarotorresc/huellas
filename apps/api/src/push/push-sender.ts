@@ -1,16 +1,15 @@
 // Sends a message to every device of a person, and forgets the devices that the
 // push services say will never receive again.
-import { createHash } from 'node:crypto';
-import { NOTIFICATION_TIMING } from '@levy/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import type { PushMessage, PushSender } from '../common/ports/push-sender.port.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
-import { isSightingState } from '../notifications/current-state.js';
-import type { DeviceSession, NotificationKey } from '../generated/prisma/client.js';
+import type { DeviceSession } from '../generated/prisma/client.js';
 import { ackToken } from './ack-token.js';
 import { FcmClient } from './fcm.js';
+import { filing } from './filing.js';
+import type { Kind } from './filing.js';
 import type { Delivery, Outgoing } from './outgoing.js';
 import { PushError } from './http.js';
 import { PUSH_CONFIG } from './push.config.js';
@@ -18,28 +17,10 @@ import type { PushConfig } from './push.config.js';
 import { credentialOf, subscribedSessions } from './subscribed.js';
 import { sendWebPush } from './web-push.js';
 
-const HOUR = 3600;
-
-/** What an app files a message under, each with its own settings on the phone. */
-type Kind = 'urgent' | 'nearby' | 'updates';
-
-const isNearby = (key: NotificationKey) => key.startsWith('ZONE_');
-
-function kindOf(key: NotificationKey, critical: boolean): Kind {
-  if (critical) return 'urgent';
-  return isNearby(key) ? 'nearby' : 'updates';
-}
-
-/** How long a message is still worth showing to a device that was off. */
-function ttlOf(key: NotificationKey, critical: boolean): number {
-  // By then the email has taken over.
-  if (critical) return NOTIFICATION_TIMING.criticalEmailAfterMinutes * 60;
-  if (key === 'ZONE_NEW_REPORT' || key === 'ZONE_NEW_SIGHTING') return 4 * HOUR;
-  return 24 * HOUR;
-}
-
 @Injectable()
 export class DevicePushSender implements PushSender {
+  /** The dispatcher sends the email when this one cannot, or when nobody confirms. */
+  readonly backsUp = false;
   private readonly fcm: FcmClient | undefined;
 
   constructor(
@@ -63,21 +44,9 @@ export class DevicePushSender implements PushSender {
       where: subscribedSessions(userId),
     });
 
-    // Critical messages are never folded into one another.
-    const tag = row.critical ? message.notificationId : `${row.key}:${row.entityId}`;
-    // A device that was off gets only the newest word on how a sighting stands:
-    // two that replace each other may not arrive in order.
-    const replaces = isSightingState(row.key) ? `sighting:${row.entityId}` : tag;
-    const outgoing = {
-      ttlSeconds: ttlOf(row.key, row.critical),
-      urgent: row.critical,
-      // Firebase keeps only four keys for a device that is off, and every critical
-      // message has a tag of its own: with a key, a fifth one could be lost.
-      ...(!row.critical && {
-        collapseKey: createHash('sha256').update(replaces).digest('base64url').slice(0, 32),
-      }),
-    };
-    const labels = { tag, kind: kindOf(row.key, row.critical) };
+    const { tag, kind, ttlSeconds, collapseKey } = filing(row, message.notificationId);
+    const outgoing = { ttlSeconds, urgent: row.critical, ...(collapseKey && { collapseKey }) };
+    const labels = { tag, kind };
     const results = await Promise.allSettled(
       sessions.map((session) => this.sendTo(session, message, labels, outgoing)),
     );

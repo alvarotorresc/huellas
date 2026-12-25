@@ -74,6 +74,20 @@ describe('the service worker', () => {
     expect(JSON.parse(options.body as string)).toEqual({ notificationId: 'n1', token: 't1' });
   });
 
+  it('should read one that came through the notification service alike', async () => {
+    const { self, fetch, fire } = worker();
+    const { title, body, ...data } = message;
+
+    await fire('push', { data: { json: () => ({ title, body, data, recadoAck: 'other' }) } });
+
+    expect(self.registration.showNotification).toHaveBeenCalledWith(
+      title,
+      expect.objectContaining({ body, tag: 'n1', data: { url: message.url, actions: [] } }),
+    );
+    const [, options] = fetch.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(JSON.parse(options.body as string)).toEqual({ notificationId: 'n1', token: 't1' });
+  });
+
   const buttons = [
     { title: 'Ver el anuncio', url: message.url },
     { title: 'Lo he visto', url: 'https://web.test/es/sighting?report=X-1' },

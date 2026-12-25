@@ -9,7 +9,15 @@ import { ENV } from '../config/env.js';
 import type { Env } from '../config/env.js';
 import { ZoneAlerts } from '../digest/zone-alerts.js';
 import { NotificationDispatcher } from '../notifications/dispatcher.js';
-import { alertZones, runClocks, sendMessages } from './jobs.js';
+import { PeopleSync } from '../recado/people-sync.js';
+import {
+  alertZones,
+  checkPush,
+  forgetPerson,
+  runClocks,
+  sendMessages,
+  syncDevices,
+} from './jobs.js';
 
 const CONNECTION_TIMEOUT_MS = 3000;
 /** More than a message takes, and less than Docker waits. */
@@ -29,6 +37,7 @@ export class JobsWorker implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly messages: NotificationDispatcher,
     private readonly zones: ZoneAlerts,
     private readonly clocks: ClockScheduler,
+    private readonly people: PeopleSync,
     private readonly logger: PinoLogger,
     @Inject(ENV) private readonly env: Env,
   ) {}
@@ -42,7 +51,7 @@ export class JobsWorker implements OnApplicationBootstrap, OnModuleDestroy {
     const pool = new Pool({
       connectionString: this.env.DATABASE_URL,
       connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
-      max: 5,
+      max: 6,
     });
     this.pool = pool;
     const worker = (concurrency: number) => {
@@ -77,6 +86,11 @@ export class JobsWorker implements OnApplicationBootstrap, OnModuleDestroy {
       await this.clocks.runAll(new Date(), signal);
     });
     clocks.schedule('clocks', '*/15 * * * *', IN_SPAIN, runClocks);
+
+    const service = worker(2);
+    service.handle(checkPush, ({ payload }) => this.people.checkPush(payload));
+    service.handle(syncDevices, ({ payload }) => this.people.sendDevices(payload.userId));
+    service.handle(forgetPerson, ({ payload }) => this.people.forget(payload.userId));
 
     for (const each of this.workers) await each.start();
     // Whatever fell due while nothing was running does not wait for the next quarter.

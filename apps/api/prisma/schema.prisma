@@ -403,6 +403,8 @@ model DeviceSession {
   timeZone          String         @default("Europe/Madrid") @map("time_zone")
   pushChannel       PushChannel    @default(NONE) @map("push_channel")
   pushCredential    Json?          @map("push_credential")
+  /// When the device last said that it is subscribed.
+  pushRegisteredAt  DateTime?      @map("push_registered_at") @db.Timestamptz(3)
   createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   lastUsedAt        DateTime       @default(now()) @map("last_used_at") @db.Timestamptz(3)
   expiresAt         DateTime       @map("expires_at") @db.Timestamptz(3)

@@ -191,10 +191,7 @@ export async function createHarness(
   const module = await Test.createTestingModule({
     imports: [
       AppModule.forRoot(env, {
-        write: (line: string) => {
-          if (line.includes('"level":50')) process.stderr.write('DBG ' + line);
-          logs.push(line);
-        },
+        write: (line: string) => logs.push(line),
       }),
       ...(options.modules ?? []),
     ],

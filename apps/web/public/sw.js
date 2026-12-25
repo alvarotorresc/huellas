@@ -29,7 +29,9 @@ function buttonsOf(actions) {
 self.addEventListener('push', (event) => {
   let message;
   try {
-    message = event.data.json();
+    const { data, ...shown } = event.data.json();
+    // Through the notification service, everything but the words comes in `data`.
+    message = { ...data, ...shown };
   } catch {
     return;
   }

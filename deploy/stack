@@ -120,7 +120,7 @@ create_secrets() {
   generate contact-keys.json contact_keys
   vapid_keys
   # Those that only a provider gives: an empty file is one not filled in yet.
-  for name in brevo_api_key google_client_secret fcm.json; do
+  for name in brevo_api_key google_client_secret recado_api_key fcm.json; do
     [ -e "$SECRETS_DIR/$name" ] || (umask 077 && : >"$SECRETS_DIR/$name")
   done
 }
@@ -137,6 +137,9 @@ report_missing() {
   fi
   if [ -n "${GOOGLE_CLIENT_ID:-}" ]; then
     [ -s "$SECRETS_DIR/google_client_secret" ] || missing+=("$SECRETS_DIR/google_client_secret")
+  fi
+  if [ -n "${RECADO_URL:-}" ]; then
+    [ -s "$SECRETS_DIR/recado_api_key" ] || missing+=("$SECRETS_DIR/recado_api_key")
   fi
   if [ -n "${FCM_CREDENTIALS_FILE:-}" ]; then
     [ -s "$SECRETS_DIR/fcm.json" ] || missing+=("$SECRETS_DIR/fcm.json")
