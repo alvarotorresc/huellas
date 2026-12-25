@@ -199,6 +199,12 @@ describe('states', () => {
     expect(screen.getByRole('status').textContent).toBe(words);
   });
 
+  it('should leave it to the Android app, which says it over every screen', () => {
+    const { container } = renderWithTexts(<OfflineBanner packaged />);
+
+    expect(container.textContent).toBe('');
+  });
+
   it('should only let the cat sleep where nothing is the matter', () => {
     const quiet = renderWithTexts(<EmptyState companion title="Tranquilo" body="Nada cerca." />);
     expect(quiet.container.querySelector('[data-pack="loafcat"]')).not.toBeNull();
