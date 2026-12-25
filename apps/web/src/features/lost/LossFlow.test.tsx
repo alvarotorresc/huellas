@@ -226,7 +226,7 @@ describe('a loss told from scratch', () => {
     await press('Seguir');
     expect(screen.getByText(/^Hace falta una foto/)).toBeTruthy();
     await userEvent.upload(screen.getByLabelText(/Elegir o hacer una foto/), toby());
-    await screen.findByRole('button', { name: 'Cambiar la foto' });
+    await screen.findByLabelText(/Cambiar la foto/);
     await press('Seguir');
     await press('Seguir');
     expect(screen.getByText('Elige al menos un color.')).toBeTruthy();
@@ -342,7 +342,10 @@ describe('a loss told from scratch', () => {
     renderWithTexts(<LossFlow />);
     await aDog();
     await userEvent.upload(screen.getByLabelText(/Elegir o hacer una foto/), toby());
-    await screen.findByRole('button', { name: 'Cambiar la foto' });
+    // Changing it asks for the other at once, and takes nothing away until it comes.
+    await userEvent.upload(await screen.findByLabelText(/Cambiar la foto/), toby());
+    expect(screen.queryByLabelText(/Elegir o hacer una foto/)).toBeNull();
+    await screen.findByLabelText(/Cambiar la foto/);
     await press('Seguir');
     await press('Canela');
     await choose('Grande');
