@@ -1,8 +1,9 @@
 # Notifications
 
 `NotificationPort.notify` writes a row in the caller's transaction (the outbox), and
-a dispatcher inside the API sends what is due every 10 seconds. Nothing is composed
-until then, so a row holds identifiers only.
+a job of the [queue](../../../../adr/0010-a-job-queue-in-the-database.md), written next to it by
+the database, wakes the dispatcher when the row is due. Nothing is composed until then, so a row
+holds identifiers only.
 
 ## What each key needs
 
@@ -83,9 +84,9 @@ the application, which asks for the `c.…` one once the account it was for is s
 
 ## Zone alerts
 
-Publishing leaves a row in `zone_fanouts`, written by the database. Every ten
-seconds `zones` matches it, by published points only, and `digest` decides what
-each person hears: the first at once, what comes within fifteen minutes together,
+Publishing leaves a row in `zone_fanouts`, written by the database with the job that
+wakes the API. Then `zones` matches it, by published points only, and `digest` decides
+what each person hears: the first at once, what comes within fifteen minutes together,
 three a day (ten at most), nothing during quiet hours. Sightings past those, and a
 second report of one account, go out in one `ZONE_QUIET_DIGEST`. Lost animals are
 not left for it by what others published: past the few a day, those waiting leave

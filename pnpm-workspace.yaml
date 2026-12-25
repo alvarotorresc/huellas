@@ -9,6 +9,8 @@ allowBuilds:
   '@swc/core': false
   lefthook: true
   prisma: true
+  # Built from its repository, at this commit, until it is published.
+  'recado@https://codeload.github.com/alvarotorresc/recado/tar.gz/c4b0b787dbef0e7f3143ef7a4e3fd034a9c3b1ee#path:/packages/queue': true
   sharp: false
   unrs-resolver: false
 

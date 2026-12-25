@@ -18,6 +18,7 @@ import { CAPTCHA_CONFIG } from '../../captcha/captcha.service.js';
 import { parseEnv } from '../../config/env.js';
 import { configureApp } from '../../create-app.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { JobsModule } from '../../jobs/jobs.module.js';
 import { NotificationsModule } from '../../notifications/notifications.module.js';
 import { fakePhotos } from '../../animals/testing/fake-photos.js';
 import { MATCH_PORT } from '../ports/match.port.js';
@@ -105,6 +106,9 @@ export async function createReportsApp({
   })
   class Doubles {}
 
+  @Module({})
+  class NoJobs {}
+
   const parsed = parseEnv({
     NODE_ENV: 'test',
     DATABASE_URL: process.env.DATABASE_URL,
@@ -113,7 +117,11 @@ export async function createReportsApp({
   let builder = Test.createTestingModule({
     imports: [AppModule.forRoot(parsed, { write: (line: string) => logs.push(line) }), Doubles],
   });
-  if (!realNotifications) builder = builder.overrideModule(NotificationsModule).useModule(Doubles);
+  if (!realNotifications) {
+    builder = builder.overrideModule(NotificationsModule).useModule(Doubles);
+    // Its work is to send the messages that are doubles here.
+    builder = builder.overrideModule(JobsModule).useModule(NoJobs);
+  }
   builder
     .overrideProvider(AUTH_CONFIG)
     .useValue(parseAuthConfig({}))

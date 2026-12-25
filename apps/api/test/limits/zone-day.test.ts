@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CAPTCHA_CONFIG } from '../../src/captcha/captcha.service.js';
-import { ZoneAlertLoop } from '../../src/digest/zone-alerts.loop.js';
+import { ZoneAlerts } from '../../src/digest/zone-alerts.js';
 import { createWorld, hoursAgo, picture } from '../journeys/world.js';
 import type { World } from '../journeys/world.js';
 import { ALL_DOG, lose } from '../shelters/kit.js';
@@ -67,7 +67,7 @@ describe('a day used up by others', () => {
   it('of sightings nobody signed still has room for a lost animal', async () => {
     const place = { lat: 41.6111, lng: -0.8773 };
     const neighbour = await neighbourAt(place);
-    const loop = world.app.get(ZoneAlertLoop);
+    const loop = world.app.get(ZoneAlerts);
     for (let i = 0; i < 3; i += 1) {
       await seenAt(place);
       await loop.run(at(i * 20));
@@ -88,7 +88,7 @@ describe('a day used up by others', () => {
   it('takes one of them at most for the reports of one account', async () => {
     const place = { lat: 39.4702, lng: -0.3768 };
     await neighbourAt(place);
-    const loop = world.app.get(ZoneAlertLoop);
+    const loop = world.app.get(ZoneAlerts);
     const loud = await person('loud').signUp();
     const reports: string[] = [];
     for (let i = 0; i < 3; i += 1) {
@@ -107,7 +107,7 @@ describe('a day used up by others', () => {
 
   /** As many accounts as alerts fit in a day publish one report each, all heard. */
   async function filledBy(place: { lat: number; lng: number }) {
-    const loop = world.app.get(ZoneAlertLoop);
+    const loop = world.app.get(ZoneAlerts);
     for (let i = 0; i < 3; i += 1) {
       const loud = await person('loud').signUp();
       await lose(loud, { ...ALL_DOG, name: `Fake ${String(i)}` }, place);

@@ -5,5 +5,6 @@ import { ClockScheduler } from './clock-scheduler.js';
 @Module({
   imports: [DiscoveryModule],
   providers: [ClockScheduler],
+  exports: [ClockScheduler],
 })
 export class ClocksModule {}

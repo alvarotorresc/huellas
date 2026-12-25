@@ -1,15 +1,12 @@
 import { Injectable, Module } from '@nestjs/common';
-import type { DiscoveryService } from '@nestjs/core';
-import type { PinoLogger } from 'nestjs-pino';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../test/app.js';
 import type { TestApp } from '../../test/app.js';
 import { ClockProvider } from '../common/ports/clock.port.js';
 import type { Clock } from '../common/ports/clock.port.js';
-import type { PrismaService } from '../database/prisma.service.js';
 import { createIsolatedDatabase } from '../crypto/testing/isolated-database.js';
 import type { IsolatedDatabase } from '../crypto/testing/isolated-database.js';
-import { CLOCK_INTERVAL_MS, ClockScheduler } from './clock-scheduler.js';
+import { ClockScheduler } from './clock-scheduler.js';
 
 /** Every time the sample clock ran, in either application, and what holds it. */
 const runs: Date[] = [];
@@ -114,57 +111,19 @@ describe('the clock scheduler', () => {
     );
   });
 
-  it('should not start a timer in tests', () => {
-    const timers = vi.spyOn(globalThis, 'setInterval');
-
-    scheduler(first).onApplicationBootstrap();
-
-    expect(timers).not.toHaveBeenCalled();
-    timers.mockRestore();
-  });
-});
-
-describe('the timer of the clocks', () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it('should run at once, then on each interval, and stop after the clock in progress', async () => {
-    vi.useFakeTimers();
+  it('should start no other clock once told to stop', async () => {
+    const stop = new AbortController();
     let release = () => {};
-    let slow: Promise<void> | undefined = undefined;
-    const run = vi.fn(() => slow ?? Promise.resolve());
-    const lock = { $queryRaw: () => Promise.resolve([{ free: true }]) };
-    const prisma = { $transaction: (work: (tx: typeof lock) => unknown) => work(lock) };
-    const discovery = {
-      getProviders: () => [
-        { name: 'one', instance: { run } },
-        { name: 'two', instance: { run } },
-      ],
-    };
-    const clocks = new ClockScheduler(
-      prisma as unknown as PrismaService,
-      discovery as unknown as DiscoveryService,
-      { info: () => {}, error: () => {} } as unknown as PinoLogger,
-      { NODE_ENV: 'development' } as never,
-    );
-
-    clocks.onApplicationBootstrap();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(run).toHaveBeenCalledTimes(2);
-
-    slow = new Promise((resolve) => {
+    hold = new Promise((resolve) => {
       release = resolve;
     });
-    await vi.advanceTimersByTimeAsync(CLOCK_INTERVAL_MS);
-    // A round still running is not started again.
-    await vi.advanceTimersByTimeAsync(CLOCK_INTERVAL_MS);
-    expect(run).toHaveBeenCalledTimes(3);
+    const running = scheduler(first).runAll(new Date(), stop.signal);
+    await vi.waitFor(() => expect(runs).toHaveLength(1));
 
-    const stopped = clocks.onModuleDestroy();
+    stop.abort();
     release();
-    await stopped;
-    await vi.advanceTimersByTimeAsync(CLOCK_INTERVAL_MS);
-    expect(run).toHaveBeenCalledTimes(3);
+
+    // The one that was running is the last.
+    expect((await running).at(-1)).toEqual({ clock: 'SampleClock', outcome: 'ran' });
   });
 });

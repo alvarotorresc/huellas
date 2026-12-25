@@ -3,7 +3,6 @@
 import type { PinoLogger } from 'nestjs-pino';
 import { AesContactCrypto } from '../../crypto/aes-contact-crypto.js';
 import { generateContactKeys } from '../../crypto/contact-keys.js';
-import type { Env } from '../../config/env.js';
 import type { PrismaService } from '../../database/prisma.service.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import type { Email, Mailer } from '../../mail/mailer.js';
@@ -56,17 +55,15 @@ export function createNotifications(
     secretFor: ({ id, kind }) => (kind === 'LOGIN_LINK' ? `${id}.signature` : '123456'),
   };
   const composer = new Composer(WEB, 'http://localhost:3101', challenges, replyTo);
-  const dispatcherFor = (env: Env['NODE_ENV']) =>
-    new NotificationDispatcher(
-      prisma,
-      composer,
-      recipients,
-      logger,
-      mailer,
-      crypto,
-      { NODE_ENV: env } as Env,
-      push,
-    );
+  const dispatcher = new NotificationDispatcher(
+    prisma,
+    composer,
+    recipients,
+    logger,
+    mailer,
+    crypto,
+    push,
+  );
 
   return {
     prisma: client,
@@ -75,8 +72,7 @@ export function createNotifications(
     outbox,
     composer,
     recipients,
-    dispatcher: dispatcherFor('test'),
-    dispatcherFor,
+    dispatcher,
     tracking: new NotificationTracking(prisma),
   };
 }

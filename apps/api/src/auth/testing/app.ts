@@ -21,6 +21,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 import type { AuthChallengeKind } from '../../generated/prisma/client.js';
 import { MAILER } from '../../mail/mailer.js';
 import type { Email } from '../../mail/mailer.js';
+import { JobsModule } from '../../jobs/jobs.module.js';
 import { NotificationsModule } from '../../notifications/notifications.module.js';
 import { CHALLENGE_SECRETS } from '../challenge-secrets.js';
 import type { ChallengeSecrets } from '../challenge-secrets.js';
@@ -184,6 +185,9 @@ export async function createHarness(
   })
   class Doubles {}
 
+  @Module({})
+  class NoJobs {}
+
   const module = await Test.createTestingModule({
     imports: [
       AppModule.forRoot(env, {
@@ -197,6 +201,9 @@ export async function createHarness(
   })
     .overrideModule(NotificationsModule)
     .useModule(Doubles)
+    // Its work is to send the messages that are doubles here.
+    .overrideModule(JobsModule)
+    .useModule(NoJobs)
     .overrideProvider(AUTH_CONFIG)
     // Every file shares one database, and so one daily ration of email.
     .useValue({ ...parseAuthConfig({}), dailyEmails: 1_000_000, ...options.auth })

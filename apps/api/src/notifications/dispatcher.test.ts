@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { criticalDedupeKey } from '@levy/shared';
 import pg from 'pg';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createIsolatedDatabase } from '../crypto/testing/isolated-database.js';
 import type { IsolatedDatabase } from '../crypto/testing/isolated-database.js';
 import { MailError } from '../mail/mailer.js';
-import { AT_ONCE, DISPATCH_INTERVAL_MS } from './dispatcher.js';
+import { AT_ONCE } from './dispatcher.js';
 import type { QueuedRequest } from './outbox.js';
 import { FakePush, createNotifications } from './testing/harness.js';
 import { createChallenge, createUser, createWorld, subscribe } from './testing/world.js';
@@ -256,14 +256,12 @@ describe('dispatching', () => {
     expect(notifications.mailer.sent).toEqual([]);
   });
 
-  it('should report a database that cannot be reached and try again', async () => {
+  it('should fail when the database cannot be reached, for the queue to try again', async () => {
     const down = createNotifications({
       $transaction: () => Promise.reject(new Error('connection refused')),
     } as never);
 
-    await down.dispatcher.tick();
-
-    expect(down.logs.join()).toContain('could not be dispatched');
+    await expect(down.dispatcher.dispatchDue()).rejects.toThrow('connection refused');
   });
 });
 
@@ -466,30 +464,8 @@ describe('push and its email', () => {
   });
 });
 
-describe('the timer', () => {
-  it('should run only outside tests and stop with the application', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-    try {
-      const idle = notifications.dispatcherFor('test');
-      const busy = notifications.dispatcherFor('production');
-      const tick = vi.spyOn(busy, 'tick').mockResolvedValue();
-      const idleTick = vi.spyOn(idle, 'tick');
-      idle.onApplicationBootstrap();
-      busy.onApplicationBootstrap();
-
-      vi.advanceTimersByTime(3 * DISPATCH_INTERVAL_MS);
-      await busy.onModuleDestroy();
-      await idle.onModuleDestroy();
-      vi.advanceTimersByTime(3 * DISPATCH_INTERVAL_MS);
-
-      expect(tick).toHaveBeenCalledTimes(3);
-      expect(idleTick).not.toHaveBeenCalled();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('should not overlap rounds, and wait for those in progress when stopping', async () => {
+describe('stopping', () => {
+  it('should finish the messages being sent and leave the rest', async () => {
     const held: (() => void)[] = [];
     let release = false;
     const started = new Promise<void>((resolve) => {
@@ -505,15 +481,13 @@ describe('the timer', () => {
       await queue({ ...request, notBefore: new Date(Date.now() - 1000) });
     }
 
-    const first = notifications.dispatcher.tick();
+    const stop = new AbortController();
+    const round = notifications.dispatcher.dispatchDue(new Date(), stop.signal);
     await started;
-    await notifications.dispatcher.tick();
-    let stopped = false;
-    const stopping = notifications.dispatcher.onModuleDestroy().then(() => (stopped = true));
-    expect(stopped).toBe(false);
+    stop.abort();
     release = true;
     held.forEach((finish) => finish());
-    await Promise.all([first, stopping]);
+    await round;
 
     // Only those in progress: the others wait for the next start.
     expect(notifications.mailer.sent).toHaveLength(AT_ONCE);

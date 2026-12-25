@@ -44,6 +44,6 @@ import { NotificationTracking } from './tracking.js';
     NotificationsErasureStep,
     { provide: EMAIL_CHANGE_NOTICE, useClass: EmailChangeMail },
   ],
-  exports: [NOTIFICATION_PORT, EMAIL_CHANGE_NOTICE],
+  exports: [NOTIFICATION_PORT, EMAIL_CHANGE_NOTICE, NotificationDispatcher],
 })
 export class NotificationsModule {}
