@@ -13,6 +13,7 @@ import { useRoutes } from '../shell/routes';
 import { useLoad } from '../shell/useLoad';
 import { DeleteAccount } from './DeleteAccount';
 import { ChangeEmail } from './ChangeEmail';
+import { News } from './News';
 import { Places } from './Places';
 import { Sessions } from './Sessions';
 import { SignedOut } from './SignedOut';
@@ -68,6 +69,7 @@ export function AccountScreen() {
         <Places admin={me.data?.isAdmin} />
         <PushPrompt reason="account" />
         <ChangeEmail email={session.email} />
+        {me.data && <News initial={me.data.preferences} />}
         <Sessions />
         <section className={styles.section}>
           <Button
