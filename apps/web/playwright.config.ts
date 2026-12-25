@@ -19,6 +19,7 @@ import {
 
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/empty-mailbox.ts',
   outputDir: './test-results',
   // Each journey writes to the same database and reads the same map.
   workers: 1,

@@ -1,6 +1,5 @@
 'use client';
 
-import { ArrowCounterClockwise } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '../../ui/Button';
@@ -18,6 +17,8 @@ export function StepPhoto({ draft, update, onBack, onNext }: StepProps) {
   const [preparing, setPreparing] = useState(false);
   const { photo, values } = draft;
   const name = values.name.trim() || t('yourAnimal');
+  const choose = (dataUrl: string) =>
+    update({ photo: { dataUrl, focal: FACE_GUESS }, photoSent: false });
 
   return (
     <StepForm
@@ -42,18 +43,13 @@ export function StepPhoto({ draft, update, onBack, onNext }: StepProps) {
               value={photo.focal}
               onChange={(focal) => update({ photo: { ...photo, focal } })}
             />
-            <Button
-              variant="secondary"
-              inline
-              small
-              icon={<ArrowCounterClockwise weight="bold" aria-hidden="true" />}
-              onClick={() => {
-                setTried(false);
-                update({ photo: undefined, photoSent: false });
-              }}
-            >
-              {t('otherPhoto')}
-            </Button>
+            {/* The one there is stays until another is chosen. */}
+            <PhotoInput
+              title={t('otherPhoto')}
+              detail={t('takeDetail')}
+              onPreparing={setPreparing}
+              onPhoto={choose}
+            />
           </div>
         ) : (
           <div className={styles.photo}>
@@ -63,9 +59,7 @@ export function StepPhoto({ draft, update, onBack, onNext }: StepProps) {
               detail={t('takeDetail')}
               error={tried && !preparing && t('photoMissing')}
               onPreparing={setPreparing}
-              onPhoto={(dataUrl) =>
-                update({ photo: { dataUrl, focal: FACE_GUESS }, photoSent: false })
-              }
+              onPhoto={choose}
             />
             <p className={styles.hint}>{t('photoHint')}</p>
           </div>

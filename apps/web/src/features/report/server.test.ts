@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi } from '../../testing/fake-api';
 import { openReport } from '../../testing/fixtures';
 import { messages } from '../../testing/render';
-import { codeOfPath, loadReport, requireReport } from './load';
+import { adoptionOf, codeOfPath, loadReport, requireReport } from './load';
 import { reportMetadata } from './metadata';
 
 const forwarded = vi.hoisted((): { value: string | null } => ({ value: '203.0.113.7' }));
@@ -82,6 +82,48 @@ describe('reading a report on the server', () => {
 
     fakeApi({ [REPORT]: { error: 'BAD_REQUEST' } });
     await expect(loadReport('L-7K2QX')).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+  });
+});
+
+describe('a code that is not of a report', () => {
+  const CODE = 'GET /api/v1/public/codes/L-7K2QX';
+
+  it('should tell the animal in adoption it is of, on behalf of the reader', async () => {
+    const animal = {
+      code: 'L-7K2QX',
+      status: 'ADOPTION_AVAILABLE',
+      name: 'Luna',
+      species: 'DOG',
+      colors: [],
+      breedKey: null,
+      size: null,
+      sex: null,
+      coatLength: null,
+      collar: null,
+      collarColor: null,
+      marks: [],
+      marksNote: null,
+      approxAgeMonths: null,
+      neutered: null,
+      temperament: null,
+      adoptionRequirements: null,
+      chipLast4: null,
+      photos: [],
+    };
+    const shelter = { id: '01890000-0000-7000-8000-000000000081', name: 'Protectora de muestra' };
+    const api = fakeApi({ [CODE]: { data: { kind: 'adoption', animal, shelter } } });
+
+    await expect(adoptionOf('l-7k2qx')).resolves.toBe('L-7K2QX');
+    expect(api.of(CODE)[0]!.headers.get('x-forwarded-for')).toBe('203.0.113.7');
+  });
+
+  it('should tell nothing when it is of nobody, and fail for what is broken', async () => {
+    fakeApi({ [CODE]: { error: 'NOT_AVAILABLE', status: 404 } });
+    await expect(adoptionOf('L-7K2QX')).resolves.toBeNull();
+    await expect(adoptionOf('nothing')).resolves.toBeNull();
+
+    fakeApi({ [CODE]: { error: 'BAD_REQUEST' } });
+    await expect(adoptionOf('L-7K2QX')).rejects.toMatchObject({ code: 'BAD_REQUEST' });
   });
 });
 

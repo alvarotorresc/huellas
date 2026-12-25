@@ -50,13 +50,17 @@ vi.mock('next/navigation', async () => ({
   notFound: () => {
     throw new Error('NEXT_HTTP_ERROR_FALLBACK;404');
   },
+  redirect: (path: string) => {
+    throw new Error(`NEXT_REDIRECT;${path}`);
+  },
 }));
 vi.mock('next/headers', () => ({ headers: () => Promise.resolve(new Headers()) }));
-const loaded = vi.hoisted(() => ({ report: vi.fn() }));
+const loaded = vi.hoisted(() => ({ report: vi.fn(), adoption: vi.fn() }));
 vi.mock('../features/report/load', async (original) => ({
   ...(await original<typeof import('../features/report/load')>()),
   loadReport: loaded.report,
   requireReport: loaded.report,
+  adoptionOf: loaded.adoption,
 }));
 
 const render = (node: ReactNode) =>
@@ -181,6 +185,15 @@ describe('pages', () => {
     await expect(
       posterMetadata({ params: coded(), searchParams: Promise.resolve({}) }),
     ).resolves.toMatchObject({ title: 'Cartel de Toby', robots: { index: false } });
+  });
+
+  it('should take the code of an animal in adoption to its own page', async () => {
+    loaded.report.mockResolvedValue(null);
+    loaded.adoption.mockResolvedValue('L-7K2QX');
+
+    await expect(ReportPage({ params: coded() })).rejects.toThrow(
+      'NEXT_REDIRECT;/es/shelters?animal=L-7K2QX',
+    );
   });
 
   it.each([

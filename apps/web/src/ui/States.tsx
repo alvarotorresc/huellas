@@ -89,8 +89,18 @@ export function ErrorState({
   );
 }
 
-export function OfflineBanner({ draft = false }: { draft?: boolean }) {
+interface OfflineProps {
+  draft?: boolean;
+  /** The Android app says it itself, over every screen. */
+  packaged?: boolean;
+}
+
+export function OfflineBanner({
+  draft = false,
+  packaged = process.env.BUILD_TARGET === 'static',
+}: OfflineProps) {
   const t = useTranslations('states');
+  if (packaged) return null;
 
   return (
     <p className={styles.offline} role="status">
