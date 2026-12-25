@@ -3,6 +3,7 @@ import { criticalDedupeKey } from '@levy/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createIsolatedDatabase } from '../crypto/testing/isolated-database.js';
 import type { IsolatedDatabase } from '../crypto/testing/isolated-database.js';
+import { QUOTAS } from '../rate-limit/index.js';
 import type { QueuedRequest } from './outbox.js';
 import { FakePush, createNotifications } from './testing/harness.js';
 import {
@@ -71,6 +72,23 @@ describe('the outbox', () => {
 
     await notify({ ...reminder(), occurrence: '1-2' });
     expect(await rows()).toHaveLength(2);
+  });
+
+  it('should let few urgent messages leave at once, also when all come together', async () => {
+    const seen = Array.from({ length: 12 }, () => randomUUID());
+
+    await Promise.all(
+      seen.map((id) =>
+        notify({ ...aboutPair('SIGHTING_LINKED'), entity: { type: 'SIGHTING', id } }),
+      ),
+    );
+
+    const waiting = (await rows()).map(({ notBefore }) => notBefore.getTime() > Date.now() + 1000);
+    // The rest leave as one when the hour is over.
+    expect(waiting.sort()).toEqual([
+      ...Array<boolean>(QUOTAS.urgentAtOncePerReport).fill(false),
+      true,
+    ]);
   });
 
   it('should respect the moment asked for', async () => {

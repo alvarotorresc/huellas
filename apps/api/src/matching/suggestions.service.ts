@@ -133,6 +133,8 @@ export class SuggestionsService implements MatchingPort {
 
     const reports = await tx.lostReport.findMany({
       where: { id: { in: ids }, status: { in: ['DRAFT', 'OPEN'] } },
+      // Always in this order, as their owners are told under a lock of each report.
+      orderBy: { id: 'asc' },
     });
     const matches = await tx.match.findMany({ where: { sightingId, lostReportId: { in: ids } } });
     const known = new Map(matches.map((match) => [match.lostReportId, match]));
