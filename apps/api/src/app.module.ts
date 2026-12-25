@@ -43,6 +43,7 @@ import { SuspensionsModule } from './suspensions/suspensions.module.js';
 import { SystemFlagsModule } from './system-flags/system-flags.module.js';
 import { MetricsModule } from './metrics/metrics.module.js';
 import { RetentionModule } from './retention/retention.module.js';
+import { RecadoModule } from './recado/recado.module.js';
 import { JobsModule } from './jobs/jobs.module.js';
 
 @Global()
@@ -54,6 +55,7 @@ export class AppModule {
       imports: [
         LoggerModule.forRoot(loggerParams(env, logDestination)),
         DatabaseModule,
+        RecadoModule,
         HealthModule,
         AuthModule,
         MeModule,

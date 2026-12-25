@@ -1,8 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import { enqueue } from 'recado';
+import { fromPrisma } from 'recado/prisma';
 import { ErasureStepProvider } from '../common/ports/erasure-step.port.js';
 import type { ErasureStep } from '../common/ports/erasure-step.port.js';
 import type { Tx } from '../common/ports/tx.js';
+import { forgetPerson } from '../jobs/jobs.js';
 import { NotificationOutbox } from './outbox.js';
+
+const SECOND_TIME_MS = 10 * 60 * 1000;
 
 /**
  * Says goodbye and forgets every other message. The address travels encrypted with
@@ -18,6 +23,10 @@ export class NotificationsErasureStep implements ErasureStep {
   async erase(tx: Tx, userId: string): Promise<void> {
     const user = await tx.user.findUnique({ where: { id: userId }, select: { email: true } });
     await tx.notification.deleteMany({ where: { recipientUserId: userId } });
+    await enqueue(fromPrisma(tx), forgetPerson, { userId });
+    // And again, for a message that was on its way to the service just then.
+    const again = new Date(Date.now() + SECOND_TIME_MS);
+    await enqueue(fromPrisma(tx), forgetPerson, { userId }, { runAt: again });
     if (!user?.email) return;
     await this.outbox.notify(tx, {
       key: 'ACCOUNT_DELETED_SUMMARY',

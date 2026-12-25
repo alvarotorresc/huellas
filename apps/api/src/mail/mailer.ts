@@ -8,6 +8,14 @@ export interface Email {
   text: string;
   html: string;
   replyTo?: string;
+  /** What kind of message it is, for the history of whoever delivers it. */
+  type?: string;
+  /** The account it is for, so that what was sent goes when the account does. */
+  userRef?: string;
+  /** `urgent` cannot wait, not even for a service that is down. */
+  priority?: 'urgent' | 'transactional' | 'normal';
+  /** After this it is worth nothing. */
+  ttlSeconds?: number;
 }
 
 export interface Mailer {

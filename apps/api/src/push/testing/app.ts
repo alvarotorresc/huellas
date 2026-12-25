@@ -49,7 +49,7 @@ const start = async (
   databaseUrl: string,
   push: FakePushServices,
   mails: Email[],
-  options: Pick<TestAppOptions, 'imports'> = {},
+  options: Pick<TestAppOptions, 'imports' | 'overrides'> = {},
 ) => {
   vi.stubEnv('TRUSTED_PROXY_HOPS', '1');
   vi.stubEnv('CONTACT_KEYS_FILE', '');
@@ -57,6 +57,7 @@ const start = async (
     ...options,
     env: { DATABASE_URL: databaseUrl },
     overrides: [
+      ...(options.overrides ?? []),
       [PUSH_CONFIG, push.config],
       [MAILER, { send: (email: Email) => Promise.resolve(void mails.push(email)) }],
       ...fakePhotos.overrides,
@@ -69,7 +70,7 @@ const start = async (
 
 export async function createPushApp(
   name: string,
-  options: Pick<TestAppOptions, 'imports'> = {},
+  options: Pick<TestAppOptions, 'imports' | 'overrides'> = {},
 ): Promise<PushApp> {
   const database = await createIsolatedDatabase(name);
   const push = await fakePushServices();

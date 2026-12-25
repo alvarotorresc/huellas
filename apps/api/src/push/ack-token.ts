@@ -16,6 +16,19 @@ export function ackToken(notificationId: string, sessionId: string, credential: 
   return `${sessionId}.${proof}`;
 }
 
+/**
+ * The proof of a message sent through the notification service, which gives every
+ * device of a person the same one.
+ */
+export function messageAckToken(notificationId: string): string {
+  const proof = createHmac('sha256', key()).update(`message|${notificationId}`).digest('base64url');
+  return `m.${proof}`;
+}
+
+export function isMessageAckToken(token: string, notificationId: string): boolean {
+  return equal(token, messageAckToken(notificationId));
+}
+
 /** The session a token names, before anything about it is checked. */
 export function sessionOf(token: string): string | null {
   const [sessionId] = token.split('.');
@@ -28,7 +41,10 @@ export function isAckToken(
   sessionId: string,
   credential: string,
 ): boolean {
-  const expected = Buffer.from(ackToken(notificationId, sessionId, credential));
-  const given = Buffer.from(token);
-  return given.length === expected.length && timingSafeEqual(given, expected);
+  return equal(token, ackToken(notificationId, sessionId, credential));
+}
+
+function equal(given: string, expected: string): boolean {
+  const [one, other] = [Buffer.from(given), Buffer.from(expected)];
+  return one.length === other.length && timingSafeEqual(one, other);
 }

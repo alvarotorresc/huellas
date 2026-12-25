@@ -105,6 +105,7 @@ services:
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       FCM_CREDENTIALS_FILE: ${FCM_CREDENTIALS_FILE:-}
+      RECADO_URL: ${RECADO_URL:-}
       GEOCODING_URL: ${GEOCODING_URL:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     secrets:
@@ -114,6 +115,7 @@ services:
       - { source: web_server_key, target: WEB_SERVER_KEY }
       - { source: brevo_api_key, target: BREVO_API_KEY }
       - { source: google_client_secret, target: GOOGLE_CLIENT_SECRET }
+      - { source: recado_api_key, target: RECADO_API_KEY }
       - { source: vapid_private_key, target: VAPID_PRIVATE_KEY }
       - contact-keys.json
       - fcm.json
@@ -203,4 +205,5 @@ secrets:
   vapid_private_key: { file: '${SECRETS_DIR:?}/vapid_private_key' }
   brevo_api_key: { file: '${SECRETS_DIR:?}/brevo_api_key' }
   google_client_secret: { file: '${SECRETS_DIR:?}/google_client_secret' }
+  recado_api_key: { file: '${SECRETS_DIR:?}/recado_api_key' }
   fcm.json: { file: '${SECRETS_DIR:?}/fcm.json' }

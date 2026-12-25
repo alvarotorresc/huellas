@@ -27,6 +27,7 @@ export class FakeMailer implements Mailer {
 }
 
 export class FakePush implements PushSender {
+  readonly backsUp: boolean = false;
   readonly sent: (PushMessage & { userId: string })[] = [];
   before: (() => unknown) | undefined;
   delivers = true;

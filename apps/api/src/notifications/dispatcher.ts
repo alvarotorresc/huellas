@@ -11,7 +11,7 @@ import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { Notification, NotificationKey } from '../generated/prisma/client.js';
 import { MAILER, MailError } from '../mail/mailer.js';
-import type { Mailer } from '../mail/mailer.js';
+import type { Email, Mailer } from '../mail/mailer.js';
 import { isRationed, rationOf } from './address-ration.js';
 import { Composer } from './composer.js';
 import { SIGHTING_STATE_KEYS } from './current-state.js';
@@ -19,7 +19,7 @@ import type { Composed } from './composer.js';
 import { standingAlert } from './grouped-alert.js';
 import { quietDelay } from './quiet-delay.js';
 import { PUSH_SENDER } from '../common/ports/push-sender.port.js';
-import type { PushSender } from '../common/ports/push-sender.port.js';
+import type { PushBackup, PushSender } from '../common/ports/push-sender.port.js';
 import { Recipients } from './recipients.js';
 import { openParams, withoutSealed } from './sealed-params.js';
 
@@ -162,7 +162,8 @@ export class NotificationDispatcher {
       send = () => this.sendEmail(row, to, composed);
     } else {
       const userId = await this.recipients.pushUserFor(tx, row);
-      send = () => this.sendPush(row, userId, composed);
+      const email = userId ? await this.backupOf(tx, row, params) : undefined;
+      send = () => this.sendPush(row, userId, composed, email);
     }
 
     let accepted: boolean;
@@ -205,17 +206,44 @@ export class NotificationDispatcher {
     to: string[],
     { email, replyTo }: Extract<Composed, { email: unknown }>,
   ): Promise<boolean> {
-    await this.mailer.send({ id: row.id, to, replyTo, ...email });
+    await this.mailer.send({
+      id: row.id,
+      to,
+      replyTo,
+      ...email,
+      type: row.key,
+      ...(row.recipientUserId && { userRef: row.recipientUserId }),
+      priority: priorityOf(row),
+      ...(shortLived(row.key) && { ttlSeconds: SHORT_LIVED_MS / 1000 }),
+    });
     return true;
+  }
+
+  /**
+   * The email behind a push, for a sender that looks after it. The one of something
+   * urgent never leaves this outbox: it has to go out also if the sender is down by then.
+   */
+  private async backupOf(
+    tx: Tx,
+    row: Notification,
+    params: Record<string, string>,
+  ): Promise<PushBackup | undefined> {
+    if (!this.push?.backsUp || row.critical || !hasBackup(row.key)) return undefined;
+    const [to] = await this.recipients.emailsFor(tx, row);
+    const written = to && (await this.composer.compose(tx, { ...row, channel: 'EMAIL' }, params));
+    if (!written || !('email' in written)) return undefined;
+    const { email, replyTo } = written;
+    return { to, ...email, ...(replyTo && { replyTo }) };
   }
 
   private async sendPush(
     row: Notification,
     userId: string | null,
     { push }: Extract<Composed, { push: unknown }>,
+    email: PushBackup | undefined,
   ): Promise<boolean> {
     if (!userId) return false;
-    return this.push!.send(userId, { notificationId: row.id, ...push });
+    return this.push!.send(userId, { notificationId: row.id, ...push, ...(email && { email }) });
   }
 
   /**
@@ -262,9 +290,8 @@ export class NotificationDispatcher {
   }
 
   private async fail(db: Tx, row: Notification, now: Date): Promise<void> {
-    const { channels, critical } = NOTIFICATIONS[row.key];
     // Before the secrets are wiped: the email that takes over needs them.
-    if (row.channel === 'PUSH' && (critical || channels === 'BY_AVAILABILITY')) {
+    if (row.channel === 'PUSH' && hasBackup(row.key)) {
       await this.emailInstead(db, row.id, now);
     }
     await db.notification.update({
@@ -311,4 +338,16 @@ export class NotificationDispatcher {
 
 function shortLived(key: NotificationKey): boolean {
   return key === 'LOGIN_CODE' || key === 'LOGIN_LINK';
+}
+
+/** An email takes the place of its push when that does not make it. */
+function hasBackup(key: NotificationKey): boolean {
+  const { channels, critical } = NOTIFICATIONS[key];
+  return critical || channels === 'BY_AVAILABILITY';
+}
+
+/** What somebody is waiting for goes before what can wait for the next day. */
+function priorityOf({ key, critical }: Notification): NonNullable<Email['priority']> {
+  if (critical || shortLived(key)) return 'urgent';
+  return NOTIFICATIONS[key].quietHours === 'IGNORES' ? 'transactional' : 'normal';
 }
