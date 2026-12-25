@@ -7,6 +7,7 @@ import {
   meSchema,
   signInSchema,
 } from '@levy/shared';
+import type { UpdateMe } from '@levy/shared';
 import { z } from 'zod';
 import { request } from './client';
 
@@ -62,6 +63,10 @@ export async function exchangeLink(token: string) {
 export async function fetchMe(signal?: AbortSignal) {
   const { data } = await request('/api/v1/me', { schema: meSchema, signal, cache: 'no-store' });
   return data;
+}
+
+export async function savePreferences(preferences: NonNullable<UpdateMe['preferences']>) {
+  await request('/api/v1/me', { method: 'PATCH', body: { preferences }, schema: nothing });
 }
 
 export async function logout() {

@@ -94,6 +94,29 @@ describe('the account', () => {
     ]);
   });
 
+  it('should silence what can be silenced, and put it back when it is refused', async () => {
+    const api = fakeApi(routes({ 'PATCH /api/v1/me': { data: me } }));
+    renderWithTexts(<AccountScreen />);
+
+    await userEvent.click(await screen.findByRole('switch', { name: /si sigo buscando/ }));
+
+    const reminders = screen.getByRole('switch', { name: /si sigo buscando/ });
+    expect(reminders.getAttribute('aria-checked')).toBe('false');
+    expect(reminders.textContent).toContain('Se archiva a los 90 días');
+    expect(api.of('PATCH /api/v1/me')[0]!.body).toEqual({
+      preferences: { reportReminders: false },
+    });
+
+    fakeApi(routes({ 'PATCH /api/v1/me': { error: 'BAD_REQUEST' } }));
+    const updates = screen.getByRole('switch', { name: /Cambios en los avisos/ });
+    await userEvent.click(updates);
+
+    const section = updates.closest('section')!;
+    await waitFor(() => expect(section.querySelector('[role=alert]')!.textContent).not.toBe(''));
+    expect(updates.getAttribute('aria-checked')).toBe('true');
+    expect(reminders.getAttribute('aria-checked')).toBe('false');
+  });
+
   it('should close another session, or all the others', async () => {
     const api = fakeApi(
       routes({

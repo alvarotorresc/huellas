@@ -980,6 +980,20 @@
     "deleteCancel": "No borrar nada",
     "deletedTitle": "Cuenta borrada",
     "deleted": "Ya no tenemos tus datos. Si quieres volver, entra con un correo como la primera vez.",
+    "news": {
+      "title": "Qué te contamos de tu anuncio",
+      "reportReminders": {
+        "label": "Preguntarme si sigo buscando",
+        "on": "A los 30 y a los 60 días. Con un toque, el anuncio sigue en marcha.",
+        "off": "Ni te lo preguntaremos ni te diremos que se archiva. Se archiva a los 90 días si no confirmas en él que sigues buscando."
+      },
+      "reportUpdates": {
+        "label": "Cambios en los avisos de mi animal",
+        "on": "Si quien lo vio corrige su aviso, te lo contamos.",
+        "off": "Los verás al entrar en tu anuncio."
+      },
+      "always": "Los avisos nuevos te llegan siempre."
+    },
     "places": "Tus cosas",
     "place": {
       "zones": "Mis zonas",
