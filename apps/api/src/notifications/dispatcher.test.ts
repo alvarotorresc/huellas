@@ -464,6 +464,27 @@ describe('push and its email', () => {
   });
 });
 
+describe('a long round', () => {
+  it('should let something urgent that arrives meanwhile go before the rest', async () => {
+    for (let index = 0; index < 12; index += 1) {
+      const request = await reminderToAnother(`${index}`);
+      await queue({ ...request, notBefore: new Date(Date.now() - 1000) });
+    }
+    let arrived: Promise<unknown> | undefined;
+    notifications.mailer.before = async () => {
+      arrived ??= queue(linked());
+      await arrived;
+    };
+
+    await notifications.dispatcher.dispatchDue();
+
+    const order = notifications.mailer.sent.map(({ subject }) => subject);
+    expect(order).toHaveLength(13);
+    // Behind those that were already being sent, and no others.
+    expect(order.findIndex((subject) => subject.includes('visto'))).toBeLessThan(2 * AT_ONCE);
+  });
+});
+
 describe('stopping', () => {
   it('should finish the messages being sent and leave the rest', async () => {
     const held: (() => void)[] = [];

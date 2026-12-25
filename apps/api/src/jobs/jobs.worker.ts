@@ -12,6 +12,8 @@ import { NotificationDispatcher } from '../notifications/dispatcher.js';
 import { alertZones, runClocks, sendMessages } from './jobs.js';
 
 const CONNECTION_TIMEOUT_MS = 3000;
+/** More than a message takes, and less than Docker waits. */
+const SHUTDOWN_GRACE_MS = 12_000;
 const IN_SPAIN = { timezone: 'Europe/Madrid' };
 
 /**
@@ -49,16 +51,20 @@ export class JobsWorker implements OnApplicationBootstrap, OnModuleDestroy {
         concurrency,
         logger: this.queueLogger(),
         retention: { completedDays: 1 },
+        // On the way out nothing new is started, and what is being sent can finish.
+        shutdownTimeoutMs: 0,
+        shutdownGraceMs: SHUTDOWN_GRACE_MS,
       });
       this.workers.push(created);
       return created;
     };
 
+    // One round at a time, which sends several at once: each holds a connection.
     // The minute is a second chance for whatever a wake-up missed, such as a message
     // that was locked, or one stamped by a clock a moment ahead.
-    const messages = worker(2);
+    const messages = worker(1);
     messages.handle(sendMessages, async ({ signal }) => {
-      await this.messages.dispatchDue(new Date(), signal);
+      await this.messages.dispatchDue(undefined, signal);
     });
     messages.schedule('messages', '* * * * *', IN_SPAIN, sendMessages);
 

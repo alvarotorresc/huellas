@@ -64,18 +64,22 @@ export class NotificationDispatcher {
   ) {}
 
   /**
-   * Sends everything that is due at `now`, and returns how many messages it handled. When
-   * told to stop it finishes the ones being sent; the rest wait.
+   * Sends everything that is due, and returns how many messages it handled. A round can
+   * be long, so what falls due meanwhile, such as something urgent, is part of it: `at`
+   * stops the clock, for the tests. When told to stop it finishes the ones being sent;
+   * the rest wait.
    */
-  async dispatchDue(now = new Date(), signal?: AbortSignal): Promise<number> {
-    while (await this.fallBack(now));
+  async dispatchDue(at?: Date, signal?: AbortSignal): Promise<number> {
+    const clock = () => at ?? new Date();
+    while (!signal?.aborted && (await this.fallBack(clock())));
     let claimed = 0;
     let handled = 0;
     const work = async () => {
       while (claimed < MAX_PER_RUN && !signal?.aborted) {
         claimed += 1;
-        if (!(await this.dispatchNext(now))) return;
+        if (!(await this.dispatchNext(clock()))) return;
         handled += 1;
+        await this.fallBack(clock());
       }
     };
     await Promise.all(Array.from({ length: AT_ONCE }, work));
