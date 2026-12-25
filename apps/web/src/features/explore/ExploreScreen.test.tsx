@@ -342,6 +342,6 @@ describe('the map and the list', () => {
     await listed();
     expect(screen.queryByRole('button', { name: /Subir o bajar/ })).toBeNull();
     await press('Mi ubicación');
-    expect(await screen.findByText(/no sabe dónde está/)).toBeTruthy();
+    expect(await screen.findByText(/No conseguimos saber dónde estás/)).toBeTruthy();
   });
 });

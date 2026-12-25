@@ -1,7 +1,7 @@
 'use client';
 
-// A shelter close by and its animals, or those of others while it offers none, or what
-// shelters are here for while there is none.
+// A shelter close by and its animals, with those of others up to four, or what shelters
+// are here for while there is none.
 import type { AdoptionCard, ListedShelterAnimal, PhotoDto, PublicShelterPage } from '@levy/shared';
 import { Cat, Dog, MapPin, PawPrint, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
@@ -32,7 +32,7 @@ const SHOWN = 4;
 
 interface Close {
   page: PublicShelterPage;
-  /** Animals of other shelters, asked for only when this one offers none. */
+  /** Animals of other shelters, asked for only when this one does not fill the place. */
   elsewhere: AdoptionCard[];
 }
 
@@ -55,8 +55,15 @@ export function SheltersSection() {
       const nearest = (!area && cards.find(({ adoptionCount }) => adoptionCount > 0)) || cards[0];
       if (!nearest) return null;
       const page = await shelterPage(nearest.id, { signal });
-      const elsewhere = offeredBy(page).length > 0 ? [] : (await adoptions({}, signal)).data;
-      return { page, elsewhere: elsewhere.slice(0, SHOWN) };
+      const places = SHOWN - offeredBy(page).length;
+      if (places <= 0) return { page, elsewhere: [] };
+      const others = await adoptions({}, signal).catch((error: unknown) => {
+        // What this shelter offers is worth showing without them.
+        if (places < SHOWN) return { data: [] };
+        throw error;
+      });
+      const elsewhere = others.data.filter(({ shelter }) => shelter.id !== page.shelter.id);
+      return { page, elsewhere: elsewhere.slice(0, places) };
     },
     [area, lat, lng],
   );
@@ -103,15 +110,26 @@ export function SheltersSection() {
   );
 }
 
+/** One that is not repeated next to it, if there is any, and never one that is hard to see. */
+function pictureOf(page: PublicShelterPage, beside: (PhotoDto | undefined)[]) {
+  const pictures = [
+    ...offeredBy(page).flatMap(({ photos }) => photos),
+    ...page.sightings.flatMap(({ photo }) => photo ?? []),
+  ].filter(({ sensitive }) => !sensitive);
+  return pictures.find(({ id }) => !beside.some((each) => each?.id === id)) ?? pictures.at(-1);
+}
+
 function Nearest({ page, elsewhere }: Close) {
   const t = useTranslations('home');
   const words = useTranslations('shelters');
   const routes = useRoutes();
   const { shelter, sightings } = page;
   const offered = offeredBy(page);
-  const picture =
-    offered.find(({ photos }) => photos.length > 0)?.photos[0] ??
-    sightings.find(({ photo }) => photo)?.photo;
+  const own = offered.slice(0, SHOWN);
+  const picture = pictureOf(
+    page,
+    own.map(({ photos }) => photos[0]),
+  );
 
   return (
     <div className={styles.nearest}>
@@ -140,22 +158,20 @@ function Nearest({ page, elsewhere }: Close) {
           </span>
         </span>
       </Link>
-      {offered.length > 0 ? (
-        <ul className={styles.adoptions}>
-          {offered.slice(0, SHOWN).map((animal) => (
-            <li key={animal.code}>
-              <Adoption
-                animal={animal}
-                photo={animal.photos[0]}
-                href={routes.adoption(animal.code)}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : elsewhere.length > 0 ? (
-        <div className={styles.elsewhere}>
-          <p>{t('shelterElsewhere')}</p>
-          <ul className={styles.adoptions}>
+      {own.length + elsewhere.length > 0 ? (
+        <div className={styles.beside}>
+          {own.length === 0 && <p>{t('shelterElsewhere')}</p>}
+          <ul className={styles.adoptions} data-count={own.length + elsewhere.length}>
+            {own.map((animal) => (
+              <li key={animal.code}>
+                <Adoption
+                  animal={animal}
+                  photo={animal.photos[0]}
+                  by={elsewhere.length > 0 ? shelter.name : undefined}
+                  href={routes.adoption(animal.code)}
+                />
+              </li>
+            ))}
             {elsewhere.map((animal) => (
               <li key={animal.code}>
                 <Adoption
@@ -178,7 +194,7 @@ function Nearest({ page, elsewhere }: Close) {
 interface AdoptionProps {
   animal: ListedShelterAnimal | AdoptionCard;
   photo: PhotoDto | null | undefined;
-  /** Who offers it, when it is not the shelter next to it. */
+  /** Who offers it, unless they are all of the shelter next to it. */
   by?: string;
   href: string;
 }

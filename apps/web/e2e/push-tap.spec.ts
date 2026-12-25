@@ -128,7 +128,7 @@ async function claims(page: Page, sighting: string): Promise<void> {
 
   await page.goto(`/es/explore?sighting=${sighting}`);
   await page.getByRole('button', { name: `¿Es ${PET}? Añadirlo a su anuncio` }).click();
-  await page.getByRole('button', { name: 'Aplica', exact: true }).click();
+  await page.getByRole('button', { name: `Es ${PET}`, exact: true }).click();
   // The same tap twice is not an answer.
   await page.waitForTimeout(500);
   await page.getByRole('button', { name: `Sí, es ${PET}: ver su contacto` }).click();
@@ -172,7 +172,7 @@ test('whoever saw the animal does from a push what it asks and offers', async ({
     await signInByCode(page, email);
 
     await expect(page.getByRole('heading', { name: new RegExp(PET) })).toBeVisible();
-    await page.getByRole('button', { name: 'No les conozco o no es su animal' }).click();
+    await page.getByRole('button', { name: 'No los conozco o no es su animal' }).click();
     await page.getByRole('button', { name: 'Deshacer y denunciar' }).click();
     await expect(page.getByRole('heading', { name: 'Deshecho' })).toBeVisible();
     await owner.reload();

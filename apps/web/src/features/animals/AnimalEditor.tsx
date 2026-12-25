@@ -144,6 +144,7 @@ export function AnimalEditor({ animal, onSaved, onDeleted, justCreated = false }
         ) : (
           <PhotoInput
             title={t('addPhoto')}
+            detail={t('photoDetail')}
             onPreparing={setPreparing}
             onPhoto={(dataUrl) => setPicture({ dataUrl, focal: FACE_GUESS })}
           />

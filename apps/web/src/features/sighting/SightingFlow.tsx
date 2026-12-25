@@ -91,6 +91,15 @@ function Flow({ kind }: { kind?: boolean }) {
   }, []);
   const { send, sending, error, clear } = useSend({ draftRef, update, captcha, onSent });
 
+  const go = useCallback(
+    (step: number) => {
+      window.history.pushState({ sightingStep: step }, '');
+      setRecovered(false);
+      update({ step });
+    },
+    [update],
+  );
+
   // Who it is about, and what kind of animal it is, when it starts from a page.
   useEffect(() => {
     if (!report) return;
@@ -103,14 +112,17 @@ function Flow({ kind }: { kind?: boolean }) {
           name: found.name ?? found.code,
           photo: photo && photoSource(photo, 'thumb'),
         });
-        if (!draftRef.current.species) update({ species: found.species });
+        if (draftRef.current.species) return;
+        update({ species: found.species });
+        // With both answers given there is nothing to ask on the first step.
+        if (kind !== undefined) go(2);
       },
       () => {
         // The sighting can be told without it.
       },
     );
     return () => controller.abort();
-  }, [report, draftRef, update]);
+  }, [report, draftRef, update, kind, go]);
 
   // Once read, the answer leaves the address: from here on, what counts is what is
   // changed here, also after reloading.
@@ -157,12 +169,6 @@ function Flow({ kind }: { kind?: boolean }) {
     }
     window.scrollTo(0, 0);
   }, [screen]);
-
-  const go = (step: number) => {
-    window.history.pushState({ sightingStep: step }, '');
-    setRecovered(false);
-    update({ step });
-  };
 
   const chooseKind = (inCustody: boolean) => {
     setAskingKind(false);

@@ -45,7 +45,7 @@ export function AnimalFields({ value, onChange, fixedSpecies = false }: Props) {
         enterKeyHint="next"
         onChange={(event) => onChange({ name: event.target.value })}
       />
-      <Traits value={value} onChange={onChange} essentials moreLabel={t('more')}>
+      <Traits value={value} onChange={onChange} essentials own moreLabel={t('more')}>
         {species && (
           <div className={styles.select}>
             <label htmlFor={breedId}>{t('breed')}</label>

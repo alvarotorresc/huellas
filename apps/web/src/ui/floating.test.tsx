@@ -28,7 +28,7 @@ function Toasting({ toast, onDismiss }: { toast: ToastMessage; onDismiss: () => 
   );
 }
 
-const notice = { id: '1', message: 'Marcado: no aplica', actionLabel: 'Deshacer' };
+const notice = { id: '1', message: 'Respuesta guardada: «No es»', actionLabel: 'Deshacer' };
 const box = () => screen.getByText(notice.message).parentElement!;
 
 describe('toast with undo', () => {

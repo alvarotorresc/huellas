@@ -24,7 +24,7 @@ describe('the examples of what is inside', () => {
   it('should answer a sighting, and take the answer back', async () => {
     renderWithTexts(<MineExample />);
     const [first] = screen.getAllByRole('listitem');
-    const answer = within(first!).getByRole('button', { name: 'Aplica' });
+    const answer = within(first!).getByRole('button', { name: 'Es Toby' });
 
     await userEvent.click(answer);
     expect(answer.getAttribute('aria-pressed')).toBe('true');

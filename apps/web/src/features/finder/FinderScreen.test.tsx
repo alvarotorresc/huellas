@@ -69,10 +69,10 @@ describe('the question of a family', () => {
     await heading('Les has dado tu contacto');
     expect(api.of(ANSWER)[0]!.body).toEqual({ token: 'c.match.signature', grant: true });
 
-    await press('No les conozco o no es su animal');
+    await press('No los conozco o no es su animal');
     await press('Dejarlo como está');
     expect(api.of(UNDO)).toHaveLength(0);
-    await press('No les conozco o no es su animal');
+    await press('No los conozco o no es su animal');
     await userEvent.click(screen.getByRole('radio', { name: 'Me piden dinero' }));
     await press('Deshacer y denunciar');
 
@@ -98,7 +98,7 @@ describe('the question of a family', () => {
     open();
     await heading('La familia de Toby dice que es su animal');
 
-    await press('No les conozco o no es su animal');
+    await press('No los conozco o no es su animal');
     await press('Deshacer y denunciar');
 
     await heading('Deshecho');

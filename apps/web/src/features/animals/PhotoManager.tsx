@@ -99,7 +99,11 @@ export function PhotoManager({ photos, actions, onChange, name }: Props) {
         </p>
       ) : (
         photos.length < MAX_PHOTOS && (
-          <PhotoInput title={t('addPhoto')} onPhoto={(dataUrl) => void add(dataUrl)} />
+          <PhotoInput
+            title={t('addPhoto')}
+            detail={t('photoDetail')}
+            onPhoto={(dataUrl) => void add(dataUrl)}
+          />
         )
       )}
       <p role="alert" className={styles.error}>

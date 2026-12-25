@@ -48,7 +48,7 @@ describe('reporting something', () => {
     renderWithTexts(<Complain target={{ sightingId }} />);
 
     await press('Denunciar este aviso');
-    await userEvent.click(screen.getByRole('radio', { name: 'Spam' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Publicidad' }));
     await press('Enviar la denuncia');
 
     await screen.findByText('Recibido. Lo vamos a revisar.');

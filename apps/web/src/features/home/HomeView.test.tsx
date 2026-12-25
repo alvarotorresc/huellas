@@ -337,6 +337,66 @@ describe('the shelters on the front door', () => {
     expect(screen.getByText('Ahora no tiene animales publicados')).toBeTruthy();
   });
 
+  it('should fill up to four with those of other shelters, each with the name of its own', async () => {
+    const waiting = (name: string, by: { id: string; name: string }) => ({
+      code: `L-${name.toUpperCase()}`,
+      status: 'ADOPTION_AVAILABLE',
+      name,
+      species: 'CAT',
+      colors: [],
+      breedKey: null,
+      size: null,
+      sex: null,
+      approxAgeMonths: null,
+      photo: null,
+      shelter: by,
+    });
+    const other = { id: '01890000-0000-7000-8000-000000000083', name: 'Casa Gata' };
+    fakeApi(
+      routes({
+        ...one,
+        [page]: { data: { shelter: profile, sightings: [], animals: [luna] } },
+        [ADOPTIONS]: {
+          data: [
+            waiting('Luna', { id: shelter.id, name: shelter.name }),
+            ...['Pepa', 'Simba', 'Nala', 'Bruno'].map((name) => waiting(name, other)),
+          ],
+        },
+      }),
+    );
+    renderWithTexts(<HomeView />);
+
+    expect(await screen.findByRole('link', { name: /^Pepa.*Casa Gata/ })).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: /^Luna.*Protectora de muestra/ })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /^Nala/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Bruno/ })).toBeNull();
+    expect(screen.queryByText(/en otras protectoras/)).toBeNull();
+  });
+
+  it('should not repeat in the shelter the photo of the animal next to it', async () => {
+    const photo = (id: string) => ({
+      id: `01890000-0000-7000-8000-0000000000${id}`,
+      urls: { thumb: `/${id}/thumb`, medium: `/${id}/medium`, full: `/${id}/full` },
+      width: 800,
+      height: 600,
+      focal: { x: 0.5, y: 0.5 },
+      sensitive: false,
+    });
+    const animals = [{ ...luna, photos: [photo('91'), photo('92')] }];
+    fakeApi(
+      routes({
+        ...one,
+        [page]: { data: { shelter: profile, sightings: [], animals } },
+        [ADOPTIONS]: { data: [] },
+      }),
+    );
+    renderWithTexts(<HomeView />);
+
+    const source = (link: HTMLElement) => link.querySelector('img')!.getAttribute('src');
+    expect(source(await card(/Protectora de muestra.*1 en adopción/))).toMatch(/\/92\/medium$/);
+    expect(source(screen.getByRole('link', { name: /^Luna/ }))).toMatch(/\/91\/medium$/);
+  });
+
   it('should say so when nobody is in adoption anywhere', async () => {
     fakeApi(
       routes({

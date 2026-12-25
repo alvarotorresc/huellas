@@ -456,6 +456,27 @@ describe('telling that an animal was seen', () => {
     expect(dataOf(api.of(SEND)[0]!)).toMatchObject({ fromReportCode: 'L-7K2QX' });
   });
 
+  it('should ask where at once when the page already said what it is', async () => {
+    fakeApi({ 'GET /api/v1/public/lost-reports/L-7K2QX': { data: openReport } });
+    setQuery('report=L-7K2QX&kind=found');
+    renderWithTexts(<SightingFlow />);
+
+    expect(await heading('¿Dónde lo encontraste?')).toBeTruthy();
+  });
+
+  it('should recover nothing when the page of a report was only opened', async () => {
+    fakeApi({ 'GET /api/v1/public/lost-reports/L-7K2QX': { data: openReport } });
+    setQuery('report=L-7K2QX');
+    const first = renderWithTexts(<SightingFlow />);
+    await screen.findByText(/Vas a avisar a la familia de/);
+    act(() => void window.dispatchEvent(new PopStateEvent('popstate', { state: null })));
+    first.unmount();
+
+    renderWithTexts(<SightingFlow />);
+    expect(await heading('¿Lo tienes contigo?')).toBeTruthy();
+    expect(screen.queryByText('Hemos recuperado lo que llevabas.')).toBeNull();
+  });
+
   it('should go back one question, with the button or the phone', async () => {
     renderWithTexts(<SightingFlow />);
     await toContact();

@@ -80,7 +80,7 @@ describe('sighting card', () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole('button', { name: /Aplica.*100 % de parecido/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Es el tuyo.*100 % de parecido/ }));
 
     expect(onSelect).toHaveBeenCalledOnce();
   });

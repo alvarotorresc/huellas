@@ -71,14 +71,16 @@
     "home": "En casa",
     "adoption": "En adopción",
     "pending": "Por mirar",
-    "accepted": "Aplica",
-    "rejected": "No aplica",
-    "unsure": "No estoy seguro"
+    "accepted": "Es el tuyo",
+    "rejected": "No es",
+    "unsure": "No lo sé"
   },
   "choice": {
     "colors": "Colores",
     "maxColors": "Puedes elegir hasta {max}.",
-    "marks": "Señas"
+    "marks": "Señas",
+    "unknown": "No lo sé",
+    "noMarks": "Ninguna"
   },
   "photo": {
     "missing": "Sin foto",
@@ -127,9 +129,9 @@
   },
   "decision": {
     "group": "¿Es {name}?",
-    "accept": "Aplica",
-    "reject": "No aplica",
-    "unsure": "No estoy seguro",
+    "accept": "Es {name}",
+    "reject": "No es",
+    "unsure": "No lo sé",
     "confirm": "Sí, es {name}",
     "confirmContact": "Sí, es {name}: ver su contacto",
     "cancel": "Todavía no",
@@ -367,7 +369,7 @@
     "askBody": "Para ver qué hay cerca, dinos dónde. Tu ubicación solo se usa si la pides.",
     "loading": "Buscando animales…",
     "emptyTitle": "Nada por aquí de momento",
-    "emptyBody": "No hay animales perdidos ni vistos en 10 km. Si ves uno, avisa: tarda medio minuto.",
+    "emptyBody": "No hay animales perdidos ni vistos en 10 km. Si ves uno, avisa: se tarda un minuto.",
     "errorTitle": "No hemos podido cargar los animales",
     "mineLead": "{pending, plural, =0 {{total, plural, =0 {Todavía no hay avisos.} one {Has mirado el aviso que hay.} other {Has mirado los # avisos.}}} one {Hay un aviso por mirar.} other {Hay # avisos por mirar.}}",
     "mineOpen": "Ver sus avisos",
@@ -482,7 +484,7 @@
   "sources": {
     "title": "Datos de",
     "osm": "Mapa: © colaboradores de OpenStreetMap",
-    "openfreemap": "Teselas: OpenFreeMap",
+    "openfreemap": "Dibujo del mapa: OpenFreeMap",
     "ign": "Límites: © Instituto Geográfico Nacional, CC BY 4.0",
     "cartociudad": "Direcciones: CartoCiudad",
     "about": "Qué es {brand}",
@@ -501,7 +503,7 @@
     "useLocation": "Usar mi ubicación",
     "locating": "Buscando dónde estás…",
     "denied": "No tenemos permiso para saber dónde estás. Escribe la calle en su lugar.",
-    "unavailable": "El móvil no sabe dónde está ahora. Escribe la calle en su lugar."
+    "unavailable": "No conseguimos saber dónde estás. Escribe la calle en su lugar."
   },
   "code": {
     "label": "Código del cartel",
@@ -1038,6 +1040,7 @@
     "photos": "Fotos",
     "photosHint": "Hasta {max}. La primera es la que más se ve.",
     "addPhoto": "Añadir una foto",
+    "photoDetail": "Desde este ordenador o este móvil",
     "removePhoto": "Quitar esta foto",
     "photoFailed": "La foto no se ha subido.",
     "uploading": "Subiendo la foto…",
@@ -1161,6 +1164,7 @@
     "haveAccount": "Si ya tienes cuenta, entra como siempre.",
     "flowTitle": "He perdido a mi animal",
     "flowLead": "Son cuatro pasos y unos tres minutos. Lo que escribes queda guardado en este navegador: puedes parar y seguir luego.",
+    "flowLeadProfile": "Su ficha ya está hecha: solo te preguntamos lo que falta.",
     "steps": {
       "species": "Qué animal es",
       "photo": "Su foto",
@@ -1242,7 +1246,7 @@
     "edit": "Editar el anuncio",
     "other": "Ver el anuncio de {name}",
     "gone": "Ese aviso ya no está en tu lista.",
-    "marked": "Marcado como «{status}».",
+    "marked": "Respuesta guardada: «{status}».",
     "undo": "Deshacer",
     "similar": "También pueden ser el mismo animal",
     "alreadyHome": "¿{name} ya está en casa?",
@@ -1333,7 +1337,7 @@
       "REQUESTED": "Se lo hemos preguntado a la protectora",
       "REQUESTEDBody": "Hasta que lo confirme no es seguro que sea {name}. Puedes llamarla ya.",
       "ACCEPTED": "La protectora confirma que es {name}",
-      "ACCEPTEDBody": "Quedad para recogerle.",
+      "ACCEPTEDBody": "Queda con ella para la recogida.",
       "REJECTED": "La protectora dice que no es {name}",
       "REJECTEDBody": "Si crees que se equivoca, habla con ella. No le volveremos a preguntar por este animal."
     },
@@ -1942,7 +1946,7 @@
     "withdrawnBody": "La familia ya no dice que tu aviso sea su animal. Si al hablar con ellos algo no te cuadra, puedes denunciarlo aquí.",
     "declinedTitle": "No les damos tu contacto",
     "declinedBody": "No te volveremos a preguntar por este aviso. No tienes que hacer nada más.",
-    "undo": "No les conozco o no es su animal",
+    "undo": "No los conozco o no es su animal",
     "undoTitle": "Deshacerlo y denunciar",
     "undoBody": "Tu aviso deja de contar como suyo y revisaremos su anuncio. Lo que ya hayan visto no se puede borrar: si te escriben, no tienes que contestar.",
     "reason": "¿Qué ha pasado? Puedes dejarlo sin marcar.",
@@ -2519,7 +2523,7 @@
     "misfitTitle": "No encaja del todo",
     "beforeLoss": "Se vio antes de que {name} se perdiera.",
     "tooFar": "Se vio a más de {km} km de donde se perdió {name}.",
-    "yourCall": "Si le reconoces, puedes añadirlo igual y decidir después.",
+    "yourCall": "Si lo reconoces, puedes añadirlo igual y decidir después.",
     "anyway": "Añadirlo de todos modos",
     "leave": "Dejarlo"
   },

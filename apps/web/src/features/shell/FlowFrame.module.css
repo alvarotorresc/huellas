@@ -243,3 +243,9 @@
     justify-content: space-between;
   }
 }
+
+@media (min-width: 2400px) {
+  .columns:has(> .side:empty) {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.3fr);
+  }
+}

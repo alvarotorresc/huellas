@@ -10,6 +10,9 @@ to do. Both builds (served and static) use the same components.
   the page, corners and motion. A test checks the contrast of every pair in use.
 - `styles/base.css`: the bare elements, the coloured bands (`data-surface`) and the five
   meanings (`data-tone`).
+- Two layers, `base` and `pieces`: the bare elements, and over them the pieces that take a
+  `className`. Who places a piece is in no layer, so its rule wins whatever the order in
+  which the files load. A test checks that no piece is left out.
 - `fonts.ts`: Gabarito and Hanken Grotesk, served by the application itself.
 - `theme.ts`: light, unless the person chose dark. The system is not asked.
 - The components, one file each with its stylesheet.

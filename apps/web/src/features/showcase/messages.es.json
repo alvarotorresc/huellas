@@ -45,8 +45,8 @@
     "small": "Migas, etiqueta de ejemplo, iconos y cajas"
   },
   "buttons": {
-    "accept": "Aplica",
-    "secondary": "No aplica",
+    "accept": "Es Toby",
+    "secondary": "No es",
     "text": "Sigo buscando",
     "sending": "Publicando",
     "retry": "Volver a intentarlo",
@@ -94,7 +94,7 @@
     "agreeChip": "El veterinario ha leído el chip y es el de Toby"
   },
   "toast": {
-    "rejected": "Marcado: no aplica",
+    "rejected": "Respuesta guardada: «No es»",
     "undo": "Deshacer",
     "undone": "Deshecho",
     "show": "Enseñar el aviso",

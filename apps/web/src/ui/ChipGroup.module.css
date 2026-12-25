@@ -1,63 +1,67 @@
-.group {
-  min-width: 0;
-}
+@layer base, pieces;
 
-.legend {
-  margin-bottom: 0.4rem;
-  font: var(--type-label);
-}
+@layer pieces {
+  .group {
+    min-width: 0;
+  }
 
-.list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
+  .legend {
+    margin-bottom: 0.4rem;
+    font: var(--type-label);
+  }
 
-.option {
-  display: flex;
-}
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
 
-.option span {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0.5rem 1.05rem;
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  font: var(--type-data);
-  cursor: pointer;
-  user-select: none;
-  transition: transform var(--duration-press) var(--ease-out);
-}
+  .option {
+    display: flex;
+  }
 
-.option i {
-  display: flex;
-  margin-right: 0.45rem;
-}
+  .option span {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.5rem 1.05rem;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font: var(--type-data);
+    cursor: pointer;
+    user-select: none;
+    transition: transform var(--duration-press) var(--ease-out);
+  }
 
-.option svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
+  .option i {
+    display: flex;
+    margin-right: 0.45rem;
+  }
 
-.option:active span {
-  transform: scale(var(--press-scale));
-}
+  .option svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
 
-.option input:checked + span {
-  border-color: var(--color-strong);
-  background: var(--color-strong);
-  color: var(--color-on-strong);
-}
+  .option:active span {
+    transform: scale(var(--press-scale));
+  }
 
-.option input:focus-visible + span {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
-}
+  .option input:checked + span {
+    border-color: var(--color-strong);
+    background: var(--color-strong);
+    color: var(--color-on-strong);
+  }
 
-@media (hover: hover) and (pointer: fine) {
-  .option:hover input:not(:checked) + span {
-    background: var(--color-soft);
+  .option input:focus-visible + span {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .option:hover input:not(:checked) + span {
+      background: var(--color-soft);
+    }
   }
 }

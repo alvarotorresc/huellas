@@ -30,6 +30,7 @@ export function StepTraits({ draft, update, onBack, onNext }: StepProps) {
   const flow = useTranslations('flow');
   const seen = useTranslations('sighting');
   const own = useTranslations('animals');
+  const choice = useTranslations('choice');
   const texts = CATALOG_TEXTS[useLocale() as Locale];
   const breedId = useId();
   const [tried, setTried] = useState(false);
@@ -90,7 +91,7 @@ export function StepTraits({ draft, update, onBack, onNext }: StepProps) {
             label={seen('sex')}
             values={SEXES}
             texts={texts.sexes.values}
-            absent={texts.sexes.absent}
+            absent={choice('unknown')}
             value={values.sex}
             onChange={(sex) => change({ sex })}
           />
@@ -99,7 +100,7 @@ export function StepTraits({ draft, update, onBack, onNext }: StepProps) {
             label={seen('coat')}
             values={COAT_LENGTHS}
             texts={texts.coatLengths.values}
-            absent={texts.coatLengths.absent}
+            absent={choice('unknown')}
             value={values.coatLength}
             onChange={(coatLength) => change({ coatLength })}
           />
@@ -110,7 +111,7 @@ export function StepTraits({ draft, update, onBack, onNext }: StepProps) {
             label={seen('collar')}
             values={COLLAR_STATUSES}
             texts={texts.collar.values}
-            absent={texts.collar.absent}
+            absent={choice('unknown')}
             value={values.collar}
             onChange={(collar) => change({ collar, collarColor: undefined })}
           />
@@ -120,7 +121,7 @@ export function StepTraits({ draft, update, onBack, onNext }: StepProps) {
               label={seen('collarColor')}
               values={COLLAR_COLORS}
               texts={texts.collarColors.values}
-              absent={texts.collarColors.absent}
+              absent={choice('unknown')}
               value={values.collarColor}
               onChange={(collarColor) => change({ collarColor })}
             />
@@ -164,6 +165,7 @@ export function StepTraits({ draft, update, onBack, onNext }: StepProps) {
               </div>
             )}
             <MarksPicker
+              own
               value={{ marks: values.marks, noMarksSeen: values.noMarksSeen }}
               onChange={change}
             />
