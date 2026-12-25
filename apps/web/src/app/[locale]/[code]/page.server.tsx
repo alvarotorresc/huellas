@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
-import { loadReport, requireReport } from '../../../features/report/load';
+import { redirect } from 'next/navigation';
+import { adoptionOf, loadReport, requireReport } from '../../../features/report/load';
 import { reportMetadata } from '../../../features/report/metadata';
 import { ReportView } from '../../../features/report/ReportView';
+import { routesFor } from '../../../features/shell/routes';
 import { localeFrom } from '../../locale';
 
 interface Props {
@@ -18,7 +20,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { code } = await params;
-  await localeFrom({ params });
+  const locale = await localeFrom({ params });
+  if (!(await loadReport(code))) {
+    const animal = await adoptionOf(code);
+    if (animal) redirect(routesFor(locale).adoption(animal));
+  }
 
   return <ReportView report={await requireReport(code)} />;
 }

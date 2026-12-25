@@ -85,10 +85,13 @@ export async function publicSighting(
   return data;
 }
 
-export async function lookupCode(code: string, { signal }: Read = {}) {
+export async function lookupCode(
+  code: string,
+  options: Pick<RequestOptions<z.ZodType>, 'headers' | 'cache' | 'signal'> = {},
+) {
   const { data } = await request(`/api/v1/public/codes/${encodeURIComponent(code)}`, {
+    ...options,
     schema: codeLookupSchema,
-    signal,
   });
   return data;
 }
