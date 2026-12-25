@@ -112,6 +112,8 @@ export class NotificationOutbox implements NotificationPort {
   private async groupedUntil(tx: Tx, request: QueuedRequest): Promise<Date | null> {
     const pair = dedupeKeyOf(request);
     const ofReport = pair.slice(0, pair.lastIndexOf(':') + 1);
+    // Several people can report at the same instant: each one counts those before it.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`urgent:${ofReport}`}, 0))`;
     const [{ sent }] = await tx.$queryRaw<[{ sent: number }]>`
       SELECT count(DISTINCT dedupe_key)::int AS sent FROM notifications
       WHERE recipient_user_id = ${(request.recipient as { userId: string }).userId}::uuid

@@ -88,7 +88,8 @@ export class MatchRecords implements MatchPort {
       await this.restoreClaims(tx, sightingId);
     }
     // Whoever was waiting behind gets the sighting back, and hears about it if
-    // they never did.
+    // they never did. In the order in which every report is told about something.
+    linked.sort((a, b) => (a.lostReportId < b.lostReportId ? -1 : 1));
     for (const other of linked) {
       const { ownerUserId, status } = other.lostReport;
       if (!ownerUserId || status !== 'OPEN') continue;
