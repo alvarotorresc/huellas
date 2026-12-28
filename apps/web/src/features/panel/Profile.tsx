@@ -16,6 +16,8 @@ import { TextField } from '../../ui/TextField';
 import { useRoutes } from '../shell/routes';
 import { useErrorText } from '../shell/useErrorText';
 import { NeedsEditor, needRow, needsOf } from './NeedsEditor';
+import { ProfilePreview } from './ProfilePreview';
+import type { ProfileDraft } from './ProfilePreview';
 import styles from './Panel.module.css';
 
 export const emailList = (text: string): string[] | null => {
@@ -67,6 +69,18 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
   const phone = values.publicPhone.trim() ? phoneOf(values.publicPhone) : null;
   const recipients = emailList(values.interestEmails);
   const wanted = needsOf(needs);
+
+  // What cannot be published yet is left as it was, rather than shown half written.
+  const draft: ProfileDraft = {
+    name: values.name.trim() || shelter.name,
+    kind: waiting?.kind ?? shelter.kind,
+    address: values.address.trim() || shelter.address,
+    openingHours: values.openingHours.trim() || null,
+    publicPhone: phone === undefined ? shelter.publicPhone : phone,
+    publicEmail: emailOf(values.publicEmail) ?? shelter.publicEmail,
+    description: values.description.trim() || null,
+    needs: needs.filter(({ title, detail }) => title.trim() || detail.trim()),
+  };
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -178,72 +192,80 @@ export function Profile({ shelter, onSaved }: { shelter: Shelter; onSaved: (s: S
         </section>
       )}
       <p className={styles.muted}>{t('reviewed')}</p>
-      <form className={styles.form} onSubmit={(event) => void save(event)} noValidate>
-        <TextField
-          label={t('shelterName')}
-          maxLength={100}
-          error={asked && values.name.trim().length < 2 ? t('required') : undefined}
-          {...field('name')}
-        />
-        <TextField
-          label={t('address')}
-          maxLength={200}
-          error={asked && values.address.trim().length < 5 ? t('required') : undefined}
-          {...field('address')}
-        />
-        <TextField label={t('openingHours')} maxLength={200} {...field('openingHours')} />
-        <TextField
-          type="tel"
-          label={t('publicPhone')}
-          error={asked && phone === undefined ? t('phoneInvalid') : undefined}
-          {...field('publicPhone')}
-        />
-        <TextField
-          type="email"
-          label={t('publicEmail')}
-          error={asked && !emailOf(values.publicEmail) ? t('emailInvalid') : undefined}
-          {...field('publicEmail')}
-        />
-        <TextField multiline label={t('description')} maxLength={1000} {...field('description')} />
-        <NeedsEditor
-          needs={needs}
-          asked={asked}
-          onChange={(next) => {
-            setSaved(false);
-            setNeeds(next);
-          }}
-        />
-        <TextField
-          label={t('interestEmails')}
-          hint={t('interestEmailsHint')}
-          error={
-            strangers
-              ? t('emailsNotMembers')
-              : asked && !recipients
-                ? t('emailsInvalid')
-                : undefined
-          }
-          {...field('interestEmails')}
-        />
-        <Switch
-          label={t('matchEmails')}
-          detail={t('matchEmailsDetail')}
-          checked={matchEmails}
-          onChange={(checked) => {
-            setSaved(false);
-            setMatchEmails(checked);
-          }}
-        />
-        <p role="alert" className={styles.error}>
-          {problem}
-        </p>
-        <Button type="submit" loading={busy}>
-          {t('saveChanges')}
-        </Button>
-        <p role="status" className={saved ? styles.success : undefined}>
-          {saved ? t(shelter.pendingChange ? 'savedPending' : 'saved') : ''}
-        </p>
-      </form>
+      <div className={styles.profile}>
+        <form className={styles.form} onSubmit={(event) => void save(event)} noValidate>
+          <TextField
+            label={t('shelterName')}
+            maxLength={100}
+            error={asked && values.name.trim().length < 2 ? t('required') : undefined}
+            {...field('name')}
+          />
+          <TextField
+            label={t('address')}
+            maxLength={200}
+            error={asked && values.address.trim().length < 5 ? t('required') : undefined}
+            {...field('address')}
+          />
+          <TextField label={t('openingHours')} maxLength={200} {...field('openingHours')} />
+          <TextField
+            type="tel"
+            label={t('publicPhone')}
+            error={asked && phone === undefined ? t('phoneInvalid') : undefined}
+            {...field('publicPhone')}
+          />
+          <TextField
+            type="email"
+            label={t('publicEmail')}
+            error={asked && !emailOf(values.publicEmail) ? t('emailInvalid') : undefined}
+            {...field('publicEmail')}
+          />
+          <TextField
+            multiline
+            label={t('description')}
+            maxLength={1000}
+            {...field('description')}
+          />
+          <NeedsEditor
+            needs={needs}
+            asked={asked}
+            onChange={(next) => {
+              setSaved(false);
+              setNeeds(next);
+            }}
+          />
+          <TextField
+            label={t('interestEmails')}
+            hint={t('interestEmailsHint')}
+            error={
+              strangers
+                ? t('emailsNotMembers')
+                : asked && !recipients
+                  ? t('emailsInvalid')
+                  : undefined
+            }
+            {...field('interestEmails')}
+          />
+          <Switch
+            label={t('matchEmails')}
+            detail={t('matchEmailsDetail')}
+            checked={matchEmails}
+            onChange={(checked) => {
+              setSaved(false);
+              setMatchEmails(checked);
+            }}
+          />
+          <p role="alert" className={styles.error}>
+            {problem}
+          </p>
+          <Button type="submit" loading={busy}>
+            {t('saveChanges')}
+          </Button>
+          <p role="status" className={saved ? styles.success : undefined}>
+            {saved ? t(shelter.pendingChange ? 'savedPending' : 'saved') : ''}
+          </p>
+        </form>
+        <ProfilePreview shelterId={shelter.id} draft={draft} />
+      </div>
     </div>
   );
 }

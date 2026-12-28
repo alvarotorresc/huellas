@@ -1,0 +1,86 @@
+.preview {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.preview h2,
+.preview summary {
+  font: var(--type-subsection);
+}
+
+.note {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.window {
+  --page-inline: clamp(16px, 2.4cqi, 40px);
+  /* What sticks to the top does it under the edge of the window. */
+  --header-height: 0px;
+  overflow: hidden auto;
+  max-height: 70dvh;
+  padding-bottom: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-background);
+}
+
+.window:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+details.preview {
+  display: block;
+  max-width: 560px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+details.preview[open] {
+  padding-bottom: var(--space-4);
+}
+
+details .note {
+  margin-bottom: var(--space-2);
+}
+
+.preview summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.preview summary::-webkit-details-marker {
+  display: none;
+}
+
+.preview summary svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  transition: transform 180ms var(--ease-out);
+}
+
+.preview[open] summary svg {
+  transform: rotate(180deg);
+}
+
+/* It stays in sight while the form goes by. */
+@media (min-width: 1200px) {
+  section.preview {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    max-height: calc(100dvh - var(--header-height) - 40px);
+  }
+
+  section .window {
+    max-height: none;
+  }
+}

@@ -32,6 +32,22 @@ export const mapsUrl = ({ lat, lng }: { lat: number; lng: number }): string =>
   `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
 
 export function ShelterView({ page }: { page: PublicShelterPage }) {
+  return (
+    <Shell current="shelters">
+      <AnimalTarget />
+      <ShelterSheet page={page} />
+    </Shell>
+  );
+}
+
+/** `preview` leaves out what only makes sense for a visitor. */
+export function ShelterSheet({
+  page,
+  preview = false,
+}: {
+  page: PublicShelterPage;
+  preview?: boolean;
+}) {
   const t = useTranslations('shelters');
   const routes = useRoutes();
   const { shelter, animals, sightings } = page;
@@ -39,10 +55,9 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
   const { needs } = shelter;
 
   return (
-    <Shell current="shelters">
+    <div className={styles.sheet}>
       <div className={styles.page}>
-        <AnimalTarget />
-        <Breadcrumbs path={[{ label: t('all'), href: routes.shelters }]} />
+        {!preview && <Breadcrumbs path={[{ label: t('all'), href: routes.shelters }]} />}
         <header className={styles.hero} data-surface="warm">
           <div className={styles.intro}>
             <p className={styles.verified}>
@@ -179,11 +194,11 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
               ]}
             />
             <p className={styles.small}>{t('publicAddress')}</p>
-            <Complain target={{ shelterId: shelter.id }} />
+            {!preview && <Complain target={{ shelterId: shelter.id }} />}
           </aside>
         </div>
       </div>
-    </Shell>
+    </div>
   );
 }
 
