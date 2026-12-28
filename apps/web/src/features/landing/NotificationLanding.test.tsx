@@ -58,7 +58,7 @@ describe('the link of an email', () => {
     [{ destination: 'SHELTER_TRANSFER' }, '/es/panel?tab=transfers'],
     [{ destination: 'SHELTER_MATCHES' }, '/es/panel?tab=owners'],
     [{ destination: 'ADOPTION_ANIMAL' }, '/es/panel?tab=adoptions'],
-    [{ destination: 'VERIFICATION' }, '/es/panel?tab=intakes'],
+    [{ destination: 'VERIFICATION' }, '/es/panel?tab=adoptions'],
     [{ destination: 'ANIMAL_TRANSFER' }, '/es/animals'],
     [
       { destination: 'REMOVED_CONTENT', entity: { type: 'ANIMAL', id: reportId } },

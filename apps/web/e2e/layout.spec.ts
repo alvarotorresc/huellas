@@ -137,7 +137,7 @@ test.describe('with the text twice as big', () => {
   test('the panel of a shelter still fits the phone', async ({ page }) => {
     await page.goto('/es/panel');
     await signInByCode(page, 'protectora@example.test');
-    await expect(page.getByRole('heading', { name: 'Encontrados', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Adopciones', level: 1 })).toBeVisible();
     await bigger(page);
 
     expect(await page.evaluate(widthOfPage)).toBe(390);

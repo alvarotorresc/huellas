@@ -36,13 +36,14 @@ import styles from './Panel.module.css';
 import { Profile } from './Profile';
 import { Transfers } from './Transfers';
 
-export const TABS = ['intakes', 'owners', 'adoptions', 'transfers', 'members', 'profile'] as const;
+/** First those who live there and need a home: it is the work of every day. */
+export const TABS = ['adoptions', 'intakes', 'owners', 'transfers', 'members', 'profile'] as const;
 export type Tab = (typeof TABS)[number];
 
 const ICONS = {
+  adoptions: HouseLine,
   intakes: Dog,
   owners: Users,
-  adoptions: HouseLine,
   transfers: ArrowsLeftRight,
   members: UsersThree,
   profile: IdentificationCard,
@@ -68,7 +69,7 @@ export function ShelterPanel({ shelterId, shelters, invited, onJoined }: Props) 
   const routes = useRoutes();
   const errorText = useErrorText();
   const params = useSearchParams();
-  const tab = TABS.find((each) => each === params.get('tab')) ?? 'intakes';
+  const tab = TABS.find((each) => each === params.get('tab')) ?? 'adoptions';
   const profileLoad = useCallback(
     (signal: AbortSignal) => shelterProfile(shelterId, signal),
     [shelterId],
@@ -148,10 +149,10 @@ export function ShelterPanel({ shelterId, shelters, invited, onJoined }: Props) 
     body = <Owners {...props} />;
   } else if (tab === 'transfers') {
     body = <Transfers {...props} shelter={profile.data} />;
-  } else if (tab === 'adoptions') {
-    body = <Adoptions {...props} />;
-  } else {
+  } else if (tab === 'intakes') {
     body = <Intakes {...props} shelter={profile.data} />;
+  } else {
+    body = <Adoptions {...props} />;
   }
 
   return (

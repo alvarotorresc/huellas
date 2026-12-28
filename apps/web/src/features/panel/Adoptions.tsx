@@ -1,7 +1,7 @@
 'use client';
 
 // Animals offered for adoption: how each one stands, who has asked about it and,
-// once adopted, how its profile reaches the new family. Nothing is ever charged.
+// once adopted, how its profile reaches the new family.
 import type { AnimalStatus, Interest, ShelterAnimal } from '@levy/shared';
 import { Camera, Cat, Copy, Dog, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
@@ -34,12 +34,19 @@ import styles from './Panel.module.css';
 const STEPS = ['ADOPTION_AVAILABLE', 'ADOPTION_RESERVED', 'ADOPTED'] as const;
 type Step = (typeof STEPS)[number];
 
-const LISTED: readonly AnimalStatus[] = [...STEPS, 'RECLAIMED', 'AT_SHELTER'];
+/** In this order: who still needs a home comes before who already has one. */
+const LISTED: readonly AnimalStatus[] = [
+  'ADOPTION_AVAILABLE',
+  'ADOPTION_RESERVED',
+  'AT_SHELTER',
+  'ADOPTED',
+  'RECLAIMED',
+];
 
 export function Adoptions({ shelterId, data, set, reload }: PartProps) {
   const t = useTranslations('panel');
   const [adding, setAdding] = useState(false);
-  const animals = data.animals.filter((each) => LISTED.includes(each.status));
+  const animals = LISTED.flatMap((status) => data.animals.filter((each) => each.status === status));
   const replace = (next: ShelterAnimal) =>
     set({ ...data, animals: data.animals.map((each) => (each.id === next.id ? next : each)) });
 
