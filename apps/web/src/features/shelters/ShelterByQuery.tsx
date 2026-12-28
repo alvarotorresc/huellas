@@ -75,13 +75,15 @@ export function AdoptionByCode({ code }: { code: string }) {
       load={load}
       render={({ animal, shelter }) => (
         <Shell current="shelters">
-          <div className={`${styles.page} ${styles.single}`}>
-            <h1 className="visually-hidden">{animal.name ?? animal.code}</h1>
-            <Link href={routes.shelter(shelter.id)} className={styles.offeredBy}>
-              <HouseLine weight="bold" aria-hidden="true" />
-              {t('offeredBy', { name: shelter.name })}
-            </Link>
-            <AdoptionCard animal={animal} />
+          <div className={styles.sheet}>
+            <div className={`${styles.page} ${styles.single}`}>
+              <h1 className="visually-hidden">{animal.name ?? animal.code}</h1>
+              <Link href={routes.shelter(shelter.id)} className={styles.offeredBy}>
+                <HouseLine weight="bold" aria-hidden="true" />
+                {t('offeredBy', { name: shelter.name })}
+              </Link>
+              <AdoptionCard animal={animal} />
+            </div>
           </div>
         </Shell>
       )}

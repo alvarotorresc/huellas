@@ -267,18 +267,26 @@ span.face.unpictured {
   height: 20px;
 }
 
-/* The page of one */
+/*
+ * The page of one. It answers to the width it is given and not to that of the screen:
+ * the panel shows it next to the form that changes it.
+ */
+.sheet {
+  width: 100%;
+  container: shelter / inline-size;
+}
+
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: clamp(28px, 4vw, 60px);
+  gap: clamp(28px, 4cqi, 60px);
   width: 100%;
   padding: var(--space-3) var(--page-inline) 0;
 }
 
 .page > nav {
-  margin-bottom: calc(var(--space-2) - clamp(28px, 4vw, 60px));
+  margin-bottom: calc(var(--space-2) - clamp(28px, 4cqi, 60px));
 }
 
 /* One animal on its own, away from the edges of the screen. */
@@ -302,7 +310,7 @@ span.face.unpictured {
   align-content: center;
   justify-items: start;
   gap: 0.7rem;
-  padding: clamp(22px, 3.4vw, 60px);
+  padding: clamp(22px, 3.4cqi, 60px);
 }
 
 .intro h1 {
@@ -357,13 +365,13 @@ span.face.unpictured {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: clamp(28px, 4.5vw, 88px);
+  gap: clamp(28px, 4.5cqi, 88px);
 }
 
 .parts {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(34px, 4vw, 60px);
+  gap: clamp(34px, 4cqi, 60px);
 }
 
 .parts > section {
@@ -546,10 +554,10 @@ span.face.unpictured {
 }
 
 .place {
-  height: clamp(240px, 20vw, 340px);
+  height: clamp(240px, 20cqi, 340px);
 }
 
-@media (min-width: 621px) and (max-width: 1899px) {
+@container shelter (min-width: 621px) and (max-width: 1899px) {
   .animal {
     grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
     align-content: stretch;
@@ -565,9 +573,61 @@ span.face.unpictured {
   }
 }
 
-@media (min-width: 621px) {
+@container shelter (min-width: 621px) {
   .needs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container shelter (min-width: 981px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+
+  .faces {
+    order: 0;
+    height: clamp(300px, 30cqi, 560px);
+  }
+
+  .nobody {
+    height: auto;
+    min-height: 220px;
+    padding-top: 40px;
+  }
+
+  .nobody > * {
+    height: 150px;
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+  }
+
+  .aside {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+  }
+}
+
+@container shelter (min-width: 1900px) {
+  .needs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .animals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .animal {
+    grid-template-rows: auto 1fr;
+  }
+
+  .info {
+    align-content: start;
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr) 28rem;
   }
 }
 
@@ -603,34 +663,6 @@ span.face.unpictured {
   .explained {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   }
-
-  .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  }
-
-  .faces {
-    order: 0;
-    height: clamp(300px, 30vw, 560px);
-  }
-
-  .nobody {
-    height: auto;
-    min-height: 220px;
-    padding-top: 40px;
-  }
-
-  .nobody > * {
-    height: 150px;
-  }
-
-  .body {
-    grid-template-columns: minmax(0, 1fr) 23rem;
-  }
-
-  .aside {
-    position: sticky;
-    top: calc(var(--header-height) + 20px);
-  }
 }
 
 @media (min-width: 1900px) {
@@ -646,26 +678,6 @@ span.face.unpictured {
 
   .words {
     align-content: center;
-  }
-
-  .needs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .animals {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .animal {
-    grid-template-rows: auto 1fr;
-  }
-
-  .info {
-    align-content: start;
-  }
-
-  .body {
-    grid-template-columns: minmax(0, 1fr) 28rem;
   }
 }
 

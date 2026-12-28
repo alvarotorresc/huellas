@@ -35,6 +35,7 @@ const PUBLISH = `POST ${base}/sightings`;
 const TRANSFERS = `GET ${base}/transfers`;
 const ANIMALS = `GET ${base}/animals`;
 const PATCH_ANIMAL = `PATCH ${base}/animals/${luna.id}`;
+const PAGE = `GET /api/v1/public/shelters/${shelterId}`;
 const INTERESTS = `GET ${base}/animals/${luna.id}/interests`;
 
 const routes = (extra: Parameters<typeof fakeApi>[0] = {}) => ({
@@ -482,6 +483,35 @@ describe('the panel of a shelter', () => {
       interestEmails: ['adopciones@example.test'],
       matchEmailsEnabled: false,
     });
+  });
+
+  it('should show the public page as it is written, before it is saved', async () => {
+    const { status, verification, interestEmails, matchEmailsEnabled, ...fields } = shelter;
+    void [status, verification, interestEmails, matchEmailsEnabled];
+    const seen = { ...fields, verified: true };
+    const api = fakeApi(
+      routes({
+        [PAGE]: { data: { shelter: seen, sightings: [], animals: [] } },
+      }),
+    );
+    show('tab=profile');
+
+    const page = within(
+      await screen.findByRole('region', { name: 'Así queda la ficha', hidden: true }),
+    );
+    await userEvent.type(screen.getByLabelText('Horario'), 'Sábados');
+    await userEvent.type(screen.getByLabelText('Nombre'), ' del sur');
+    await press('Añadir una cosa');
+    await userEvent.type(screen.getAllByLabelText('Qué es').at(-1)!, 'Mantas');
+
+    expect(page.getByText(`${shelter.name} del sur`)).toBeTruthy();
+    expect(page.getByText('Sábados')).toBeTruthy();
+    expect(page.getByText('Mantas')).toBeTruthy();
+    // An address half written is not shown: the page keeps the one it has.
+    await userEvent.clear(screen.getByLabelText('Correo público'));
+    await userEvent.type(screen.getByLabelText('Correo público'), 'a medias');
+    expect(page.getAllByText(shelter.publicEmail)).toHaveLength(1);
+    expect(api.of(`PATCH ${base}`)).toHaveLength(0);
   });
 
   it('should write what the shelter needs, in order, and send it whole', async () => {
