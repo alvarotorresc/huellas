@@ -21,8 +21,11 @@ const MARK = 'session';
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((changed) => changed());
 
-export function signedIn({ email }: Pick<Me, 'email'>): void {
-  writeStored(MARK, JSON.stringify({ email }));
+export function signedIn({
+  email,
+  shelters,
+}: Pick<Me, 'email'> & Partial<Pick<Me, 'shelters'>>): void {
+  writeStored(MARK, JSON.stringify({ email, shelters: shelters?.map(({ name }) => name) }));
   tell();
 }
 
@@ -79,6 +82,8 @@ function subscribe(changed: () => void): () => void {
 
 export interface Session {
   email: string | null;
+  /** The names of the shelters this person runs, to offer the way to their panel. */
+  shelters?: string[];
 }
 
 /** `undefined` while it cannot be known, `null` when signed out. */

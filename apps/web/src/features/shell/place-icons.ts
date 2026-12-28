@@ -6,6 +6,7 @@ import {
   Eye,
   HandHeart,
   HouseLine,
+  IdentificationCard,
   MagnifyingGlass,
   MapTrifold,
   Megaphone,
@@ -21,6 +22,7 @@ export const HAPPENING_ICONS = { lost: MagnifyingGlass, found: HandHeart, seen: 
 export const PLACE_ICONS = {
   explore: MapTrifold,
   shelters: HouseLine,
+  panel: IdentificationCard,
   mine: Megaphone,
   animals: PawPrint,
   zones: Bell,

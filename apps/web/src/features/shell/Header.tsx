@@ -22,8 +22,10 @@ const HELP: readonly (Place | undefined)[] = ['help', 'transparency'];
 export function Header({ current }: { current?: Place }) {
   const t = useTranslations('shell');
   const routes = useRoutes();
-  const signedIn = Boolean(useSession());
-  const own = ownPlaces(routes);
+  const session = useSession();
+  const signedIn = Boolean(session);
+  const shelters = session?.shelters ?? [];
+  const own = ownPlaces(routes, shelters.length > 0);
   const plain = [
     { key: 'explore', label: t('map'), href: routes.explore },
     { key: 'howItWorks', label: t('place.howItWorks'), href: routes.howItWorks },
@@ -89,7 +91,9 @@ export function Header({ current }: { current?: Place }) {
                   <Link href={href} aria-current={key === current ? 'page' : undefined}>
                     {t(key === 'account' && !signedIn ? 'signIn' : `own.${key}.title`)}
                     <small>
-                      {t(key === 'account' && !signedIn ? 'signInDetail' : `own.${key}.detail`)}
+                      {key === 'panel'
+                        ? shelters.join(', ')
+                        : t(key === 'account' && !signedIn ? 'signInDetail' : `own.${key}.detail`)}
                     </small>
                   </Link>
                 </li>
@@ -100,7 +104,7 @@ export function Header({ current }: { current?: Place }) {
         <ButtonLink href={routes.lost} inline small className={styles.urgent}>
           {t('happened.lost')}
         </ButtonLink>
-        <MobileMenu current={current} signedIn={signedIn} />
+        <MobileMenu current={current} signedIn={signedIn} runsShelter={shelters.length > 0} />
       </div>
     </header>
   );

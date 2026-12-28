@@ -218,6 +218,7 @@
     "place": {
       "explore": "Mapa de animales",
       "shelters": "Protectoras y adopciones",
+      "panel": "Mi protectora",
       "mine": "Mi anuncio",
       "animals": "Mis animales",
       "zones": "Mis zonas",
@@ -228,6 +229,9 @@
       "transparency": "Transparencia"
     },
     "own": {
+      "panel": {
+        "title": "Mi protectora"
+      },
       "mine": {
         "title": "Mi anuncio",
         "detail": "Los avisos que te llegan"

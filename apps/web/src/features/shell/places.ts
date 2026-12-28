@@ -13,6 +13,7 @@ export type Place =
   | 'zones'
   | 'saved'
   | 'account'
+  | 'panel'
   | 'shelters'
   | 'howItWorks'
   | 'help'
@@ -29,9 +30,10 @@ export const happenings = (routes: Routes) =>
     { key: 'seen', href: routes.seen, tone: 'amber' },
   ] as const;
 
-/** What belongs to one person. */
-export const ownPlaces = (routes: Routes) =>
+/** What belongs to one person. Whoever runs a shelter goes to its panel every day. */
+export const ownPlaces = (routes: Routes, runsShelter = false) =>
   [
+    ...(runsShelter ? [{ key: 'panel', href: routes.panel } as const] : []),
     { key: 'mine', href: routes.mine },
     { key: 'animals', href: routes.animals },
     { key: 'zones', href: routes.zones },

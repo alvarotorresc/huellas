@@ -109,6 +109,27 @@ describe('the frame of a page', () => {
     ).toBe('/es/account');
   });
 
+  it('should offer its panel to whoever runs a shelter, and to nobody else', async () => {
+    const enter = (session: object) => {
+      localStorage.setItem(`${appConfig.applicationId}:session`, JSON.stringify(session));
+      vi.stubGlobal('fetch', () => new Promise(() => undefined));
+      return renderWithTexts(<Shell>Hola</Shell>);
+    };
+    const { unmount } = enter({ email: 'marta@example.test', shelters: [] });
+    await userEvent.click(banner().getByRole('button', { name: 'Mi cuenta' }));
+    expect(banner().queryByRole('link', { name: /Mi protectora/ })).toBeNull();
+    unmount();
+
+    enter({ email: 'prote@example.test', shelters: ['Refugio El Azahar'] });
+    await userEvent.click(banner().getByRole('button', { name: 'Mi cuenta' }));
+    const panel = banner().getByRole('link', { name: /Mi protectora/ });
+    expect(panel.textContent).toContain('Refugio El Azahar');
+    expect(panel.getAttribute('href')).toBe('/es/panel');
+    await userEvent.click(banner().getByRole('button', { name: 'Menú' }));
+    const menu = within(screen.getByRole('dialog', { name: 'Menú' }));
+    expect(menu.getByRole('link', { name: 'Mi protectora' })).toBeDefined();
+  });
+
   it('should have everything in the menu of a phone, with the urgent first', async () => {
     renderWithTexts(<Shell current="help">Hola</Shell>);
     await userEvent.click(banner().getByRole('button', { name: 'Menú' }));

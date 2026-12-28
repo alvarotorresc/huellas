@@ -15,10 +15,11 @@ import { useRoutes } from './routes';
 interface Props {
   current?: Place;
   signedIn: boolean;
+  runsShelter: boolean;
   onClose: () => void;
 }
 
-export function MenuDialog({ current, signedIn, onClose }: Props) {
+export function MenuDialog({ current, signedIn, runsShelter, onClose }: Props) {
   const t = useTranslations('shell');
   const common = useTranslations('common');
   const routes = useRoutes();
@@ -32,7 +33,7 @@ export function MenuDialog({ current, signedIn, onClose }: Props) {
 
   const groups = [
     { key: 'looking', places: lookingPlaces(routes) },
-    { key: 'own', places: ownPlaces(routes) },
+    { key: 'own', places: ownPlaces(routes, runsShelter) },
     { key: 'learning', places: learningPlaces(routes) },
   ] as const;
 
