@@ -317,6 +317,19 @@ describe('MapView', () => {
     expect(map.fitBounds).toHaveBeenCalledWith(SPAIN_BOUNDS, expect.anything());
   });
 
+  it('should frame them again in another size, unless it has been moved', async () => {
+    const focus = { key: 'spain', bounds: SPAIN_BOUNDS };
+    renderWithTexts(<MapView label="Cerca" center={triana} zoom={5} focus={focus} />);
+    const map = await loadedMap();
+
+    act(() => map.fire('resize'));
+    expect(map.fitBounds).toHaveBeenCalledTimes(2);
+
+    act(() => map.moveTo([-3, 40], 9));
+    act(() => map.fire('resize'));
+    expect(map.fitBounds).toHaveBeenCalledTimes(2);
+  });
+
   it('should tell what is in sight and whether a person moved it', async () => {
     const onView = vi.fn();
     const onPick = vi.fn();
