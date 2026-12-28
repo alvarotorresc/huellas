@@ -2,7 +2,7 @@
 import { formatText, MATCHING_TEXTS } from '@levy/shared';
 import type { Attribute, Locale, OwnerMatch } from '@levy/shared';
 
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export interface Reasons {
   agrees: string[];

@@ -51,6 +51,19 @@ export function circleRing(centre: LatLng, meters: number, points = 96): [number
   });
 }
 
+/** What a map has to frame to show the whole zone of every one of these points. */
+export function boundsOfZones(points: LatLng[]): Bounds {
+  // Room above for the photo that hangs from the top of each zone.
+  const boxes = points.map((point) => boundsAround(point, ZONE_RADIUS_METERS * 1.5));
+  return [
+    [Math.min(...boxes.map(([[west]]) => west)), Math.min(...boxes.map(([[, south]]) => south))],
+    [
+      Math.max(...boxes.map(([, [east]]) => east)),
+      Math.max(...boxes.map(([, [, north]]) => north)),
+    ],
+  ];
+}
+
 export function boundsAround(centre: LatLng, meters: number): [[number, number], [number, number]] {
   const lat = meters / METERS_PER_DEGREE;
   const lng = lat / Math.cos(radians(centre.lat));

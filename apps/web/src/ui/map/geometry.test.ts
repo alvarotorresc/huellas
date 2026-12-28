@@ -2,6 +2,7 @@ import { distanceMeters } from '@levy/shared';
 import { describe, expect, it } from 'vitest';
 import {
   boundsAround,
+  boundsOfZones,
   circleRing,
   isInCanaries,
   metersPerPixel,
@@ -39,6 +40,17 @@ describe('map geometry', () => {
     expect(distanceMeters(triana, { lat: north, lng: triana.lng })).toBeCloseTo(2000, -2);
     expect(south).toBeLessThan(triana.lat);
     expect(east).toBeGreaterThan(triana.lng);
+  });
+
+  it('should frame the whole zone of every point', () => {
+    const north = { lat: 37.42, lng: -5.97 };
+
+    const [[west, south], [east, top]] = boundsOfZones([north, triana]);
+
+    expect(distanceMeters(triana, { lat: south, lng: triana.lng })).toBeGreaterThan(500);
+    expect(distanceMeters(triana, { lat: triana.lat, lng: west })).toBeGreaterThan(500);
+    expect(distanceMeters(north, { lat: top, lng: north.lng })).toBeGreaterThan(500);
+    expect(distanceMeters(north, { lat: north.lat, lng: east })).toBeGreaterThan(500);
   });
 
   it.each([
