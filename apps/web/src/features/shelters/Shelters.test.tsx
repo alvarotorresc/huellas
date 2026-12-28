@@ -329,6 +329,10 @@ describe('the page of a shelter', () => {
     const adopted = screen.getByRole('article', { name: 'Kira' });
     expect(within(adopted).queryByRole('button', { name: /Me interesa/ })).toBeNull();
     expect(screen.getByText('Aquí no se vende ningún animal.')).toBeTruthy();
+    // An animal in adoption is not theirs, and a shelter may ask for its costs.
+    expect(screen.getByText(/puede pedirte una aportación para cubrir gastos/)).toBeTruthy();
+    const main = within(screen.getByRole('main'));
+    expect(main.queryByText(/Recuperar a tu animal es gratis/)).toBeNull();
     expect(screen.getByText('hola@example.test')).toBeTruthy();
     // Only those who can be adopted, and the one that waits, are on the cover.
     expect(screen.getByRole('img', { name: 'Luna, en Protectora de muestra' })).toBeTruthy();

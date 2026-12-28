@@ -1,12 +1,19 @@
 // The public page of a shelter: who they are, the animals it has in adoption, those
 // waiting for their family and how to reach it. Its place is public on purpose.
 import type { PublicShelterPage, PublicSighting } from '@levy/shared';
-import { Clock, EnvelopeSimple, MapPin, Phone, SealCheck } from '@phosphor-icons/react/dist/ssr';
+import {
+  Clock,
+  EnvelopeSimple,
+  HandCoins,
+  MapPin,
+  Phone,
+  SealCheck,
+} from '@phosphor-icons/react/dist/ssr';
 import { useTranslations } from 'next-intl';
 import { Breadcrumbs } from '../../ui/Breadcrumbs';
 import { ButtonLink } from '../../ui/Button';
 import { Card } from '../../ui/Card';
-import { MoneyNotice } from '../../ui/Notice';
+import { Notice } from '../../ui/Notice';
 import { PackCharacter } from '../../ui/pack/PackCharacter';
 import { spokenPhone } from '../../ui/phone';
 import { Photo } from '../../ui/Photo';
@@ -79,9 +86,10 @@ export function ShelterView({ page }: { page: PublicShelterPage }) {
               ) : (
                 <>
                   <AdoptionList animals={animals} title={t('adoption')} titleId="adoption-title" />
-                  <MoneyNotice>
+                  <Notice icon={HandCoins}>
+                    <p>{t('costs')}</p>
                     <p>{t('free')}</p>
-                  </MoneyNotice>
+                  </Notice>
                 </>
               )}
             </section>

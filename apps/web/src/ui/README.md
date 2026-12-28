@@ -46,8 +46,8 @@ reads on it: set `data-tone` and paint with `--tone-soft` and `--tone-ink`.
 - **A part of a page:** `Section`, from side to side. `warm` starts a page, `tint` tells
   one part from the next and `home` is only for animals that are back.
 - **Something to know:** `Notice` with its tone; `Highlight` for the one that matters
-  most. About money there is one sentence, and only `MoneyNotice` or `useMoneyWarning`
-  write it.
+  most. About paying to get an animal back there is one sentence, and only `MoneyNotice`
+  or `useMoneyWarning` write it. It is not for adoptions: a shelter may ask for its costs.
 - **The start of a page somebody uses:** `PageHead`, on the plain ground of the page.
 - **What to do, in order:** `NumberedSteps`.
 - **An animal:** `ReportCard`, as a `row` in a column or as a `tile` in a grid.
