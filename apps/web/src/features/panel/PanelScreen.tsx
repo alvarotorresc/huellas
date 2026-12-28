@@ -4,14 +4,14 @@
 // that invited them, or ask for the verification.
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { invitations, memberships } from '../../api/panel';
 import { Card } from '../../ui/Card';
 import { NumberedSteps } from '../../ui/NumberedSteps';
 import { PageHead } from '../../ui/PageHead';
 import { ErrorState, LoadingList } from '../../ui/States';
 import { SignIn } from '../account/SignIn';
-import { useSession } from '../account/useSession';
+import { checkSession, useSession } from '../account/useSession';
 import { useRoutes } from '../shell/routes';
 import { Shell } from '../shell/Shell';
 import { useErrorText } from '../shell/useErrorText';
@@ -33,6 +33,13 @@ export function PanelScreen() {
     return { shelters, invited };
   }, []);
   const { data, error, reload } = useLoad(session ? load : null);
+
+  // Joined or verified since the last visit: the menu has to offer the way back here.
+  const count = data?.shelters.length;
+  const known = session?.shelters?.length ?? 0;
+  useEffect(() => {
+    if (count !== undefined && count !== known) void checkSession();
+  }, [count, known]);
 
   const joined = (shelterId: string) => {
     reload();

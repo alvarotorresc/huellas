@@ -17,9 +17,10 @@ const MenuDialog = dynamic(loadMenu, { ssr: false });
 interface Props {
   current?: Place;
   signedIn: boolean;
+  runsShelter: boolean;
 }
 
-export function MobileMenu({ current, signedIn }: Props) {
+export function MobileMenu({ current, signedIn, runsShelter }: Props) {
   const t = useTranslations('shell');
   const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
@@ -65,7 +66,14 @@ export function MobileMenu({ current, signedIn }: Props) {
       >
         {t('menu')}
       </Button>
-      {open && <MenuDialog current={current} signedIn={signedIn} onClose={() => setOpen(false)} />}
+      {open && (
+        <MenuDialog
+          current={current}
+          signedIn={signedIn}
+          runsShelter={runsShelter}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </div>
   );
 }

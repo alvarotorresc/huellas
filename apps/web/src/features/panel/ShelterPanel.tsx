@@ -156,7 +156,7 @@ export function ShelterPanel({ shelterId, shelters, invited, onJoined }: Props) 
   }
 
   return (
-    <Shell tabs={false}>
+    <Shell tabs={false} current="panel">
       <div className={styles.frame}>
         <div className={styles.side}>
           <nav className={styles.menu} aria-label={t('menu')}>
