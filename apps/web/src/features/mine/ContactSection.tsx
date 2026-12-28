@@ -16,9 +16,14 @@ interface Props {
   match: OwnerMatch;
   /** What deciding answered; without it, it is read again. */
   given?: RevealedContactDto;
+  /** There is a way to reach them. Many who saw it in passing leave none. */
+  onReachable: () => void;
 }
 
-export function ContactSection({ match, given }: Props) {
+export const isReachable = (contact: RevealedContactDto): boolean =>
+  contact.kind === 'SHELTER' || Boolean(contact.phone || contact.email);
+
+export function ContactSection({ match, given, onReachable }: Props) {
   const t = useTranslations('mine');
   const errorText = useErrorText();
   const [read, setRead] = useState<RevealedContactDto | 'none'>();
@@ -39,6 +44,11 @@ export function ContactSection({ match, given }: Props) {
     return () => controller.abort();
   }, [needed, match.id, attempt]);
 
+  const reachable = contact !== undefined && contact !== 'none' && isReachable(contact);
+  useEffect(() => {
+    if (reachable) onReachable();
+  }, [reachable, onReachable]);
+
   if (problem !== undefined && !contact) {
     return (
       <ErrorState
@@ -55,8 +65,7 @@ export function ContactSection({ match, given }: Props) {
   if (!contact) return <p role="status">{t('loading')}</p>;
 
   const person = contact === 'none' ? null : contact;
-  const empty = !person || (person.kind === 'PERSON' && !person.phone && !person.email);
-  if (empty) return <p className={styles.waiting}>{t('noContact')}</p>;
+  if (!person || !isReachable(person)) return <p className={styles.waiting}>{t('noContact')}</p>;
 
   const { sighting } = match;
   // Said to the owner: the catalogue words it as whoever has the animal would.

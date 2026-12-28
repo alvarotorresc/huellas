@@ -23,7 +23,7 @@ import { placeOf } from '../match/explain';
 import { MatchCard } from '../match/MatchCard';
 import { useWhen } from '../animal/describe';
 import { useErrorText } from '../shell/useErrorText';
-import { ContactSection } from './ContactSection';
+import { ContactSection, isReachable } from './ContactSection';
 import styles from './Mine.module.css';
 
 const STATUS = { accepted: 'ACCEPTED', rejected: 'REJECTED', unsure: 'UNSURE' } as const;
@@ -59,12 +59,15 @@ export function MatchScreen({
   const [problem, setProblem] = useState<string>();
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [result, setResult] = useState<MatchDecisionResult>();
+  /** The sighting whose contact has been read. */
+  const [reached, setReached] = useState<string>();
   const match = matches?.find((each) => each.id === matchId);
   const name = report.name ?? t('yourAnimal');
   const when = useWhen();
   const accepted = match?.status === 'ACCEPTED';
   /** An animal a shelter holds is asked for: it is theirs once the shelter says so. */
   const claim = accepted ? match.shelterClaim?.state : undefined;
+  const reachable = result?.contact ? isReachable(result.contact) : reached === matchId;
   const reachRef = useRef<HTMLHeadingElement>(null);
   const problemRef = useRef<HTMLParagraphElement>(null);
   // Why an answer was not taken is said at the top, far from its button.
@@ -146,10 +149,18 @@ export function MatchScreen({
         {accepted && (
           <section className={styles.reach} aria-labelledby="reach-title">
             <h1 id="reach-title" ref={reachRef} tabIndex={-1}>
-              {claim ? t(`claim.${claim}`, { name }) : t('reachTitle')}
+              {claim
+                ? t(`claim.${claim}`, { name })
+                : reachable
+                  ? t('reachTitle')
+                  : t('saidTitle', { name })}
             </h1>
             {claim && <p>{t(`claim.${claim}Body`, { name })}</p>}
-            <ContactSection match={match} given={result?.contact} />
+            <ContactSection
+              match={match}
+              given={result?.contact}
+              onReachable={() => setReached(match.id)}
+            />
             {result?.suggestedFields && (
               <SuggestedFields matchId={match.id} fields={result.suggestedFields} />
             )}

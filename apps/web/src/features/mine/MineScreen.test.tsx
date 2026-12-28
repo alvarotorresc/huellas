@@ -248,6 +248,20 @@ describe('a sighting', () => {
     expect(await screen.findByRole('link', { name: 'Escribir un correo' })).toBeTruthy();
   });
 
+  it('should not promise a contact that nobody left', async () => {
+    fakeApi(
+      routes({
+        [MATCHES]: { data: [{ ...held, status: 'ACCEPTED' }] },
+        [CONTACT]: { error: 'NOT_FOUND', status: 404 },
+      }),
+    );
+    renderWithTexts(<MineScreen />);
+
+    expect(await screen.findByText(/No dejó forma de contactar/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Has dicho que es Toby' })).toBeTruthy();
+    expect(screen.queryByText('Ya puedes contactar')).toBeNull();
+  });
+
   it('should say that permission has been asked and wait', async () => {
     fakeApi(
       routes({
