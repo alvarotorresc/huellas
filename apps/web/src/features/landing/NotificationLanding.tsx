@@ -58,7 +58,7 @@ export const SCREENS: Record<NotificationRule['destination'], Screen> = {
   SHELTER_MATCHES: panel('owners'),
   SHELTER_ANIMAL: panel('adoptions'),
   ADOPTION_ANIMAL: panel('adoptions'),
-  VERIFICATION: panel('intakes'),
+  VERIFICATION: panel('adoptions'),
   ADMIN_SHELTER: (_, routes) => routes.admin,
   ADMIN_COMPLAINT: (_, routes) => routes.admin,
   ANIMAL_TRANSFER: (_, routes) => routes.animals,

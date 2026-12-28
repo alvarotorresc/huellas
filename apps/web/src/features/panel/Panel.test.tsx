@@ -91,7 +91,7 @@ describe('the panel of a shelter', () => {
     );
     show();
 
-    await heading('Encontrados');
+    await heading('Adopciones');
     await press('Unirme a Refugio Ribera');
 
     await waitFor(() =>
@@ -100,9 +100,22 @@ describe('the panel of a shelter', () => {
     expect(api.of(JOIN)).toHaveLength(1);
   });
 
+  it('should open on the animals that need a home, before those who have one', async () => {
+    const home = { ...luna, id: '01890000-0000-7000-8000-0000000000e9', name: 'Bruno' };
+    fakeApi(routes({ [ANIMALS]: { data: [{ ...home, status: 'ADOPTED' }, luna] } }));
+    show();
+
+    await heading('Adopciones');
+    const [first, ...others] = await screen.findAllByRole('article');
+    expect(first!.getAttribute('aria-label')).toBe('Luna');
+    expect(others.map((each) => each.getAttribute('aria-label'))).toEqual(['Bruno']);
+    const [link] = within(screen.getByRole('navigation', { name: 'Panel' })).getAllByRole('link');
+    expect(link!.textContent).toContain('Adopciones');
+  });
+
   it('should count what waits and list the intakes with what each one awaits', async () => {
     fakeApi(routes());
-    show();
+    show('tab=intakes');
 
     await heading('Encontrados');
     const menu = screen.getByRole('navigation', { name: 'Panel' });
@@ -121,7 +134,7 @@ describe('the panel of a shelter', () => {
   it('should show the possible owner of one and close it after asking', async () => {
     const CLOSE = `POST ${base}/sightings/${matched.id}/close`;
     const api = fakeApi(routes({ [CLOSE]: { data: { ...matched, status: 'CLOSED' } } }));
-    show(`intake=${matched.id}`);
+    show(`tab=intakes&intake=${matched.id}`);
 
     expect((await screen.findAllByRole('article', { name: '¿Es Toby?' })).length).toBeGreaterThan(
       0,
@@ -142,7 +155,7 @@ describe('the panel of a shelter', () => {
     };
     const REOPEN = `POST ${base}/sightings/${intake.id}/claims/${matchId}/reject`;
     const api = fakeApi(routes({ [INTAKES]: { data: [archived] }, [REOPEN]: { data: intake } }));
-    show(`intake=${intake.id}`);
+    show(`tab=intakes&intake=${intake.id}`);
 
     await heading('Encontrados');
     await userEvent.click(screen.getByRole('radio', { name: 'Cerrados' }));
@@ -160,7 +173,7 @@ describe('the panel of a shelter', () => {
   it('should offer an intake for adoption and say when the API refuses', async () => {
     const OFFER = `POST ${base}/animals`;
     const api = fakeApi(routes({ [OFFER]: { error: 'SIGHTING_NOT_AVAILABLE', status: 409 } }));
-    show(`intake=${intake.id}`);
+    show(`tab=intakes&intake=${intake.id}`);
 
     await userEvent.click((await screen.findAllByRole('button', { name: 'Pasar a adopción' }))[0]!);
 
@@ -171,7 +184,7 @@ describe('the panel of a shelter', () => {
 
   it('should publish several animals at once, saying once where and when', async () => {
     const api = fakeApi(routes({ [PUBLISH]: { data: intake } }));
-    show('add=1');
+    show('tab=intakes&add=1');
     await heading('Añadir encontrados');
 
     const files = ['a.jpg', 'b.jpg', 'c.jpg', 'broken.jpg'].map(
@@ -227,7 +240,7 @@ describe('the panel of a shelter', () => {
         [PUBLISH]: [{ error: 'OUTSIDE_ACTIVE_COUNTRY' }, { data: intake }],
       }),
     );
-    show('add=1');
+    show('tab=intakes&add=1');
     await heading('Añadir encontrados');
     await press('Uno sin foto');
     await press('Uno sin foto');

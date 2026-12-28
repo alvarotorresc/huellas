@@ -53,6 +53,8 @@ test.describe('with a desktop screen', () => {
     test.setTimeout(180_000);
     await page.goto('/es/panel');
     await signInByCode(page, VOLUNTEER);
+    await expect(page.getByRole('heading', { name: 'Adopciones', level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: 'Encontrados' }).click();
     await expect(page.getByRole('heading', { name: 'Encontrados' })).toBeVisible();
 
     await test.step('five taken in: photos at once, dog or cat, publish', async () => {
