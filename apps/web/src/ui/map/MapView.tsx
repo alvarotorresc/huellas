@@ -131,6 +131,20 @@ function goTo(view: MapLibreMap, target: MapFocus, ms: number) {
   }
 }
 
+function cameraOf(view: MapLibreMap) {
+  const { lng, lat } = view.getCenter();
+  return { lng, lat, zoom: view.getZoom() };
+}
+
+function isAt(view: MapLibreMap, place: ReturnType<typeof cameraOf>): boolean {
+  const now = cameraOf(view);
+  return (
+    Math.abs(now.zoom - place.zoom) < 0.01 &&
+    Math.abs(now.lng - place.lng) < 1e-4 &&
+    Math.abs(now.lat - place.lat) < 1e-4
+  );
+}
+
 export function MapView({
   label,
   items = [],
@@ -169,6 +183,8 @@ export function MapView({
   const stillRef = useRef(still);
   const focusedRef = useRef<string>(undefined);
   const paddedRef = useRef(0);
+  /** Where the bounds asked for left the map, to know whether it is still there. */
+  const framedRef = useRef<{ lng: number; lat: number; zoom: number } | null>(null);
   const insetRef = useRef(bottomInset);
   const areaRef = useRef(area);
   const picking = onPick !== undefined;
@@ -341,7 +357,17 @@ export function MapView({
         if (target && focusedRef.current !== target.key) {
           focusedRef.current = target.key;
           goTo(created, target, 0);
+          if ('bounds' in target) framedRef.current = cameraOf(created);
         }
+        // Another width would cut what was framed, unless somebody has moved it since.
+        created.on('resize', () => {
+          const asked = focusRef.current;
+          const framed = framedRef.current;
+          if (!framed || !asked || !('bounds' in asked)) return;
+          if (focusedRef.current !== asked.key || !isAt(created, framed)) return;
+          goTo(created, asked, 0);
+          framedRef.current = cameraOf(created);
+        });
         createMarkerRef.current = (markerElement) =>
           new maplibre.Marker({ element: markerElement, anchor: 'center' });
         mapRef.current = created;
@@ -409,6 +435,7 @@ export function MapView({
       view?.remove();
       mapRef.current = null;
       paddedRef.current = 0;
+      framedRef.current = null;
       setPins([]);
       setState('loading');
     };

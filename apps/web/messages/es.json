@@ -1338,6 +1338,7 @@
     "seenAt": "{time}",
     "askedAt": "{time}, esperando permiso",
     "reachTitle": "Ya puedes contactar",
+    "saidTitle": "Has dicho que es {name}",
     "told": "Le hemos escrito para que sepa que le vas a contactar.",
     "where": {
       "HOME": "Lo tiene en su casa",
