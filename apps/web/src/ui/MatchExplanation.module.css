@@ -47,6 +47,13 @@
   height: 23px;
 }
 
+.guidance {
+  max-width: 60ch;
+  padding-top: 14px;
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
 .doubt {
   color: var(--color-text-muted);
 }

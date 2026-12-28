@@ -114,6 +114,8 @@ describe('match explanation', () => {
     const [agree, doubt] = screen.getAllByRole('listitem');
     expect(agree!.textContent).toBe('Coincide: Color canela');
     expect(doubt!.textContent).toBe('No cuadra o no se sabe: No se ve el collar');
+    // Judged by eye, except for a chip.
+    expect(screen.queryByText(/El porcentaje es orientativo/) === null).toBe(sameChip);
   });
 });
 
