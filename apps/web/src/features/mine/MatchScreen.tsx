@@ -185,6 +185,7 @@ export function MatchScreen({
             match={match}
             level={accepted ? 'h2' : 'h1'}
             canAccept={report.status === 'OPEN'}
+            withMap
             busy={busy}
             onDecide={(decision: Decision) => void decide(STATUS[decision])}
             onChange={() => void decide('PENDING')}

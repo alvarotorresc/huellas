@@ -23,7 +23,10 @@ export interface World extends TestApp {
 }
 
 /** The other test files count rows, so what is published here must not reach them. */
-export async function createWorld(name: string): Promise<World> {
+export async function createWorld(
+  name: string,
+  overrides: [symbol, unknown][] = [],
+): Promise<World> {
   const database = await createIsolatedDatabase(`sightings_${name}`);
   vi.stubEnv('TRUSTED_PROXY_HOPS', '1');
   const test = await createTestApp({
@@ -33,6 +36,7 @@ export async function createWorld(name: string): Promise<World> {
       ...fakePhotos.overrides,
       // A proof of work that takes no time.
       [CAPTCHA_CONFIG, { minCounter: 1, maxCounter: 20, ttlSeconds: 60 }],
+      ...overrides,
     ],
   });
   // One server for the whole file, so that requests can run at the same time.

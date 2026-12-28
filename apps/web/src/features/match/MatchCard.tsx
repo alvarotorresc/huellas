@@ -12,7 +12,8 @@ import { Photo } from '../../ui/Photo';
 import { PhotoCompare } from '../../ui/PhotoCompare';
 import { useAnimalText, useWhen } from '../animal/describe';
 import { photoSource } from '../animal/photo';
-import { reasonsOf } from './explain';
+import { capital, reasonsOf } from './explain';
+import { MatchPlaces } from './MatchPlaces';
 import styles from './Match.module.css';
 
 export const DECISIONS = {
@@ -34,6 +35,8 @@ interface Props {
   busy?: boolean;
   /** Heading level: the first thing on its own screen, or one of a list. */
   level?: 'h1' | 'h2';
+  /** Shows where it was. One card alone: a list of maps would weigh too much. */
+  withMap?: boolean;
 }
 
 export function useSightingTitle() {
@@ -61,6 +64,7 @@ export function MatchCard({
   canAccept = true,
   busy = false,
   level: Heading = 'h2',
+  withMap = false,
 }: Props) {
   const t = useTranslations('match');
   const locale = useLocale();
@@ -70,7 +74,16 @@ export function MatchCard({
   const { sighting } = match;
   const name = report.name ?? t('yourAnimal');
   const [mine] = report.photos;
+  const mapped = withMap && sighting.location !== null;
   const moment = when.short(sighting.occurredAt, sighting.location);
+  // Without a town, how far it was still says something about where.
+  const place =
+    sighting.areaLabel ??
+    (match.explanation &&
+      t('fromLoss', {
+        distance: capital(MATCHING_TEXTS[locale].distance[match.explanation.distanceBand]),
+        name,
+      }));
   const reasons = reasonsOf(match, { locale, name });
   const summary = text.summary(sighting);
   const details = text.details(sighting);
@@ -82,7 +95,7 @@ export function MatchCard({
       <Heading className={styles.title}>{titleOf(match, name)}</Heading>
       <p className={styles.meta}>
         {/* The title of a shelter's animal already says who has it. */}
-        {[moment, sighting.areaLabel, !sighting.shelter && t(sighting.inCustody ? 'held' : 'seen')]
+        {[moment, place, !sighting.shelter && t(sighting.inCustody ? 'held' : 'seen')]
           .filter(Boolean)
           .join(' · ')}
       </p>
@@ -107,7 +120,7 @@ export function MatchCard({
               ]}
             />
           ) : (
-            <div className={styles.lonely}>
+            <div className={`${styles.lonely} ${mapped ? styles.brief : ''}`}>
               {sighting.photo ? (
                 <Photo {...photoSource(sighting.photo)} alt={t('photoTheirs')} priority />
               ) : (
@@ -115,6 +128,7 @@ export function MatchCard({
               )}
             </div>
           )}
+          {mapped && <MatchPlaces report={report} match={match} />}
         </div>
         <div className={styles.reasons}>
           {(match.fit.outOfTime || match.fit.outOfRange) && (

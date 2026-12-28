@@ -39,6 +39,8 @@ import { PrismaService } from '../database/prisma.service.js';
 import type { Sighting } from '../generated/prisma/client.js';
 import { IdempotencyService } from '../idempotency/index.js';
 import type { Keep } from '../idempotency/index.js';
+import { GEOCODER } from '../public/geocoder.js';
+import type { Geocoder } from '../public/geocoder.js';
 import { LIMITS, RateLimitService } from '../rate-limit/index.js';
 import { AuthorSightings } from './author-sightings.js';
 import { judgeBornLink } from './born-link.js';
@@ -105,6 +107,7 @@ export class PublishSightingService {
     @Inject(MATCHING_PORT) private readonly matching: MatchingPort,
     @Inject(MATCH_PORT) private readonly matches: MatchPort,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
+    @Inject(GEOCODER) private readonly geocoder: Geocoder,
     private readonly logger: PinoLogger,
   ) {}
 
@@ -136,15 +139,19 @@ export class PublishSightingService {
     const asked = JSON.stringify(body);
     let spent: bigint[] = [];
     let photo: StoredPhoto | undefined;
+    let area: string | null = null;
     try {
       if (!published) {
         spent = await this.admit(publication, flight, asked);
         photo = upload && (await this.photos.store(upload));
+        // Marked on the map or placed by the phone, it has no town to tell the owner.
+        // Only the published zone is asked about, never the place.
+        if (!data.areaLabel) area = await this.geocoder.areaAt(publicPoint(data.location));
       }
       const done = await this.idempotency.once({ scope, key, body }, (tx, keep) => {
         // Only reached by a request that went through the checks above.
         if (published) throw new AppError('IDEMPOTENCY_KEY_REUSED', 409);
-        return this.insert(tx, keep, userId, data, photo);
+        return this.insert(tx, keep, userId, data, photo, area);
       });
       this.solved.delete(flight);
       return done;
@@ -205,6 +212,7 @@ export class PublishSightingService {
     userId: string | null,
     data: CreateSighting,
     photo: StoredPhoto | undefined,
+    area: string | null,
   ): Promise<string> {
     if (userId) await holdActiveAccount(tx, userId);
     // The contact is encrypted for its row, so the identifier comes first.
@@ -214,6 +222,7 @@ export class PublishSightingService {
     const sighting = await tx.sighting.create({
       data: {
         ...columnsOf(data),
+        ...(!data.areaLabel && area && { areaLabel: area }),
         id,
         authorUserId: userId,
         publicLat: zone.lat,

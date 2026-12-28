@@ -139,6 +139,34 @@ describe('the report of the missing animal', () => {
 describe('a sighting', () => {
   beforeEach(() => at(`&match=${matchId}`));
 
+  it('should show on a map where it was seen and where it was lost', async () => {
+    fakeApi(routes());
+    renderWithTexts(<MineScreen />);
+
+    const map = await screen.findByRole('group', { name: 'Mapa: el aviso y dónde se perdió Toby' });
+    expect(within(map).getByRole('button', { name: 'marker Triana' })).toBeTruthy();
+    expect(within(map).getByRole('button', { name: 'marker Toby' })).toBeTruthy();
+  });
+
+  it('should say how far it was when the town is not known', async () => {
+    const nowhere = { ...held, sighting: { ...held.sighting, areaLabel: null, photo: null } };
+    fakeApi(routes({ [MATCHES]: { data: [nowhere] } }));
+    renderWithTexts(<MineScreen />);
+
+    expect(await screen.findByText(/A menos de 1 km de donde se perdió Toby/)).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'marker Aquí se vio' })).toBeTruthy();
+    expect(screen.getByText('El aviso no tiene foto.')).toBeTruthy();
+  });
+
+  it('should have no map once the place of the sighting is gone', async () => {
+    const erased = { ...held, sighting: { ...held.sighting, location: null } };
+    fakeApi(routes({ [MATCHES]: { data: [erased] } }));
+    renderWithTexts(<MineScreen />);
+
+    await screen.findByRole('button', { name: 'Es Toby' });
+    expect(screen.queryByText('Dónde se vio')).toBeNull();
+  });
+
   it('should say no at once and let it be undone', async () => {
     const api = fakeApi(
       routes({

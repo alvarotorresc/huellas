@@ -28,6 +28,8 @@ import type { Tx } from '../common/ports/tx.js';
 import { StorageAllowance } from '../common/storage-allowance.js';
 import { parseInput } from '../common/validation.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { GEOCODER } from '../public/geocoder.js';
+import type { Geocoder } from '../public/geocoder.js';
 import { AuthorSightings } from './author-sightings.js';
 import { MagicLinksService } from './magic-links.service.js';
 import { columnsOf, inputOf } from './sighting-columns.js';
@@ -87,6 +89,7 @@ export class OwnSightingsService {
     @Inject(MATCHING_PORT) private readonly matching: MatchingPort,
     @Inject(MATCH_PORT) private readonly matches: MatchPort,
     @Inject(NOTIFICATION_PORT) private readonly notifications: NotificationPort,
+    @Inject(GEOCODER) private readonly geocoder: Geocoder,
   ) {}
 
   /** The reports the finder recognises. None of them is also an answer. */
@@ -110,6 +113,7 @@ export class OwnSightingsService {
   }
 
   async update(sightingId: string, changes: UpdateSighting): Promise<AuthorSighting> {
+    const area = await this.areaOfMove(sightingId, changes);
     await this.prisma.$transaction(async (tx) => {
       const sighting = await this.lock(tx, sightingId);
       assertEditable(sighting.status);
@@ -151,7 +155,11 @@ export class OwnSightingsService {
 
       await tx.sighting.update({
         where: { id: sightingId },
-        data: { ...columnsOf(after), ...(zone && { publicLat: zone.lat, publicLng: zone.lng }) },
+        data: {
+          ...columnsOf(after),
+          ...(zone && { publicLat: zone.lat, publicLng: zone.lng }),
+          ...(zone && !after.areaLabel && area && { areaLabel: area }),
+        },
       });
       if (changed.includes('contact')) {
         await this.replaceContact(tx, sighting, after.contact!);
@@ -169,6 +177,24 @@ export class OwnSightingsService {
       if (marked || changed.some((name) => name !== 'contact')) await this.tellOwners(tx, sighting);
     });
     return this.authored.get(sightingId);
+  }
+
+  /**
+   * The town a sighting is moved to, when whoever moves it does not name it. Asked
+   * before anything is locked, and about the published zone only.
+   */
+  private async areaOfMove(
+    sightingId: string,
+    { location, areaLabel }: UpdateSighting,
+  ): Promise<string | null> {
+    if (!location || areaLabel) return null;
+    const { exactLat, exactLng, status } = await this.prisma.sighting.findUniqueOrThrow({
+      where: { id: sightingId },
+      select: { exactLat: true, exactLng: true, status: true },
+    });
+    const moved = location.lat !== exactLat || location.lng !== exactLng;
+    if (!moved || !LIVE_STATUSES.includes(status)) return null;
+    return this.geocoder.areaAt(publicPoint(location));
   }
 
   /** Closing again changes nothing. */
