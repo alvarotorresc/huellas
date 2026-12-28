@@ -107,6 +107,7 @@
     "low": "Se parece poco.",
     "chip": "El chip coincide entero.",
     "hint": "Es una pista. Decides tú.",
+    "guidance": "El porcentaje es orientativo: compara lo que ha puesto cada persona. A alguien le puede parecer grande un animal que es mediano, o al revés.",
     "chipHint": "Aun así, compruébalo tú.",
     "agrees": "Coincide",
     "doubts": "No cuadra o no se sabe",

@@ -54,6 +54,8 @@ export function MatchExplanation({ score, sameChip = false, agrees, doubts, hint
           </li>
         ))}
       </ul>
+      {/* A chip is read, not judged by eye. */}
+      {!sameChip && <p className={styles.guidance}>{t('guidance')}</p>}
     </div>
   );
 }
