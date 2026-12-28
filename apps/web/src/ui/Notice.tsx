@@ -24,7 +24,7 @@ export function Notice({ icon: Glyph, tone = 'coral', children }: Props) {
   );
 }
 
-/** The only sentence this web says about money. Nobody else writes one. */
+/** The only sentence about paying to get an animal back. Not for adoptions, which may have costs. */
 export const useMoneyWarning = (): string => WARNING_TEXTS[useLocale() as Locale].SCAM_WARNING;
 
 export function MoneyNotice({ children }: { children?: ReactNode }) {

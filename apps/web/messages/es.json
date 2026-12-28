@@ -468,7 +468,7 @@
     "shelterNoAnimals": "Ahora mismo no tiene animales en adopción. En su página están su horario y cómo hablar con ella.",
     "noShelters": {
       "adoptTitle": "Si quieres adoptar",
-      "adoptText": "Todavía no hay protectoras publicadas. Cuando las haya, aquí saldrán sus animales, con su carácter y lo que piden a quien adopta. Adoptar por aquí es gratis.",
+      "adoptText": "Todavía no hay protectoras publicadas. Cuando las haya, aquí saldrán sus animales, con su carácter y lo que piden a quien adopta.",
       "joinTitle": "Si llevas una protectora",
       "joinText": "Tendréis una página propia con vuestros animales, el horario y cómo hablar con vosotros. Apuntarse es gratis y lo comprueba una persona, a mano.",
       "join": "Cómo se apunta una protectora"
@@ -1569,6 +1569,7 @@
     "adoption": "Buscan casa",
     "offeredBy": "En adopción en {name}",
     "noAdoption": "Ahora mismo no tiene a nadie en adopción. Llama y pregunta: puede haber animales que todavía no ha publicado.",
+    "costs": "La protectora puede pedirte una aportación para cubrir gastos, como las vacunas, el chip o la esterilización. Pregúntale cuánto es antes de decidirte.",
     "free": "Aquí no se vende ningún animal.",
     "waiting": "Encontrados que esperan a su familia",
     "noWaiting": "Ahora no tiene ninguno esperando.",
@@ -2549,7 +2550,7 @@
   "questions": {
     "price": {
       "question": "¿Cuánto cuesta?",
-      "answer": "Nada. Publicar, avisar, buscar y adoptar es gratis, y no hay publicidad."
+      "answer": "Nada. Publicar, avisar y buscar es gratis, y no hay publicidad. Si adoptas, la protectora puede pedirte una aportación para sus gastos; {brand} no se lleva nada."
     },
     "account": {
       "question": "¿Hace falta crear una cuenta?",
